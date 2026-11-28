@@ -105,6 +105,7 @@ const RECIPES = {
     gold: 20000,
     out: "noelV5NguoiTuyetDoDB",
   },
+  tetTreoLien: { kind: "tet", in: [["tetPhuc", 1], ["tetLoc", 1], ["tetTho", 1]], gold: 9999 },
   tetThuong: {
     kind: "tet",
     in: [
@@ -211,9 +212,9 @@ const MILESTONES = {
     gold: 1000000,
     exp: 10000000,
     pool: [
-      { k: "ms:71", n: 1 },
-      { k: "ms:122", n: 1 },
-      { k: "ms:147:2", n: 3 },
+      { k: "ms:71", n: 1, w: 10, nExpiredTime: 43200 },
+      { k: "ms:122", n: 1, w: 30 },
+      { k: "ms:147:2", n: 3, w: 60 },
     ],
   },
   2: {
@@ -221,9 +222,9 @@ const MILESTONES = {
     gold: 2000000,
     exp: 20000000,
     pool: [
-      { k: "ms:71", n: 2 },
-      { k: "ms:123", n: 1 },
-      { k: "ms:147:4", n: 3 },
+      { k: "ms:71", n: 2, w: 10, nExpiredTime: 43200 },
+      { k: "ms:123", n: 1, w: 30 },
+      { k: "ms:147:4", n: 3, w: 60 },
     ],
   },
   3: {
@@ -231,14 +232,19 @@ const MILESTONES = {
     gold: 5000000,
     exp: 50000000,
     pool: [
-      { k: "ms:71", n: 5 },
-      { k: "ms:124", n: 3 },
-      { k: "ms:147:5", n: 3 },
-      { k: "ms:1181", n: 1 },
-      { k: "qk:353", n: 1 },
-      { k: "qk:238", n: 1 },
-      { k: "qk:239", n: 1 },
-      { k: "qk:240", n: 1 },
+      { k: "ms:71", n: 5, w: 40, nExpiredTime: 43200 },
+      { k: "ms:124", n: 3, w: 25 },
+      { k: "ms:147:5", n: 3, w: 5 },
+      { k: "ms:1181", n: 1, w: 5, nExpiredTime: 43200 },
+      { k: "qk:353", n: 1, w: 5 },
+      { k: "qk:238", n: 1, w: 5 },
+      { k: "qk:240", n: 1, w: 5 },
+      { k: "qk:239", n: 1, w: 5 },
+      { k: "horse:55", n: 1, w: 1 },
+      { k: "horse:52", n: 1, w: 1 },
+      { k: "horse:54", n: 1, w: 1 },
+      { k: "horse:51", n: 1, w: 1 },
+      { k: "horse:53", n: 1, w: 1 },
     ],
   },
 };
@@ -547,6 +553,7 @@ function normalizeYearEntry(entry, kind) {
     }
   }
   const out = { specialUsed, claimed };
+  if (kind === "tet" && own(entry, "treoLien") && Number.isSafeInteger(entry.treoLien) && entry.treoLien > 0) out.treoLien = entry.treoLien;
   const rawUsedByItem =
     own(entry, "usedByItem") && entry.usedByItem && typeof entry.usedByItem === "object"
       ? entry.usedByItem
@@ -630,7 +637,7 @@ function moHop(h, kind, now, randomFn) {
   };
 }
 
-function che(h, recipeId, now) {
+function che(h, recipeId, now, randomFn) {
   if (typeof recipeId !== "string" || !own(RECIPES, recipeId)) {
     return { ok: false, msg: "Công thức không tồn tại" };
   }
@@ -649,7 +656,16 @@ function che(h, recipeId, now) {
   }
 
   const removeItems = rec.in.map(([k, n]) => ({ k, n }));
-  const addItems = [{ k: rec.out, n: 1 }];
+  let nextEventState, treoLien;
+  if (recipeId === "tetTreoLien") {
+    const vn = vnParts(now);
+    if (vn.month !== 1) return { ok: false, msg: "Sự kiện hiện không hoạt động" };
+    nextEventState = cloneEventState(h);
+    const st = nextEventState.tet[vn.year] ||= { specialUsed: 0, claimed: {} };
+    treoLien = st.treoLien = Math.min(Number.MAX_SAFE_INTEGER, (st.treoLien ?? 0) + 1);
+  }
+  const addItems = treoLien === undefined ? [{ k: rec.out, n: 1 }]
+    : treoLien <= 100 ? [{ k: pickUniform([{ k: "ms:122" }, { k: "ms:123" }, { k: "ms:124" }], randomFn).k, n: 1 }] : [];
   const cap = checkBagCapacity(h, addItems, removeItems);
   if (!cap.ok) return cap;
 
@@ -661,6 +677,7 @@ function che(h, recipeId, now) {
     award: addItems,
     goldDelta: rec.gold > 0 ? -rec.gold : 0,
     expDelta: 0,
+    ...(nextEventState ? { nextEventState, treoLien } : {}),
   };
 }
 
@@ -951,7 +968,8 @@ function moc(h, kind, tier, now, randomFn) {
   }
 
   const reward = pickUniform(m.pool, randomFn);
-  const addItems = [{ k: reward.k, n: reward.n }];
+  const { w, ...award } = reward;
+  const addItems = [award];
   const cap = checkBagCapacity(h, addItems, []);
   if (!cap.ok) return cap;
 
@@ -973,28 +991,19 @@ function moc(h, kind, tier, now, randomFn) {
   };
 }
 
-function drop(h, zone, now, randomFn) {
-  const C = cf();
-  const rate = C.drop ? Number(C.drop.tiLe) : 0;
-  if (!C.bat || !C.drop || !C.drop.bat || !Number.isFinite(rate) || !(rate > 0 && rate <= 1)) {
-    return null;
-  }
+const TET_MAP_90 = new Set([225, 226, 227, 224, 340, 75, 322, 321, 144, 124, 93]);
+const TET_DROP = [[BOX_ITEMS.tet, 0.05], ["tetPhuc", 0.05], ["tetLoc", 0.03], ["tetTho", 0.01]];
+
+function drop(h, zone, now, randomFn = Math.random, bacRoi) {
   const ts = normalizeNow(now);
-  if (!Number.isFinite(ts)) return null;
-  if (!dang("tet", ts)) return null;
-  const lvl = getLevel(h);
-  const gold = getGold(h);
-  if (!Number.isFinite(lvl) || lvl < 50 || !Number.isFinite(gold)) return null;
-
-  const r = typeof randomFn === "function" ? Number(randomFn()) : Math.random();
-  if (!Number.isFinite(r) || !(r >= 0 && r < rate)) return null;
-
-  return {
-    ok: true,
-    kind: "tet",
-    zone: zone ?? null,
-    award: [{ k: BOX_ITEMS.tet, n: 1 }],
-  };
+  if (!_cfg.drop.bat || !dang("tet", ts) || vnParts(ts).month !== 1 || !(getLevel(h) >= 50)) return null;
+  if (!Number.isInteger(bacRoi) || bacRoi < 10 || bacRoi > 90 || bacRoi % 10 !== 0) return null;
+  if (bacRoi === 90 && !TET_MAP_90.has(zone)) return null;
+  const award = TET_DROP.filter(([, rate]) => {
+    const r = randomFn();
+    return Number.isFinite(r) && r >= 0 && r < rate;
+  }).map(([k]) => ({ k, n: 1 }));
+  return award.length ? { ok: true, kind: "tet", zone, award } : null;
 }
 
 function tomTat(h, now) {
@@ -1020,6 +1029,7 @@ function tomTat(h, now) {
     tet: {
       active: dang("tet", validTs),
       specialUsed: tetSt.specialUsed,
+      treoLien: tetSt.treoLien ?? 0,
       claimed: { ...tetSt.claimed },
     },
     drop: {

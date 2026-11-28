@@ -265,7 +265,8 @@ const m3 = SK.moc(mileHero, "tet", 3, janNow, () => 0.99);
 assert.equal(m3.ok, true);
 assert.equal(m3.goldDelta, 5000000);
 assert.equal(m3.expDelta, 50000000);
-assert.deepEqual(m3.award, [{ k: "qk:240", n: 1 }]);
+assert.deepEqual(m3.award, [{ k: "horse:53", n: 1 }]);
+assert.deepEqual(SK.moc(mileHero, "tet", 3, janNow, () => 0.72).award, [{ k: "ms:1181", n: 1, nExpiredTime: 43200 }]);
 commitPlan(mileHero, m3);
 assert.equal(mileHero.thangSuKien.tet["2027"].claimed["1"], true);
 assert.equal(mileHero.thangSuKien.tet["2027"].claimed["3"], true);
@@ -278,17 +279,16 @@ assert.equal(SK.drop(useHero, 10, janNow, () => 0), null);
 SK.cf({ drop: { bat: true, tiLe: -0.2 } });
 assert.equal(SK.cf().drop.tiLe, 0);
 
-SK.cf({ drop: { bat: true, tiLe: 0.1 } });
-assert.equal(SK.drop(useHero, 10, janNow, () => 0.1), null);
-const dOk = SK.drop(useHero, 10, janNow, () => 0.05);
-assert.equal(dOk.ok, true);
-assert.deepEqual(dOk.award, [{ k: "tetHop", n: 1 }]);
-const fullNoCapDropHero = makeHero([], 60, { duCho: () => false });
-const dFull = SK.drop(fullNoCapDropHero, 10, janNow, () => 0.05);
-assert.equal(dFull.ok, true);
-assert.deepEqual(dFull.award, [{ k: "tetHop", n: 1 }]);
-const dNoCb = SK.drop(makeHero([], 60, { duCho: undefined }), 10, janNow, () => 0.05);
-assert.equal(dNoCb.ok, true);
+const noRoll = () => assert.fail("ineligible kill rolled");
+assert.equal(SK.drop(makeHero([], 49), 10, janNow, noRoll, 10), null);
+assert.equal(SK.drop(useHero, 10, janNow, noRoll), null);
+assert.equal(SK.drop(useHero, 10, janNow, noRoll, 90), null);
+assert.equal(SK.drop(useHero, 225, Date.UTC(2027, 0, 31, 17), noRoll, 90), null);
+const roll = (...values) => () => values.shift();
+assert.equal(SK.drop(useHero, 10, janNow, roll(0.05, 0.05, 0.03, 0.01), 10), null);
+const full = makeHero([], 50, { duCho: () => false });
+assert.deepEqual(SK.drop(full, 225, janNow, roll(0.049, 0.049, 0.029, 0.009), 90).award,
+  ["tetHop", "tetPhuc", "tetLoc", "tetTho"].map((k) => ({ k, n: 1 })));
 
 // Restore inert default for clean state
 SK.cf({ bat: false, thang: null, drop: { bat: false, tiLe: 0 } });
@@ -368,10 +368,10 @@ assertTransitions("tetBanhThuongHang", janNow, [
   ["tetMatNaBacSi", 30],
 ]);
 
-// Verify milestone pools remain uniform (missing w defaults to 1)
-assert.equal(SK.moc(mileHero, "tet", 2, janNow, () => 0.33).award[0].k, "ms:71");
-assert.equal(SK.moc(mileHero, "tet", 2, janNow, () => 0.34).award[0].k, "ms:123");
-assert.equal(SK.moc(mileHero, "tet", 2, janNow, () => 0.67).award[0].k, "ms:147:4");
+// Source weights 10/30/60 and literal 30-day expiry.
+assert.deepEqual(SK.moc(mileHero, "tet", 2, janNow, () => 0.0999).award, [{ k: "ms:71", n: 2, nExpiredTime: 43200 }]);
+assert.equal(SK.moc(mileHero, "tet", 2, janNow, () => 0.1).award[0].k, "ms:123");
+assert.equal(SK.moc(mileHero, "tet", 2, janNow, () => 0.4).award[0].k, "ms:147:4");
 
 // Verify each custom mask key is reachable in its intended pool(s)
 const reached = new Set();

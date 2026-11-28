@@ -2512,14 +2512,14 @@ async function thangSuKienDlg(id) {
     const ten = { noel: "Giáng Sinh (Noel)", tet: "Tết (Bánh Chưng)" };
     const cheOpts = (k) => (k === "noel"
       ? [["Ghép Người tuyết (thường)", "ThangSuKien:che:noelV5Thuong"], ["Ghép Người tuyết khăn xanh (thường)", "ThangSuKien:che:noelV5Xanh"], ["Ghép Người tuyết khăn đỏ (thường)", "ThangSuKien:che:noelV5Do"], ["Ghép Người tuyết đặc biệt (10.000 lượng)", "ThangSuKien:che:noelV5ThuongDB"], ["Ghép Người tuyết khăn xanh đặc biệt (20.000 lượng)", "ThangSuKien:che:noelV5XanhDB"], ["Ghép Người tuyết khăn đỏ đặc biệt (20.000 lượng)", "ThangSuKien:che:noelV5DoDB"]]
-      : [["Gói Bánh chưng thường (20.000 lượng)", "ThangSuKien:che:tetThuong"], ["Gói Bánh chưng hảo hạng", "ThangSuKien:che:tetHao"], ["Gói Bánh chưng thượng hạng", "ThangSuKien:che:tetThuongHang"], ["Mua Bí quyết hảo hạng (100.000 lượng)", "ThangSuKien:che:tetMuaBiQuyetHao"], ["Mua Bí quyết thượng hạng (200.000 lượng)", "ThangSuKien:che:tetMuaBiQuyetThuong"]]);
+      : [["Gói Bánh chưng thường (20.000 lượng)", "ThangSuKien:che:tetThuong"], ["Gói Bánh chưng hảo hạng", "ThangSuKien:che:tetHao"], ["Gói Bánh chưng thượng hạng", "ThangSuKien:che:tetThuongHang"], ["Mua Bí quyết hảo hạng (100.000 lượng)", "ThangSuKien:che:tetMuaBiQuyetHao"], ["Mua Bí quyết thượng hạng (200.000 lượng)", "ThangSuKien:che:tetMuaBiQuyetThuong"], ["Treo liễn Phúc–Lộc–Thọ (9.999 lượng)", "ThangSuKien:che:tetTreoLien"]]);
     const mocOpts = (k, st) => [[1, 1000], [2, 1500], [3, 2000]]
       .filter(([m, ng]) => (st.specialUsed | 0) >= ng && !(st.claimed && st.claimed[m]))
       .map(([m, ng]) => [`Nhận thưởng mốc ${ng}`, `ThangSuKien:moc:${k}:${m}`]);
     const tomTat = (k) => {
       const st = sk[k] || {}, da = [1, 2, 3].filter((m) => st.claimed && st.claimed[m]).map((m) => [1000, 1500, 2000][m - 1]);
       const nhan = k === "noel" ? "đã dùng khăn đỏ đặc biệt" : "đã dùng đặc biệt";
-      return `<enter><color=yellow>${ten[k]}<color>: ${nhan} <color=yellow>${st.specialUsed | 0}<color>${da.length ? ` (đã nhận mốc ${da.join(", ")})` : ""}`;
+      return `<enter><color=yellow>${ten[k]}<color>: ${nhan} <color=yellow>${st.specialUsed | 0}<color>${da.length ? ` (đã nhận mốc ${da.join(", ")})` : ""}${k === "tet" ? ` · đã treo ${st.treoLien ?? 0} liễn` : ""}`;
     };
     const tin = j.msg ? `<enter><color=green>${j.msg}<color>` : "";
     if (act === "menu" && (parts[2] === "noel" || parts[2] === "tet") && (sk[parts[2]] || {}).active) {

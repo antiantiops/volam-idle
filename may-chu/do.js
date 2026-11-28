@@ -1176,8 +1176,8 @@ function gietQuai(h, ds, ctx) {
             its.push({ k: "noelHop", n: 1, het: hetThang(t) });
           }
         }
-      } else {
-        const roi = require("./thang-su-kien").drop(h, cho.z, t);
+      } else if (CFG.thangSuKien?.bat === true && CFG.thangSuKien?.drop?.bat === true && ctx.chung === true && r[3] === 0) {
+        const roi = require("./thang-su-kien").drop({ lvl: capTruoc }, cho.z, t, Math.random, bacRoiMap(cho.z));
         if (roi) { const het = hetThang(t); its.push(...roi.award.map((a) => ({ ...a, het }))); }
       }
     }
@@ -2070,10 +2070,11 @@ function thangSuKien(h, plan, now = Date.now()) {
     for (const award of plan.award) {
       if (!award || typeof award !== "object") loi("Phần thưởng không hợp lệ");
       const x = BY.get(award.k); if (!x || !(award.n > 0)) loi("Phần thưởng không hợp lệ");
-      const isNoelVer5 = plan.ver5 === true && plan.kind === "noel";
+      const isVer5Award = (plan.ver5 === true && plan.kind === "noel") ||
+        (plan.kind === "tet" && [1, 2, 3].includes(plan.tier) && plan.consume.length === 0);
       const hasExp = Object.hasOwn(award, "nExpiredTime") && award.nExpiredTime !== undefined;
-      if (hasExp && (!isNoelVer5 || (award.k !== "ms:71" && award.k !== "ms:1181") || award.nExpiredTime !== 43200)) loi("Phần thưởng không hợp lệ");
-      const isVer5Horse = isNoelVer5 && /^horse:5[1-5]$/.test(award.k);
+      if (hasExp && (!isVer5Award || (award.k !== "ms:71" && award.k !== "ms:1181") || award.nExpiredTime !== 43200)) loi("Phần thưởng không hợp lệ");
+      const isVer5Horse = isVer5Award && /^horse:5[1-5]$/.test(award.k);
       const hetAward = hasExp ? now + 43200 * 60000 : (Object.hasOwn(TSK, award.k) ? het : undefined);
       for (let i = 0; i < award.n; i++) {
         const mon = isVer5Horse
