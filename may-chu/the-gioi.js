@@ -121,6 +121,8 @@ function ccDau(h, t) {
 
 function conLai(t) { for (const [k, b] of ben) if (t - b.at > BEN_MS) ben.delete(k); }
 
+const HOA_MASK = new Map([["mask:72", 726], ["mask:73", 727], ["mask:74", 728]]);
+
 function nhip(tk, b) {
   const t = Date.now(), oNv = nguyen(b.o, 0, tk.nv.length - 1), h = tk.nv[oNv];
   const s = h && sach(b.s);
@@ -135,7 +137,8 @@ function nhip(tk, b) {
     // bang hội (anh 14/11): nhãn "Tên bang(Chức)" + phe bang dựng 1 lần ở nhịp của chính người này (bang-hoi.js nhan — tra O(1)); lỗi bang không làm hỏng nhịp
     let bx = null; try { bx = BH().nhan(tk.ten, oNv, h); } catch (e) { console.error("Nhãn bang hội:", e.message); }
     const cc = ccDau(h, t); // vầng trăng Nhất Kỷ / Càn khôn (anh 16/11)
-    ben.set(tk.ten, { ...s, tr, pt, name: h.name, sex: h.sex === "f" ? "f" : "m", series: h.series, fac: h.fac, lvl: h.lvl || s.lvl, lead: h.leadLv || 1, at: t, oNv, ...(tk.admin ? { qt: 1 } : {}), ...(cc ? { cc } : {}), ...(bx ? { bh: bx.bh, bhp: bx.bhp, bid: bx.id, bhc: bx.cv } : {}) }); // qt: tài khoản quản trị (tên vàng kim + vòng sáng — world.js QT_MAU / QT_VONG); bid: mã bang — khu vực bang chỉ thấy người cùng bang (khu-bang.js cungBan)
+    const mk = h.equip?.Mask, hoaNpc = mk && typeof mk === "object" && (mk.het == null || (Number.isFinite(mk.het) && mk.het > t)) ? (HOA_MASK.get(mk.k) || 0) : 0;
+    ben.set(tk.ten, { ...s, tr, pt, name: h.name, sex: h.sex === "f" ? "f" : "m", series: h.series, fac: h.fac, lvl: h.lvl || s.lvl, lead: h.leadLv || 1, at: t, oNv, ...(tk.admin ? { qt: 1 } : {}), ...(cc ? { cc } : {}), ...(hoaNpc ? { hoaNpc } : {}), ...(bx ? { bh: bx.bh, bhp: bx.bhp, bid: bx.id, bhc: bx.cv } : {}) }); // qt: tài khoản quản trị (tên vàng kim + vòng sáng — world.js QT_MAU / QT_VONG); bid: mã bang — khu vực bang chỉ thấy người cùng bang (khu-bang.js cungBan)
     // chỗ đứng theo nhân vật (viTriNv): mốc MỚI NHẤT của chính nhịp này; n tăng mỗi nhịp — npc-gan.js đếm nhịp sau lời gọi để xác nhận cờ đỏ (soát 13/11)
     { const kv = tk.ten + "\u0001" + h.name, cv = VT_NV.get(kv), z = s.tr[s.tr.length - 1] || (cung ? tr[tr.length - 1] : null);
       if (z) VT_NV.set(kv, { zone: s.zone, x: z[1], y: z[2], at: t, n: ((cv && cv.n) | 0) + 1 }); }

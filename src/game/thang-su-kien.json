@@ -54,5 +54,8 @@
   "ms:1356": { "n": "Phong Pháo Đại Đặc Biệt", "ic": "item/script/pgaming-feb/1356.png", "c": [1, 2], "ktc": 1, "dung": null },
   "ms:1357": { "n": "Phong Pháo Tiểu Thường", "ic": "item/script/pgaming-feb/1354.png", "c": [1, 1], "ktc": 1, "dung": null },
   "ms:1358": { "n": "Phong Pháo Trung Thường", "ic": "item/script/pgaming-feb/1355.png", "c": [1, 2], "ktc": 1, "dung": null },
-  "ms:1359": { "n": "Phong Pháo Đại Thường", "ic": "item/script/pgaming-feb/1356.png", "c": [1, 2], "ktc": 1, "dung": null }
+  "ms:1359": { "n": "Phong Pháo Đại Thường", "ic": "item/script/pgaming-feb/1356.png", "c": [1, 2], "ktc": 1, "dung": null },
+  "mask:72": { "n": "Mặt nạ - Đầu ông địa", "ic": "item/script/pgaming-feb/yrmj_01.png", "c": [1, 1], "t": 11, "lv": 1, "gia": 100, "hoaNpc": 726 },
+  "mask:73": { "n": "Mặt nạ - Nam Sư", "ic": "item/script/pgaming-feb/yrmj_01.png", "c": [1, 1], "t": 11, "lv": 1, "gia": 100, "hoaNpc": 727 },
+  "mask:74": { "n": "Mặt nạ - Bắc Sư", "ic": "item/script/pgaming-feb/yrmj_01.png", "c": [1, 1], "t": 11, "lv": 1, "gia": 100, "hoaNpc": 728 }
 }

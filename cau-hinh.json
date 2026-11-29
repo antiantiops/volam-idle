@@ -2776,9 +2776,9 @@
       }
     },
     "baoLiXi": {
-      "bat": false,
+      "bat": true,
       "drop": {
-        "bat": false
+        "bat": true
       }
     }
   }

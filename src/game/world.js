@@ -572,6 +572,7 @@ export class World {
       e.hp = s.hp ?? 100; e.mp = s.mp ?? 100; e.vs = s.vs || null; e.qt = !!s.qt; // % sinh lực / nội lực (bảng đội ngũ), vòng sáng hỗ trợ đang bật (vongDoi)
       e.bh = typeof s.bh === "string" && s.bh ? s.bh : null; // dòng bang trên đầu "Tên bang(Chức)" (anh 14/11 — máy chủ dựng 1 lần ở nhịp người đó; Tống Kim / phân thân không có)
       e.bhc = e.bh && typeof s.bhc === "string" ? s.bhc : null; // mã chức (chu / lao / doi / de / an) — màu chức vụ (veDongBang)
+      e.hoaNpc = s.hoaNpc === 726 || s.hoaNpc === 727 || s.hoaNpc === 728 ? s.hoaNpc : null; // mặt nạ hóa hình do máy chủ báo (726–728)
       e.an = !!(s.bl && s.bl.includes(AN_BL)); // đang ẩn thân (AN_BL)
       e.kd = s.kd || null; // kháng / né thật họ đang có (Tống Kim — tkbot.js tkKhangPhat, lượt 86)
       e.bc = s.bc || null; // bùa hại họ đang dính (Tống Kim — tkbot.js buaHaiPhat; tongkim.js dongBo gắn lên bản chọn mục tiêu)
@@ -1773,10 +1774,34 @@ export class World {
     line(this.player, this.player.path, "rgba(120,255,120,.95)");
   }
 
+  hoaNpcCua(p) {
+    let id;
+    if (p === this.player) {
+      const mask = this.hero?.equip?.Mask;
+      if (!mask || !mask.k) return 0;
+      if (mask.het != null && !(typeof mask.het === "number" && Number.isFinite(mask.het) && mask.het > Date.now())) return 0;
+      id = ItemDB.item(mask.k)?.hoaNpc;
+    } else if (p.kind === "other" && !p.tkb) {
+      id = p.hoaNpc;
+    }
+    return id === 726 || id === 727 || id === 728 ? id : 0;
+  }
+
   // p = nhân vật mình (kind "hero") hoặc người chơi khác (kind "other": giới / thế đánh do máy chủ báo)
   drawHeroBody(ctx, p) {
     const jx = this.P.jx, other = p.kind === "other" || !!p.tkb, sex = other ? p.sex : this.hero.sex; // bot Tống Kim (tkb): vẽ như người khác
     const fight = other ? p.fight : !!p.target;
+    const hoaNpc = this.hoaNpcCua(p), hoaType = hoaNpc && p.act !== "die" && this.P.npc ? `npc05011100${hoaNpc - 725}` : null;
+    const hoaActs = hoaType && typeof this.P.npc.type === "function" ? this.P.npc.type(hoaType)?.acts : null;
+    const hoaStand = fight ? "fightStand" : "stand1", hoaRun = fight ? "run" : "walk";
+    const hoaAct = hoaType ? {
+      stand: hoaActs && !hoaActs[hoaStand] && hoaActs[fight ? "stand1" : "fightStand"] ? (fight ? "stand1" : "fightStand") : hoaStand,
+      run: hoaActs && !hoaActs[hoaRun] && hoaActs[fight ? "walk" : "run"] ? (fight ? "walk" : "run") : hoaRun,
+      attack: "attack1",
+      hurt: "hurt",
+      sit: hoaActs && !hoaActs.sit && hoaActs.stand1 ? "stand1" : "sit",
+      jump: "jump",
+    }[p.act] : null;
     const A = { stand: fight ? "FightStand" : "NormalStand1", run: fight ? "FightRun" : "NormalRun", attack: p.attack || "Attack1", hurt: "Wound", die: "Die", sit: "SitDown", jump: "Jump" }[p.act];
     // khinh công: độ cao như engine KNpc::ServeJump (v0 = 10 × (số vòng − 1) / 2, cao = (v0 × f − 10 × f² / 2) / 8) × 0,75 của kho web; bóng đất: client không có hình bóng cho động tác nhảy
     const kcN = p.act === "jump" ? (other ? p.jumpN : p.jump ? p.jump.n : 0) || 0 : 0, kcF = p.t * 18, kcZ = kcN ? Math.max(0, (5 * (kcN - 1) * kcF - 5 * kcF * kcF) / 8) * SCALE : 0;
@@ -1784,18 +1809,22 @@ export class World {
     const dur = { stand: DUR.stand[sex], run: other ? DUR.run : runDur(p.moveSpeed), attack: other ? p.atkDur || DUR.attack : p.cast ? p.castDur : p.atkDur, hurt: other ? DUR.hurt : p.hurtDur ?? DUR.hurt, die: 1.2, sit: undefined, jump: (kcN || 18) / 18 }[p.act];
     // võ công đánh nhiều đòn (Thiên Vương…): động tác đánh lặp lại mỗi đòn (p.swing giây)
     const sw = !other && p.act === "attack" && p.cast && p.swing;
-    // bóng mờ khi vung chiêu (BLUR_* ở đầu tệp): chụp hình đang vẽ mỗi BLUR_GAP, vẽ các bản cũ mờ dần dưới thân
+    // bóng mờ khi vung chiêu (BLUR_* ở đầu tệp): chụp hình đang vẽ mỗi BLUR_GAP, vẽ các bản cũ mờ dần dưới thân; đang hóa hình thì bỏ qua và xóa tồn đọng
     if (!other) {
-      const tt = sw ? p.t % p.swing : p.t, dd = sw ? p.swing : dur, B = p.blurs || (p.blurs = []);
-      if (p.blur && p.act === "attack" && this.time - (p.blurAt ?? -9) >= BLUR_GAP) { p.blurAt = this.time; B.push({ x: p.x, y: p.y, dir: p.dir, act: A, t: tt, dur: dd, at: this.time }); if (B.length > BLUR_MAX) B.shift(); }
-      for (let i = 0; i < B.length; ) { // cũ trước, mới sau
-        const g = B[i], a = (BLUR_A0 - BLUR_DA * Math.floor((this.time - g.at) / BLUR_GAP)) / 255;
-        if (a <= 0) { B.splice(i, 1); continue; }
-        jx.draw(ctx, p.look, { act: g.act, dir: g.dir, t: g.t, duration: g.dur, x: g.x, y: g.y, alpha: a, shadow: false }); i++;
+      if (hoaAct) {
+        if (p.blurs && p.blurs.length) p.blurs.length = 0;
+      } else {
+        const tt = sw ? p.t % p.swing : p.t, dd = sw ? p.swing : dur, B = p.blurs || (p.blurs = []);
+        if (p.blur && p.act === "attack" && this.time - (p.blurAt ?? -9) >= BLUR_GAP) { p.blurAt = this.time; B.push({ x: p.x, y: p.y, dir: p.dir, act: A, t: tt, dur: dd, at: this.time }); if (B.length > BLUR_MAX) B.shift(); }
+        for (let i = 0; i < B.length; ) { // cũ trước, mới sau
+          const g = B[i], a = (BLUR_A0 - BLUR_DA * Math.floor((this.time - g.at) / BLUR_GAP)) / 255;
+          if (a <= 0) { B.splice(i, 1); continue; }
+          jx.draw(ctx, p.look, { act: g.act, dir: g.dir, t: g.t, duration: g.dur, x: g.x, y: g.y, alpha: a, shadow: false }); i++;
+        }
       }
     }
     // bóng mờ khi lướt (Đoạn Hồn Thích): bản sao nhạt dần ở các chỗ vừa đi qua
-    if (!other && p.ghosts && p.ghosts.length) for (const g of p.ghosts) { const a = 0.4 * (1 - (this.time - g.at) / 0.3); if (a > 0) jx.draw(ctx, p.look, { act: A, dir: g.dir, t: g.t, duration: dur, x: g.x, y: g.y, alpha: a, shadow: false }); }
+    if (!other && !hoaAct && p.ghosts && p.ghosts.length) for (const g of p.ghosts) { const a = 0.4 * (1 - (this.time - g.at) / 0.3); if (a > 0) jx.draw(ctx, p.look, { act: A, dir: g.dir, t: g.t, duration: dur, x: g.x, y: g.y, alpha: a, shadow: false }); }
     // ẩn thân (Ngự Tuyết Ẩn): mình thấy mờ, quái không thấy — độ mờ truyền vào jx.draw (hàm này tự đặt globalAlpha, đặt ngoài bị đè:
     // anh 26/10 "ẩn thân nhưng hình không mờ")
     const hid = other ? p.kind === "other" && !!p.an : p.hideUntil > this.time || (p === this.player && !!(this.tk && this.tk.xem)); // người khác đang ẩn thân: chỉ đồng đội còn thấy (mờ); lôi đài: mình là người xem (loidai.js — anh 15/11) cũng vẽ mờ
@@ -1830,9 +1859,14 @@ export class World {
     // nhuộm bằng bản tô màu giữ sẵn (loc — spr.js anhLoc), không đặt ctx.filter mỗi khung (anh 06/11: "bị làm chậm mà chạy thì fps tụt không phanh")
     const nTT = other && !p.tkb ? this.nguoiTT(p) : null; // người khác vừa bị mình đánh trúng độc / chậm / choáng (anh 17/11 — nguoiTT)
     const tint = nTT ? nTT.tint : (!other || p.tkb) && this.quaiVC && this.tkNhuom(p) ? this.mobTint(p) : ""; // bot Tống Kim: nhuộm choáng / chậm / độc như quái (giới hạn — tkNhuom)
-    let r = jx.draw(ctx, p.look, { act: A, dir: p.dir, t: sw ? p.t % p.swing : p.t, duration: sw ? p.swing : dur, x: p.x, y: p.y - kcZ, alpha: hid ? HIDE_ALPHA : 1, ...(tint ? { loc: tint } : {}) });
-    if (!r && kcN) r = jx.draw(ctx, p.look, { act: fight ? "FightRun" : "NormalRun", dir: p.dir, t: p.t, duration: DUR.run, x: p.x, y: p.y - kcZ, alpha: hid ? HIDE_ALPHA : 1, shadow: false }); // hình nhảy đang tải: tạm hình chạy, không biến mất
-    p.top = p.y - kcZ + (r ? Math.max(-150, r.top) : -90);
+    const y = p.y - kcZ, alpha = hid ? HIDE_ALPHA : 1;
+    if (hoaAct) {
+      const r = this.P.npc.draw(ctx, hoaType, { act: hoaAct, dir: p.dir, t: sw ? p.t % p.swing : p.t, x: p.x, y, alpha, ...(tint ? { loc: tint } : {}) });
+      if (r) { p.top = Math.max(y - 220, r.top); return; }
+    }
+    let r = jx.draw(ctx, p.look, { act: A, dir: p.dir, t: sw ? p.t % p.swing : p.t, duration: sw ? p.swing : dur, x: p.x, y, alpha, ...(tint ? { loc: tint } : {}) });
+    if (!r && kcN) r = jx.draw(ctx, p.look, { act: fight ? "FightRun" : "NormalRun", dir: p.dir, t: p.t, duration: DUR.run, x: p.x, y, alpha, shadow: false }); // hình nhảy đang tải: tạm hình chạy, không biến mất
+    p.top = y + (r ? Math.max(-150, r.top) : -90);
   }
   duBoDinhNghiep() {
     return boDinhNghiep(this.hero).size === 6;

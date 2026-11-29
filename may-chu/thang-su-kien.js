@@ -289,7 +289,7 @@ const MILESTONES = {
   },
 };
 
-const KIND_MONTH = { noel: 12, tet: 1, march: 3 };
+const KIND_MONTH = { noel: 12, tet: 1, feb: 2, march: 3 };
 const BOX_ITEMS = { noel: "noelHop", tet: "tetHop" };
 const BOX_TABLE = { noel: NOEL_BOX, tet: TET_BOX };
 const TIER_USE_CAP = { normal: 1000, hao: 1000, special: 2000 };
@@ -402,7 +402,7 @@ function dang(kind, now) {
   const noel = C.noelVer5.bat && vnParts(ts).month === KIND_MONTH.noel;
   const tet = C.bat && activeMonth(ts) === KIND_MONTH.tet;
   const march = marchBat && vnParts(ts).month === KIND_MONTH.march;
-  const feb = febBat && vnParts(ts).month === 2;
+  const feb = febBat && vnParts(ts).month === KIND_MONTH.feb;
   if (kind != null) return kind === "feb" ? feb : kind === "noel" ? noel : kind === "march" ? march : kind === "tet" && tet;
   return noel ? "noel" : tet ? "tet" : march ? "march" : false;
 }
@@ -617,7 +617,9 @@ function normalizeYearEntry(entry, kind) {
     // Giữ số lượt Noel cũ trong save, không dùng để phát thưởng.
     const keys = kind === "noel"
       ? ["noelNguoiTuyet", "noelNguoiTuyetXanh"]
-      : Object.keys(ITEM_USE).filter((k) => !ITEM_USE[k].special && ITEM_USE[k].kind === kind);
+      : kind === "feb"
+        ? ["ms:1354", "ms:1355", "ms:1356", "ms:1357", "ms:1358", "ms:1359"]
+        : Object.keys(ITEM_USE).filter((k) => !ITEM_USE[k].special && ITEM_USE[k].kind === kind);
     for (const k of keys) {
       if (!own(rawUsedByItem, k)) continue;
       const raw = rawUsedByItem[k];
@@ -642,7 +644,7 @@ function cloneEventState(h) {
       ? h.thangSuKien
       : null;
   if (!src) return out;
-  for (const kind of ["noel", "tet", "march"]) {
+  for (const kind of ["noel", "tet", "feb", "march"]) {
     const kindSrc = own(src, kind) && src[kind] && typeof src[kind] === "object" ? src[kind] : null;
     if (!kindSrc) continue;
     for (const yKey of Object.keys(kindSrc)) {
@@ -885,6 +887,70 @@ function dungNoelVer5Thuong(h, itemKey, now) {
   };
 }
 
+const { chonQuaPhao, PHAO_USE_RULES } = require("./pgaming-bao-li-xi.js");
+
+function dungPhao(h, itemKey, now, roll) {
+  const m = typeof itemKey === "string" ? /^ms:(135[4-9])$/.exec(itemKey) : null;
+  if (!m) return { ok: false, msg: "Vật phẩm sự kiện không hợp lệ" };
+  const idPhao = Number(m[1]);
+  const ts = normalizeNow(now);
+  const auth = checkHero(h, "feb", ts);
+  if (!auth.ok) return auth;
+  if (getCount(h, itemKey, ts) < 1) return { ok: false, msg: `Không đủ ${itemKey}` };
+  if (!own(h, "oTrong") || !Number.isInteger(h.oTrong) || h.oTrong < 10) {
+    return { ok: false, msg: "Hành trang cần ít nhất 10 ô trống" };
+  }
+  const yearKey = String(vnParts(ts).year);
+  const curYear = readKindYearState(h, "feb", yearKey);
+  const usedCount = curYear.usedByItem && own(curYear.usedByItem, itemKey) ? curYear.usedByItem[itemKey] : 0;
+  const [expDelta, useCap] = PHAO_USE_RULES[idPhao];
+  if (usedCount >= useCap) {
+    return { ok: false, msg: `Đã đạt giới hạn sử dụng ${itemKey} (${usedCount}/${useCap})` };
+  }
+  if (!Number.isInteger(roll) || roll < 1 || roll > 10000000) {
+    return { ok: false, msg: "Roll không hợp lệ" };
+  }
+  const reward = chonQuaPhao(idPhao, roll);
+  let addItems = [];
+  if (reward) {
+    const [g, d, p, s] = reward;
+    const k = g === 6 && d === 1 && Number.isInteger(p)
+      ? (p === 147 ? (Number.isInteger(s) ? `ms:147:${s}` : null) : `ms:${p}`)
+      : g === 4 && Number.isInteger(d) ? `qk:${d}`
+      : g === 0 && d === 11 && Number.isInteger(p) ? `mask:${p}`
+      : null;
+    if (!k) return { ok: false, msg: "Phần thưởng không hợp lệ" };
+    const hetThang = k === "ms:71" || k === "ms:1181" || k === "qk:489" || k.startsWith("mask:");
+    addItems = [{ k, n: 1, ...(hetThang ? { hetThang: true } : {}) }];
+  }
+  const removeItems = [{ k: itemKey, n: 1 }];
+  const cap = checkBagCapacity(h, addItems, removeItems);
+  if (!cap.ok) return cap;
+
+  const nextEventState = cloneEventState(h);
+  const kindYear = normalizeYearEntry(nextEventState.feb?.[yearKey], "feb");
+  if (!kindYear.usedByItem) kindYear.usedByItem = {};
+  Object.defineProperty(kindYear.usedByItem, itemKey, {
+    value: usedCount + 1,
+    writable: true,
+    enumerable: true,
+    configurable: true,
+  });
+  if (!nextEventState.feb) nextEventState.feb = {};
+  nextEventState.feb[yearKey] = kindYear;
+
+  return {
+    ok: true,
+    kind: "feb",
+    itemKey,
+    consume: removeItems,
+    award: addItems,
+    goldDelta: 0,
+    expDelta,
+    nextEventState,
+  };
+}
+
 function dung(h, itemKey, now, randomFn) {
   if (typeof itemKey === "string" && own(THUONG_NOEL_V5, itemKey)) {
     return dungNoelVer5DacBiet(h, itemKey, now, randomFn);
@@ -970,17 +1036,21 @@ function moc(h, kind, tier, now, randomFn) {
 
   const yearKey = String(vnParts(now).year);
   const st = readKindYearState(h, kind, yearKey);
-  if (kind === "noel") {
-    const v5Claimed = st.ver5 && st.ver5.claimed ? st.ver5.claimed : null;
-    if (v5Claimed && own(v5Claimed, tierKey) && v5Claimed[tierKey] === true) {
+  if (kind === "noel" || kind === "feb") {
+    const isNoel = kind === "noel";
+    const claimedMap = isNoel ? (st.ver5 && st.ver5.claimed ? st.ver5.claimed : null) : st.claimed;
+    if (claimedMap && own(claimedMap, tierKey) && claimedMap[tierKey] === true) {
       return { ok: false, msg: "Đã nhận mốc thưởng này" };
     }
-    const redUsed =
-      st.ver5 && st.ver5.used && own(st.ver5.used, "noelV5NguoiTuyetDoDB")
+    const used = isNoel
+      ? st.ver5 && st.ver5.used && own(st.ver5.used, "noelV5NguoiTuyetDoDB")
         ? st.ver5.used.noelV5NguoiTuyetDoDB
+        : 0
+      : st.usedByItem && own(st.usedByItem, "ms:1356")
+        ? st.usedByItem["ms:1356"]
         : 0;
-    if (redUsed < m.threshold) {
-      return { ok: false, msg: `Chưa đạt mốc ${m.threshold} (hiện tại ${redUsed})` };
+    if (used < m.threshold) {
+      return { ok: false, msg: `Chưa đạt mốc ${m.threshold} (hiện tại ${used})` };
     }
 
     let roll;
@@ -1009,11 +1079,15 @@ function moc(h, kind, tier, now, randomFn) {
     if (!cap.ok) return cap;
 
     const nextEventState = cloneEventState(h);
-    const nextKindYear = normalizeYearEntry(nextEventState[kind][yearKey], kind);
-    const nextVer5 = nextKindYear.ver5 || { used: {}, daily: { day: null, used: {} }, claimed: {} };
-    nextVer5.claimed[tierKey] = true;
-    nextKindYear.ver5 = nextVer5;
-    nextEventState[kind][yearKey] = nextKindYear;
+    const nextKindYear = normalizeYearEntry(nextEventState[kind]?.[yearKey], kind);
+    if (isNoel) {
+      const nextVer5 = nextKindYear.ver5 || { used: {}, daily: { day: null, used: {} }, claimed: {} };
+      nextVer5.claimed[tierKey] = true;
+      nextKindYear.ver5 = nextVer5;
+    } else {
+      nextKindYear.claimed[tierKey] = true;
+    }
+    (nextEventState[kind] ||= {})[yearKey] = nextKindYear;
 
     return {
       ok: true,
@@ -1024,7 +1098,7 @@ function moc(h, kind, tier, now, randomFn) {
       consume: [],
       award: addItems,
       goldDelta: m.gold,
-      expDelta: m.exp,
+      expDelta: !isNoel && tierKey === "1" ? 0 : m.exp,
       nextEventState,
     };
   }
@@ -1083,6 +1157,7 @@ function tomTat(h, now) {
   const noelSt = readKindYearState(h, "noel", vn.year);
   const tetSt = readKindYearState(h, "tet", vn.year);
   const marchSt = readKindYearState(h, "march", vn.year);
+  const febSt = readKindYearState(h, "feb", vn.year);
   const rawRate = C.drop ? Number(C.drop.tiLe) : 0;
   const safeRate = Number.isFinite(rawRate) && rawRate >= 0 && rawRate <= 1 ? rawRate : 0;
   const noel = {
@@ -1107,7 +1182,11 @@ function tomTat(h, now) {
       specialUsed: marchSt.specialUsed,
       claimed: { ...marchSt.claimed },
     },
-    feb: { active: dang("feb", validTs) },
+    feb: {
+      active: dang("feb", validTs),
+      specialUsed: febSt.usedByItem?.["ms:1356"] ?? 0,
+      claimed: { ...febSt.claimed },
+    },
     drop: {
       bat: !!(C.drop && C.drop.bat),
       tiLe: safeRate,
@@ -1116,6 +1195,7 @@ function tomTat(h, now) {
 }
 
 module.exports = {
+  dungPhao,
   cf,
   dang,
   moHop,

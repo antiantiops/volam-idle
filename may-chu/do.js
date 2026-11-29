@@ -129,7 +129,7 @@ const xepChong = (it) => laThuoc(it) || laPhu(it) || (laKtc(it) && !laLeBao(it) 
 // = mọi món có khóa bắt đầu như vậy), không có thì thuoc.chongToiDa
 const CHONG_RIENG = TC.chongRieng || {}, CHONG_DAU = Object.entries(CHONG_RIENG).filter(([k]) => k.endsWith("*")).map(([k, v]) => [k.slice(0, -1), +v]);
 const chongRieng = (k) => +CHONG_RIENG[k] || (CHONG_DAU.find(([d]) => String(k).startsWith(d)) || [])[1] || 0;
-const chongMax = (k) => chongRieng(k) || TC.chongToiDa;
+const chongMax = (k) => chongRieng(k) || (k === "ms:1357" || k === "ms:1358" || k === "ms:1359" ? 50 : TC.chongToiDa);
 // Khóa bảo hiểm (anh 05/11: "các item nhận thưởng từ level và online thì đều sẽ ở trong trạng thái khóa bảo hiểm vĩnh viễn, không giao dịch
 // được"): it.kbh = KBH_VV (2) — khóa bảo hiểm vĩnh viễn (client G_ITEM_BIND_STATE2, engine LOCK_STATE_FOREVER). Như engine: không giao dịch,
 // không bày bán (giá bày bán 0), không vứt ra đất (ServerThrowAwayItem); chỉ xếp chồng với món cùng trạng thái khóa (KItemList gộp chồng so
@@ -414,7 +414,7 @@ function roiMoiCon(bang, its, heSo = 1) {
 const heSoBacSatThu = (cap) => 1 + RDC.satThuTangMoiBac * Math.max(0, ((cap | 0) - 20) / 10);
 // máy chủ chấp nhận khi đã giết ≥ 80 % số con (lần báo giết bị bỏ, chết đổi bãi… làm trình duyệt đếm lệch)
 const BOSS_GAP = Math.floor(QD.thuLinhMoi * 0.8), TA_GAP = Math.floor(QD.tinhAnhMoi * 0.8);
-const SLOT_OF = { 0: "Weapon", 1: "Weapon", 2: "Cloth", 3: "Ring1", 4: "Necklace", 5: "Shoes", 6: "Sash", 7: "Cap", 8: "Bangle", 9: "Pendant", 10: "Horse" };
+const SLOT_OF = { 0: "Weapon", 1: "Weapon", 2: "Cloth", 3: "Ring1", 4: "Necklace", 5: "Shoes", 6: "Sash", 7: "Cap", 8: "Bangle", 9: "Pendant", 10: "Horse", 11: "Mask" };
 const JEWEL = new Set([3, 4, 9]); // nhẫn, dây chuyền, ngọc bội: không có chỉ số gốc -> không rơi trắng
 const MAX_LEVEL = 200, BAG_W = 6, BAG_H = 10;
 const DEATH = { expPermille: 10, expCap: 500000, goldPermille: 50 };
@@ -1937,7 +1937,7 @@ function donChong(h, k) { donChongL(h.bag, k); }
 // đai, giày, hộ uyển, dây chuyền, nhẫn, ngọc bội, ngựa — cùng ô: cấp đồ cao, nhiều dòng trước) · thuốc · phù · Kỳ Trân Các · món khác · món Dã
 // Tẩu cuối; trong nhóm món không khóa trước. 3) món to đặt trước (diện tích rồi chiều cao), ô trống đầu tiên trên xuống / trái sang như túi
 // client. Không vừa -> null (nơi gọi báo lỗi, lưới cũ giữ nguyên)
-const XEP_O = ["Weapon", "Cloth", "Cap", "Sash", "Shoes", "Bangle", "Necklace", "Ring1", "Pendant", "Horse"];
+const XEP_O = ["Weapon", "Cloth", "Cap", "Sash", "Shoes", "Bangle", "Necklace", "Ring1", "Pendant", "Horse", "Mask"];
 let XEP_TT = null; // khóa món -> thứ tự trong bảng món (items.json, thuốc, tạp hóa, Kỳ Trân Các)
 function xepLuoi(C, ds) {
   if (ds) uong({ bag: C }, ds);
@@ -2059,17 +2059,21 @@ function tuiThuThang(h, it, award, now, het) {
   return draft;
 }
 // Craft/mốc Noel-Tết: caller có plan đã kiểm điều kiện; commit nguyên khối hoặc rollback.
-function thangSuKien(h, plan, now = Date.now()) {
+function thangSuKien(h, plan, now = Date.now(), chonU = null) {
   if (!plan || !plan.ok || !Array.isArray(plan.consume) || !Array.isArray(plan.award)) loi("Kế hoạch sự kiện không hợp lệ");
+  const isFebPhao = plan.kind === "feb" && /^ms:135[4-9]$/.test(plan.itemKey || "");
+  const isFebMoc = plan.kind === "feb" && plan.ver5 === true && [1, 2, 3].includes(plan.tier) && plan.consume.length === 0;
+  if (isFebMoc && oTrongTui(h) < 30) loi("Hành trang cần ít nhất 30 ô trống");
   const het = hetThang(now);
   const old = { bag: h.bag, uN: h.uN, gold: h.gold, exp: h.exp };
   try {
     h.bag = h.bag.map((it) => ({ ...it }));
     for (const need of plan.consume) {
       let con = need.n | 0;
+      const needU = isFebPhao && need.k === plan.itemKey ? (chonU != null ? chonU : (need.u != null ? need.u : null)) : null;
       for (let i = h.bag.length - 1; i >= 0 && con > 0; i--) {
         const it = h.bag[i];
-        if (it.k !== need.k || (it.het != null && (!(+it.het > 0) || +it.het <= now))) continue;
+        if (it.k !== need.k || (needU != null && it.u !== needU) || (it.het != null && (typeof it.het === "boolean" || (typeof it.het === "string" && it.het.trim() === "") || (typeof it.het !== "number" && typeof it.het !== "string" && !(it.het instanceof Date)) || !Number.isFinite(+it.het) || !(+it.het > 0) || +it.het <= now))) continue;
         const lay = Math.min(con, it.n || 1); it.n = (it.n || 1) - lay; con -= lay;
         if (it.n <= 0) h.bag.splice(i, 1);
       }
@@ -2078,12 +2082,12 @@ function thangSuKien(h, plan, now = Date.now()) {
     for (const award of plan.award) {
       if (!award || typeof award !== "object") loi("Phần thưởng không hợp lệ");
       const x = BY.get(award.k); if (!x || !(award.n > 0)) loi("Phần thưởng không hợp lệ");
-      const isVer5Award = (plan.ver5 === true && plan.kind === "noel") ||
+      const isVer5Award = isFebMoc || (plan.ver5 === true && plan.kind === "noel") ||
         ((plan.kind === "tet" || plan.kind === "march") && [1, 2, 3].includes(plan.tier) && plan.consume.length === 0);
       const hasExp = Object.hasOwn(award, "nExpiredTime") && award.nExpiredTime !== undefined;
       if (hasExp && (!isVer5Award || (award.k !== "ms:71" && award.k !== "ms:1181") || award.nExpiredTime !== 43200)) loi("Phần thưởng không hợp lệ");
       const isVer5Horse = isVer5Award && /^horse:5[1-5]$/.test(award.k);
-      const hetAward = hasExp ? now + 43200 * 60000 : (plan.kind === "feb" || Object.hasOwn(TSK, award.k) ? het : undefined);
+      const hetAward = hasExp ? now + 43200 * 60000 : (isFebPhao ? (award.hetThang === true ? het : undefined) : ((plan.kind === "feb" && !isFebMoc) || Object.hasOwn(TSK, award.k) ? het : undefined));
       for (let i = 0; i < award.n; i++) {
         const mon = isVer5Horse
           ? { k: award.k, d: [], m: 1, vv: 1, u: ++h.uN }
@@ -2150,6 +2154,30 @@ function dungVat(h, it, b, key, qt = false) {
     h.uN = draft.uN;
     const tenQua = String((BY.get(k) || {}).n || tenMon({ k })).trim();
     return { msg: `Mở ${x.n.trim()}: nhận được ${tenQua}` };
+  }
+  if (/^ms:135[4-9]$/.test(it.k)) {
+    const now = Date.now();
+    if (it.het != null && (typeof it.het === "boolean" || (typeof it.het === "string" && it.het.trim() === "") || (typeof it.het !== "number" && typeof it.het !== "string" && !(it.het instanceof Date)) || !Number.isFinite(+it.het) || !(+it.het > 0) || +it.het <= now)) {
+      loi("Vật phẩm đã hết hạn sử dụng");
+    }
+    if (LDA().chan(tkCuaKhoa(key), BAI_NAY.get(key), oCuaKhoa(key))) loi("Trong sân Công Bình Tử không dùng được vật phẩm này — rời sân rồi dùng");
+    const plan = require("./thang-su-kien").dungPhao(
+      { ...h, oTrong: oTrongTui(h), duCho: () => true },
+      it.k,
+      now,
+      require("node:crypto").randomInt(1, 10000001),
+    );
+    if (!plan.ok) loi(plan.msg);
+    thangSuKien(h, plan, now, it.u);
+    const ten = String((x && x.n) || tenMon(it)).trim();
+    const qua = plan.award.map((a) => {
+      const tq = String((BY.get(a.k) || {}).n || tenMon({ k: a.k })).trim();
+      return a.n > 1 ? `${a.n} ${tq}` : tq;
+    });
+    const phan = [];
+    if (plan.expDelta > 0) phan.push(`+${plan.expDelta.toLocaleString("vi-VN")} kinh nghiệm`);
+    if (qua.length) phan.push(`nhận được ${qua.join(", ")}`);
+    return { msg: `Dùng ${ten}: ${phan.join(", ")}` };
   }
   if (!D) loi(`${x.n.trim()}: hiện chưa dùng được (game chưa có chức năng này)`);
   const bot = () => { it.n = (it.n || 1) - 1; if (it.n <= 0) h.bag.splice(h.bag.indexOf(it), 1); };
@@ -2611,7 +2639,7 @@ function taoQua(h, q) {
       } else if (loai === "chong") {
         const n = clamp(m.n | 0 || 1, 1, 999);
         let han;
-        if ((x.k === "noelHop" || x.k === "tetHop") && Object.hasOwn(m, "het") && m.het !== undefined) {
+        if ((x.k === "noelHop" || x.k === "tetHop" || x.k === "ms:1350") && Object.hasOwn(m, "het") && m.het !== undefined) {
           han = typeof m.het === "number" && Number.isFinite(m.het) ? Math.floor(m.het) : NaN;
           if (!(han > 0) || han <= Date.now()) { ds.push(`${n} ${ten} (${han > 0 ? "đã hết hạn" : "hạn sử dụng không hợp lệ"})`); continue; }
         }
