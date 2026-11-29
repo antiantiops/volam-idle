@@ -207,7 +207,7 @@ const ITEM_USE = {
     ],
   },
   // Bó hoa tháng 3 (march). Chọn thưởng dùng pickUniform có trọng số như bản Web;
-  // chưa xác minh song song xác suất với Lua AwardTemplet — parity unverified.
+  // March: w is an absolute percentage (Lua AwardTemplet), not a relative weight.
   marchBoCuc: {
     kind: "march",
     tier: "normal",
@@ -511,6 +511,14 @@ function pickUniform(arr, randomFn) {
     if (target < acc) return item;
   }
   return arr[arr.length - 1];
+}
+
+function pickMarchBonus(pool, randomFn) {
+  const scale = 10_000_000;
+  const r = typeof randomFn === "function" ? randomFn() : Math.random();
+  const roll = 1 + Math.max(0, Math.min(scale - 1, Math.floor(r * scale)));
+  let edge = 0;
+  return pool.find((item) => roll <= (edge += Math.floor(item.w * 100_000)));
 }
 
 const { randomInt } = require("node:crypto");
@@ -886,9 +894,9 @@ function dung(h, itemKey, now, randomFn) {
     return { ok: false, msg: `Đã đạt giới hạn sử dụng ${itemKey} (${usedCount}/${useCap})` };
   }
 
-  const reward = pickUniform(spec.pool, randomFn);
+  const reward = spec.kind === "march" ? pickMarchBonus(spec.pool, randomFn) : pickUniform(spec.pool, randomFn);
   const removeItems = [{ k: itemKey, n: 1 }];
-  const addItems = [{ k: reward.k, n: reward.n, ...(reward.hetThang === true ? { hetThang: true } : {}) }];
+  const addItems = reward ? [{ k: reward.k, n: reward.n, ...(reward.hetThang === true ? { hetThang: true } : {}) }] : [];
   const cap = checkBagCapacity(h, addItems, removeItems);
   if (!cap.ok) return cap;
 

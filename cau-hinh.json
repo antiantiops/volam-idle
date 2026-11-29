@@ -2767,5 +2767,13 @@
         "chiSo": 24
       }
     }
+  },
+  "thangSuKien": {
+    "marchVer5": {
+      "bat": false,
+      "drop": {
+        "bat": false
+      }
+    }
   }
 }

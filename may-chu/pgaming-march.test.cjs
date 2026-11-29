@@ -62,6 +62,19 @@ test("dung: direct use grants EXP with separate Hong/Cuc counters", () => {
   assert.equal(r2.nextEventState.march["2027"].usedByItem.marchBoCuc, 1);
 });
 
+test("dung: March bonus rolls use absolute percentages with an EXP-only outcome", () => {
+  marchOn();
+  for (const [k, edge, last, exp] of [["marchBoCuc", 0.5, "ms:147:3", 2e6], ["marchBoHong", 0.5062, "qk:240", 5e6]]) {
+    const h = hero({ bag: [{ k, n: 1 }] });
+    const miss = SK.dung(h, k, MAR_MID, () => edge);
+    assert.equal(miss.ok, true);
+    assert.deepEqual(miss.award, []);
+    assert.deepEqual(miss.consume, [{ k, n: 1 }]);
+    assert.equal(miss.expDelta, exp);
+    assert.equal(SK.dung(h, k, MAR_MID, () => edge - 1e-7).award[0].k, last);
+  }
+});
+
 test("moc: threshold, replay blocked, year separation, Tet/Noel preserved", () => {
   marchOn();
   const ev = { march: { 2027: { specialUsed: 1000 } }, tet: { 2027: { specialUsed: 7 } }, noel: { 2027: { specialUsed: 3 } } };
