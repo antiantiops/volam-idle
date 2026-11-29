@@ -1644,13 +1644,50 @@ function phucDuyen(b) {
 // số hộp mua]] } / talk (xong quay lại khung) / tin — như Phúc duyên
 function phuQuy(b) {
   if (!hero) return;
-  Net.phuQuy(hero.slot | 0, b).then((j) => {
+  const slot = hero.slot | 0, ten = hero.name, w0 = world;
+  const load = b.viec === "mo"
+    ? Net.phuQuy(slot, b).then(async (j) => {
+      if (!hero || (hero.slot | 0) !== slot || world !== w0) return;
+      let feb = false;
+      try {
+        const state = await Net.call("POST", "thang-su-kien", { o: slot, viec: "xem" });
+        if (!hero || (hero.slot | 0) !== slot || world !== w0) return;
+        feb = state.suKien?.feb?.active === true;
+      } catch {}
+      if (!hero || (hero.slot | 0) !== slot || world !== w0) return;
+      return { ...j, feb };
+    })
+    : Net.phuQuy(slot, b);
+  load.then((j) => {
+    if (!hero || (hero.slot | 0) !== slot || world !== w0) return;
     applyServer(j);
     for (const t of j.tin || []) P.hud.msg(t.replace(/<color=?\w*>/g, ""), MAU_TIN.tien);
     if (GW) GW.refresh(true);
-    if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.say.text, hero.name, "Thần Tài"), j.say.opts.map(([nhan, viec, n]) => [nhan, viec ? () => phuQuy({ viec, n }) : null]));
-    if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, hero.name, "Thần Tài")), 0, () => phuQuy({ viec: "mo" }));
-  }).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
+    if (j.say && NPCD) {
+      const opts = j.say.opts.map(([nhan, viec, n]) => [nhan, viec ? () => phuQuy({ viec, n }) : null]);
+      if (j.feb) opts.push(["Nâng cấp pháo tháng 2", () => phuQuyFebMenu(slot, ten, w0)]);
+      NPCD.choose("msgsel", "InfoText", richText(j.say.text, ten, "Thần Tài"), opts);
+    }
+    if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, ten, "Thần Tài")), 0, () => phuQuy({ viec: "mo" }));
+  }).catch((e) => { if (e.ma !== "het-phien" && hero && (hero.slot | 0) === slot && world === w0) P.hud.msg(e.message); });
+}
+function phuQuyFebMenu(slot, ten, w0) {
+  if (!hero || (hero.slot | 0) !== slot || world !== w0) return;
+  NPCD.choose("msgsel", "InfoText", richText("Chọn nâng cấp pháo tháng 2:", ten, "Thần Tài"), [
+    ["Nâng cấp pháo (Đại)", () => phuQuyFebChe("febNangPhaoDai", slot, ten, w0)],
+    ["Nâng cấp pháo (Trung)", () => phuQuyFebChe("febNangPhaoTrung", slot, ten, w0)],
+    ["Quay lại Phú Quý", () => phuQuy({ viec: "mo" })],
+  ]);
+}
+function phuQuyFebChe(recipe, slot, ten, w0) {
+  if (!hero || (hero.slot | 0) !== slot || world !== w0) return;
+  Net.call("POST", "thang-su-kien", { o: slot, viec: "che", recipe }).then((j) => {
+    if (!hero || (hero.slot | 0) !== slot || world !== w0) return;
+    applyServer(j);
+    if (j.msg) P.hud.msg(j.msg, MAU_TIN.tien);
+    for (const t of j.tin || []) P.hud.msg(String(t).replace(/<color=?\w*>/g, ""), MAU_TIN.tien);
+    if (GW) GW.refresh(true);
+  }).catch((e) => { if (e.ma !== "het-phien" && hero && (hero.slot | 0) === slot && world === w0) P.hud.msg(e.message); });
 }
 // Nhiệm vụ Võ Lâm Minh Chủ hằng ngày (anh 03/11 — may-chu/minh-chu.js, câu theo script máy chủ activitysys\config\32): Hắc Bạch Sứ Giả (Biện Kinh,
 // Ba Lăng — NPC cờ mc "su") / người nhận thư (Tiểu Chiêu, Phụng Phụng — mc "thu": b.ai = tên): say / talk / tin như Phú Quý; nói hết câu với sứ
