@@ -805,6 +805,8 @@ async function xuLyApi(req, res, p) {
     if (p === "/api/thang-su-kien" && m === "POST") {
       const h = oCua(tk, body), now = Date.now(), viec = String(body.viec || "xem");
       if (viec === "xem") return guiJson(res, 200, { suKien: TSK.tomTat(h, now), nv: nvCua(h), tui: tuiCua(h) });
+      // ponytail: Remove after metadata is verified and UI/writer accept these recipes.
+      if (viec === "che" && ["febGhepPhaoTieu", "febGhepPhaoTrung", "febGhepPhaoDai"].includes(body.recipe)) return loi(res, 400, "Công thức pháo chưa có metadata");
       const view = { ...h, duCho: () => true };
       const plan = viec === "che" ? TSK.che(view, body.recipe, now) : viec === "moc" ? TSK.moc(view, body.kind, body.moc, now) : null;
       if (!plan || !plan.ok) return loi(res, 400, (plan && plan.msg) || "Việc sự kiện không hợp lệ");
