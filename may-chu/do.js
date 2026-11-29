@@ -1172,6 +1172,11 @@ function gietQuai(h, ds, ctx) {
       if (CFG.thangSuKien?.marchVer5?.bat === true && CFG.thangSuKien?.marchVer5?.drop?.bat === true && ctx.chung === true && (r[3] | 0) === 0) {
         its.push(...require('./pgaming-march').roiCanhHoa({ bat: true, dropBat: true, capTruoc, zone: +cho.z, bacRoi: bacRoiMap(cho.z), now: t }));
       }
+      if (CFG.thangSuKien?.baoLiXi?.bat === true && CFG.thangSuKien?.baoLiXi?.drop?.bat === true && ctx.chung === true && (r[3] | 0) === 0) {
+        if (require("./pgaming-bao-li-xi").roiBaoLiXi({ bat: true, now: t, cap: capTruoc, bacRoi: bacRoiMap(cho.z), map: cho.z, quaiThuong: true }, crypto.randomInt(1, 1000001))) {
+          its.push({ k: "ms:1350", n: 1, het: hetThang(t) });
+        }
+      }
       if (CFG.thangSuKien?.noelVer5?.bat === true && laThangNoel(t)) {
         if (ctx.chung === true && (r[3] | 0) === 0) {
           const bacRoi = bacRoiMap(cho.z);
@@ -2132,6 +2137,19 @@ function dungVat(h, it, b, key, qt = false) {
     tru1();
     if (tkv.loai === "doi") { TK.choDoi(key, tkv.k, tkv.giay); return { msg: `Dùng ${x.n.trim()}: tướng sĩ phe ta quanh đây được tăng sức trong ${gioPhutS(tkv.giay)}`, tkDoi: { k: tkv.k, giay: tkv.giay } }; }
     return { msg: `Dùng ${x.n.trim()}: hồi ${tkv.v.toLocaleString("vi-VN")} sinh lực và nội lực mỗi nửa giây trong ${tkv.giay} giây`, tkHoi: { v: tkv.v, giay: tkv.giay } };
+  }
+  if (it.k === "ms:1350") {
+    if (CFG.thangSuKien?.baoLiXi?.bat !== true) loi(`${x.n.trim()}: hiện chưa dùng được (game chưa có chức năng này)`);
+    const now = Date.now();
+    if (new Date(now + 7 * 3600000).getUTCMonth() !== 1) loi(`${x.n.trim()}: chỉ dùng được trong tháng 2 (giờ Việt Nam)`);
+    if (LDA().chan(tkCuaKhoa(key), BAI_NAY.get(key), oCuaKhoa(key))) loi("Trong sân Công Bình Tử không dùng được vật phẩm này — rời sân rồi dùng");
+    if (oTrongTui(h) < 6) loi(`Hành trang cần ít nhất 6 ô trống mới mở được ${x.n.trim()}`);
+    const k = `ms:${require("./pgaming-bao-li-xi")(require("node:crypto").randomInt(1, 101))}`;
+    const draft = tuiThuThang(h, it, { k, n: 1 }, now, hetThang(now));
+    h.bag = draft.bag;
+    h.uN = draft.uN;
+    const tenQua = String((BY.get(k) || {}).n || tenMon({ k })).trim();
+    return { msg: `Mở ${x.n.trim()}: nhận được ${tenQua}` };
   }
   if (!D) loi(`${x.n.trim()}: hiện chưa dùng được (game chưa có chức năng này)`);
   const bot = () => { it.n = (it.n || 1) - 1; if (it.n <= 0) h.bag.splice(h.bag.indexOf(it), 1); };
