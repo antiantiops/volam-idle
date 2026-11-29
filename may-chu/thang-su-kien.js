@@ -34,6 +34,8 @@ const TET_BOX = [
 const RECIPES = {
   marchGoiHong: { kind: "march", in: [["marchCanhHong", 10]], gold: 300000, out: "marchBoHong" },
   marchGoiCuc: { kind: "march", in: [["marchCanhCuc", 10]], gold: 50000, out: "marchBoCuc" },
+  febNangPhaoTrung: { kind: "feb", in: [["ms:1351", 3]], gold: 0, out: "ms:1352" },
+  febNangPhaoDai: { kind: "feb", in: [["ms:1352", 3]], gold: 0, out: "ms:1353" },
   noelV5Thuong: {
     kind: "noel",
     in: [
@@ -297,6 +299,7 @@ let _cfg = {
   noelVer5: { bat: false },
 };
 let marchBat = false;
+let febBat = false;
 
 const EXPIRY_FIELDS = ["het", "hetHan", "han", "hanDung", "hanSuDung", "expiresAt", "expireAt", "expiredAt"];
 
@@ -323,6 +326,7 @@ function normalizeNow(now) {
 function cf(next) {
   if (next && typeof next === "object") {
     if (own(next, "marchVer5")) marchBat = own(next.marchVer5, "bat") && next.marchVer5.bat === true;
+    if (own(next, "baoLiXi")) febBat = own(next.baoLiXi, "bat") && next.baoLiXi.bat === true;
     const nextBat = own(next, "bat") ? !!next.bat : _cfg.bat;
     let nextThang = _cfg.thang;
     if (own(next, "thang")) {
@@ -395,7 +399,8 @@ function dang(kind, now) {
   const noel = C.noelVer5.bat && vnParts(ts).month === KIND_MONTH.noel;
   const tet = C.bat && activeMonth(ts) === KIND_MONTH.tet;
   const march = marchBat && vnParts(ts).month === KIND_MONTH.march;
-  if (kind != null) return kind === "noel" ? noel : kind === "march" ? march : kind === "tet" && tet;
+  const feb = febBat && vnParts(ts).month === 2;
+  if (kind != null) return kind === "feb" ? feb : kind === "noel" ? noel : kind === "march" ? march : kind === "tet" && tet;
   return noel ? "noel" : tet ? "tet" : march ? "march" : false;
 }
 
@@ -715,7 +720,17 @@ function che(h, recipeId, now, randomFn) {
   }
   const addItems = treoLien === undefined ? [{ k: rec.out, n: 1 }]
     : treoLien <= 100 ? [{ k: pickUniform([{ k: "ms:122" }, { k: "ms:123" }, { k: "ms:124" }], randomFn).k, n: 1 }] : [];
-  const cap = checkBagCapacity(h, addItems, removeItems);
+  let febSuccess = false;
+  if (rec.kind === "feb") {
+    if (randomFn !== undefined && typeof randomFn !== "function") return { ok: false, msg: "Nguồn ngẫu nhiên không hợp lệ" };
+    const roll = randomFn === undefined ? Math.random() : randomFn();
+    if (typeof roll !== "number" || !Number.isFinite(roll) || roll < 0 || roll >= 1) {
+      return { ok: false, msg: "Nguồn ngẫu nhiên không hợp lệ" };
+    }
+    febSuccess = roll < 0.5;
+  }
+  const plannedAward = rec.kind === "feb" && !febSuccess ? [] : addItems;
+  const cap = checkBagCapacity(h, plannedAward, removeItems);
   if (!cap.ok) return cap;
 
   return {
@@ -723,9 +738,10 @@ function che(h, recipeId, now, randomFn) {
     recipeId,
     kind: rec.kind,
     consume: removeItems,
-    award: addItems,
+    award: plannedAward,
     goldDelta: rec.gold > 0 ? -rec.gold : 0,
     expDelta: 0,
+    ...(rec.kind === "feb" ? { craftFailed: !febSuccess, minFreeSlots: 10 } : {}),
     ...(nextEventState ? { nextEventState, treoLien } : {}),
   };
 }
