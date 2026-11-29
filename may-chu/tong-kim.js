@@ -828,6 +828,15 @@ function traoThuong(m, thang, soai, hs2, hang, t, hangNg = 0, nsk = []) {
     const tVn = new Date(t + GV.VN), qNoel = { mon: [{ k: "noelHop", n: noelSo, het: Date.UTC(tVn.getUTCFullYear(), tVn.getUTCMonth() + 1, 1) - GV.VN }], kbh: 0 };
     try { DO.taoQua(h, qNoel); } catch { h.quaCho = [...(h.quaCho || []), { ...qNoel, luc: t, tk: 1 }]; noelCho = true; }
   }
+  const tVnTet = new Date(t + GV.VN);
+  const tetSo = TSK.cf().bat && tVnTet.getUTCMonth() === 0 && lv >= 50 && N.BY.has("tetHop")
+    ? (m.diem >= 3000 ? 20 : m.diem >= 1000 ? 10 : 0)
+    : 0;
+  let tetCho = false;
+  if (tetSo) {
+    const q = { mon: [{ k: "tetHop", n: tetSo, het: Date.UTC(tVnTet.getUTCFullYear(), 1, 1) - GV.VN }], kbh: 0 };
+    try { DO.taoQua(h, q); } catch { (h.quaCho ||= []).push({ ...q, luc: t, tk: 1 }); tetCho = true; }
+  }
   h.exp = (h.exp || 0) + kn; h.lvl = h.lvl || 1; const len = N.lenCap(h);
   h.diemTk = (h.diemTk | 0) + diemTk;
   const tenHt = String(DO.tenMon({ k: T.htMon })).trim();
@@ -837,6 +846,7 @@ function traoThuong(m, thang, soai, hs2, hang, t, hangNg = 0, nsk = []) {
     `Nhận ${vn(diemTk)} điểm Tống Kim${hs2 > 1 ? ` (Thiên Tử ×${hs2})` : ""}, ${vn(kn)} kinh nghiệm${len ? ` (lên ${len} cấp)` : ""}${ht ? `, ${ht} ${tenHt}` : ""}${hc ? `, 1 ${String(DO.tenMon({ k: T.hcMon })).trim()} (hết hạn 24:00 ngày mai)` : ""}.`,
     ...(evChu ? [`Hoạt động báo đáp ân sư: nhận thêm ${evChu}.`] : []),
     ...(tenNoel ? [`Sự kiện Giáng Sinh: ${noelCho ? `hành trang không đủ chỗ — ${noelSo} ${tenNoel} đang chờ, dọn túi là tự nhận.` : `nhận thêm ${noelSo} ${tenNoel}.`}`] : [])];
+  if (tetSo) L.push(tetCho ? `Tết: hành trang không đủ chỗ — ${tetSo} Túi Mừng Xuân đang chờ.` : `Tết: nhận thêm ${tetSo} Túi Mừng Xuân.`);
   if (cho) L.push("Hành trang không đủ chỗ — vật phẩm thưởng đang chờ, dọn túi là tự nhận.");
   h.tkTin = [...(Array.isArray(h.tkTin) ? h.tkTin : []), ...L].slice(-20);
   D2.ghiTk(acc);

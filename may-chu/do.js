@@ -2590,7 +2590,7 @@ function taoQua(h, q) {
       } else if (loai === "chong") {
         const n = clamp(m.n | 0 || 1, 1, 999);
         let han;
-        if (x.k === "noelHop" && Object.hasOwn(m, "het") && m.het !== undefined) {
+        if ((x.k === "noelHop" || x.k === "tetHop") && Object.hasOwn(m, "het") && m.het !== undefined) {
           han = typeof m.het === "number" && Number.isFinite(m.het) ? Math.floor(m.het) : NaN;
           if (!(han > 0) || han <= Date.now()) { ds.push(`${n} ${ten} (${han > 0 ? "đã hết hạn" : "hạn sử dụng không hợp lệ"})`); continue; }
         }
