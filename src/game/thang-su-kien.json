@@ -40,5 +40,9 @@
   "ms:1005": { "n": "Hạt May Mắn", "ic": "item/questkey/seed_lucky.png", "c": [1, 1], "dung": null },
   "ms:1006": { "n": "Hạt Hoa Hồng", "ic": "item/questkey/seed_rose.png", "c": [1, 1], "dung": null },
   "ms:1007": { "n": "Hạt Thủy Tinh", "ic": "item/questkey/seed_crystal.png", "c": [1, 1], "dung": null },
-  "ms:1008": { "n": "Hạt Hoàng Kim", "ic": "item/questkey/seed_gold.png", "c": [1, 1], "dung": null }
+  "ms:1008": { "n": "Hạt Hoàng Kim", "ic": "item/questkey/seed_gold.png", "c": [1, 1], "dung": null },
+  "marchCanhHong": { "n": "Cánh Hoa Hồng", "ic": "item/obj_item_giftb.png", "c": [1, 1], "ktc": 1, "dung": null },
+  "marchCanhCuc": { "n": "Cánh Hoa Cúc", "ic": "item/obj_item_giftb.png", "c": [1, 1], "ktc": 1, "dung": null },
+  "marchBoHong": { "n": "Bó Hoa Hồng", "ic": "item/obj_item_giftb.png", "c": [1, 1], "ktc": 1, "dung": { "loai": "thangSuKien" } },
+  "marchBoCuc": { "n": "Bó Hoa Cúc", "ic": "item/obj_item_giftb.png", "c": [1, 1], "ktc": 1, "dung": { "loai": "thangSuKien" } }
 }

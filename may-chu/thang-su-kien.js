@@ -32,6 +32,8 @@ const TET_BOX = [
 ];
 
 const RECIPES = {
+  marchGoiHong: { kind: "march", in: [["marchCanhHong", 10]], gold: 300000, out: "marchBoHong" },
+  marchGoiCuc: { kind: "march", in: [["marchCanhCuc", 10]], gold: 50000, out: "marchBoCuc" },
   noelV5Thuong: {
     kind: "noel",
     in: [
@@ -204,6 +206,39 @@ const ITEM_USE = {
       { k: "tetMatNaBacSi", n: 1, w: 30 },
     ],
   },
+  // Bó hoa tháng 3 (march). Chọn thưởng dùng pickUniform có trọng số như bản Web;
+  // chưa xác minh song song xác suất với Lua AwardTemplet — parity unverified.
+  marchBoCuc: {
+    kind: "march",
+    tier: "normal",
+    exp: 2000000,
+    pool: [
+      { k: "ms:71", n: 1, w: 3, hetThang: true },
+      { k: "ms:124", n: 1, w: 2 },
+      { k: "ms:123", n: 1, w: 5 },
+      { k: "ms:122", n: 1, w: 10 },
+      { k: "ms:147:3", n: 1, w: 30 },
+    ],
+  },
+  marchBoHong: {
+    kind: "march",
+    tier: "special",
+    special: true,
+    exp: 5000000,
+    pool: [
+      { k: "ms:71", n: 1, w: 3, hetThang: true },
+      { k: "ms:124", n: 1, w: 2 },
+      { k: "ms:123", n: 1, w: 5 },
+      { k: "ms:122", n: 1, w: 10 },
+      { k: "ms:147:4", n: 1, w: 30 },
+      { k: "ms:1181", n: 1, w: 0.5, hetThang: true },
+      { k: "qk:489", n: 1, w: 0.1, hetThang: true },
+      { k: "qk:353", n: 1, w: 0.005 },
+      { k: "qk:238", n: 1, w: 0.005 },
+      { k: "qk:239", n: 1, w: 0.005 },
+      { k: "qk:240", n: 1, w: 0.005 },
+    ],
+  },
 };
 
 const MILESTONES = {
@@ -249,7 +284,7 @@ const MILESTONES = {
   },
 };
 
-const KIND_MONTH = { noel: 12, tet: 1 };
+const KIND_MONTH = { noel: 12, tet: 1, march: 3 };
 const BOX_ITEMS = { noel: "noelHop", tet: "tetHop" };
 const BOX_TABLE = { noel: NOEL_BOX, tet: TET_BOX };
 const TIER_USE_CAP = { normal: 1000, hao: 1000, special: 2000 };
@@ -261,6 +296,7 @@ let _cfg = {
   drop: { bat: false, tiLe: 0 },
   noelVer5: { bat: false },
 };
+let marchBat = false;
 
 const EXPIRY_FIELDS = ["het", "hetHan", "han", "hanDung", "hanSuDung", "expiresAt", "expireAt", "expiredAt"];
 
@@ -286,6 +322,7 @@ function normalizeNow(now) {
 
 function cf(next) {
   if (next && typeof next === "object") {
+    if (own(next, "marchVer5")) marchBat = own(next.marchVer5, "bat") && next.marchVer5.bat === true;
     const nextBat = own(next, "bat") ? !!next.bat : _cfg.bat;
     let nextThang = _cfg.thang;
     if (own(next, "thang")) {
@@ -357,8 +394,9 @@ function dang(kind, now) {
   if (!Number.isFinite(ts)) return false;
   const noel = C.noelVer5.bat && vnParts(ts).month === KIND_MONTH.noel;
   const tet = C.bat && activeMonth(ts) === KIND_MONTH.tet;
-  if (kind != null) return kind === "noel" ? noel : kind === "tet" && tet;
-  return noel ? "noel" : tet ? "tet" : false;
+  const march = marchBat && vnParts(ts).month === KIND_MONTH.march;
+  if (kind != null) return kind === "noel" ? noel : kind === "march" ? march : kind === "tet" && tet;
+  return noel ? "noel" : tet ? "tet" : march ? "march" : false;
 }
 
 function getLevel(h) {
@@ -561,7 +599,9 @@ function normalizeYearEntry(entry, kind) {
   if (rawUsedByItem) {
     const usedByItem = {};
     // Giữ số lượt Noel cũ trong save, không dùng để phát thưởng.
-    const keys = kind === "noel" ? ["noelNguoiTuyet", "noelNguoiTuyetXanh"] : Object.keys(ITEM_USE).filter((k) => !ITEM_USE[k].special);
+    const keys = kind === "noel"
+      ? ["noelNguoiTuyet", "noelNguoiTuyetXanh"]
+      : Object.keys(ITEM_USE).filter((k) => !ITEM_USE[k].special && ITEM_USE[k].kind === kind);
     for (const k of keys) {
       if (!own(rawUsedByItem, k)) continue;
       const raw = rawUsedByItem[k];
@@ -586,11 +626,12 @@ function cloneEventState(h) {
       ? h.thangSuKien
       : null;
   if (!src) return out;
-  for (const kind of ["noel", "tet"]) {
+  for (const kind of ["noel", "tet", "march"]) {
     const kindSrc = own(src, kind) && src[kind] && typeof src[kind] === "object" ? src[kind] : null;
     if (!kindSrc) continue;
     for (const yKey of Object.keys(kindSrc)) {
       if (/^\d{4}$/.test(yKey) && kindSrc[yKey] && typeof kindSrc[yKey] === "object") {
+        if (!out[kind]) out[kind] = {}; // march: tạo lazy, chỉ khi có lịch sử
         out[kind][yKey] = normalizeYearEntry(kindSrc[yKey], kind);
       }
     }
@@ -847,12 +888,12 @@ function dung(h, itemKey, now, randomFn) {
 
   const reward = pickUniform(spec.pool, randomFn);
   const removeItems = [{ k: itemKey, n: 1 }];
-  const addItems = [{ k: reward.k, n: reward.n }];
+  const addItems = [{ k: reward.k, n: reward.n, ...(reward.hetThang === true ? { hetThang: true } : {}) }];
   const cap = checkBagCapacity(h, addItems, removeItems);
   if (!cap.ok) return cap;
 
   const nextEventState = cloneEventState(h);
-  const kindYear = normalizeYearEntry(nextEventState[spec.kind][yearKey], spec.kind);
+  const kindYear = normalizeYearEntry(nextEventState[spec.kind]?.[yearKey], spec.kind);
   let specialUsed;
   if (spec.special) {
     kindYear.specialUsed += 1;
@@ -866,6 +907,7 @@ function dung(h, itemKey, now, randomFn) {
       configurable: true,
     });
   }
+  if (!nextEventState[spec.kind]) nextEventState[spec.kind] = {};
   nextEventState[spec.kind][yearKey] = kindYear;
 
   return {
@@ -1013,6 +1055,7 @@ function tomTat(h, now) {
   const vn = vnParts(validTs);
   const noelSt = readKindYearState(h, "noel", vn.year);
   const tetSt = readKindYearState(h, "tet", vn.year);
+  const marchSt = readKindYearState(h, "march", vn.year);
   const rawRate = C.drop ? Number(C.drop.tiLe) : 0;
   const safeRate = Number.isFinite(rawRate) && rawRate >= 0 && rawRate <= 1 ? rawRate : 0;
   const noel = {
@@ -1031,6 +1074,11 @@ function tomTat(h, now) {
       specialUsed: tetSt.specialUsed,
       treoLien: tetSt.treoLien ?? 0,
       claimed: { ...tetSt.claimed },
+    },
+    march: {
+      active: dang("march", validTs),
+      specialUsed: marchSt.specialUsed,
+      claimed: { ...marchSt.claimed },
     },
     drop: {
       bat: !!(C.drop && C.drop.bat),

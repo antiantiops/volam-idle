@@ -68,7 +68,7 @@ const NKD = () => require("./nhat-ky"); // sổ hoạt động từng tài kho�
 const NG = require("./nguon-mon"); // nguồn gốc món: mã riêng + nơi sinh ra + đường đi (anh 18/11 tối — may-chu/nguon-mon.js)
 const CHR = doc("assets/data/char.json"), MS = doc("assets/data/mobstats.json"), CFG = require("./cau-hinh-qt").apDung(doc("cau-hinh.json")); // + phần quản trị sửa ở F10 → Cấu hình (du-lieu/cau-hinh-qt.json — anh 11/11)
 // cau-hinh.json: thangSuKien { bat, drop: { bat, tiLe }, noelVer5: { bat } }; mặc định tắt, chỉ chạy đúng tháng VN.
-require("./thang-su-kien").cf({ bat: CFG.thangSuKien?.bat === true, drop: { bat: CFG.thangSuKien?.drop?.bat === true, tiLe: CFG.thangSuKien?.drop?.tiLe }, noelVer5: CFG.thangSuKien?.noelVer5 });
+require("./thang-su-kien").cf({ bat: CFG.thangSuKien?.bat === true, drop: { bat: CFG.thangSuKien?.drop?.bat === true, tiLe: CFG.thangSuKien?.drop?.tiLe }, noelVer5: CFG.thangSuKien?.noelVer5, marchVer5: CFG.thangSuKien?.marchVer5 });
 const hetThang = (now = Date.now()) => { const vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() + 1, 1) - 7 * 3600000; };
 const laThangNoel = (now) => new Date(now + 7 * 3600000).getUTCMonth() === 11;
 let MAPLIST_CACHE = undefined;
@@ -1169,6 +1169,9 @@ function gietQuai(h, ds, ctx) {
     const g = khongRoi ? 0 : g0;
     if (khongRoi) its.length = 0;
     if (!va && !sat && !thuyen && !ptGiet && !ctx.ph && !khongRoi && !boss && !ta && Z && FARM.has(Z.kind)) {
+      if (CFG.thangSuKien?.marchVer5?.bat === true && CFG.thangSuKien?.marchVer5?.drop?.bat === true && ctx.chung === true && (r[3] | 0) === 0) {
+        its.push(...require('./pgaming-march').roiCanhHoa({ bat: true, dropBat: true, capTruoc, zone: +cho.z, bacRoi: bacRoiMap(cho.z), now: t }));
+      }
       if (CFG.thangSuKien?.noelVer5?.bat === true && laThangNoel(t)) {
         if (ctx.chung === true && (r[3] | 0) === 0) {
           const bacRoi = bacRoiMap(cho.z);
@@ -2071,7 +2074,7 @@ function thangSuKien(h, plan, now = Date.now()) {
       if (!award || typeof award !== "object") loi("Phần thưởng không hợp lệ");
       const x = BY.get(award.k); if (!x || !(award.n > 0)) loi("Phần thưởng không hợp lệ");
       const isVer5Award = (plan.ver5 === true && plan.kind === "noel") ||
-        (plan.kind === "tet" && [1, 2, 3].includes(plan.tier) && plan.consume.length === 0);
+        ((plan.kind === "tet" || plan.kind === "march") && [1, 2, 3].includes(plan.tier) && plan.consume.length === 0);
       const hasExp = Object.hasOwn(award, "nExpiredTime") && award.nExpiredTime !== undefined;
       if (hasExp && (!isVer5Award || (award.k !== "ms:71" && award.k !== "ms:1181") || award.nExpiredTime !== 43200)) loi("Phần thưởng không hợp lệ");
       const isVer5Horse = isVer5Award && /^horse:5[1-5]$/.test(award.k);
