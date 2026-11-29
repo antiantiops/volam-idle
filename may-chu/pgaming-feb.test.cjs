@@ -51,3 +51,33 @@ test("50% roll boundary fails transactionally; March expiry blocks crafting", ()
   expired.bag[0].het = Date.parse("2027-03-01T00:00:00+07:00");
   assert.equal(SK.che(expired, "febNangPhaoTrung", Date.parse("2027-03-01T00:00:00+07:00"), () => 0).ok, false);
 });
+
+
+test("February Phong Phao recipes use confirmed thresholds, costs, and consolation", () => {
+  febOn();
+  const cases = [
+    ["febGhepPhaoTieu", [["ms:1351", 10], ["ms:1352", 2]], 1000, 0.69999, "ms:1354", 0.7, "ms:1357"],
+    ["febGhepPhaoTrung", [["ms:1352", 10], ["ms:1353", 2]], 3000, 0.49999, "ms:1355", 0.5, "ms:1358"],
+    ["febGhepPhaoDai", [["ms:1353", 100]], 5000, 0.19999, "ms:1356", 0.2, "ms:1359"],
+  ];
+  for (const [recipe, inputs, cost, threshold, output, boundary, consolation] of cases) {
+    const h = { lvl: 50, gold: cost, bag: inputs.map(([k, n]) => ({ k, n })), duCho: () => true };
+    const before = { ...h, bag: h.bag.map((item) => ({ ...item })) };
+    const win = SK.che(h, recipe, FEB, () => threshold);
+    assert.equal(win.ok, true);
+    assert.deepEqual(win.consume, inputs.map(([k, n]) => ({ k, n })));
+    assert.equal(win.goldDelta, -cost);
+    assert.deepEqual(win.award, recipe === "febGhepPhaoTrung" ? [{ k: output, n: 1 }, { k: "ms:1353", n: 1 }] : [{ k: output, n: 1 }]);
+    assert.equal(win.craftFailed, false);
+    assert.deepEqual(h, before);
+    const lose = SK.che(h, recipe, FEB, () => boundary);
+    assert.equal(lose.ok, true);
+    assert.equal(lose.craftFailed, true);
+    assert.deepEqual(lose.award, [{ k: consolation, n: 1 }]);
+    assert.equal(lose.goldDelta, -cost);
+  }
+  const poor = { lvl: 50, gold: 999, bag: [{ k: "ms:1351", n: 10 }, { k: "ms:1352", n: 2 }], duCho: () => true };
+  const before = { ...poor, bag: poor.bag.map((item) => ({ ...item })) };
+  assert.equal(SK.che(poor, "febGhepPhaoTieu", FEB, () => 0).ok, false);
+  assert.deepEqual(poor, before);
+});

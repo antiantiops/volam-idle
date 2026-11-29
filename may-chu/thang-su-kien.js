@@ -42,6 +42,9 @@ const RECIPES = {
   },
   febNangPhaoTrung: { kind: "feb", in: [["ms:1351", 3]], gold: 0, out: "ms:1352" },
   febNangPhaoDai: { kind: "feb", in: [["ms:1352", 3]], gold: 0, out: "ms:1353" },
+  febGhepPhaoTieu: { kind: "feb", in: [["ms:1351", 10], ["ms:1352", 2]], gold: 1000, out: "ms:1354", failOut: "ms:1357", rate: 0.7 },
+  febGhepPhaoTrung: { kind: "feb", in: [["ms:1352", 10], ["ms:1353", 2]], gold: 3000, out: "ms:1355", secondOut: "ms:1353", failOut: "ms:1358", rate: 0.5 },
+  febGhepPhaoDai: { kind: "feb", in: [["ms:1353", 100]], gold: 5000, out: "ms:1356", failOut: "ms:1359", rate: 0.2 },
   noelV5Thuong: {
     kind: "noel",
     in: [
@@ -739,9 +742,9 @@ function che(h, recipeId, now, randomFn) {
     if (typeof roll !== "number" || !Number.isFinite(roll) || roll < 0 || roll >= 1) {
       return { ok: false, msg: "Nguồn ngẫu nhiên không hợp lệ" };
     }
-    febSuccess = roll < 0.5;
+    febSuccess = roll < (rec.rate ?? 0.5);
   }
-  const plannedAward = rec.kind === "feb" && !febSuccess ? [] : addItems;
+  const plannedAward = rec.kind === "feb" ? (febSuccess ? [...addItems, ...(rec.secondOut ? [{ k: rec.secondOut, n: 1 }] : [])] : rec.failOut ? [{ k: rec.failOut, n: 1 }] : []) : addItems;
   const cap = checkBagCapacity(h, plannedAward, removeItems);
   if (!cap.ok) return cap;
 
