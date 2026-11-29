@@ -68,9 +68,16 @@ const NKD = () => require("./nhat-ky"); // sổ hoạt động từng tài kho�
 const NG = require("./nguon-mon"); // nguồn gốc món: mã riêng + nơi sinh ra + đường đi (anh 18/11 tối — may-chu/nguon-mon.js)
 const CHR = doc("assets/data/char.json"), MS = doc("assets/data/mobstats.json"), CFG = require("./cau-hinh-qt").apDung(doc("cau-hinh.json")); // + phần quản trị sửa ở F10 → Cấu hình (du-lieu/cau-hinh-qt.json — anh 11/11)
 // cau-hinh.json: thangSuKien { bat, drop: { bat, tiLe }, noelVer5: { bat } }; mặc định tắt, chỉ chạy đúng tháng VN.
-require("./thang-su-kien").cf({ bat: CFG.thangSuKien?.bat === true, drop: { bat: CFG.thangSuKien?.drop?.bat === true, tiLe: CFG.thangSuKien?.drop?.tiLe }, noelVer5: CFG.thangSuKien?.noelVer5, marchVer5: CFG.thangSuKien?.marchVer5 });
+require("./thang-su-kien").cf({ bat: CFG.thangSuKien?.bat === true, drop: { bat: CFG.thangSuKien?.drop?.bat === true, tiLe: CFG.thangSuKien?.drop?.tiLe }, noelVer5: CFG.thangSuKien?.noelVer5, marchVer5: CFG.thangSuKien?.marchVer5, aprilVer5: CFG.thangSuKien?.aprilVer5 });
 const hetThang = (now = Date.now()) => { const vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() + 1, 1) - 7 * 3600000; };
 const laThangNoel = (now) => new Date(now + 7 * 3600000).getUTCMonth() === 11;
+const BAC90_THANG4 = new Set([225, 226, 227, 224, 340, 75, 322, 321, 144, 124, 93]);
+// Tháng 4 (VN) hộp quà: quái thường, cap >= 50, bậc 10..80 hoặc 90 ở map BAC90_THANG4, roll 1..1000000 <= 20000 (2%)
+const roiThang4 = (now, cap, bacRoi, map, roll) => {
+  if (new Date(now + 7 * 3600000).getUTCMonth() !== 3 || !(cap >= 50)) return false;
+  if (bacRoi === 90 ? !BAC90_THANG4.has(map) : !(bacRoi >= 10 && bacRoi <= 80 && bacRoi % 10 === 0)) return false;
+  return roll <= 20000;
+};
 let MAPLIST_CACHE = undefined;
 function bacRoiMap(zoneId) {
   if (MAPLIST_CACHE === undefined) {
@@ -1177,6 +1184,9 @@ function gietQuai(h, ds, ctx) {
           its.push({ k: "ms:1350", n: 1, het: hetThang(t) });
         }
       }
+      if (CFG.thangSuKien?.aprilVer5?.bat === true && CFG.thangSuKien?.aprilVer5?.drop?.bat === true && ctx.chung === true && (r[3] | 0) === 0) {
+        if (roiThang4(t, capTruoc, bacRoiMap(cho.z), cho.z, crypto.randomInt(1, 1000001))) its.push({ k: "ms:1734", n: 1, het: hetThang(t) });
+      }
       if (CFG.thangSuKien?.noelVer5?.bat === true && laThangNoel(t)) {
         if (ctx.chung === true && (r[3] | 0) === 0) {
           const bacRoi = bacRoiMap(cho.z);
@@ -2079,7 +2089,7 @@ function thangSuKien(h, plan, now = Date.now()) {
       if (!award || typeof award !== "object") loi("Phần thưởng không hợp lệ");
       const x = BY.get(award.k); if (!x || !(award.n > 0)) loi("Phần thưởng không hợp lệ");
       const isVer5Award = (plan.ver5 === true && plan.kind === "noel") ||
-        ((plan.kind === "tet" || plan.kind === "march") && [1, 2, 3].includes(plan.tier) && plan.consume.length === 0);
+        ((plan.kind === "tet" || plan.kind === "march" || plan.kind === "april") && [1, 2, 3].includes(plan.tier) && plan.consume.length === 0);
       const hasExp = Object.hasOwn(award, "nExpiredTime") && award.nExpiredTime !== undefined;
       if (hasExp && (!isVer5Award || (award.k !== "ms:71" && award.k !== "ms:1181") || award.nExpiredTime !== 43200)) loi("Phần thưởng không hợp lệ");
       const isVer5Horse = isVer5Award && /^horse:5[1-5]$/.test(award.k);
@@ -2145,6 +2155,20 @@ function dungVat(h, it, b, key, qt = false) {
     if (LDA().chan(tkCuaKhoa(key), BAI_NAY.get(key), oCuaKhoa(key))) loi("Trong sân Công Bình Tử không dùng được vật phẩm này — rời sân rồi dùng");
     if (oTrongTui(h) < 6) loi(`Hành trang cần ít nhất 6 ô trống mới mở được ${x.n.trim()}`);
     const k = `ms:${require("./pgaming-bao-li-xi")(require("node:crypto").randomInt(1, 101))}`;
+    const draft = tuiThuThang(h, it, { k, n: 1 }, now, hetThang(now));
+    h.bag = draft.bag;
+    h.uN = draft.uN;
+    const tenQua = String((BY.get(k) || {}).n || tenMon({ k })).trim();
+    return { msg: `Mở ${x.n.trim()}: nhận được ${tenQua}` };
+  }
+  if (it.k === "ms:1734") {
+    if (CFG.thangSuKien?.aprilVer5?.bat !== true) loi(`${x.n.trim()}: hiện chưa dùng được (game chưa có chức năng này)`);
+    const now = Date.now();
+    if (new Date(now + 7 * 3600000).getUTCMonth() !== 3) loi(`${x.n.trim()}: chỉ dùng được trong tháng 4 (giờ Việt Nam)`);
+    if (LDA().chan(tkCuaKhoa(key), BAI_NAY.get(key), oCuaKhoa(key))) loi("Trong sân Công Bình Tử không dùng được vật phẩm này — rời sân rồi dùng");
+    if (oTrongTui(h) < 6) loi(`Hành trang cần ít nhất 6 ô trống mới mở được ${x.n.trim()}`);
+    const roll = require("node:crypto").randomInt(1, 101);
+    const k = roll <= 60 ? "ms:1735" : roll <= 90 ? "ms:1736" : roll <= 95 ? "ms:1737" : "ms:1738";
     const draft = tuiThuThang(h, it, { k, n: 1 }, now, hetThang(now));
     h.bag = draft.bag;
     h.uN = draft.uN;

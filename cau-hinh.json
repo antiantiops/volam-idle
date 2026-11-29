@@ -2780,6 +2780,12 @@
       "drop": {
         "bat": false
       }
+    },
+    "aprilVer5": {
+      "bat": false,
+      "drop": {
+        "bat": false
+      }
     }
   }
 }

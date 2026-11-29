@@ -34,6 +34,12 @@ const TET_BOX = [
 const RECIPES = {
   marchGoiHong: { kind: "march", in: [["marchCanhHong", 10]], gold: 300000, out: "marchBoHong" },
   marchGoiCuc: { kind: "march", in: [["marchCanhCuc", 10]], gold: 50000, out: "marchBoCuc" },
+  aprilGhepCo: {
+    kind: "april",
+    in: [["ms:1735", 1], ["ms:1736", 1], ["ms:1737", 1], ["ms:1738", 1]],
+    gold: 0,
+    out: "ms:1739",
+  },
   noelV5Thuong: {
     kind: "noel",
     in: [
@@ -241,6 +247,9 @@ const ITEM_USE = {
   },
 };
 
+// April: ms:1739 dùng cùng spec/pool với marchBoHong, chỉ đổi kind.
+ITEM_USE["ms:1739"] = { ...ITEM_USE.marchBoHong, kind: "april" };
+
 const MILESTONES = {
   1: {
     threshold: 1000,
@@ -284,7 +293,7 @@ const MILESTONES = {
   },
 };
 
-const KIND_MONTH = { noel: 12, tet: 1, march: 3 };
+const KIND_MONTH = { noel: 12, tet: 1, march: 3, april: 4 };
 const BOX_ITEMS = { noel: "noelHop", tet: "tetHop" };
 const BOX_TABLE = { noel: NOEL_BOX, tet: TET_BOX };
 const TIER_USE_CAP = { normal: 1000, hao: 1000, special: 2000 };
@@ -297,6 +306,7 @@ let _cfg = {
   noelVer5: { bat: false },
 };
 let marchBat = false;
+let aprilBat = false;
 
 const EXPIRY_FIELDS = ["het", "hetHan", "han", "hanDung", "hanSuDung", "expiresAt", "expireAt", "expiredAt"];
 
@@ -323,6 +333,7 @@ function normalizeNow(now) {
 function cf(next) {
   if (next && typeof next === "object") {
     if (own(next, "marchVer5")) marchBat = own(next.marchVer5, "bat") && next.marchVer5.bat === true;
+    if (own(next, "aprilVer5")) aprilBat = own(next.aprilVer5, "bat") && next.aprilVer5.bat === true;
     const nextBat = own(next, "bat") ? !!next.bat : _cfg.bat;
     let nextThang = _cfg.thang;
     if (own(next, "thang")) {
@@ -395,8 +406,9 @@ function dang(kind, now) {
   const noel = C.noelVer5.bat && vnParts(ts).month === KIND_MONTH.noel;
   const tet = C.bat && activeMonth(ts) === KIND_MONTH.tet;
   const march = marchBat && vnParts(ts).month === KIND_MONTH.march;
-  if (kind != null) return kind === "noel" ? noel : kind === "march" ? march : kind === "tet" && tet;
-  return noel ? "noel" : tet ? "tet" : march ? "march" : false;
+  const april = aprilBat && vnParts(ts).month === KIND_MONTH.april;
+  if (kind != null) return kind === "noel" ? noel : kind === "march" ? march : kind === "april" ? april : kind === "tet" && tet;
+  return noel ? "noel" : tet ? "tet" : march ? "march" : april ? "april" : false;
 }
 
 function getLevel(h) {
@@ -634,7 +646,7 @@ function cloneEventState(h) {
       ? h.thangSuKien
       : null;
   if (!src) return out;
-  for (const kind of ["noel", "tet", "march"]) {
+  for (const kind of ["noel", "tet", "march", "april"]) {
     const kindSrc = own(src, kind) && src[kind] && typeof src[kind] === "object" ? src[kind] : null;
     if (!kindSrc) continue;
     for (const yKey of Object.keys(kindSrc)) {
@@ -894,7 +906,7 @@ function dung(h, itemKey, now, randomFn) {
     return { ok: false, msg: `Đã đạt giới hạn sử dụng ${itemKey} (${usedCount}/${useCap})` };
   }
 
-  const reward = spec.kind === "march" ? pickMarchBonus(spec.pool, randomFn) : pickUniform(spec.pool, randomFn);
+  const reward = spec.kind === "march" || spec.kind === "april" ? pickMarchBonus(spec.pool, randomFn) : pickUniform(spec.pool, randomFn);
   const removeItems = [{ k: itemKey, n: 1 }];
   const addItems = reward ? [{ k: reward.k, n: reward.n, ...(reward.hetThang === true ? { hetThang: true } : {}) }] : [];
   const cap = checkBagCapacity(h, addItems, removeItems);
@@ -1064,6 +1076,7 @@ function tomTat(h, now) {
   const noelSt = readKindYearState(h, "noel", vn.year);
   const tetSt = readKindYearState(h, "tet", vn.year);
   const marchSt = readKindYearState(h, "march", vn.year);
+  const aprilSt = readKindYearState(h, "april", vn.year);
   const rawRate = C.drop ? Number(C.drop.tiLe) : 0;
   const safeRate = Number.isFinite(rawRate) && rawRate >= 0 && rawRate <= 1 ? rawRate : 0;
   const noel = {
@@ -1087,6 +1100,11 @@ function tomTat(h, now) {
       active: dang("march", validTs),
       specialUsed: marchSt.specialUsed,
       claimed: { ...marchSt.claimed },
+    },
+    april: {
+      active: dang("april", validTs),
+      specialUsed: aprilSt.specialUsed,
+      claimed: { ...aprilSt.claimed },
     },
     drop: {
       bat: !!(C.drop && C.drop.bat),
