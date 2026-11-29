@@ -44,5 +44,9 @@
   "marchCanhHong": { "n": "Cánh Hoa Hồng", "ic": "item/obj_item_giftb.png", "c": [1, 1], "ktc": 1, "dung": null },
   "marchCanhCuc": { "n": "Cánh Hoa Cúc", "ic": "item/obj_item_giftb.png", "c": [1, 1], "ktc": 1, "dung": null },
   "marchBoHong": { "n": "Bó Hoa Hồng", "ic": "item/obj_item_giftb.png", "c": [1, 1], "ktc": 1, "dung": { "loai": "thangSuKien" } },
-  "marchBoCuc": { "n": "Bó Hoa Cúc", "ic": "item/obj_item_giftb.png", "c": [1, 1], "ktc": 1, "dung": { "loai": "thangSuKien" } }
+  "marchBoCuc": { "n": "Bó Hoa Cúc", "ic": "item/obj_item_giftb.png", "c": [1, 1], "ktc": 1, "dung": { "loai": "thangSuKien" } },
+  "ms:1350": { "n": "Bao Lì Xì", "ic": "item/script/pgaming-feb/1350.png", "c": [1, 1], "ktc": 1, "dung": {"loai": "baoLiXi"}, "goiY": "Chuột phải: mở trong tháng 2 (giờ Việt Nam) — cần ít nhất 6 ô trống" },
+  "ms:1351": { "n": "Pháo Tiểu", "ic": "item/script/pgaming-feb/1351.png", "c": [1, 1], "ktc": 1, "dung": null },
+  "ms:1352": { "n": "Pháo Trung", "ic": "item/script/pgaming-feb/1352.png", "c": [1, 2], "ktc": 1, "dung": null },
+  "ms:1353": { "n": "Pháo Đại", "ic": "item/script/pgaming-feb/1353.png", "c": [1, 2], "ktc": 1, "dung": null }
 }

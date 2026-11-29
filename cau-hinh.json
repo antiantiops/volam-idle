@@ -2774,6 +2774,12 @@
       "drop": {
         "bat": false
       }
+    },
+    "baoLiXi": {
+      "bat": false,
+      "drop": {
+        "bat": false
+      }
     }
   }
 }
