@@ -48,5 +48,11 @@
   "ms:1350": { "n": "Bao Lì Xì", "ic": "item/script/pgaming-feb/1350.png", "c": [1, 1], "ktc": 1, "dung": {"loai": "baoLiXi"}, "goiY": "Chuột phải: mở trong tháng 2 (giờ Việt Nam) — cần ít nhất 6 ô trống" },
   "ms:1351": { "n": "Pháo Tiểu", "ic": "item/script/pgaming-feb/1351.png", "c": [1, 1], "ktc": 1, "dung": null },
   "ms:1352": { "n": "Pháo Trung", "ic": "item/script/pgaming-feb/1352.png", "c": [1, 2], "ktc": 1, "dung": null },
-  "ms:1353": { "n": "Pháo Đại", "ic": "item/script/pgaming-feb/1353.png", "c": [1, 2], "ktc": 1, "dung": null }
+  "ms:1353": { "n": "Pháo Đại", "ic": "item/script/pgaming-feb/1353.png", "c": [1, 2], "ktc": 1, "dung": null },
+  "ms:1354": { "n": "Phong Pháo Tiểu Đặc Biệt", "ic": "item/script/pgaming-feb/1354.png", "c": [1, 1], "ktc": 1, "dung": null },
+  "ms:1355": { "n": "Phong Pháo Trung Đặc Biệt", "ic": "item/script/pgaming-feb/1355.png", "c": [1, 2], "ktc": 1, "dung": null },
+  "ms:1356": { "n": "Phong Pháo Đại Đặc Biệt", "ic": "item/script/pgaming-feb/1356.png", "c": [1, 2], "ktc": 1, "dung": null },
+  "ms:1357": { "n": "Phong Pháo Tiểu Thường", "ic": "item/script/pgaming-feb/1354.png", "c": [1, 1], "ktc": 1, "dung": null },
+  "ms:1358": { "n": "Phong Pháo Trung Thường", "ic": "item/script/pgaming-feb/1355.png", "c": [1, 2], "ktc": 1, "dung": null },
+  "ms:1359": { "n": "Phong Pháo Đại Thường", "ic": "item/script/pgaming-feb/1356.png", "c": [1, 2], "ktc": 1, "dung": null }
 }
