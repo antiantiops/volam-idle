@@ -808,12 +808,19 @@ async function xuLyApi(req, res, p) {
       const view = { ...h, duCho: () => true };
       const plan = viec === "che" ? TSK.che(view, body.recipe, now) : viec === "moc" ? TSK.moc(view, body.kind, body.moc, now) : null;
       if (!plan || !plan.ok) return loi(res, 400, (plan && plan.msg) || "Việc sự kiện không hợp lệ");
-      const gan = NG.kiemGan(tk.ten, h, "leQuan");
-      if (!gan.ok || gan.zone !== 53) return loi(res, 400, "Hãy đứng gần Lễ quan ở Ba Lăng", "xa-npc");
+      const feb = plan.kind === "feb";
+      const gan = NG.kiemGan(tk.ten, h, feb ? "thanTai" : "leQuan");
+      if (!gan.ok || (!feb && gan.zone !== 53)) return loi(res, 400, feb ? "Hãy đứng gần Thần Tài" : "Hãy đứng gần Lễ quan ở Ba Lăng", "xa-npc");
+      if (viec === "che" && feb && DO.NOI.oTrong(h) < plan.minFreeSlots) return loi(res, 400, `Túi cần ít nhất ${plan.minFreeSlots} ô trống để chế pháo`);
       if (viec === "che" && plan.recipeId === "aprilGhepCo" && DO.NOI.oTrong(h) < 10) return loi(res, 400, "Túi cần ít nhất 10 ô trống để ghép cờ");
       if (viec === "moc" && (plan.ver5 === true || plan.kind === "tet" || plan.kind === "march" || plan.kind === "april") && DO.NOI.oTrong(h) < 30) return loi(res, 400, "Túi cần ít nhất 30 ô trống để nhận mốc");
       DO.thangSuKien(h, plan, now); DO.chuan(h); D.ghiTk(tk);
       const qua = plan.award.map((x) => `${x.n > 1 ? x.n + " " : ""}${DO.tenMon(x).trim()}`).join(", ");
+      if (plan.craftFailed) {
+        const msg = "Chế pháo thất bại: pháo đã hỏng, nguyên liệu đã mất";
+        ghiHd("Sự kiện tháng", tk.ten, h.name, msg);
+        return guiJson(res, 200, { msg, suKien: TSK.tomTat(h, now), nv: nvCua(h), tui: tuiCua(h) });
+      }
       const msg = plan.recipeId === "tetTreoLien" ? `Đã treo ${plan.treoLien} liễn Phúc–Lộc–Thọ${qua ? `: nhận ${qua}` : " (không còn lượt thưởng)"}`
         : viec === "che" ? `Chế tạo thành công: ${qua}` : `Nhận mốc ${plan.tier}: ${qua}`;
       ghiHd("Sự kiện tháng", tk.ten, h.name, msg);

@@ -1122,6 +1122,7 @@ function tomTat(h, now) {
       specialUsed: aprilSt.specialUsed,
       claimed: { ...aprilSt.claimed },
     },
+    feb: { active: dang("feb", validTs) },
     drop: {
       bat: !!(C.drop && C.drop.bat),
       tiLe: safeRate,

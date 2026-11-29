@@ -68,7 +68,7 @@ const NKD = () => require("./nhat-ky"); // sổ hoạt động từng tài kho�
 const NG = require("./nguon-mon"); // nguồn gốc món: mã riêng + nơi sinh ra + đường đi (anh 18/11 tối — may-chu/nguon-mon.js)
 const CHR = doc("assets/data/char.json"), MS = doc("assets/data/mobstats.json"), CFG = require("./cau-hinh-qt").apDung(doc("cau-hinh.json")); // + phần quản trị sửa ở F10 → Cấu hình (du-lieu/cau-hinh-qt.json — anh 11/11)
 // cau-hinh.json: thangSuKien { bat, drop: { bat, tiLe }, noelVer5: { bat } }; mặc định tắt, chỉ chạy đúng tháng VN.
-require("./thang-su-kien").cf({ bat: CFG.thangSuKien?.bat === true, drop: { bat: CFG.thangSuKien?.drop?.bat === true, tiLe: CFG.thangSuKien?.drop?.tiLe }, noelVer5: CFG.thangSuKien?.noelVer5, marchVer5: CFG.thangSuKien?.marchVer5, aprilVer5: CFG.thangSuKien?.aprilVer5 });
+require("./thang-su-kien").cf({ bat: CFG.thangSuKien?.bat === true, drop: { bat: CFG.thangSuKien?.drop?.bat === true, tiLe: CFG.thangSuKien?.drop?.tiLe }, baoLiXi: CFG.thangSuKien?.baoLiXi, noelVer5: CFG.thangSuKien?.noelVer5, marchVer5: CFG.thangSuKien?.marchVer5, aprilVer5: CFG.thangSuKien?.aprilVer5 });
 const hetThang = (now = Date.now()) => { const vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() + 1, 1) - 7 * 3600000; };
 const laThangNoel = (now) => new Date(now + 7 * 3600000).getUTCMonth() === 11;
 const BAC90_THANG4 = new Set([225, 226, 227, 224, 340, 75, 322, 321, 144, 124, 93]);
@@ -2093,7 +2093,7 @@ function thangSuKien(h, plan, now = Date.now()) {
       const hasExp = Object.hasOwn(award, "nExpiredTime") && award.nExpiredTime !== undefined;
       if (hasExp && (!isVer5Award || (award.k !== "ms:71" && award.k !== "ms:1181") || award.nExpiredTime !== 43200)) loi("Phần thưởng không hợp lệ");
       const isVer5Horse = isVer5Award && /^horse:5[1-5]$/.test(award.k);
-      const hetAward = hasExp ? now + 43200 * 60000 : (Object.hasOwn(TSK, award.k) ? het : undefined);
+      const hetAward = hasExp ? now + 43200 * 60000 : (plan.kind === "feb" || Object.hasOwn(TSK, award.k) ? het : undefined);
       for (let i = 0; i < award.n; i++) {
         const mon = isVer5Horse
           ? { k: award.k, d: [], m: 1, vv: 1, u: ++h.uN }
