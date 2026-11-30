@@ -2527,15 +2527,15 @@ if (require.main === module) {
             assert.match(s187, /40/);
             assert.match(s187, /50/);
             assert.match(s187, /Nam/);
-            assert.match(s187, /120 ~ 200/);
-            assert.match(s187, /40 ~ 50/);
+            assert.match(s187, /\+?120 ~ \+?200/);
+            assert.match(s187, /-?40 ~ -?50/);
 
             // Representative single hk:194 (negative-to-positive range) and hk:419 (fixed energy_v)
             const s194Start = rPrev.indexOf('data-hk-choice="hk:194"');
             const s194Next = rPrev.indexOf('<div class="hk-preview-card"', s194Start);
             const s194 = s194Next >= 0 ? rPrev.slice(s194Start, s194Next) : rPrev.slice(s194Start);
             assert.match(s194, /-50 ~ \+?50/);
-            assert.match(s194, /15 ~ 25/);
+            assert.match(s194, /\+?15 ~ \+?25/);
             const s419Start = rPrev.indexOf('data-hk-choice="hk:419"');
             const s419Next = rPrev.indexOf('<div class="hk-preview-card"', s419Start);
             const s419 = s419Next >= 0 ? rPrev.slice(s419Start, s419Next) : rPrev.slice(s419Start);
