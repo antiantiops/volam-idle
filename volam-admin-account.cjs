@@ -84,6 +84,7 @@ const MENU_ITEMS = [
   { id: 'cap', label: 'Tăng cấp' },
   { id: 'xu', label: 'Cộng Xu' },
   { id: 'hoang-kim', label: 'Cấp Hoàng Kim' },
+  { id: 'nguoi-choi', label: 'Quản lý người chơi' },
 ];
 const DEFAULT_MUC = 'tao';
 const ALLOWED_MUC = new Set(MENU_ITEMS.map((m) => m.id));
@@ -92,6 +93,7 @@ const VIEW_TITLES = {
   cap: 'Tăng cấp nhân vật Võ Lâm',
   xu: 'Cộng Xu nhân vật Võ Lâm',
   'hoang-kim': 'Cấp Hoàng Kim Võ Lâm',
+  'nguoi-choi': 'Quản lý người chơi Võ Lâm',
 };
 
 function parseActiveMuc(reqUrl) {
@@ -207,6 +209,8 @@ const HK_PREVIEW_SCRIPT =
 const HK_PREVIEW_SCRIPT_TAG = `<script>${HK_PREVIEW_SCRIPT}</script>`;
 const HK_PREVIEW_SCRIPT_HASH = crypto.createHash('sha256').update(HK_PREVIEW_SCRIPT, 'utf8').digest('base64');
 const CSP_HEADER = `default-src 'none'; style-src 'sha256-${ADMIN_CSS_HASH}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`;
+const CSP_PLAYERS_HEADER = `${CSP_HEADER}; img-src 'self'`;
+const PLAYER_HEADERS = { 'Content-Security-Policy': CSP_PLAYERS_HEADER };
 const CSP_PREVIEW_HEADER = `default-src 'none'; style-src 'sha256-${ADMIN_CSS_HASH}'; img-src 'self'; script-src 'sha256-${HK_PREVIEW_SCRIPT_HASH}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`;
 
 function formatViInt(n) {
@@ -1013,6 +1017,47 @@ function renderHoangKimPanel({ adminTen, ownChars, dnToken, selectedDnSlot, hkOp
   );
 }
 
+const EQUIP_SLOT_LABELS = Object.freeze({ Weapon: 'Vũ khí', Cloth: 'Áo', Ring1: 'Nhẫn 1', Ring2: 'Nhẫn 2', Necklace: 'Dây chuyền', Shoes: 'Giày', Sash: 'Thắt lưng', Cap: 'Mũ', Bangle: 'Hộ uyển', Pendant: 'Bội', Horse: 'Ngựa', Mask: 'Mặt nạ' });
+const PLAYER_DATE_FORMATTER = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', dateStyle: 'medium', timeStyle: 'short' });
+
+async function readPlayerLogout(root, username, now) {
+  const today = new Date(now + 7 * 3600e3).toISOString().slice(0, 10);
+  const dates = [];
+  for (let i = 0; i < 61; i += 1) {
+    const d = new Date(`${today}T00:00:00.000Z`); d.setUTCDate(d.getUTCDate() - i);
+    dates.push(d.toISOString().slice(0, 10));
+  }
+  for (const date of dates) {
+    const file = path.join(root, 'nhat-ky-tk', date, `${username}.jsonl`);
+    let handle;
+    try {
+      handle = await fs.promises.open(file, 'r');
+      const st = await handle.stat();
+      const size = Math.min(st.size, 128 * 1024);
+      const buf = Buffer.alloc(size);
+      const { bytesRead } = await handle.read(buf, 0, size, st.size - size);
+      let text = buf.subarray(0, bytesRead).toString('utf8');
+      if (st.size > size) { const boundary = text.indexOf('\n'); text = boundary < 0 ? '' : text.slice(boundary + 1); }
+      let latest = null;
+      for (const line of text.split(/\r?\n/).filter(Boolean)) {
+        try {
+          const e = JSON.parse(line);
+          if (e && e.tk === username && (e.l === 'roi' || e.l === 'thoat') && Number.isFinite(e.t) && Number.isFinite(new Date(e.t).getTime()) && (!latest || e.t > latest.t)) latest = e;
+        } catch {}
+      }
+      if (latest) return { label: latest.l === 'roi' ? 'Rời game' : 'Đăng xuất', time: PLAYER_DATE_FORMATTER.format(new Date(latest.t)) };
+    } catch (e) { if (e.code !== 'ENOENT' && e.code !== 'ENOTDIR') throw e; }
+    finally { if (handle) await handle.close(); }
+  }
+  return null;
+}
+
+function renderPlayerManagement({ accountNames, lookupTen, chars, logout }) {
+  const options = accountNames.map((n) => `<option value="${escapeHtml(n)}"${n === lookupTen ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('');
+  const cards = chars.map((c) => `<article class="char-card"><div class="char-head"><h3 class="char-title">${escapeHtml(c.name)} <span class="char-meta">· Cấp ${escapeHtml(c.lvl)}</span></h3></div><p class="dn-note">${c.equip.length ? c.equip.map((e) => `<span class="slot-badge">${escapeHtml(e.slot)}</span> ${e.icon ? `<img src="${escapeHtml(e.icon)}" alt="" width="32" height="32"> ` : ''}${escapeHtml(e.name)}`).join('<br>') : 'Không có trang bị đang mặc.'}</p></article>`).join('');
+  return `<section class="panel panel-player"><div class="panel-head"><h2>Quản lý người chơi</h2><p>Tra cứu chỉ đọc; trang bị lấy từ ô đang mặc, không gồm túi đồ/kho.</p></div><form class="lookup-form" method="get" action="${ROUTE_PATH}"><input type="hidden" name="muc" value="nguoi-choi"><div class="field"><label for="lookup-ten">Tài khoản người chơi</label><select id="lookup-ten" name="ten" required><option value="">-- Chọn tài khoản --</option>${options}</select></div><button class="btn-jade" type="submit">Tra cứu</button></form>${lookupTen ? (cards || '<p class="empty-note">Chưa có nhân vật.</p>') + `<p class="dn-note">Mốc thoát gần nhất: ${logout ? `${logout.label} · ${logout.time}` : 'Chưa có mốc thoát ghi nhận'}. Nhật ký tối đa 61 ngày, 128 KiB/ngày; heartbeat có thể bị bỏ lỡ.</p>` : ''}</section>`;
+}
+
 function renderFormPage({
   activeMuc = DEFAULT_MUC,
   statusText,
@@ -1031,6 +1076,7 @@ function renderFormPage({
   selectedDnSlot = '',
   hkOptions = null,
   selectedHkChoice = DN_SET_CHOICE,
+  playerPanel = '',
 }) {
   const muc = ALLOWED_MUC.has(activeMuc) ? activeMuc : DEFAULT_MUC;
   const recoveryBlock = recoveryHref && recoveryLabel
@@ -1050,6 +1096,8 @@ function renderFormPage({
     activePanelHtml = renderCreatePanel({ ten, chu });
   } else if (muc === 'cap' || muc === 'xu') {
     activePanelHtml = renderPlayerLookupPanel({ mode: muc, accountNames, lookupTen, chars, issueXuToken });
+  } else if (muc === 'nguoi-choi') {
+    activePanelHtml = playerPanel;
   } else {
     activePanelHtml = renderHoangKimPanel({ adminTen, ownChars, dnToken, selectedDnSlot, hkOptions, selectedHkChoice });
   }
@@ -1473,6 +1521,7 @@ function createHandler(deps) {
               : () => require('./src/game/hoang-kim.json'),
             secretPath: deps.secretPath || DEFAULT_SECRET_PATH,
             now: typeof deps.now === 'function' ? deps.now : () => Date.now(),
+            monTin: deps.monTin,
           }
         : {
             D: require('./may-chu/du-lieu'),
@@ -1482,6 +1531,7 @@ function createHandler(deps) {
             loadHoangKim: () => require('./src/game/hoang-kim.json'),
             secretPath: DEFAULT_SECRET_PATH,
             now: () => Date.now(),
+            monTin: require('./may-chu/do').monTin,
           };
     }
     return cachedDeps;
@@ -1498,6 +1548,8 @@ function createHandler(deps) {
       return sendHtml(res, 403, 'Truy cập bị từ chối', '<h1>403 - Truy cập bị từ chối</h1>');
     }
 
+    const queryMuc = parseActiveMuc(req.url);
+
     if (req.method !== 'GET' && req.method !== 'POST') {
       return sendHtml(
         res,
@@ -1508,7 +1560,7 @@ function createHandler(deps) {
       );
     }
 
-    const { D, QT, API, BM, loadHoangKim, secretPath } = getDeps();
+    const { D, QT, API, BM, loadHoangKim, secretPath, monTin } = getDeps();
 
     const expectedSecret = readExpectedSecret(secretPath);
     const providedSecret = req.headers['x-volam-admin-proxy'];
@@ -1520,6 +1572,8 @@ function createHandler(deps) {
     if (!verifiedEmail) {
       return sendHtml(res, 403, 'Truy cập bị từ chối', '<h1>403 - Danh tính chưa được xác thực hợp lệ</h1>');
     }
+
+    if (queryMuc === 'nguoi-choi' && req.method === 'POST') return sendHtml(res, 405, 'Phương thức không được phép', '<h1>405 - Chỉ hỗ trợ GET</h1>', { Allow: 'GET' });
 
     const buildSessionRenderState = (gameAdmin, activeMuc, extra) => {
       const muc = ALLOWED_MUC.has(activeMuc) ? activeMuc : DEFAULT_MUC;
@@ -1543,10 +1597,31 @@ function createHandler(deps) {
       });
     };
 
-    const queryMuc = parseActiveMuc(req.url);
-
     if (req.method === 'GET') {
       const gameAdmin = getGameAdmin(API, req);
+      if (queryMuc === 'nguoi-choi') {
+        if (!gameAdmin) return sendHtml(res, 403, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: '<section class="panel"><p class="empty-note">Cần đăng nhập game bằng tài khoản quản trị hợp lệ.</p></section>' }), PLAYER_HEADERS);
+        const accountNames = getOrdinaryAccountNames(D).filter((n) => USERNAME_RE.test(n));
+        const selected = new URLSearchParams(req.url.split('?')[1] || '').get('ten') || '';
+        if (!selected) return sendHtml(res, 200, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: renderPlayerManagement({ accountNames, lookupTen: '', chars: [], logout: null }) }), PLAYER_HEADERS);
+        if (!USERNAME_RE.test(selected) || !accountNames.includes(selected)) return sendHtml(res, 400, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: '<section class="panel"><p class="empty-note">Tài khoản không hợp lệ.</p></section>' }), PLAYER_HEADERS);
+        const tk = D.docTk(selected);
+        if (!tk || typeof tk !== 'object' || tk.admin || tk.ten !== selected) return sendHtml(res, 400, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: '<section class="panel"><p class="empty-note">Tài khoản không hợp lệ.</p></section>' }), PLAYER_HEADERS);
+        const chars = [];
+        for (const h of (tk && Array.isArray(tk.nv) ? tk.nv : [])) {
+          if (!h || typeof h !== 'object' || typeof h.name !== 'string') continue;
+          const equip = [];
+          for (const [slot, item] of Object.entries(h.equip || {})) {
+            if (!item || typeof item !== 'object' || typeof item.k !== 'string') continue;
+            let info = null;
+            try { info = typeof monTin === 'function' ? monTin(item) : null; } catch {}
+            equip.push({ slot: Object.hasOwn(EQUIP_SLOT_LABELS, slot) ? EQUIP_SLOT_LABELS[slot] : slot, name: info && typeof info.n === 'string' ? info.n : (typeof item.n === 'string' ? item.n : ''), icon: sanitizeHoangKimIconPath(info && info.ic) });
+          }
+          chars.push({ name: h.name, lvl: Number.isInteger(h.lvl) ? h.lvl : 1, equip });
+        }
+        const logout = await readPlayerLogout(D.ROOT, selected, getDeps().now());
+        return sendHtml(res, 200, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: renderPlayerManagement({ accountNames, lookupTen: selected, chars, logout }) }), PLAYER_HEADERS);
+      }
       return sendHtml(res, 200, VIEW_TITLES[queryMuc] || VIEW_TITLES[DEFAULT_MUC], renderFormPage(buildSessionRenderState(gameAdmin, queryMuc)));
     }
 
@@ -1682,8 +1757,10 @@ if (require.main === module) {
       allowedEmail: TEST_EMAIL,
       allowedOrigin: TEST_ORIGIN,
       now: () => nowMs,
+      monTin: (item) => item,
       loadHoangKim: () => hkLoaderImpl(),
       D: {
+        ROOT: tmpDir,
         SLOT_N: 3,
         dsTk: () => accounts,
         docTk: (ten) => tkMap[ten] || null,
@@ -2019,7 +2096,59 @@ if (require.main === module) {
         assert.doesNotMatch(r.body, new RegExp(secretPassword));
       }
 
-      // 10. Same route GET partitions into 4 views via ?muc=tao|cap|xu|hoang-kim (default tao; fallback tao); only selected panel rendered; removed route returns 404; auth & origin checks
+      // 10. Player-management JSONL and read-only route regression fixture
+      {
+        const now = Date.parse('2026-11-30T18:00:00Z');
+        const logDir = path.join(tmpDir, 'nhat-ky-tk', '2026-12-01');
+        fs.mkdirSync(logDir, { recursive: true });
+        const logPath = path.join(logDir, 'player1.jsonl');
+        const event = (l, t, tk = 'player1') => JSON.stringify({ tk, l, t });
+        fs.writeFileSync(logPath, `${'x'.repeat(128 * 1024)}\n${event('thoat', now - 500)}\r\n{malformed\n${event('roi', now - 1000)}\n${event('roi', now + 1000, 'other')}\n`);
+        const oldDir = path.join(tmpDir, 'nhat-ky-tk', '2026-11-30');
+        fs.mkdirSync(oldDir, { recursive: true });
+        fs.writeFileSync(path.join(oldDir, 'player1.jsonl'), `${event('roi', now - 2 * 3600e3)}\n`);
+        const headers = { 'x-volam-admin-proxy': validSecret, 'x-userinfo': validUserInfo };
+        const route = `${ROUTE_PATH}?muc=nguoi-choi`;
+        const lookup = (ten, override = {}) => request({ reqPath: `${route}&ten=${encodeURIComponent(ten)}`, headers: { ...headers, ...override } });
+        const saved = { accounts, nowMs, tkPhienImpl, player1: tkMap.player1, docTk: fakeDeps.D.docTk };
+        const reads = [];
+        try {
+          accounts = [{ ten: 'admin_root', admin: true }, { ten: 'player1' }, { ten: 'player_z' }];
+          nowMs = now;
+          fakeDeps.D.docTk = (ten) => { reads.push(ten); return saved.docTk(ten); };
+          tkPhienImpl = () => ({ ten: 'player1', admin: false });
+          assert.equal((await lookup('player1')).status, 403);
+          tkPhienImpl = () => ({ ten: 'admin_root', admin: true, batDoiMk: false });
+          assert.equal((await lookup('player1', { 'x-volam-admin-proxy': 'wrong' })).status, 403);
+          assert.equal((await lookup('player1', { 'x-userinfo': encodeUserInfo({ email: 'wrong@example.test', email_verified: true }) })).status, 403);
+          for (const ten of ['admin_root', '../player1', 'missing']) assert.equal((await lookup(ten)).status, 400);
+          const actions = qtCalls.length;
+          const post = await request({ method: 'POST', reqPath: route, headers, body: 'action=cap' });
+          assert.equal(post.status, 405);
+          assert.equal(post.headers.allow, 'GET');
+          assert.equal(qtCalls.length, actions);
+          assert.deepEqual(reads, []);
+          tkMap.player1 = { ten: 'player1', admin: false, nv: [{ name: '<Hero>', lvl: 9, bag: [{ n: 'PRIVATE_BAG' }], ruong: [{ n: 'PRIVATE_CHEST' }], equip: { Weapon: { k: 'hk:1', n: '<Sword>', ic: 'safe.png' }, Hat: { k: 'x', n: 'Hat', ic: 'https://evil.test/x.png' } } }] };
+          const r = await lookup('player1');
+          assert.equal(r.status, 200);
+          assert.match(r.body, /&lt;Hero&gt;.*Cấp 9/);
+          assert.match(r.body, /src="\/assets\/web\/icon\/safe\.png"[^>]*> &lt;Sword&gt;/);
+          assert.doesNotMatch(r.body, /<Hero>|<Sword>|evil\.test|PRIVATE_BAG|PRIVATE_CHEST|<option value="admin_root"/);
+          assert.match(r.headers['content-security-policy'], /img-src 'self'/);
+          assert.match(r.body, /Mốc thoát gần nhất: Đăng xuất · 00:59/);
+          assert.deepEqual(reads, ['player1']);
+          fs.truncateSync(logPath, 0);
+          assert.match((await lookup('player1')).body, /Mốc thoát gần nhất: Rời game · 23:00/);
+          fs.truncateSync(path.join(oldDir, 'player1.jsonl'), 0);
+          assert.match((await lookup('player1')).body, /Chưa có mốc thoát ghi nhận/);
+        } finally {
+          ({ accounts, nowMs, tkPhienImpl } = saved);
+          tkMap.player1 = saved.player1;
+          fakeDeps.D.docTk = saved.docTk;
+        }
+      }
+
+      // 11. Same route GET partitions into 4 views via ?muc=tao|cap|xu|hoang-kim (default tao; fallback tao); only selected panel rendered; removed route returns 404; auth & origin checks
       const levelHeaders = { 'x-volam-admin-proxy': validSecret, 'x-userinfo': validUserInfo, origin: TEST_ORIGIN, 'content-type': 'application/x-www-form-urlencoded' };
       {
         accounts = [
