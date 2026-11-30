@@ -30,7 +30,7 @@ import { ldist } from "./map.js";
 import { dirOf } from "../dir.js";
 import * as R from "./rules.js";
 import { ItemDB, looksOf, equipStats, isPotion, weaponKind, laBuffTk, laHoan, boDinhNghiep } from "./itemdb.js";
-import { installVoCong, skillB, mergeB, skillSupport, kindOf, auraGhep, addAttrs, vongGiu, KC_ID, KC_PHI, BUA_VUNG_AI } from "./vocong.js";
+import { VoCongPack, installVoCong, skillB, mergeB, skillSupport, kindOf, auraGhep, addAttrs, vongGiu, KC_ID, KC_PHI, BUA_VUNG_AI } from "./vocong.js";
 import { mocNhanTrung, hoiCoc, HOI_COC } from "./mocnhan.js";
 import { nhatMon, BOSS_TAM, laBoss } from "./auto.js";
 import { installNhanVatMay } from "./nhanvatmay.js";
@@ -43,6 +43,18 @@ const CHIEU_VUNG_120 = { 715: 220, 716: 400 };
 const khoaVong = (L) => L.map((v) => v[0] + ":" + v[1]).sort().join(); // danh sách vòng sáng đồng đội -> khóa so sánh (World.vongDoi)
 const RUN = 10 * 18 * SCALE;          // px logic / giây (RunSpeed 10)
 const DUR = { run: 14 * TICK, stand: { m: 25 * TICK, f: 45 * TICK }, attack: 18 * TICK, hurt: 12 * TICK };
+const TOP_CAP_SPR = new Map([
+  [1, { k: "ib_citymaster", interval: 150 }],
+  [2, { k: "jianghugaoshou", interval: 60 }],
+  [3, { k: "jianmianhui_1st", interval: 80 }],
+]);
+const TOP_CAP_PACK = new VoCongPack("assets/web/top-cap/", {
+  spr: {
+    ib_citymaster: { cx: 144, cy: 117, w: 300, h: 200, blend: "add" },
+    jianghugaoshou: { cx: 66, cy: 50, w: 135, h: 100, blend: "add" },
+    jianmianhui_1st: { cx: 77, cy: 99, w: 150, h: 150, blend: "add" },
+  },
+});
 // 2 bot Tống Kim cùng phe giãn tối thiểu (separate — anh 06/11 "đứng chụm vào hết"; tkbot.js GIAN cho chỗ đứng đánh). Anh 06/11 lần 2 "hay đẩy nhau":
 // chỉ nắn con đang chạy (đẩy nhẹ), con đứng / đang đánh không bao giờ bị đẩy trượt — giãn nhờ chỗ đứng (tkbot.js tkChoDanh, vòng quanh con đầu nhóm)
 const BOT_GIAN = 44;
@@ -570,6 +582,7 @@ export class World {
       e.lvl = s.lvl; e.co = !!s.co; e.gd = s.gd | 0; e.cp = s.cp ?? this.campPhai(s.fac); // cp: phe đang theo (máy chủ — màu tên, vòng sáng) // co: đội trưởng của đội đang mở, gd: 1 mở giao dịch / 2 đang giao dịch -> cờ trên đầu
       e.cc = s.cc | 0; // vầng trăng Nhất Kỷ / Càn khôn đang có (anh 16/11 — bit 1 Hồng Nguyệt, 2 Lam Nguyệt: vocong.js TRANG_CC; máy chủ the-gioi.js ccDau)
       e.hp = s.hp ?? 100; e.mp = s.mp ?? 100; e.vs = s.vs || null; e.qt = !!s.qt; // % sinh lực / nội lực (bảng đội ngũ), vòng sáng hỗ trợ đang bật (vongDoi)
+      e.hangCap = s.pt ? 0 : s.hangCap;
       e.bh = typeof s.bh === "string" && s.bh ? s.bh : null; // dòng bang trên đầu "Tên bang(Chức)" (anh 14/11 — máy chủ dựng 1 lần ở nhịp người đó; Tống Kim / phân thân không có)
       e.bhc = e.bh && typeof s.bhc === "string" ? s.bhc : null; // mã chức (chu / lao / doi / de / an) — màu chức vụ (veDongBang)
       e.hoaNpc = s.hoaNpc === 726 || s.hoaNpc === 727 || s.hoaNpc === 728 ? s.hoaNpc : null; // mặt nạ hóa hình do máy chủ báo (726–728)
@@ -1828,6 +1841,8 @@ export class World {
     // ẩn thân (Ngự Tuyết Ẩn): mình thấy mờ, quái không thấy — độ mờ truyền vào jx.draw (hàm này tự đặt globalAlpha, đặt ngoài bị đè:
     // anh 26/10 "ẩn thân nhưng hình không mờ")
     const hid = other ? p.kind === "other" && !!p.an : p.hideUntil > this.time || (p === this.player && !!(this.tk && this.tk.xem)); // người khác đang ẩn thân: chỉ đồng đội còn thấy (mờ); lôi đài: mình là người xem (loidai.js — anh 15/11) cũng vẽ mờ
+    const topSpr = !hid && p.act !== "die" && (p === this.player || (p.kind === "other" && !p.pt && !p.tkb)) ? TOP_CAP_SPR.get(p.hangCap) : null;
+    if (topSpr) TOP_CAP_PACK.draw(ctx, topSpr.k, Math.floor((this.time || 0) * 1000 / topSpr.interval), p.x, p.y);
     // hào quang bộ Định Nghiệp (đủ 6 món khác nhau, còn độ bền) quanh chân nhân vật mình khi không ẩn thân
     if (!other && p === this.player && !hid && this.duBoDinhNghiep()) {
       const t = this.time || 0, pulse = 0.5 + 0.5 * Math.sin(t * 4);

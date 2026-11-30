@@ -1549,7 +1549,7 @@ function applyServer(j, at) {
   }
   if (j.phat) P.hud.msg(`Bạn đã trọng thương: mất ${fmtN(j.phat.exp)} kinh nghiệm${j.phat.gold ? `, ${fmtMoney(j.phat.gold)}` : ""}`);
   if (j.uyThac) baoUyThac(j.uyThac);
-  if (j.hang !== undefined) hangCap = j.hang;
+  if (j.hang !== undefined) { hangCap = j.hang; if (world && world.player) world.player.hangCap = j.hang; }
   // sách / điểm từ vật phẩm Kỳ Trân Các (máy chủ giữ): nâng chiêu tới cấp tối thiểu, tính lại điểm chưa dùng
   // anh 16/11 — chỉ nhận đối tượng sách / điểm (api.js knCua): kn là SỐ (kinh nghiệm vừa nhận — Báo Đáp Ân Sư / hương bao) thì bỏ qua (đọc K.skMin của số -> lỗi, mất books)
   if (j.kn && typeof j.kn === "object") {

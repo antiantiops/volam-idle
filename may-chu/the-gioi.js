@@ -30,6 +30,7 @@ const BH = () => require("./bang-hoi"); // bang hội (anh 14/11): nhãn bang tr
 const DO = () => require("./do"); // tên món khoe đồ (do.js cũng nạp file này)
 const GD = () => require("./giao-dich"); // như trên: giao-dich.js nạp file này
 const VAI = () => require("./vuot-ai"); // Vượt Ải: ở bãi ải chỉ thấy người cùng phòng (tổ đội — anh 31/10), mỗi đội 1 ải riêng như client
+const XH = () => require("./xep-hang"); // xếp hạng cấp máy chủ (snapshot đệm trong xep-hang.js)
 const ACTS = new Set(["stand", "run", "attack", "hurt", "die", "sit", "jump"]); // jump: khinh công (anh 10/11) — mốc jump mang số vòng nhảy ở ô atkN
 const MOC_GUI = 12, MOC_GIU = 12; // nhận tối đa 12 mốc / lần gửi; giữ 12 mốc gần nhất (1,2 giây — mốc 10 lần / giây)
 const VT_CACH = 40;              // kênh tức thời: tối đa 1 tin vị trí / 40 ms / người (trình duyệt gửi tới 20 lần / giây khi đang chạy — độ mượt bước 1, 13/11 tối)
@@ -145,13 +146,20 @@ function nhip(tk, b) {
   } else ben.delete(tk.ten);
   conLai(t);
   const toi = ben.get(tk.ten);
+  const top3 = new Map();
+  if (toi) {
+    try {
+      const ds = XH().dsKhoa();
+      for (let i = 0; i < 3 && i < ds.length; i++) if (ds[i] && ds[i].key) top3.set(ds[i].key, i + 1);
+    } catch (e) { console.error("Hạng cấp:", e.message); }
+  }
   // co: đội trưởng của đội đang mở -> cờ trên đầu (to-doi.js coMo — engine menu state 队伍开放状态)
   // + phân thân đang theo của họ (pt: 1 — cùng phe người thuê, không qt / cờ)
   // bh: nhãn bang của người đó (đã dựng ở nhịp của họ) — người đang trong Tống Kim không gửi (bot không có bang, anh chốt C4); bhp (phe bang) chỉ để tính cp, không gửi
   const ai = toi ? [...ben].filter(([k, x]) => k !== tk.ten && x.zone === toi.zone && !x.chung === !toi.chung && VAI().cungCho(k, tk.ten, x.zone)).flatMap(([k, x]) => {
-    const { at, zone, lead, chung, pt, oNv: _o, bh, bhp: _bp, bid: _bi, bhc, ...r } = x, g = GD().co(k), tkp = TKM().pheCua(k, x.zone), cp = pheNay(k, x, tkp);
+    const { at, zone, lead, chung, pt, oNv: _o, bh, bhp: _bp, bid: _bi, bhc, ...r } = x, g = GD().co(k), tkp = TKM().pheCua(k, x.zone), cp = pheNay(k, x, tkp), hangCap = top3.get(k + "|" + x.oNv) || 0;
     // bhc: mã chức của người đó (màu chức vụ ở dòng bang — mẫu 4, anh 14/11)
-    return [{ ...r, cp, ...(bh && tkp == null ? { bh, ...(bhc ? { bhc } : {}) } : {}), ...(TD().coMo(k) ? { co: 1 } : {}), ...(g ? { gd: g } : {}) }, ...(pt || []).map(({ i, ...c }) => ({ ...c, cp, hp: 100, mp: 100, pt: 1, chu: x.name }))];
+    return [{ ...r, cp, ...(hangCap ? { hangCap } : {}), ...(bh && tkp == null ? { bh, ...(bhc ? { bhc } : {}) } : {}), ...(TD().coMo(k) ? { co: 1 } : {}), ...(g ? { gd: g } : {}) }, ...(pt || []).map(({ i, ...c }) => ({ ...c, cp, hp: 100, mp: 100, pt: 1, chu: x.name }))];
   }) : [];
   // tin chat: mới hơn mã đã nhận (lần đầu, hoặc máy chủ vừa bật lại nên mã đã nhận > mã mới nhất: TIN_DAU tin gần nhất); không gửi
   // lại tin của chính mình; phụ cận / thành thị chỉ cùng bản đồ; kênh Bang hội chỉ cùng bang (mã bang của nhân vật đang chơi — tra O(1))
