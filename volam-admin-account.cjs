@@ -161,6 +161,7 @@ const ADMIN_CSS =
   '.action-xu summary{color:var(--gold-hi)}' +
   '.panel-dn{border-color:#5b4a24}' +
   '.dn-note{margin:0;font-size:.875rem;color:var(--muted)}' +
+  '.equip-detail summary{min-height:44px;cursor:pointer;overflow-wrap:anywhere}.equip-detail ul{padding-left:1.5rem;overflow-wrap:anywhere}' +
   '.action-form{display:grid;gap:.65rem;padding-top:.4rem;min-width:0}' +
   '.max-note{margin:.35rem 0 0;font-size:.875rem;color:var(--muted)}' +
   '.empty-note{margin:0;padding:.8rem;border-radius:8px;background:var(--card);border:1px dashed var(--line-strong);color:var(--muted);font-size:.9rem}' +
@@ -1054,7 +1055,7 @@ async function readPlayerLogout(root, username, now) {
 
 function renderPlayerManagement({ accountNames, lookupTen, chars, logout }) {
   const options = accountNames.map((n) => `<option value="${escapeHtml(n)}"${n === lookupTen ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('');
-  const cards = chars.map((c) => `<article class="char-card"><div class="char-head"><h3 class="char-title">${escapeHtml(c.name)} <span class="char-meta">· Cấp ${escapeHtml(c.lvl)}</span></h3></div><p class="dn-note">${c.equip.length ? c.equip.map((e) => `<span class="slot-badge">${escapeHtml(e.slot)}</span> ${e.icon ? `<img src="${escapeHtml(e.icon)}" alt="" width="32" height="32"> ` : ''}${escapeHtml(e.name)}`).join('<br>') : 'Không có trang bị đang mặc.'}</p></article>`).join('');
+  const cards = chars.map((c) => `<article class="char-card"><div class="char-head"><h3 class="char-title">${escapeHtml(c.name)} <span class="char-meta">· Cấp ${escapeHtml(c.lvl)}</span></h3></div><div class="dn-note">${c.equip.length ? c.equip.map((e) => `<details class="equip-detail"><summary><span class="slot-badge">${escapeHtml(e.slot)}</span> ${e.icon ? `<img src="${escapeHtml(e.icon)}" alt="" width="32" height="32"> ` : ''}${escapeHtml(e.name)}</summary><ul>${(e.stats.length ? e.stats : ['Không có thông tin chỉ số.']).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul></details>`).join('') : 'Không có trang bị đang mặc.'}</div></article>`).join('');
   return `<section class="panel panel-player"><div class="panel-head"><h2>Quản lý người chơi</h2><p>Tra cứu chỉ đọc; trang bị lấy từ ô đang mặc, không gồm túi đồ/kho.</p></div><form class="lookup-form" method="get" action="${ROUTE_PATH}"><input type="hidden" name="muc" value="nguoi-choi"><div class="field"><label for="lookup-ten">Tài khoản người chơi</label><select id="lookup-ten" name="ten" required><option value="">-- Chọn tài khoản --</option>${options}</select></div><button class="btn-jade" type="submit">Tra cứu</button></form>${lookupTen ? (cards || '<p class="empty-note">Chưa có nhân vật.</p>') + `<p class="dn-note">Mốc thoát gần nhất: ${logout ? `${logout.label} · ${logout.time}` : 'Chưa có mốc thoát ghi nhận'}. Nhật ký tối đa 61 ngày, 128 KiB/ngày; heartbeat có thể bị bỏ lỡ.</p>` : ''}</section>`;
 }
 
@@ -1519,6 +1520,7 @@ function createHandler(deps) {
             loadHoangKim: typeof deps.loadHoangKim === 'function'
               ? deps.loadHoangKim
               : () => require('./src/game/hoang-kim.json'),
+            loadItemData: deps.loadItemData,
             secretPath: deps.secretPath || DEFAULT_SECRET_PATH,
             now: typeof deps.now === 'function' ? deps.now : () => Date.now(),
             monTin: deps.monTin,
@@ -1529,6 +1531,7 @@ function createHandler(deps) {
             API: require('./may-chu/api'),
             BM: require('./may-chu/bao-mat'),
             loadHoangKim: () => require('./src/game/hoang-kim.json'),
+            loadItemData: () => { const regular = require('./assets/data/do-goc.json'); const hk = require('./src/game/hoang-kim.json'); return { byKey: { ...(regular.items || {}), ...(hk.base || {}) }, serDmg: require('./assets/data/attr.json').serDmg || {}, magic: loadTipMagic() }; },
             secretPath: DEFAULT_SECRET_PATH,
             now: () => Date.now(),
             monTin: require('./may-chu/do').monTin,
@@ -1560,7 +1563,7 @@ function createHandler(deps) {
       );
     }
 
-    const { D, QT, API, BM, loadHoangKim, secretPath, monTin } = getDeps();
+    const { D, QT, API, BM, loadHoangKim, loadItemData, secretPath, monTin } = getDeps();
 
     const expectedSecret = readExpectedSecret(secretPath);
     const providedSecret = req.headers['x-volam-admin-proxy'];
@@ -1608,6 +1611,8 @@ function createHandler(deps) {
         const tk = D.docTk(selected);
         if (!tk || typeof tk !== 'object' || tk.admin || tk.ten !== selected) return sendHtml(res, 400, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: '<section class="panel"><p class="empty-note">Tài khoản không hợp lệ.</p></section>' }), PLAYER_HEADERS);
         const chars = [];
+        let itemDefs = null;
+        try { itemDefs = typeof loadItemData === 'function' ? loadItemData() : null; } catch {}
         for (const h of (tk && Array.isArray(tk.nv) ? tk.nv : [])) {
           if (!h || typeof h !== 'object' || typeof h.name !== 'string') continue;
           const equip = [];
@@ -1615,7 +1620,34 @@ function createHandler(deps) {
             if (!item || typeof item !== 'object' || typeof item.k !== 'string') continue;
             let info = null;
             try { info = typeof monTin === 'function' ? monTin(item) : null; } catch {}
-            equip.push({ slot: Object.hasOwn(EQUIP_SLOT_LABELS, slot) ? EQUIP_SLOT_LABELS[slot] : slot, name: info && typeof info.n === 'string' ? info.n : (typeof item.n === 'string' ? item.n : ''), icon: sanitizeHoangKimIconPath(info && info.ic) });
+            const defs = itemDefs;
+            const base = defs && defs.byKey && Object.hasOwn(defs.byKey, item.k) ? defs.byKey[item.k] : null;
+            const stats = [];
+            for (const row of (Array.isArray(item.d) ? item.d : [])) {
+              if (!Array.isArray(row) || typeof row[0] !== 'string' || CONTROL_CHAR_RE.test(row[0])) continue;
+              if (typeof row[1] !== 'number' || !Number.isFinite(row[1])) continue;
+              const key = defs && defs.serDmg && Object.hasOwn(defs.serDmg, row[0]) ? defs.serDmg[row[0]] : row[0];
+              stats.push(formatHkTemplate(key, row[1], defs && defs.magic && defs.magic[key], defs && defs.magic));
+            }
+            if (item.s != null) stats.push(`Ngũ hành: ${['Kim','Mộc','Thủy','Hỏa','Thổ'][item.s] ?? item.s}`);
+            const baseRows = base && Array.isArray(base.base) ? base.base : [];
+            const durabilityRow = baseRows.find((row) => Array.isArray(row) && row[0] === 'durability_v' && typeof row[1] === 'number' && Number.isFinite(row[1]));
+            const maxDurability = durabilityRow && durabilityRow[1] > 0 ? durabilityRow[1] : null;
+            for (const row of baseRows) {
+              if (!Array.isArray(row) || typeof row[0] !== 'string' || CONTROL_CHAR_RE.test(row[0]) || typeof row[1] !== 'number' || !Number.isFinite(row[1])) continue;
+              if (row[0] === 'durability_v') continue;
+              if (row[0] === 'indestructible_b' && row[1] === 0) continue;
+              const key = defs && defs.serDmg && Object.hasOwn(defs.serDmg, row[0]) ? defs.serDmg[row[0]] : row[0];
+              stats.push(formatHkTemplate(key, row[1], defs && defs.magic && defs.magic[key], defs && defs.magic));
+            }
+            if (maxDurability != null) stats.push(`Độ bền: ${item.ben == null ? maxDurability : item.ben}/${maxDurability}`);
+            else if (item.ben != null) stats.push(`Độ bền hiện tại: ${item.ben}`);
+            if (base) {
+              const preview = buildHkPreviewData(base, defs && defs.magic || {});
+              stats.push(...preview.reqLines);
+              if (preview.goldLines.length) stats.push(`Hoàng Kim (khoảng theo danh mục${preview.goldIsRange ? ', không phải chỉ số đã cuộn' : ''}):`, ...preview.goldLines);
+            }
+            equip.push({ slot: Object.hasOwn(EQUIP_SLOT_LABELS, slot) ? EQUIP_SLOT_LABELS[slot] : slot, name: info && typeof info.n === 'string' ? info.n : (typeof item.n === 'string' ? item.n : ''), icon: sanitizeHoangKimIconPath(info && info.ic), stats });
           }
           chars.push({ name: h.name, lvl: Number.isInteger(h.lvl) ? h.lvl : 1, equip });
         }
