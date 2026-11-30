@@ -36,6 +36,7 @@ const TEN_O = { Cap: "Nón", Cloth: "Y phục", Sash: "Thắt lưng", Weapon: "V
 const DA_MAC = " (đã trang bị)";                                       // engine "(已装备)" sau tên món ở ô so sánh
 const DOC_CO = ["hk:4135", "hk:4136"];
 const GOLD_TPL = {
+  energy_v: "Nội công: #d1+ điểm",
   lifemax_yan_v: "Sinh lực tối đa: #d1+ điểm",
   manamax_yan_v: "Nội lực tối đa: +#d1-",
   lightingres_yan_p: "Kháng lôi: +#d1-%",
@@ -142,7 +143,7 @@ export function itemTipHtml(T, it, hero, opt = {}) {
     requiresex: (v) => (v ? "f" : "m") === hero.sex, require_translife: () => false,
   };
   for (const [k, v] of g.req || []) if (k !== "requireseries" && k !== "requiremenpai") line(span(fill(k, v), !ok[k] || ok[k](v) ? "White" : "Red"));
-  // thuộc tính Hoàng Kim cố định (g.gold): luôn hiển thị vàng Gold (độ bền 0: xám DBlue như dòng xanh)
+  // thuộc tính Hoàng Kim (ưu tiên dải gốc g.goldRanges nếu có, fallback g.gold): vàng Gold (độ bền 0: xám DBlue như dòng xanh)
   const pieceAlive = it.ben == null || it.ben > 0;
   const fmtGold = (entry, baseCol) => {
     const [k, v, s] = entry, kk = ItemDB.serDmg[k] || k;
@@ -159,12 +160,34 @@ export function itemTipHtml(T, it, hero, opt = {}) {
     const tpl = T.magic[kk] || ((kk.endsWith("_yan_v") || kk.endsWith("_yan_p")) && T.magic[kk.replace("_yan_", "_")]) || GOLD_TPL[kk];
     return { text: fill(kk, v, tpl), color: baseCol };
   };
-  if ((g.gold || []).length) {
+  const fmtGoldRange = ([k, lo, hi], baseCol) => {
+    const a = fmtGold([k, lo], baseCol);
+    if (hi == null || lo === hi) return a;
+    const b = fmtGold([k, hi], baseCol);
+    if (a.text === b.text) return a;
+    let p = 0, s = 0;
+    while (p < a.text.length && p < b.text.length && a.text[p] === b.text[p]) p++;
+    while (p > 0 && /\d/.test(a.text[p - 1])) p--;
+    if (p > 0 && (a.text[p - 1] === "+" || a.text[p - 1] === "-")) p--;
+    while (a.text.length - s > p && b.text.length - s > p && a.text[a.text.length - 1 - s] === b.text[b.text.length - 1 - s]) s++;
+    while (s > 0 && /\d/.test(a.text[a.text.length - s])) s--;
+    const suf = s ? a.text.slice(-s) : "";
+    return { text: `${a.text.slice(0, p)}${a.text.slice(p, a.text.length - s)} ~ ${b.text.slice(p, b.text.length - s)}${suf}`, color: a.color };
+  };
+  const goldRanges = Array.isArray(g.goldRanges) && g.goldRanges.length ? g.goldRanges : null;
+  if (goldRanges || (g.gold || []).length) {
     const colGold = it.ben !== 0 ? "Gold" : "DBlue";
     line(span("Thuộc tính Hoàng Kim", colGold));
-    for (const entry of g.gold) {
-      const r = fmtGold(entry, colGold);
-      line(span(r.text, r.color));
+    if (goldRanges) {
+      for (const entry of goldRanges) {
+        const r = fmtGoldRange(entry, colGold);
+        line(span(r.text, r.color));
+      }
+    } else {
+      for (const entry of g.gold) {
+        const r = fmtGold(entry, colGold);
+        line(span(r.text, r.color));
+      }
     }
   }
   // dòng xanh: "kỹ năng hệ X" của vũ khí hiện thành sát thương nội công hệ tương ứng (như bản 2 — attr.json serDmg)

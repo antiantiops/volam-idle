@@ -190,6 +190,10 @@ export function equipStats(hero, riding) {
     };
     for (const entry of g.gold || []) { // thuộc tính Hoàng Kim cố định: luôn có tác dụng khi độ bền > 0, không cần kích Ngũ hành
       if (!Array.isArray(entry) || entry.length < 2 || entry.length > 3) continue;
+      if (entry[0] === "energy_v") {
+        if (typeof entry[1] === "number" && Number.isFinite(entry[1])) B.eng += entry[1];
+        continue;
+      }
       applyStat(entry[0], entry[1], entry.length === 2 ? 0 : entry[2]);
     }
     if (Array.isArray(g.extGold)) {
