@@ -80,8 +80,6 @@
       "x": -1,
       "sv": 7,
       "gr": "hkdb",
-      "g": "armor",
-      "id": 11,
       "c": [
         2,
         3
@@ -98,8 +96,6 @@
       "x": -1,
       "sv": 7,
       "gr": "hkdb",
-      "g": "helm",
-      "id": 12,
       "c": [
         2,
         2
@@ -164,15 +160,15 @@
       "x": -1,
       "sv": 7,
       "gr": "hkdb",
-      "g": "helm",
-      "id": 20,
       "c": [
         2,
         2
       ],
       "ic": "item/equip/cap/obj-ma-cap20-3.png",
       "ln": "Trang bị Hoàng Kim",
-      "bo": "dinhNghiep"
+      "bo": "dinhNghiep",
+      "g": "helm",
+      "id": 20
     },
     {
       "k": "hk:149",
@@ -183,15 +179,15 @@
       "x": -1,
       "sv": 7,
       "gr": "hkdb",
-      "g": "armor",
-      "id": 20,
       "c": [
         2,
         3
       ],
       "ic": "item/equip/armor/obj-ma-cloth20-3.png",
       "ln": "Trang bị Hoàng Kim",
-      "bo": "dinhNghiep"
+      "bo": "dinhNghiep",
+      "g": "armor",
+      "id": 20
     },
     {
       "k": "hk:150",

@@ -301,7 +301,9 @@ export class World {
     this.wk = weaponKind(hero);
     this.vcOpen = opt.vcOpen !== false; // phái đã mở võ công (cau-hinh.json voCong.moPhai — main.js vcOpen)
     const st = R.heroStats(hero, P.chr, this.bonus(opt.buffs || new Map()));
-    const [x, y] = opt.at || map.randomSpot(rand) || [map.w / 2, map.h / 2], k = opt.hp ?? 1;
+    const cave = map.key === "c144" || map.key === "c152", mi = cave ? map.info : null;
+    const caveEntry = mi && Array.isArray(mi.entry) && mi.entry.length >= 2 && Number.isFinite(mi.entry[0]) && Number.isFinite(mi.entry[1]) && map.walkable(mi.entry[0], mi.entry[1]) ? [mi.entry[0], mi.entry[1]] : null;
+    const [x, y] = opt.at || caveEntry || map.randomSpot(rand) || [map.w / 2, map.h / 2], k = opt.hp ?? 1;
     this.shots = [];
     this.drops = [];
     this.player = { kind: "hero", x, y, dir: 0, act: "stand", t: 0, look, ...st, ...this.weaponAtk(), atkDur: atkDurOf(st), hp: Math.max(1, Math.round(st.hpMax * k)), mp: Math.round(st.mpMax * (opt.mp ?? k)), st: st.stMax, target: null, path: null, goal: null, atkT: 0, hitDone: false, deadT: 0,
@@ -344,6 +346,18 @@ export class World {
     // mục 2, đúng bờ của bãi), chọn điểm quanh người chơi (DIEM_R), quái ở quá xa thì bỏ để sinh lại gần. suKien (thuyền Phong Lăng Độ): không
     // tự sinh / sinh lại, không thủ lĩnh / tinh anh — main.js sinh theo giờ của thuyền
     this.diem = opt.diem && opt.diem.length ? opt.diem : null;
+    this.caveSpawns = null;
+    if (mi && Array.isArray(mi.spawnPoints) && mi.spawnPoints.length) {
+      const m = new Map();
+      for (const s of mi.spawnPoints) {
+        if (!Array.isArray(s) || s.length < 3 || !Number.isFinite(s[0]) || !Number.isFinite(s[1]) || !Number.isFinite(s[2])) continue;
+        if (!map.walkable(s[1], s[2])) continue;
+        let a = m.get(s[0]);
+        if (!a) m.set(s[0], (a = []));
+        a.push([s[1], s[2]]);
+      }
+      if (m.size) this.caveSpawns = m;
+    }
     this.suKien = !!opt.suKien;
     if (zone.m && zone.m.length && !this.suKien) for (let i = 0; i < this.cap; i++) this.spawnMob(false, 200);
   }
@@ -358,7 +372,18 @@ export class World {
     if (!def) return null;
     const p = this.player, c = opt.quanh || (p ? [p.x, p.y] : null);
     const tranh = (x, y) => (c && ldist(x, y, c[0], c[1]) < minDist) || this.mobs.some((m) => m.alive && ldist(x, y, m.x, m.y) < 90);
-    const spot = opt.at ? [opt.at[0], opt.at[1]] : opt.near ? this.spotNear(opt.near[0], opt.near[1], 120, 260) : this.diem ? this.diemGan(tranh, c) : this.map.randomSpot(rand, tranh);
+    let spot = null;
+    if (opt.at) spot = [opt.at[0], opt.at[1]];
+    else if (opt.near) spot = this.spotNear(opt.near[0], opt.near[1], 120, 260);
+    else if (this.caveSpawns) {
+      const cavePts = this.caveSpawns.get(+id);
+      if (cavePts && cavePts.length) {
+        const cOk = Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1]) && this.map.walkable(c[0], c[1]);
+        const cv = cOk && this.map.vung ? this.map.vung(c[0], c[1]) : -1;
+        const pts = cv >= 0 ? cavePts.filter(([x, y]) => this.map.vung(x, y) === cv) : cavePts;
+        if (pts.length) spot = this.diemGan(tranh, cOk ? c : null, pts);
+      }
+    } else spot = this.diem ? this.diemGan(tranh, c) : this.map.randomSpot(rand, tranh);
     if (!spot) return null;
     // cân bằng theo bãi (cau-hinh.json canBang — máy chủ gửi trong luat; anh 26/10 "cân bằng theo tốc độ giết thật"): máu / sát thương quái
     // × hệ số của bãi. Trùm bãi: chỉ số của quái thường đầu tiên của bãi cùng cấp × hệ số trùm, giữ hình / tên / tầm đánh của trùm (client
@@ -401,8 +426,8 @@ export class World {
   }
 
   // điểm đặt quái quanh người chơi / quanh c [x, y] (trong DIEM_R, nới dần nếu hết chỗ), tránh sát người / sát quái khác
-  diemGan(tranh, c) {
-    const D = this.diem;
+  diemGan(tranh, c, D = this.diem) {
+    if (!D || !D.length) return null;
     for (const r of [DIEM_R, DIEM_R * 1.6, Infinity]) {
       const ds = D.filter(([x, y]) => (!c || ldist(x, y, c[0], c[1]) <= r) && !tranh(x, y));
       if (ds.length) { const [x, y] = ds[Math.floor(rand() * ds.length)]; return [x, y]; }
@@ -673,7 +698,7 @@ export class World {
   // mốc qua kênh tức thời (main.js Net.wsNghe("vt") — may-chu/the-gioi.js): người chưa thấy qua nhịp thì bỏ (nhịp tạo người, đồ mặc…)
   themMoc(name, tr) { const e = this.others.get(name); if (e && Array.isArray(tr)) this._moc(e, tr, false, true); }
   _capNhatBotLuyenCongEntity(id, bot, tsMs, prev) {
-    const { x, y, dir, act, atkN, lvl, facName, skillId, skillLv, cast, sex, look } = bot;
+    const { x, y, dir, act, atkN, lvl, facName, skillId, skillLv, cast, buff, sex, look } = bot;
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isInteger(dir) || dir < 0 || dir > 7) return null;
     if ((act !== "stand" && act !== "run" && act !== "attack") || !Number.isInteger(atkN) || atkN < 0) return null;
     const safeSex = sex === "f" ? "f" : "m";
@@ -708,20 +733,40 @@ export class World {
     e.lvl = okLvl ? lvl : undefined;
     const rawMs = Number.isFinite(tsMs) ? tsMs : this.time * 1000;
     const ms = Math.max(0, Math.round(rawMs));
-    this._moc(e, [[ms, x, y, dir, act, atkN, 1, 1]], false, true);
-    if (
-      this.P.settings?.hieuUngNguoi !== false &&
-      typeof this.chieuAo === "function" &&
-      Number.isInteger(skillId) && skillId > 0 &&
-      Number.isInteger(skillLv) && skillLv > 0 &&
+    const fxOn = this.P.settings?.hieuUngNguoi !== false;
+    const isBuffCast = !!(cast && typeof cast === "object" && cast.kind === "buff");
+    const castSkillId = isBuffCast ? cast.skillId : (cast && typeof cast === "object" && cast.skillId !== undefined ? cast.skillId : skillId);
+    const castSkillLv = isBuffCast ? cast.skillLv : (cast && typeof cast === "object" && cast.skillLv !== undefined ? cast.skillLv : skillLv);
+    const validCast =
+      Number.isInteger(castSkillId) && castSkillId > 0 &&
+      Number.isInteger(castSkillLv) && castSkillLv > 0 &&
       cast && typeof cast === "object" &&
       Number.isInteger(cast.n) && cast.n > 0 && cast.n <= atkN &&
-      Number.isFinite(cast.x) && Number.isFinite(cast.y) &&
-      cast.n > (e.castN || 0)
-    ) {
-      e.castN = cast.n;
-      this.chieuAo(skillId, skillLv, e, [cast.x, cast.y]);
+      Number.isFinite(cast.x) && Number.isFinite(cast.y);
+    this._moc(e, [[ms, x, y, dir, act, atkN, isBuffCast && validCast ? 3 : 1, 1]], false, true);
+    if (fxOn && validCast && cast.n > (e.castN || 0)) {
+      if (isBuffCast) {
+        e.castN = cast.n;
+        if (typeof this.vfxAt === "function") {
+          const k = this.P.vc?.sk?.(castSkillId);
+          if (k && k.pre) this.vfxAt(k.pre, null, e, 0);
+        }
+      } else if (typeof this.chieuAo === "function") {
+        e.castN = cast.n;
+        this.chieuAo(castSkillId, castSkillLv, e, [cast.x, cast.y]);
+      }
     }
+    const buffId = buff && typeof buff === "object" ? buff.skillId : null;
+    const buffLv = buff && typeof buff === "object" ? buff.skillLv : null;
+    const buffState =
+      fxOn &&
+      Number.isInteger(buffId) && buffId > 0 &&
+      Number.isInteger(buffLv) && buffLv > 0 &&
+      Number.isFinite(buff.at) && Number.isFinite(buff.until) &&
+      buff.at <= ms && ms < buff.until
+        ? this.P.vc?.sk?.(buffId)?.state
+        : 0;
+    e.bl = buffState && (typeof buffState !== "number" || buffState > 0) ? [buffId] : null;
     return e;
   }
   datBotLuyenCongList(bots, tsMs) {

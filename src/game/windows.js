@@ -770,7 +770,7 @@ export class GameWindows {
   _itemEl(h, b, x, B, held) {
     const [cw, ch] = x.c || [1, 1], bg = canWear(h, b) ? "ok" : "no", pot = x.thuoc || x.phu || x.ktc; // món Kỳ Trân Các: số chồng (lễ bao: số viên còn)
     const el = document.createElement("div");
-    el.className = "jw-it" + (b.u === held ? " held" : "") + (x.bo === "dinhNghiep" ? " jw-dn" : "");
+    el.className = "jw-it" + (b.u === held ? " held" : "") + (typeof b.k === "string" && b.k.startsWith("hk:") ? " jw-dn" : "");
     Object.assign(el.style, { left: b.x * UNIT + "px", top: b.y * UNIT + "px", width: cw * UNIT + "px", height: ch * UNIT + "px" });
     let html = "";
     if (!pot) for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) html += `<i class="jw-cell ${bg}" style="left:${i * UNIT + B}px;top:${j * UNIT + B}px;width:${UNIT - 2 * B}px;height:${UNIT - 2 * B}px"></i>`;
