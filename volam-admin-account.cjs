@@ -67,6 +67,9 @@ const HK_BUNDLE_SETS = Object.freeze([
     label: 'Bộ Nhu Tình [Cực phẩm] (4 món)',
     ks: Object.freeze(['hk:417', 'hk:418', 'hk:419', 'hk:420']),
   }),
+  Object.freeze({ choice: 'set:thienHoangLong', label: 'Bộ Thiên Hoàng Long (9 món)', ks: Object.freeze(['hk:169', 'hk:170', 'hk:171', 'hk:172', 'hk:173', 'hk:174', 'hk:175', 'hk:176', 'hk:177']) }),
+  Object.freeze({ choice: 'set:kimPhong', label: 'Bộ Kim Phong (9 món)', ks: Object.freeze(['hk:178', 'hk:179', 'hk:180', 'hk:181', 'hk:182', 'hk:183', 'hk:184', 'hk:185', 'hk:186']) }),
+  Object.freeze({ choice: 'set:hongAnh', label: 'Bộ Hồng Ảnh (4 món)', ks: Object.freeze(['hk:205', 'hk:206', 'hk:207', 'hk:208']) }),
 ]);
 const HK_BUNDLE_BY_CHOICE = new Map(HK_BUNDLE_SETS.map((b) => [b.choice, b]));
 const HK_KEY_RE = /^hk:\d+$/;
@@ -2433,7 +2436,7 @@ if (require.main === module) {
         assert.match(dnGet.body, /id="dn-slot" name="o"/);
         assert.match(dnGet.body, /id="dn-item" name="hkChoice"/);
         assert.match(dnGet.body, /<option value="set:dinhNghiep" selected>Bộ Định Nghiệp \(6 món\)<\/option>/);
-        assert.match(dnGet.body, /<optgroup label="Bộ Hoàng Kim \(nhận trọn bộ\)"><option value="set:anBang">Bộ An Bang \(4 món\)<\/option><option value="set:dinhQuoc">Bộ Định Quốc \(5 món\)<\/option><option value="set:docCoCauBai">Độc Cô Cầu Bại \(2 món\)<\/option><option value="set:hiepCot">Bộ Hiệp Cốt \(4 món\)<\/option><option value="set:nhuTinh">Bộ Nhu Tình \(4 món\)<\/option><option value="set:nhuTinhCucPham">Bộ Nhu Tình \[Cực phẩm\] \(4 món\)<\/option><\/optgroup>/);
+        assert.match(dnGet.body, /<optgroup label="Bộ Hoàng Kim \(nhận trọn bộ\)"><option value="set:anBang">Bộ An Bang \(4 món\)<\/option><option value="set:dinhQuoc">Bộ Định Quốc \(5 món\)<\/option><option value="set:docCoCauBai">Độc Cô Cầu Bại \(2 món\)<\/option><option value="set:hiepCot">Bộ Hiệp Cốt \(4 món\)<\/option><option value="set:nhuTinh">Bộ Nhu Tình \(4 món\)<\/option><option value="set:nhuTinhCucPham">Bộ Nhu Tình \[Cực phẩm\] \(4 món\)<\/option><option value="set:thienHoangLong">Bộ Thiên Hoàng Long \(9 món\)<\/option><option value="set:kimPhong">Bộ Kim Phong \(9 món\)<\/option><option value="set:hongAnh">Bộ Hồng Ảnh \(4 món\)<\/option><\/optgroup>/);
         assert.match(dnGet.body, /<optgroup label="Trang bị Hoàng Kim \(1 món\)"><option value="hk:148">.*<option value="hk:217">An Bang &lt;Thử&gt; \(hk:217\)<\/option><option value="hk:399">Định Quốc Thanh Sa \(hk:399\)<\/option><\/optgroup>/);
         assert.doesNotMatch(dnGet.body, /set:all|all17|17 món/i);
         assert.match(dnGet.body, /1 lượt/);
@@ -2514,6 +2517,15 @@ if (require.main === module) {
               headers: { 'x-volam-admin-proxy': validSecret, 'x-userinfo': validUserInfo },
             });
             assert.equal(realGet.status, 200);
+            for (let id = 148; id <= 220; id++) {
+              if (realCatalog.items.some((it) => it.k === `hk:${id}`)) assert.ok(realGet.body.includes(`value="hk:${id}"`), `missing catalog option hk:${id}`);
+            }
+            const longDaiStart = realGet.body.indexOf('data-hk-choice="hk:169"');
+            const longDaiEnd = realGet.body.indexOf('<div class="hk-preview-card"', longDaiStart + 10);
+            const longDai = realGet.body.slice(longDaiStart, longDaiEnd);
+            assert.match(longDai, /Long Đài/);
+            assert.match(longDai, /cap08-3/);
+            assert.match(longDai, /60/);
             const rPrevStart = realGet.body.indexOf('id="hk-preview"');
             const rMk2Start = realGet.body.indexOf('id="dn-mk2"');
             const rPrev = realGet.body.slice(rPrevStart, rMk2Start);
@@ -2846,6 +2858,9 @@ if (require.main === module) {
           const hiepCotEntries = realBundleEntries(['hk:187', 'hk:188', 'hk:189', 'hk:190']);
           const nhuTinhEntries = realBundleEntries(['hk:191', 'hk:192', 'hk:193', 'hk:194']);
           const nhuTinhCpEntries = realBundleEntries(['hk:417', 'hk:418', 'hk:419', 'hk:420']);
+          const thienHoangLongEntries = realBundleEntries(['hk:169', 'hk:170', 'hk:171', 'hk:172', 'hk:173', 'hk:174', 'hk:175', 'hk:176', 'hk:177']);
+          const kimPhongEntries = realBundleEntries(['hk:178', 'hk:179', 'hk:180', 'hk:181', 'hk:182', 'hk:183', 'hk:184', 'hk:185', 'hk:186']);
+          const hongAnhEntries = realBundleEntries(['hk:205', 'hk:206', 'hk:207', 'hk:208']);
           const bundleCatalog = {
             items: [
               ...fakeHoangKim.items,
@@ -2861,6 +2876,9 @@ if (require.main === module) {
               ...hiepCotEntries,
               ...nhuTinhEntries,
               ...nhuTinhCpEntries,
+              ...thienHoangLongEntries,
+              ...kimPhongEntries,
+              ...hongAnhEntries,
             ],
           };
           hkLoaderImpl = () => bundleCatalog;
@@ -2974,6 +2992,9 @@ if (require.main === module) {
             { choice: 'set:hiepCot', entries: hiepCotEntries, slot: '0', optRe: /<option value="set:hiepCot" selected>Bộ Hiệp Cốt \(4 món\)<\/option>/ },
             { choice: 'set:nhuTinh', entries: nhuTinhEntries, slot: '2', optRe: /<option value="set:nhuTinh" selected>Bộ Nhu Tình \(4 món\)<\/option>/ },
             { choice: 'set:nhuTinhCucPham', entries: nhuTinhCpEntries, slot: '0', optRe: /<option value="set:nhuTinhCucPham" selected>Bộ Nhu Tình \[Cực phẩm\] \(4 món\)<\/option>/ },
+            { choice: 'set:thienHoangLong', entries: thienHoangLongEntries, slot: '2', optRe: /<option value="set:thienHoangLong" selected>Bộ Thiên Hoàng Long \(9 món\)<\/option>/ },
+            { choice: 'set:kimPhong', entries: kimPhongEntries, slot: '0', optRe: /<option value="set:kimPhong" selected>Bộ Kim Phong \(9 món\)<\/option>/ },
+            { choice: 'set:hongAnh', entries: hongAnhEntries, slot: '2', optRe: /<option value="set:hongAnh" selected>Bộ Hồng Ảnh \(4 món\)<\/option>/ },
           ]) {
             bmLamCalls = []; bmChanCalls = []; bmKhoaCalls = []; qtCalls = []; callOrder.length = 0;
             const rBundle = await request({
@@ -2983,7 +3004,7 @@ if (require.main === module) {
             });
             assert.equal(rBundle.status, 200);
             const expectedMon = tc.entries.map((it) => ({ k: it.k, he: it.s, dong: 0 }));
-            assert.equal(expectedMon.length, 4);
+            assert.equal(expectedMon.length, tc.choice === 'set:thienHoangLong' || tc.choice === 'set:kimPhong' ? 9 : tc.choice === 'set:hongAnh' ? 4 : tc.choice === 'set:anBang' ? 4 : tc.choice === 'set:dinhQuoc' ? 5 : tc.choice === 'set:docCoCauBai' ? 2 : 4);
             assert.deepEqual(callOrder, ['lam', 'chan', 'qt']);
             assert.equal(bmChanCalls.length, 1);
             assert.equal(bmChanCalls[0].route, '/api/quan-tri/qua');
@@ -2996,6 +3017,27 @@ if (require.main === module) {
             assert.match(rBundle.body, tc.optRe);
             prevBundleRes = rBundle;
           }
+
+          const freshToken = extractDnToken(prevBundleRes.body);
+          const beforeMissingQt = qtCalls.length;
+          hkLoaderImpl = () => ({ items: bundleCatalog.items.filter((it) => it.k !== 'hk:177') });
+          const rMissingNewBundle = await request({
+            method: 'POST', headers: levelHeaders,
+            body: new URLSearchParams({ action: 'dinh-nghiep', o: '0', mk2: '123456', dnToken: freshToken, hkChoice: 'set:thienHoangLong' }).toString(),
+          });
+          assert.equal(rMissingNewBundle.status, 500);
+          assert.equal(qtCalls.length, beforeMissingQt);
+          hkLoaderImpl = () => bundleCatalog;
+
+          const single169Body = new URLSearchParams({ action: 'dinh-nghiep', o: '0', mk2: '123456', dnToken: freshToken, hkChoice: 'hk:169' }).toString();
+          const before169Qt = qtCalls.length;
+          const rSingle169 = await request({ method: 'POST', headers: levelHeaders, body: single169Body });
+          assert.equal(rSingle169.status, 200);
+          assert.deepEqual(qtCalls[before169Qt].payload.mon, [{ k: 'hk:169', he: 2, dong: 0 }]);
+          const after169Qt = qtCalls.length;
+          const rReplay169 = await request({ method: 'POST', headers: levelHeaders, body: single169Body });
+          assert.equal(rReplay169.status, 409);
+          assert.equal(qtCalls.length, after169Qt);
         } finally {
           hkLoaderImpl = prevHkLoader;
           qtImpl = prevQtImpl;

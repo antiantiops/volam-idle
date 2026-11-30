@@ -5,7 +5,8 @@
     "note": "community reference, not official VNG; Định Nghiệp fixed gold attributes are Idle design (goldequip L148-153 had blank magic indices)",
     "ordinaryGold": "1ClickVMFull QSRpec60 ver5 server1/settings/item/004 goldequip (sha256:d5f78c6f5947fdc4285ce6763189dab53836ebd6c5678c65be9d0527d905fbed) + magicattrib_ge (sha256:bbd74da3a2b6a30fea37f9842f9e12013ac5c67c30f7be13ebb0ddfbe719d608), 0-based idx (line idx+1), corroborated hudy9x data.js ge 550; no set metadata/hidden bonus (ext columns blank, normal suite absent for IDs 33/34)",
     "docCoCauBai": "1ClickVMFull QSRpec60 ver5 server1/settings/item/004 goldequip.txt (sha256:d5f78c6f5947fdc4285ce6763189dab53836ebd6c5678c65be9d0527d905fbed, L4135 hk:4135 sid=1, L4136 hk:4136 sid=2) + magicattrib_ge.txt (sha256:bbd74da3a2b6a30fea37f9842f9e12013ac5c67c30f7be13ebb0ddfbe719d608) + suite_activate_count.txt (sha256:b1195c6b62c534479f3cb406daa38d2130f39939262886d2b2e2b2848a751e1e) + ext_suite_activate_count.txt (sha256:003f3c2276502820af71c3d1176837db0401a8c7416c3e1109486707f332e4bd); normal_group 345 threshold 2 recorded as provenance only (no separate normal set effect); col37=39 col38=9 preserved as provenance only (Idle ignores sect equip requirement per may-chu/do.js:1397); fixed gold & extGold per current Idle engine (targeted allskill_v 1283/1284 apply if learned in skillDb, no source-parity claim for unavailable skills)",
-    "hiepCotNhuTinh": "Native capture goldequip.txt (sha256:5259a4a7005b1ee298b4780f146f5a6afd147b77eab6696aa4a49fbae709aedb, physical rows L187-194 hk:187-194 & L417-420 hk:417-420) + magicattrib_ge.txt (sha256:bbd74da3a2b6a30fea37f9842f9e12013ac5c67c30f7be13ebb0ddfbe719d608, 0-based idx = line-1) + itemvalue_equip_gold.txt (sha256:40f598bd024ee12cf8c02522210e3a8a50390fc74197e30e6cf9179c00dedf6b, col4 appraisal, empty=null for L417-420); bo=hiepCot (normal suite 37) / nhuTinh (normal suite 38) excludes existing HK_BAO pool; normal suite 37/38 have no matching normal threshold and ext columns are blank (no extGroup/extThresholds/separate set effect); base.goldRanges stores ordered native [key,min,max] ranges awaiting runtime roll/range support, base.gold holds only fixed min==max stats (energy_v also awaits runtime stat wiring); base.native preserves complete 60-col UTF-8 row"
+    "hiepCotNhuTinh": "Native capture goldequip.txt (sha256:5259a4a7005b1ee298b4780f146f5a6afd147b77eab6696aa4a49fbae709aedb, physical rows L187-194 hk:187-194 & L417-420 hk:417-420) + magicattrib_ge.txt (sha256:bbd74da3a2b6a30fea37f9842f9e12013ac5c67c30f7be13ebb0ddfbe719d608, 0-based idx = line-1) + itemvalue_equip_gold.txt (sha256:40f598bd024ee12cf8c02522210e3a8a50390fc74197e30e6cf9179c00dedf6b, col4 appraisal, empty=null for L417-420); bo=hiepCot (normal suite 37) / nhuTinh (normal suite 38) excludes existing HK_BAO pool; normal suite 37/38 have no matching normal threshold and ext columns are blank (no extGroup/extThresholds/separate set effect); base.goldRanges stores ordered native [key,min,max] ranges awaiting runtime roll/range support, base.gold holds only fixed min==max stats (energy_v also awaits runtime stat wiring); base.native preserves complete 60-col UTF-8 row",
+    "port22NonFaction": "Native 1ClickFull ver5 settings/item/goldequip.txt (sha256:d5f78c6f5947fdc4285ce6763189dab53836ebd6c5678c65be9d0527d905fbed) and 004/magicattrib_ge.txt (sha256:bbd74da3a2b6a30fea37f9842f9e12013ac5c67c30f7be13ebb0ddfbe719d608); equipment physical rows 169–177 suite 35, 178–186 suite 36, 205–208 suite 40; magic ref R uses physical row R+1. Unmapped affixes preserved as refs only: hk:179 ref=37 code=113; hk:181 ref=318 code=97. No runtime rolls or set effects; appraisal unknown."
   },
   "items": [
     {
@@ -511,6 +512,380 @@
       "ic": "item/equip/waist/obj-waist16.png",
       "ln": "Trang bị Hoàng Kim",
       "bo": "nhuTinh"
+    },
+    {
+      "k": "hk:169",
+      "n": "Thiên Hoàng Long Long Đài",
+      "t": 7,
+      "p": 4,
+      "s": 2,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        2
+      ],
+      "ic": "item/equip/cap/obj-ma-cap08-3.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "thienHoangLong"
+    },
+    {
+      "k": "hk:170",
+      "n": "Thiên Hoàng Long Bạch Long Tức",
+      "t": 2,
+      "p": 18,
+      "s": 0,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        3
+      ],
+      "ic": "item/equip/armor/obj-ma-cloth13-3.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "thienHoangLong"
+    },
+    {
+      "k": "hk:171",
+      "n": "Thiên Hoàng Long Trấn Minh Liên",
+      "t": 4,
+      "p": 1,
+      "s": 1,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        1
+      ],
+      "ic": "item/equip/nick/obj-neck13.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "thienHoangLong"
+    },
+    {
+      "k": "hk:172",
+      "n": "Thiên Hoàng Long Cửu Hiện chỉ",
+      "t": 3,
+      "p": 0,
+      "s": 2,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        1
+      ],
+      "ic": "item/equip/ring/obj-ring08.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "thienHoangLong"
+    },
+    {
+      "k": "hk:173",
+      "n": "Thiên Hoàng Long Ngọc Tiêu Diêu",
+      "t": 6,
+      "p": 1,
+      "s": 4,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        1
+      ],
+      "ic": "item/equip/sash/obj-sash20.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "thienHoangLong"
+    },
+    {
+      "k": "hk:174",
+      "n": "Thiên Hoàng Long Hoàng Kim Lân",
+      "t": 8,
+      "p": 1,
+      "s": 3,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        2
+      ],
+      "ic": "item/equip/bangle/obj-bangle20.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "thienHoangLong"
+    },
+    {
+      "k": "hk:175",
+      "n": "Thiên Hoàng Long Bàn Long côi",
+      "t": 9,
+      "p": 1,
+      "s": 0,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        2
+      ],
+      "ic": "item/equip/waist/obj-waist16.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "thienHoangLong"
+    },
+    {
+      "k": "hk:176",
+      "n": "Thiên Hoàng Long Long Khốc Thiên Lý",
+      "t": 5,
+      "p": 1,
+      "s": 4,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        2
+      ],
+      "ic": "item/equip/boots/obj-shoes07.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "thienHoangLong"
+    },
+    {
+      "k": "hk:177",
+      "n": "Thiên Hoàng Long Nộ Long Đồng",
+      "t": 3,
+      "p": 0,
+      "s": 1,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        1
+      ],
+      "ic": "item/equip/ring/obj-ring09.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "thienHoangLong"
+    },
+    {
+      "k": "hk:178",
+      "n": "Kim Phong Thanh Dương Khôi",
+      "t": 7,
+      "p": 4,
+      "s": 2,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        2
+      ],
+      "ic": "item/equip/cap/obj-ma-cap13-2.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "kimPhong"
+    },
+    {
+      "k": "hk:179",
+      "n": "Kim Phong Kỳ Lân Huyết",
+      "t": 2,
+      "p": 18,
+      "s": 0,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        3
+      ],
+      "ic": "item/equip/armor/obj-ma-cloth14-1.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "kimPhong"
+    },
+    {
+      "k": "hk:180",
+      "n": "Kim Phong Trạc Liên Quang",
+      "t": 4,
+      "p": 1,
+      "s": 1,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        1
+      ],
+      "ic": "item/equip/nick/obj-neck19.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "kimPhong"
+    },
+    {
+      "k": "hk:181",
+      "n": "Kim Phong Công Cẩn Tam Thán",
+      "t": 3,
+      "p": 0,
+      "s": 2,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        1
+      ],
+      "ic": "item/equip/ring/obj-ring07.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "kimPhong"
+    },
+    {
+      "k": "hk:182",
+      "n": "Kim Phong Đoạt Hồn Ngọc đái",
+      "t": 6,
+      "p": 1,
+      "s": 4,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        1
+      ],
+      "ic": "item/equip/sash/obj-sash09.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "kimPhong"
+    },
+    {
+      "k": "hk:183",
+      "n": "Kim Phong Hậu Nghệ dẫn cung",
+      "t": 8,
+      "p": 1,
+      "s": 3,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        2
+      ],
+      "ic": "item/equip/bangle/obj-bangle20.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "kimPhong"
+    },
+    {
+      "k": "hk:184",
+      "n": "Kim Phong Lan Đình Ngọc",
+      "t": 9,
+      "p": 1,
+      "s": 0,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        2
+      ],
+      "ic": "item/equip/waist/obj-waist17.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "kimPhong"
+    },
+    {
+      "k": "hk:185",
+      "n": "Kim Phong Thiên Lý Thảo Thượng Phi",
+      "t": 5,
+      "p": 1,
+      "s": 4,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        2
+      ],
+      "ic": "item/equip/boots/obj-shoes05.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "kimPhong"
+    },
+    {
+      "k": "hk:186",
+      "n": "Kim Phong Đồng Tước Xuân Thâm",
+      "t": 3,
+      "p": 0,
+      "s": 1,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        1
+      ],
+      "ic": "item/equip/ring/obj-ring06.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "kimPhong"
+    },
+    {
+      "k": "hk:205",
+      "n": "Hồng ảnh Thẩm Viên Uyển",
+      "t": 4,
+      "p": 1,
+      "s": 1,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        1
+      ],
+      "ic": "item/equip/nick/obj-neck09.png",
+      "ln": "Bảo vật nổi tiếng thời Tống",
+      "bo": "hongAnh"
+    },
+    {
+      "k": "hk:206",
+      "n": "Hồng ảnh Kiếm Bài",
+      "t": 3,
+      "p": 0,
+      "s": 2,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        1
+      ],
+      "ic": "item/equip/ring/obj-ring01.png",
+      "ln": "1 trong 13 miếng lệnh bài mật sát Nhạc Phi ngày trước",
+      "bo": "hongAnh"
+    },
+    {
+      "k": "hk:207",
+      "n": "Hồng ảnh Mục Túc",
+      "t": 3,
+      "p": 0,
+      "s": 4,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        1
+      ],
+      "ic": "item/equip/ring/obj-ring02.png",
+      "ln": "Vật phẩm nhiệm vụ, bên trong ẩn chứa nhiều bí mật",
+      "bo": "hongAnh"
+    },
+    {
+      "k": "hk:208",
+      "n": "Hồng ảnh Tụ Chiêu",
+      "t": 9,
+      "p": 1,
+      "s": 3,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        2
+      ],
+      "ic": "item/equip/waist/obj-waist09.png",
+      "ln": "Một vật phẩm được chế tạo theo vào những truyền thuyết thần bí",
+      "bo": "hongAnh"
     }
   ],
   "base": {
@@ -2313,6 +2688,2214 @@
         "",
         "",
         "38",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:169": {
+      "cl": 10,
+      "lv": 60,
+      "series": 2,
+      "price": 49999,
+      "appraisal": null,
+      "base": [
+        [
+          "armordefense_v",
+          315
+        ],
+        [
+          "durability_v",
+          75
+        ]
+      ],
+      "def": 315,
+      "req": [
+        [
+          "requirelevel",
+          60
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        2,
+        316
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          120,
+          200
+        ],
+        [
+          "lucky_v",
+          1,
+          3
+        ]
+      ],
+      "native": [
+        "Thiên Hoàng Long Long Đài",
+        "0",
+        "7",
+        "4",
+        "\\spr\\item\\equip\\cap\\obj-ma-cap08-3.spr",
+        "28",
+        "2",
+        "2",
+        "Trang bị Hoàng Kim",
+        "2",
+        "49999",
+        "6",
+        "0",
+        "30",
+        "315",
+        "315",
+        "31",
+        "75",
+        "75",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "60",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "2",
+        "316",
+        "",
+        "",
+        "",
+        "",
+        "35",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:170": {
+      "cl": 10,
+      "lv": 60,
+      "series": 0,
+      "price": 49999,
+      "appraisal": null,
+      "base": [
+        [
+          "armordefense_v",
+          630
+        ],
+        [
+          "durability_v",
+          80
+        ]
+      ],
+      "def": 630,
+      "req": [
+        [
+          "requirelevel",
+          60
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        2,
+        316
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          120,
+          200
+        ],
+        [
+          "lucky_v",
+          1,
+          3
+        ]
+      ],
+      "native": [
+        "Thiên Hoàng Long Bạch Long Tức",
+        "0",
+        "2",
+        "18",
+        "\\spr\\item\\equip\\armor\\obj-ma-cloth13-3.spr",
+        "22",
+        "2",
+        "3",
+        "Trang bị Hoàng Kim",
+        "0",
+        "49999",
+        "6",
+        "0",
+        "30",
+        "630",
+        "630",
+        "31",
+        "80",
+        "80",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "60",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "2",
+        "316",
+        "",
+        "",
+        "",
+        "",
+        "35",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:171": {
+      "cl": 10,
+      "lv": 60,
+      "series": 1,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          60
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        6,
+        316
+      ],
+      "goldRanges": [
+        [
+          "manamax_v",
+          120,
+          200
+        ],
+        [
+          "lucky_v",
+          1,
+          3
+        ]
+      ],
+      "native": [
+        "Thiên Hoàng Long Trấn Minh Liên",
+        "0",
+        "4",
+        "1",
+        "\\spr\\item\\equip\\nick\\obj-neck13.spr",
+        "36",
+        "2",
+        "1",
+        "Trang bị Hoàng Kim",
+        "1",
+        "49999",
+        "6",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "60",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "6",
+        "316",
+        "",
+        "",
+        "",
+        "",
+        "35",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:172": {
+      "cl": 10,
+      "lv": 60,
+      "series": 2,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          60
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        6,
+        316
+      ],
+      "goldRanges": [
+        [
+          "manamax_v",
+          120,
+          200
+        ],
+        [
+          "lucky_v",
+          1,
+          3
+        ]
+      ],
+      "native": [
+        "Thiên Hoàng Long Cửu Hiện chỉ",
+        "0",
+        "3",
+        "0",
+        "\\Spr\\item\\equip\\ring\\obj-ring08.spr",
+        "37",
+        "1",
+        "1",
+        "Trang bị Hoàng Kim",
+        "2",
+        "49999",
+        "6",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "60",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "6",
+        "316",
+        "",
+        "",
+        "",
+        "",
+        "35",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:173": {
+      "cl": 10,
+      "lv": 60,
+      "series": 4,
+      "price": 49999,
+      "appraisal": null,
+      "base": [
+        [
+          "armordefense_v",
+          140
+        ],
+        [
+          "durability_v",
+          70
+        ]
+      ],
+      "def": 140,
+      "req": [
+        [
+          "requirelevel",
+          60
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        2,
+        316
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          120,
+          200
+        ],
+        [
+          "lucky_v",
+          1,
+          3
+        ]
+      ],
+      "native": [
+        "Thiên Hoàng Long Ngọc Tiêu Diêu",
+        "0",
+        "6",
+        "1",
+        "\\Spr\\item\\equip\\sash\\obj-sash20.spr",
+        "33",
+        "2",
+        "1",
+        "Trang bị Hoàng Kim",
+        "4",
+        "49999",
+        "6",
+        "0",
+        "30",
+        "140",
+        "140",
+        "31",
+        "70",
+        "70",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "60",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "2",
+        "316",
+        "",
+        "",
+        "",
+        "",
+        "35",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:174": {
+      "cl": 10,
+      "lv": 60,
+      "series": 3,
+      "price": 49999,
+      "appraisal": null,
+      "base": [
+        [
+          "armordefense_v",
+          111
+        ],
+        [
+          "durability_v",
+          70
+        ]
+      ],
+      "def": 111,
+      "req": [
+        [
+          "requirelevel",
+          60
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        2,
+        316
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          120,
+          200
+        ],
+        [
+          "lucky_v",
+          1,
+          3
+        ]
+      ],
+      "native": [
+        "Thiên Hoàng Long Hoàng Kim Lân",
+        "0",
+        "8",
+        "1",
+        "\\Spr\\item\\equip\\bangle\\obj-bangle20.spr",
+        "34",
+        "1",
+        "2",
+        "Trang bị Hoàng Kim",
+        "3",
+        "49999",
+        "6",
+        "0",
+        "30",
+        "111",
+        "111",
+        "31",
+        "70",
+        "70",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "60",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "2",
+        "316",
+        "",
+        "",
+        "",
+        "",
+        "35",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:175": {
+      "cl": 10,
+      "lv": 60,
+      "series": 0,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          60
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        6,
+        316
+      ],
+      "goldRanges": [
+        [
+          "manamax_v",
+          120,
+          200
+        ],
+        [
+          "lucky_v",
+          1,
+          3
+        ]
+      ],
+      "native": [
+        "Thiên Hoàng Long Bàn Long côi",
+        "0",
+        "9",
+        "1",
+        "\\Spr\\item\\equip\\waist\\obj-waist16.spr",
+        "36",
+        "1",
+        "2",
+        "Trang bị Hoàng Kim",
+        "0",
+        "49999",
+        "6",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "60",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "6",
+        "316",
+        "",
+        "",
+        "",
+        "",
+        "35",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:176": {
+      "cl": 10,
+      "lv": 60,
+      "series": 4,
+      "price": 49999,
+      "appraisal": null,
+      "base": [
+        [
+          "armordefense_v",
+          140
+        ],
+        [
+          "durability_v",
+          75
+        ]
+      ],
+      "def": 140,
+      "req": [
+        [
+          "requirelevel",
+          60
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        2,
+        316
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          120,
+          200
+        ],
+        [
+          "lucky_v",
+          1,
+          3
+        ]
+      ],
+      "native": [
+        "Thiên Hoàng Long Long Khốc Thiên Lý",
+        "0",
+        "5",
+        "1",
+        "\\Spr\\item\\equip\\boots\\obj-shoes07.spr",
+        "26",
+        "2",
+        "2",
+        "Trang bị Hoàng Kim",
+        "4",
+        "49999",
+        "6",
+        "0",
+        "30",
+        "140",
+        "140",
+        "31",
+        "75",
+        "75",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "60",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "2",
+        "316",
+        "",
+        "",
+        "",
+        "",
+        "35",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:177": {
+      "cl": 10,
+      "lv": 60,
+      "series": 1,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          60
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        6,
+        316
+      ],
+      "goldRanges": [
+        [
+          "manamax_v",
+          120,
+          200
+        ],
+        [
+          "lucky_v",
+          1,
+          3
+        ]
+      ],
+      "native": [
+        "Thiên Hoàng Long Nộ Long Đồng",
+        "0",
+        "3",
+        "0",
+        "\\Spr\\item\\equip\\ring\\obj-ring09.spr",
+        "37",
+        "1",
+        "1",
+        "Trang bị Hoàng Kim",
+        "1",
+        "49999",
+        "6",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "60",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "6",
+        "316",
+        "",
+        "",
+        "",
+        "",
+        "35",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:178": {
+      "cl": 10,
+      "lv": 40,
+      "series": 2,
+      "price": 49999,
+      "appraisal": null,
+      "base": [
+        [
+          "armordefense_v",
+          315
+        ],
+        [
+          "durability_v",
+          75
+        ]
+      ],
+      "def": 315,
+      "req": [
+        [
+          "requirelevel",
+          40
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        2,
+        358,
+        6
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          120,
+          200
+        ],
+        [
+          "fireres_p",
+          5,
+          15
+        ],
+        [
+          "manamax_v",
+          120,
+          200
+        ]
+      ],
+      "native": [
+        "Kim Phong Thanh Dương Khôi",
+        "0",
+        "7",
+        "4",
+        "\\spr\\item\\equip\\cap\\obj-ma-cap13-2.spr",
+        "28",
+        "2",
+        "2",
+        "Trang bị Hoàng Kim",
+        "2",
+        "49999",
+        "5",
+        "0",
+        "30",
+        "315",
+        "315",
+        "31",
+        "75",
+        "75",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "40",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "2",
+        "358",
+        "6",
+        "",
+        "",
+        "",
+        "36",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:179": {
+      "cl": 10,
+      "lv": 40,
+      "series": 0,
+      "price": 49999,
+      "appraisal": null,
+      "base": [
+        [
+          "armordefense_v",
+          630
+        ],
+        [
+          "durability_v",
+          80
+        ]
+      ],
+      "def": 630,
+      "req": [
+        [
+          "requirelevel",
+          40
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        2,
+        37,
+        6
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          120,
+          200
+        ],
+        [
+          "manamax_v",
+          120,
+          200
+        ]
+      ],
+      "native": [
+        "Kim Phong Kỳ Lân Huyết",
+        "0",
+        "2",
+        "18",
+        "\\spr\\item\\equip\\armor\\obj-ma-cloth14-1.spr",
+        "22",
+        "2",
+        "3",
+        "Trang bị Hoàng Kim",
+        "0",
+        "49999",
+        "5",
+        "0",
+        "30",
+        "630",
+        "630",
+        "31",
+        "80",
+        "80",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "40",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "2",
+        "37",
+        "6",
+        "",
+        "",
+        "",
+        "36",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:180": {
+      "cl": 10,
+      "lv": 30,
+      "series": 1,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          30
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        366,
+        355,
+        368
+      ],
+      "goldRanges": [
+        [
+          "allres_p",
+          2,
+          5
+        ],
+        [
+          "lightingres_p",
+          6,
+          12
+        ],
+        [
+          "manamax_v",
+          60,
+          80
+        ]
+      ],
+      "native": [
+        "Kim Phong Trạc Liên Quang",
+        "0",
+        "4",
+        "1",
+        "\\spr\\item\\equip\\nick\\obj-neck19.spr",
+        "36",
+        "2",
+        "1",
+        "Trang bị Hoàng Kim",
+        "1",
+        "49999",
+        "5",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "30",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "366",
+        "355",
+        "368",
+        "",
+        "",
+        "",
+        "36",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:181": {
+      "cl": 10,
+      "lv": 40,
+      "series": 2,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          40
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        367,
+        318,
+        368
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          60,
+          80
+        ],
+        [
+          "manamax_v",
+          60,
+          80
+        ]
+      ],
+      "native": [
+        "Kim Phong Công Cẩn Tam Thán",
+        "0",
+        "3",
+        "0",
+        "\\spr\\item\\equip\\ring\\obj-ring07.spr",
+        "37",
+        "1",
+        "1",
+        "Trang bị Hoàng Kim",
+        "2",
+        "49999",
+        "5",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "40",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "367",
+        "318",
+        "368",
+        "",
+        "",
+        "",
+        "36",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:182": {
+      "cl": 10,
+      "lv": 50,
+      "series": 4,
+      "price": 49999,
+      "appraisal": null,
+      "base": [
+        [
+          "armordefense_v",
+          140
+        ],
+        [
+          "durability_v",
+          70
+        ]
+      ],
+      "def": 140,
+      "req": [
+        [
+          "requirelevel",
+          50
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        314,
+        365,
+        363
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          80,
+          120
+        ],
+        [
+          "freezetimereduce_p",
+          20,
+          30
+        ],
+        [
+          "manamax_v",
+          80,
+          120
+        ]
+      ],
+      "native": [
+        "Kim Phong Đoạt Hồn Ngọc đái",
+        "0",
+        "6",
+        "1",
+        "\\spr\\item\\equip\\sash\\obj-sash09.spr",
+        "33",
+        "2",
+        "1",
+        "Trang bị Hoàng Kim",
+        "4",
+        "49999",
+        "5",
+        "0",
+        "30",
+        "140",
+        "140",
+        "31",
+        "70",
+        "70",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "50",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "314",
+        "365",
+        "363",
+        "",
+        "",
+        "",
+        "36",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:183": {
+      "cl": 10,
+      "lv": 50,
+      "series": 3,
+      "price": 49999,
+      "appraisal": null,
+      "base": [
+        [
+          "armordefense_v",
+          111
+        ],
+        [
+          "durability_v",
+          70
+        ]
+      ],
+      "def": 111,
+      "req": [
+        [
+          "requirelevel",
+          50
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        314,
+        359,
+        363
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          80,
+          120
+        ],
+        [
+          "physicsres_p",
+          5,
+          8
+        ],
+        [
+          "manamax_v",
+          80,
+          120
+        ]
+      ],
+      "native": [
+        "Kim Phong Hậu Nghệ dẫn cung",
+        "0",
+        "8",
+        "1",
+        "\\spr\\item\\equip\\bangle\\obj-bangle20.spr",
+        "34",
+        "1",
+        "2",
+        "Trang bị Hoàng Kim",
+        "3",
+        "49999",
+        "5",
+        "0",
+        "30",
+        "111",
+        "111",
+        "31",
+        "70",
+        "70",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "50",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "314",
+        "359",
+        "363",
+        "",
+        "",
+        "",
+        "36",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:184": {
+      "cl": 10,
+      "lv": 40,
+      "series": 0,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          40
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        367,
+        361,
+        368
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          60,
+          80
+        ],
+        [
+          "poisonres_p",
+          5,
+          10
+        ],
+        [
+          "manamax_v",
+          60,
+          80
+        ]
+      ],
+      "native": [
+        "Kim Phong Lan Đình Ngọc",
+        "0",
+        "9",
+        "1",
+        "\\spr\\item\\equip\\waist\\obj-waist17.spr",
+        "36",
+        "1",
+        "2",
+        "Trang bị Hoàng Kim",
+        "0",
+        "49999",
+        "5",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "40",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "367",
+        "361",
+        "368",
+        "",
+        "",
+        "",
+        "36",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:185": {
+      "cl": 10,
+      "lv": 30,
+      "series": 4,
+      "price": 49999,
+      "appraisal": null,
+      "base": [
+        [
+          "armordefense_v",
+          140
+        ],
+        [
+          "durability_v",
+          75
+        ]
+      ],
+      "def": 140,
+      "req": [
+        [
+          "requirelevel",
+          30
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        2,
+        360,
+        364
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          120,
+          200
+        ],
+        [
+          "coldres_p",
+          5,
+          15
+        ],
+        [
+          "fastwalkrun_p",
+          20,
+          30
+        ]
+      ],
+      "native": [
+        "Kim Phong Thiên Lý Thảo Thượng Phi",
+        "0",
+        "5",
+        "1",
+        "\\spr\\item\\equip\\boots\\obj-shoes05.spr",
+        "26",
+        "2",
+        "2",
+        "Trang bị Hoàng Kim",
+        "4",
+        "49999",
+        "5",
+        "0",
+        "30",
+        "140",
+        "140",
+        "31",
+        "75",
+        "75",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "30",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "2",
+        "360",
+        "364",
+        "",
+        "",
+        "",
+        "36",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:186": {
+      "cl": 10,
+      "lv": 60,
+      "series": 1,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          60
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        367,
+        356,
+        368
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          60,
+          80
+        ],
+        [
+          "lightingres_p",
+          6,
+          18
+        ],
+        [
+          "manamax_v",
+          60,
+          80
+        ]
+      ],
+      "native": [
+        "Kim Phong Đồng Tước Xuân Thâm",
+        "0",
+        "3",
+        "0",
+        "\\Spr\\item\\equip\\ring\\obj-ring06.spr",
+        "37",
+        "1",
+        "1",
+        "Trang bị Hoàng Kim",
+        "1",
+        "49999",
+        "5",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "60",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "367",
+        "356",
+        "368",
+        "",
+        "",
+        "",
+        "36",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:205": {
+      "cl": 10,
+      "lv": 0,
+      "series": 1,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          0
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        415,
+        414
+      ],
+      "goldRanges": [
+        [
+          "allres_p",
+          8,
+          12
+        ],
+        [
+          "expenhance_p",
+          15,
+          25
+        ]
+      ],
+      "native": [
+        "Hồng ảnh Thẩm Viên Uyển",
+        "0",
+        "4",
+        "1",
+        "\\spr\\item\\equip\\nick\\obj-neck09.spr",
+        "26",
+        "2",
+        "1",
+        "Bảo vật nổi tiếng thời Tống",
+        "1",
+        "49999",
+        "10",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "415",
+        "414",
+        "",
+        "",
+        "",
+        "",
+        "40",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:206": {
+      "cl": 10,
+      "lv": 0,
+      "series": 2,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          0
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        314,
+        414,
+        6
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          80,
+          120
+        ],
+        [
+          "expenhance_p",
+          15,
+          25
+        ],
+        [
+          "manamax_v",
+          120,
+          200
+        ]
+      ],
+      "native": [
+        "Hồng ảnh Kiếm Bài",
+        "0",
+        "3",
+        "0",
+        "\\spr\\item\\equip\\ring\\obj-ring01.spr",
+        "37",
+        "1",
+        "1",
+        "1 trong 13 miếng lệnh bài mật sát Nhạc Phi ngày trước",
+        "2",
+        "49999",
+        "10",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "314",
+        "414",
+        "6",
+        "",
+        "",
+        "",
+        "40",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:207": {
+      "cl": 10,
+      "lv": 0,
+      "series": 4,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          0
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        314,
+        414,
+        6
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          80,
+          120
+        ],
+        [
+          "expenhance_p",
+          15,
+          25
+        ],
+        [
+          "manamax_v",
+          120,
+          200
+        ]
+      ],
+      "native": [
+        "Hồng ảnh Mục Túc",
+        "0",
+        "3",
+        "0",
+        "\\spr\\item\\equip\\ring\\obj-ring02.spr",
+        "37",
+        "1",
+        "1",
+        "Vật phẩm nhiệm vụ, bên trong ẩn chứa nhiều bí mật",
+        "4",
+        "49999",
+        "10",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "314",
+        "414",
+        "6",
+        "",
+        "",
+        "",
+        "40",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "hk:208": {
+      "cl": 10,
+      "lv": 0,
+      "series": 3,
+      "price": 49999,
+      "appraisal": null,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          0
+        ]
+      ],
+      "gold": [],
+      "goldRefs": [
+        314,
+        414,
+        6
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          80,
+          120
+        ],
+        [
+          "expenhance_p",
+          15,
+          25
+        ],
+        [
+          "manamax_v",
+          120,
+          200
+        ]
+      ],
+      "native": [
+        "Hồng ảnh Tụ Chiêu",
+        "0",
+        "9",
+        "1",
+        "\\spr\\item\\equip\\waist\\obj-waist09.spr",
+        "36",
+        "1",
+        "2",
+        "Một vật phẩm được chế tạo theo vào những truyền thuyết thần bí",
+        "3",
+        "49999",
+        "10",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "36",
+        "0",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "314",
+        "414",
+        "6",
+        "",
+        "",
+        "",
+        "40",
         "",
         "",
         "",
