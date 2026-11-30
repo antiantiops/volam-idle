@@ -159,11 +159,52 @@ const ADMIN_CSS =
   '.action-form{display:grid;gap:.65rem;padding-top:.4rem;min-width:0}' +
   '.max-note{margin:.35rem 0 0;font-size:.875rem;color:var(--muted)}' +
   '.empty-note{margin:0;padding:.8rem;border-radius:8px;background:var(--card);border:1px dashed var(--line-strong);color:var(--muted);font-size:.9rem}' +
+  '[hidden]{display:none!important}' +
+  '.hk-preview{display:grid;gap:.65rem;padding:.85rem;border-radius:10px;background:var(--card);border:1px solid #5b4a24;min-width:0}' +
+  '.hk-preview-head{display:grid;gap:.2rem}' +
+  '.hk-preview-title{margin:0;font-size:.95rem;color:var(--gold-hi)}' +
+  '.hk-preview-sub{margin:0;font-size:.8125rem;color:var(--muted)}' +
+  '.hk-preview-card{display:grid;gap:.6rem;min-width:0}' +
+  '.hk-item-head{display:flex;align-items:center;gap:.65rem;min-width:0}' +
+  '.hk-icon{flex:0 0 auto;width:36px;height:36px;object-fit:contain;border-radius:6px;background:#101722;border:1px solid var(--line);padding:2px}' +
+  '.hk-icon-sm{width:28px;height:28px}' +
+  '.hk-icon-empty{flex:0 0 auto;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:#101722;border:1px dashed var(--line-strong);color:var(--muted);font-size:.75rem;font-weight:700}' +
+  '.hk-icon-empty.hk-icon-sm{width:28px;height:28px;font-size:.7rem}' +
+  '.hk-item-title-wrap{min-width:0;display:grid;gap:.1rem}' +
+  '.hk-item-name,.hk-bundle-name{margin:0;font-size:.9375rem;color:var(--gold-hi);overflow-wrap:anywhere}' +
+  '.hk-item-code,.hk-bundle-meta,.hk-note{margin:0;font-size:.8125rem;color:var(--muted);overflow-wrap:anywhere}' +
+  '.hk-bundle-head{display:grid;gap:.2rem}' +
+  '.hk-bundle-list{display:grid;gap:.5rem;min-width:0}' +
+  '.hk-bundle-item{min-width:0;background:var(--box);border:1px solid var(--line);border-radius:8px;padding:.15rem .65rem}' +
+  '.hk-bundle-item[open]{padding-bottom:.65rem}' +
+  '.hk-bundle-summary{min-height:44px;display:flex;align-items:center;gap:.55rem;cursor:pointer;font-weight:700;font-size:.875rem;color:var(--text);list-style:none}' +
+  '.hk-bundle-summary::-webkit-details-marker{display:none}' +
+  '.hk-bundle-summary::after{content:"▾";margin-left:.35rem;color:var(--muted);font-size:.85rem;flex:0 0 auto}' +
+  '.hk-bundle-item[open]>.hk-bundle-summary::after{content:"▴"}' +
+  '.hk-bundle-item-name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}' +
+  '.hk-bundle-item-key{font-size:.75rem;font-weight:500;color:var(--muted);white-space:nowrap}' +
+  '.hk-bundle-body{display:grid;gap:.55rem;padding-top:.45rem;border-top:1px solid var(--line);min-width:0}' +
+  '.hk-attr-group{display:grid;gap:.25rem;min-width:0}' +
+  '.hk-attr-label{margin:0;font-size:.8125rem;font-weight:700;color:var(--text)}' +
+  '.hk-attr-gold{color:var(--gold-hi)}' +
+  '.hk-attr-ext{color:#7cdcc2}' +
+  '.hk-attr-list{margin:0;padding-left:1.15rem;display:grid;gap:.18rem;font-size:.84rem;color:var(--text);overflow-wrap:anywhere}' +
+  '.hk-attr-gold-list{color:var(--gold-hi)}' +
+  '.hk-attr-ext-list{color:#a8ead7}' +
+  '.hk-missing{margin:0;font-size:.84rem;color:#f3a8a8;overflow-wrap:anywhere}' +
   '@media (min-width:600px){body{padding:1.25rem}.nav-list{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{padding:1.15rem}.lookup-form{grid-template-columns:minmax(0,1fr) auto;align-items:end}.lookup-form .btn-jade{width:auto;min-width:140px}}' +
   '@media (min-width:900px){.portal-layout{grid-template-columns:232px minmax(0,1fr);gap:1rem}.portal-nav{position:sticky;top:1rem;padding:.7rem}.nav-list{grid-template-columns:minmax(0,1fr);gap:.45rem}.nav-link{justify-content:flex-start;text-align:left;padding:.6rem .85rem}.nav-link[aria-current="page"]{border-left:3px solid var(--gold)}}';
 
 const ADMIN_CSS_HASH = crypto.createHash('sha256').update(ADMIN_CSS, 'utf8').digest('base64');
+const HK_PREVIEW_SCRIPT =
+  "(function(){var s=document.getElementById('dn-item'),p=document.getElementById('hk-preview');" +
+  "if(!s||!p)return;var bs=p.querySelectorAll('[data-hk-choice]');" +
+  "function sync(){var v=s.value;for(var i=0;i<bs.length;i++){bs[i].hidden=bs[i].getAttribute('data-hk-choice')!==v;}}" +
+  "s.addEventListener('change',sync);sync();})();";
+const HK_PREVIEW_SCRIPT_TAG = `<script>${HK_PREVIEW_SCRIPT}</script>`;
+const HK_PREVIEW_SCRIPT_HASH = crypto.createHash('sha256').update(HK_PREVIEW_SCRIPT, 'utf8').digest('base64');
 const CSP_HEADER = `default-src 'none'; style-src 'sha256-${ADMIN_CSS_HASH}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`;
+const CSP_PREVIEW_HEADER = `default-src 'none'; style-src 'sha256-${ADMIN_CSS_HASH}'; img-src 'self'; script-src 'sha256-${HK_PREVIEW_SCRIPT_HASH}'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'`;
 
 function formatViInt(n) {
   return String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -360,12 +401,13 @@ function validateFormBody(params) {
 }
 
 function sendHtml(res, statusCode, title, bodyHtml, extraHeaders) {
+  const hasPreviewScript = typeof bodyHtml === 'string' && bodyHtml.includes(HK_PREVIEW_SCRIPT_TAG);
   const headers = Object.assign(
     {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
       'Pragma': 'no-cache',
-      'Content-Security-Policy': CSP_HEADER,
+      'Content-Security-Policy': hasPreviewScript ? CSP_PREVIEW_HEADER : CSP_HEADER,
       'X-Frame-Options': 'DENY',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'same-origin',
@@ -512,14 +554,279 @@ function buildSingleHoangKimMon(hkData, itemKey) {
   return { item: found, mon: [{ k: found.k, he: found.s, dong: 0 }] };
 }
 
+const SAFE_ICON_SEGMENT_RE = /^[A-Za-z0-9._-]+$/;
+const HK_SERIES_NAMES = ['Kim', 'Mộc', 'Thủy', 'Hỏa', 'Thổ'];
+const HK_GOLD_TPL = {
+  energy_v: 'Nội công: #d1+ điểm',
+  lifemax_yan_v: 'Sinh lực tối đa: #d1+ điểm',
+  manamax_yan_v: 'Nội lực tối đa: +#d1-',
+  lightingres_yan_p: 'Kháng lôi: +#d1-%',
+  physicsres_yan_p: 'Phòng thủ vật lý: +#d1-%',
+  sorbdamage_yan_p: 'Triệt tiêu sát thương: #d1+ điểm',
+  stuntimereduce_p: 'Thời gian choáng: #d1~%',
+};
+const HK_REQ_FALLBACK_TPL = {
+  requirelevel: 'Đẳng cấp yêu cầu: #d1-',
+  requirestr: 'Sức mạnh yêu cầu: #d1-',
+  requiredex: 'Thân pháp yêu cầu: #d1-',
+  requirevit: 'Sinh khí yêu cầu: #d1-',
+  requireeng: 'Nội công yêu cầu: #d1-',
+  requiresex: 'Giới tính yêu cầu: #x1',
+  require_translife: 'Trùng sinh yêu cầu: #d1-',
+};
+
+function sanitizeHoangKimIconPath(ic) {
+  if (typeof ic !== 'string') return '';
+  const trimmed = ic.trim();
+  if (!trimmed || trimmed.startsWith('/') || trimmed.includes('\\') || trimmed.includes('..')) return '';
+  const segments = trimmed.split('/');
+  if (segments.length < 1) return '';
+  for (const seg of segments) {
+    if (!seg || seg === '.' || seg === '..' || !SAFE_ICON_SEGMENT_RE.test(seg)) return '';
+  }
+  if (!/\.(?:png|webp|jpe?g|gif)$/i.test(segments[segments.length - 1])) return '';
+  return `/assets/web/icon/${segments.join('/')}`;
+}
+
+function loadTipMagic() {
+  try {
+    const tip = require('./assets/web/skill/tip.json');
+    return tip && typeof tip.magic === 'object' && tip.magic !== null ? tip.magic : {};
+  } catch {
+    return {};
+  }
+}
+
+function formatHkTemplate(k, v, tpl, magic) {
+  const rawTpl = tpl || (magic && typeof magic[k] === 'string' ? magic[k] : '') || `${k}: #d1-`;
+  return String(rawTpl)
+    .replace(/#([dsxm])1([+\-~]?)/g, (_m, t, sg) => {
+      if (t === 's') return HK_SERIES_NAMES[v] ?? String(v ?? '');
+      if (t === 'x') return v ? 'Nữ' : 'Nam';
+      if (t === 'm') return String(v ?? '');
+      const num = Number(v);
+      if (!Number.isFinite(num)) return String(v ?? '');
+      if (sg === '+') return num > 0 ? `+${num}` : (num < 0 ? `-${Math.abs(num)}` : '0');
+      if (sg === '~') return num > 0 ? `-${num}` : String(-num || 0);
+      return String(num);
+    })
+    .replace(/#[a-zA-Z]\d[+\-~]?/g, '')
+    .replace(/<\/?color(?:=[^>]*)?>/gi, '')
+    .replace(/[\x00-\x1f\x7f]/g, '')
+    .trim();
+}
+
+function formatHkGoldValue(k, v, s, magic) {
+  if (k === 'block_rate') {
+    const num = Number(v);
+    const signed = Number.isFinite(num) ? (num > 0 ? `+${num}` : String(num)) : String(v ?? '');
+    return `Tỉ lệ đỡ đòn: ${signed}%`;
+  }
+  if (k === 'skill_enhance') {
+    const num = Number(v);
+    const signed = Number.isFinite(num) ? (num > 0 ? `+${num}` : String(num)) : String(v ?? '');
+    return `Tăng sát thương kỹ năng: ${signed}%`;
+  }
+  if (k === 'allskill_v') {
+    const val = v | 0;
+    const signed = val > 0 ? `+${val}` : String(val);
+    const sid = Number.isInteger(s) ? Math.abs(s) : 0;
+    if (sid > 0) return `Kỹ năng #${sid}: ${signed} cấp (chỉ cộng nếu đã học)`;
+    return `Tất cả kỹ năng: ${signed} cấp`;
+  }
+  const yanKey = (k.endsWith('_yan_v') || k.endsWith('_yan_p')) ? k.replace('_yan_', '_') : '';
+  const tpl = (magic && magic[k]) || (yanKey && magic && magic[yanKey]) || HK_GOLD_TPL[k];
+  return formatHkTemplate(k, v, tpl, magic);
+}
+
+function formatHkGoldRange(k, lo, hi, s, magic) {
+  const a = formatHkGoldValue(k, lo, s, magic);
+  if (hi == null || lo === hi) return a;
+  const b = formatHkGoldValue(k, hi, s, magic);
+  if (a === b) return a;
+  let p = 0;
+  let sufLen = 0;
+  while (p < a.length && p < b.length && a[p] === b[p]) p++;
+  while (p > 0 && /\d/.test(a[p - 1])) p--;
+  if (p > 0 && (a[p - 1] === '+' || a[p - 1] === '-')) p--;
+  while (a.length - sufLen > p && b.length - sufLen > p && a[a.length - 1 - sufLen] === b[b.length - 1 - sufLen]) sufLen++;
+  while (sufLen > 0 && /\d/.test(a[a.length - sufLen])) sufLen--;
+  const suf = sufLen ? a.slice(-sufLen) : '';
+  return `${a.slice(0, p)}${a.slice(p, a.length - sufLen)} ~ ${b.slice(p, b.length - sufLen)}${suf}`;
+}
+
+function buildHkPreviewData(baseObj, magic) {
+  if (!baseObj || typeof baseObj !== 'object') {
+    return { hasBase: false, reqLines: [], goldLines: [], goldIsRange: false, extGoldLines: [] };
+  }
+  const reqLines = [];
+  if (Array.isArray(baseObj.req)) {
+    for (const entry of baseObj.req) {
+      if (!Array.isArray(entry) || typeof entry[0] !== 'string' || CONTROL_CHAR_RE.test(entry[0])) continue;
+      const [k, v] = entry;
+      if (k === 'requireseries' || k === 'requiremenpai') continue;
+      const tpl = (magic && magic[k]) || HK_REQ_FALLBACK_TPL[k];
+      reqLines.push(formatHkTemplate(k, v, tpl, magic));
+    }
+  }
+  const rawGoldRanges = Array.isArray(baseObj.goldRanges) && baseObj.goldRanges.length > 0 ? baseObj.goldRanges : null;
+  const rawGold = Array.isArray(baseObj.gold) ? baseObj.gold : [];
+  const goldLines = [];
+  let goldIsRange = false;
+  if (rawGoldRanges) {
+    for (let i = 0; i < rawGoldRanges.length; i++) {
+      const entry = rawGoldRanges[i];
+      if (!Array.isArray(entry) || typeof entry[0] !== 'string' || CONTROL_CHAR_RE.test(entry[0])) continue;
+      const [k, lo, hi, sRaw] = entry;
+      let sid = sRaw;
+      if (!Number.isInteger(sid) && k === 'allskill_v') {
+        const matchSameIdx = rawGold[i];
+        if (Array.isArray(matchSameIdx) && matchSameIdx[0] === k && Number.isInteger(matchSameIdx[2])) sid = matchSameIdx[2];
+      }
+      if (hi != null && lo !== hi) goldIsRange = true;
+      goldLines.push(formatHkGoldRange(k, lo, hi, sid, magic));
+    }
+  } else {
+    for (const entry of rawGold) {
+      if (!Array.isArray(entry) || typeof entry[0] !== 'string' || CONTROL_CHAR_RE.test(entry[0])) continue;
+      const [k, v, s] = entry;
+      goldLines.push(formatHkGoldValue(k, v, s, magic));
+    }
+  }
+  const extGoldLines = [];
+  if (Array.isArray(baseObj.extGold)) {
+    for (const entry of baseObj.extGold) {
+      if (!Array.isArray(entry) || typeof entry[0] !== 'string' || CONTROL_CHAR_RE.test(entry[0])) continue;
+      const [k, v, s] = entry;
+      extGoldLines.push(formatHkGoldValue(k, v, s, magic));
+    }
+  }
+  return { hasBase: true, reqLines, goldLines, goldIsRange, extGoldLines };
+}
+
 function listHoangKimCatalogOptions(loadHoangKim) {
   try {
-    const items = readHoangKimItems(typeof loadHoangKim === 'function' ? loadHoangKim() : null);
+    const hkData = typeof loadHoangKim === 'function' ? loadHoangKim() : null;
+    const items = readHoangKimItems(hkData);
     if (!items) return [];
-    return items.map((m) => ({ k: m.k, name: m.name }));
+    const rawItems = hkData && (Array.isArray(hkData.items) ? hkData.items : (hkData.items && typeof hkData.items === 'object' ? Object.values(hkData.items) : []));
+    const rawByKey = new Map();
+    for (const raw of rawItems) {
+      if (raw && typeof raw === 'object' && typeof raw.k === 'string') rawByKey.set(raw.k, raw);
+    }
+    const baseMap = hkData && hkData.base && typeof hkData.base === 'object' ? hkData.base : null;
+    const magic = loadTipMagic();
+    return items.map((m) => {
+      const raw = rawByKey.get(m.k);
+      const baseObj = baseMap && baseMap[m.k];
+      return {
+        k: m.k,
+        name: m.name,
+        iconUrl: sanitizeHoangKimIconPath(raw && raw.ic),
+        preview: buildHkPreviewData(baseObj, magic),
+      };
+    });
   } catch {
     return [];
   }
+}
+
+function renderHkItemIcon(iconUrl, small) {
+  const size = small ? 28 : 36;
+  const smClass = small ? ' hk-icon-sm' : '';
+  if (iconUrl) {
+    return `<img class="hk-icon${smClass}" src="${escapeHtml(iconUrl)}" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
+  }
+  return `<span class="hk-icon-empty${smClass}" aria-hidden="true">HK</span>`;
+}
+
+function renderHkItemBody(item, missingKey) {
+  if (!item) {
+    return `<p class="hk-missing">Trang bị ${escapeHtml(missingKey)} hiện không có trong danh mục máy chủ nên không thể xem trước chi tiết.</p>`;
+  }
+  const p = item.preview;
+  if (!p || !p.hasBase) {
+    return '<p class="hk-note">Chưa có dữ liệu thuộc tính chi tiết cho vật phẩm này trong danh mục.</p>';
+  }
+  const sections = [];
+  if (p.reqLines.length > 0) {
+    sections.push(
+      '<div class="hk-attr-group"><p class="hk-attr-label">Yêu cầu trang bị</p>' +
+      `<ul class="hk-attr-list">${p.reqLines.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul></div>`
+    );
+  }
+  if (p.goldLines.length > 0) {
+    const goldTitle = p.goldIsRange
+      ? 'Thuộc tính Hoàng Kim (dải tham khảo, chưa áp dụng khi cấp)'
+      : 'Thuộc tính Hoàng Kim (chỉ số cố định)';
+    sections.push(
+      `<div class="hk-attr-group"><p class="hk-attr-label hk-attr-gold">${escapeHtml(goldTitle)}</p>` +
+      `<ul class="hk-attr-list hk-attr-gold-list">${p.goldLines.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul></div>`
+    );
+  }
+  if (p.extGoldLines.length > 0) {
+    sections.push(
+      '<div class="hk-attr-group"><p class="hk-attr-label hk-attr-ext">Thuộc tính Hoàng Kim mở rộng (kích hoạt có điều kiện, chưa kích hoạt sẵn)</p>' +
+      `<ul class="hk-attr-list hk-attr-ext-list">${p.extGoldLines.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul></div>`
+    );
+  }
+  if (sections.length === 0) {
+    return '<p class="hk-note">Trang bị không có yêu cầu hoặc thuộc tính Hoàng Kim bổ sung.</p>';
+  }
+  return sections.join('');
+}
+
+function renderHkPreview(hkOptions, activeChoice) {
+  const safeOptions = Array.isArray(hkOptions) ? hkOptions : [];
+  const byKey = new Map(safeOptions.map((item) => [item.k, item]));
+  const bundles = [
+    { choice: DN_SET_CHOICE, label: 'Bộ Định Nghiệp (6 món)', ks: DN_EXPECTED_KS },
+    ...HK_BUNDLE_SETS,
+  ];
+  const knownChoices = new Set(bundles.map((b) => b.choice));
+  for (const item of safeOptions) knownChoices.add(item.k);
+  const visibleChoice = knownChoices.has(activeChoice) ? activeChoice : DN_SET_CHOICE;
+
+  const bundleBlocks = bundles.map((bundle) => {
+    const hiddenAttr = bundle.choice === visibleChoice ? '' : ' hidden';
+    const membersHtml = bundle.ks.map((k) => {
+      const item = byKey.get(k) || null;
+      const summaryIcon = item ? renderHkItemIcon(item.iconUrl, true) : '<span class="hk-icon-empty hk-icon-sm" aria-hidden="true">?</span>';
+      const summaryName = item ? item.name : 'Không có trong danh mục máy chủ';
+      const missingClass = item ? '' : ' hk-bundle-missing';
+      return (
+        `<details class="hk-bundle-item${missingClass}">` +
+        `<summary class="hk-bundle-summary">${summaryIcon}<span class="hk-bundle-item-name">${escapeHtml(summaryName)}</span><span class="hk-bundle-item-key">${escapeHtml(k)}</span></summary>` +
+        `<div class="hk-bundle-body">${renderHkItemBody(item, k)}</div>` +
+        '</details>'
+      );
+    }).join('');
+    return (
+      `<div class="hk-preview-card" data-hk-choice="${escapeHtml(bundle.choice)}"${hiddenAttr}>` +
+      `<div class="hk-bundle-head"><h4 class="hk-bundle-name">${escapeHtml(bundle.label)}</h4>` +
+      '<p class="hk-bundle-meta">Chọn từng món để mở rộng xem yêu cầu và thuộc tính Hoàng Kim.</p></div>' +
+      `<div class="hk-bundle-list">${membersHtml}</div>` +
+      '</div>'
+    );
+  });
+
+  const singleBlocks = safeOptions.map((item) => {
+    const hiddenAttr = item.k === visibleChoice ? '' : ' hidden';
+    return (
+      `<div class="hk-preview-card" data-hk-choice="${escapeHtml(item.k)}"${hiddenAttr}>` +
+      `<div class="hk-item-head">${renderHkItemIcon(item.iconUrl, false)}` +
+      `<div class="hk-item-title-wrap"><h4 class="hk-item-name">${escapeHtml(item.name)}</h4><p class="hk-item-code">Mã: ${escapeHtml(item.k)}</p></div></div>` +
+      `${renderHkItemBody(item, item.k)}` +
+      '</div>'
+    );
+  });
+
+  return (
+    '<section id="hk-preview" class="hk-preview" aria-labelledby="hk-preview-heading" aria-live="polite">\n' +
+    '            <div class="hk-preview-head"><h3 id="hk-preview-heading" class="hk-preview-title">Xem trước</h3><p class="hk-preview-sub">Thông số tham khảo từ danh mục máy chủ (chưa quay chỉ số hay kích hoạt sẵn).</p></div>\n' +
+    `            ${bundleBlocks.join('')}${singleBlocks.join('')}\n` +
+    '          </section>'
+  );
 }
 
 function renderPlayerCharCards({ mode, lookupTen, chars, issueXuToken }) {
@@ -678,6 +985,8 @@ function renderHoangKimPanel({ adminTen, ownChars, dnToken, selectedDnSlot, hkOp
         `          <input type="hidden" name="action" value="dinh-nghiep"><input type="hidden" name="dnToken" value="${escapeHtml(dnToken)}">\n` +
         `          <div class="field"><label for="dn-slot">Nhân vật của bạn (${escapeHtml(adminTen)})</label><select id="dn-slot" name="o" required><option value="">-- Chọn nhân vật --</option>${slotOptions}</select></div>\n` +
         `          <div class="field"><label for="dn-item">Trang bị Hoàng Kim</label><select id="dn-item" name="hkChoice" required><option value="${DN_SET_CHOICE}"${setSel}>Bộ Định Nghiệp (6 món)</option>${bundleSelectGroup}${hkSelectGroup}</select></div>\n` +
+        `          ${renderHkPreview(hkOptions, activeChoice)}\n` +
+        `          ${HK_PREVIEW_SCRIPT_TAG}\n` +
         '          <div class="field"><label for="dn-mk2">Mã khóa 2 (6 chữ số)</label><input id="dn-mk2" name="mk2" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off"></div>\n' +
         '          <button class="btn-gold" type="submit">Cấp trang bị Hoàng Kim</button>\n' +
         '        </form>';
@@ -2134,6 +2443,170 @@ if (require.main === module) {
         assert.doesNotMatch(dnGet.body, /TieuLong|MoiTao|<section class="panel[^"]*(panel-create|panel-cap|panel-xu)|id="lookup-ten"/);
         const dnToken1 = extractDnToken(dnGet.body);
 
+        // Preview UI, CSP hash, escaping, bundle membership, real catalog, and JS non-POST toggle checks
+        {
+          const vm = require('node:vm');
+          const dnCsp = dnGet.headers['content-security-policy'] || '';
+          assert.match(dnCsp, /img-src 'self'/);
+          assert.match(dnCsp, new RegExp(`script-src 'sha256-${HK_PREVIEW_SCRIPT_HASH.replace(/[+/=]/g, '\\$&')}'`));
+          assert.doesNotMatch(dnCsp, /unsafe-inline|unsafe-eval|data:/);
+
+          const scriptMatches = dnGet.body.match(/<script>([\s\S]*?)<\/script>/g) || [];
+          assert.equal(scriptMatches.length, 1);
+          assert.equal(scriptMatches[0], HK_PREVIEW_SCRIPT_TAG);
+          assert.doesNotMatch(scriptMatches[0], /fetch\(|XMLHttpRequest|sendBeacon|\.submit\(|requestSubmit|innerHTML|outerHTML|insertAdjacentHTML|createElement/);
+
+          const previewIdx = dnGet.body.indexOf('id="hk-preview"');
+          const selectIdx = dnGet.body.indexOf('id="dn-item"');
+          const mk2Idx = dnGet.body.indexOf('id="dn-mk2"');
+          assert.ok(selectIdx > 0 && previewIdx > selectIdx && mk2Idx > previewIdx);
+
+          const previewHtml = dnGet.body.slice(previewIdx, mk2Idx);
+          assert.doesNotMatch(previewHtml, /\sstyle=/i);
+          assert.match(previewHtml, /<div class="hk-preview-card" data-hk-choice="set:dinhNghiep">/);
+          assert.match(previewHtml, /<div class="hk-preview-card" data-hk-choice="set:anBang" hidden>/);
+          assert.match(previewHtml, /<div class="hk-preview-card" data-hk-choice="hk:217" hidden>/);
+          assert.doesNotMatch(previewHtml, /An Bang <Thử>/);
+          assert.match(previewHtml, /An Bang &lt;Thử&gt;/);
+
+          // Missing bundle members in fakeHoangKim (e.g. hk:218..220 in set:anBang) stay explicitly listed as unavailable
+          const anBangStart = previewHtml.indexOf('data-hk-choice="set:anBang"');
+          const dinhQuocStart = previewHtml.indexOf('data-hk-choice="set:dinhQuoc"');
+          const anBangPreview = previewHtml.slice(anBangStart, dinhQuocStart);
+          assert.equal((anBangPreview.match(/<details class="hk-bundle-item/g) || []).length, 4);
+          assert.match(anBangPreview, /hk:218[\s\S]*Không có trong danh mục máy chủ/);
+
+          // Execute inline script with vm mock to verify toggle behavior and zero POST/network/mutation
+          const blockNodes = ['set:dinhNghiep', 'set:anBang', 'hk:217', 'hk:399'].map((val) => ({
+            hidden: val !== 'set:dinhNghiep',
+            getAttribute: (attr) => (attr === 'data-hk-choice' ? val : null),
+          }));
+          let changeHandler = null;
+          const selectNode = {
+            value: 'set:dinhNghiep',
+            addEventListener: (ev, fn) => {
+              if (ev === 'change') changeHandler = fn;
+            },
+          };
+          const previewNode = { querySelectorAll: () => blockNodes };
+          vm.runInNewContext(HK_PREVIEW_SCRIPT, {
+            document: {
+              getElementById: (id) => (id === 'dn-item' ? selectNode : (id === 'hk-preview' ? previewNode : null)),
+            },
+          });
+          assert.equal(typeof changeHandler, 'function');
+          assert.deepEqual(blockNodes.map((n) => n.hidden), [false, true, true, true]);
+          selectNode.value = 'hk:217';
+          changeHandler();
+          assert.deepEqual(blockNodes.map((n) => n.hidden), [true, true, false, true]);
+          assert.equal(selectNode.value, 'hk:217');
+          selectNode.value = 'set:anBang';
+          changeHandler();
+          assert.deepEqual(blockNodes.map((n) => n.hidden), [true, false, true, true]);
+
+          // Real catalog checks (representative singles + exact bundle memberships/sizes)
+          const savedHkLoader = hkLoaderImpl;
+          try {
+            const realCatalog = require('./src/game/hoang-kim.json');
+            hkLoaderImpl = () => realCatalog;
+            const realGet = await request({
+              reqPath: `${ROUTE_PATH}?muc=hoang-kim`,
+              headers: { 'x-volam-admin-proxy': validSecret, 'x-userinfo': validUserInfo },
+            });
+            assert.equal(realGet.status, 200);
+            const rPrevStart = realGet.body.indexOf('id="hk-preview"');
+            const rMk2Start = realGet.body.indexOf('id="dn-mk2"');
+            const rPrev = realGet.body.slice(rPrevStart, rMk2Start);
+
+            // Representative single hk:187 (icon, name, req, ranges)
+            const s187Start = rPrev.indexOf('data-hk-choice="hk:187"');
+            const s188Start = rPrev.indexOf('data-hk-choice="hk:188"');
+            const s187 = rPrev.slice(s187Start, s188Start);
+            assert.match(s187, /src="\/assets\/web\/icon\/item\/equip\/armor\/obj-ma-cloth11-3\.png"/);
+            assert.match(s187, /Hiệp Cốt Thiết Huyết Sam/);
+            assert.match(s187, /40/);
+            assert.match(s187, /50/);
+            assert.match(s187, /Nam/);
+            assert.match(s187, /120 ~ 200/);
+            assert.match(s187, /40 ~ 50/);
+
+            // Representative single hk:194 (negative-to-positive range) and hk:419 (fixed energy_v)
+            const s194Start = rPrev.indexOf('data-hk-choice="hk:194"');
+            const s194Next = rPrev.indexOf('<div class="hk-preview-card"', s194Start);
+            const s194 = s194Next >= 0 ? rPrev.slice(s194Start, s194Next) : rPrev.slice(s194Start);
+            assert.match(s194, /-50 ~ \+?50/);
+            assert.match(s194, /15 ~ 25/);
+            const s419Start = rPrev.indexOf('data-hk-choice="hk:419"');
+            const s419Next = rPrev.indexOf('<div class="hk-preview-card"', s419Start);
+            const s419 = s419Next >= 0 ? rPrev.slice(s419Start, s419Next) : rPrev.slice(s419Start);
+            assert.match(s419, /Nội công: \+24 điểm/);
+
+            // Exact bundle membership/size for Định Nghiệp and all HK_BUNDLE_SETS
+            const allBundles = [
+              { choice: DN_SET_CHOICE, ks: DN_EXPECTED_KS },
+              ...HK_BUNDLE_SETS,
+            ];
+            for (const b of allBundles) {
+              const bStart = rPrev.indexOf(`data-hk-choice="${b.choice}"`);
+              assert.ok(bStart >= 0, `missing preview block for ${b.choice}`);
+              const nextCard = rPrev.indexOf('<div class="hk-preview-card"', bStart + 10);
+              const bSlice = nextCard >= 0 ? rPrev.slice(bStart, nextCard) : rPrev.slice(bStart);
+              assert.equal((bSlice.match(/<details class="hk-bundle-item/g) || []).length, b.ks.length);
+              for (const k of b.ks) {
+                assert.ok(bSlice.includes(`>${k}<`), `bundle ${b.choice} missing member ${k}`);
+              }
+            }
+
+            // Invalid icon rejection, escaping, skips, gold fallback, extGold, special attributes, and selected non-default choice visibility
+            const synthCatalog = {
+              items: [
+                { k: 'hk:9001', n: 'Áo <XSS>', s: 0, ic: '../escape.png' },
+                { k: 'hk:9002', n: 'Nhẫn Java', s: 1, ic: 'javascript:alert(1)' },
+                { k: 'hk:9003', n: 'Đao Data', s: 2, ic: 'data:image/png;base64,AAA' },
+                { k: 'hk:9004', n: 'Kiếm SVG', s: 3, ic: 'item/equip/sword.svg' },
+                { k: 'hk:9005', n: 'Giày Hợp Lệ', s: 4, ic: 'item/equip/shoes/valid-1.png' },
+              ],
+              base: {
+                'hk:9001': {
+                  req: [['requirelevel', 80], ['requireseries', 0], ['requiremenpai', 3], ['requiresex', 1]],
+                  goldRanges: [],
+                  gold: [['allskill_v', 1, 318], ['block_rate', 12], ['skill_enhance', 15], ['stuntimereduce_p', 25]],
+                  extGold: [['energy_v', 30], ['unknown_attr_x<1>', 99]],
+                },
+              },
+            };
+            const synthOpts = listHoangKimCatalogOptions(() => synthCatalog);
+            assert.equal(synthOpts[0].iconUrl, '');
+            assert.equal(synthOpts[1].iconUrl, '');
+            assert.equal(synthOpts[2].iconUrl, '');
+            assert.equal(synthOpts[3].iconUrl, '');
+            assert.equal(synthOpts[4].iconUrl, '/assets/web/icon/item/equip/shoes/valid-1.png');
+            const synthHtml = renderHoangKimPanel({
+              adminTen: 'gm_test',
+              ownChars: [{ o: 0, name: 'GMMain', lvl: 200 }],
+              dnToken: 'tok_test_1234567890',
+              selectedDnSlot: '0',
+              hkOptions: synthOpts,
+              selectedHkChoice: 'hk:9001',
+            });
+            assert.doesNotMatch(synthHtml, /<img[^>]+(escape\.png|javascript:|data:|sword\.svg)/);
+            assert.match(synthHtml, /src="\/assets\/web\/icon\/item\/equip\/shoes\/valid-1\.png"/);
+            assert.doesNotMatch(synthHtml, /requireseries|requiremenpai|Áo <XSS>|unknown_attr_x<1>/);
+            assert.match(synthHtml, /Áo &lt;XSS&gt;/);
+            assert.match(synthHtml, /Nữ/);
+            assert.match(synthHtml, /Kỹ năng #318: \+1 cấp \(chỉ cộng nếu đã học\)/);
+            assert.match(synthHtml, /Tỉ lệ đỡ đòn: \+12%/);
+            assert.match(synthHtml, /Tăng sát thương kỹ năng: \+15%/);
+            assert.match(synthHtml, /Thời gian choáng: -25%/);
+            assert.match(synthHtml, /Thuộc tính Hoàng Kim mở rộng.*Nội công: \+30 điểm/);
+            assert.match(synthHtml, /unknown_attr_x&lt;1&gt;: 99/);
+            assert.match(synthHtml, /<div class="hk-preview-card" data-hk-choice="set:dinhNghiep" hidden>/);
+            assert.match(synthHtml, /<div class="hk-preview-card" data-hk-choice="hk:9001">/);
+          } finally {
+            hkLoaderImpl = savedHkLoader;
+          }
+        }
+
         // Regular create POST stays on tao view (does not render dn-slot)
         qtImpl = (cmd, actor, payload, ctx) => {
           qtCalls.push({ cmd, actor, payload, ctx });
@@ -2146,6 +2619,8 @@ if (require.main === module) {
         });
         assert.equal(createAfterDn.status, 200);
         assert.match(createAfterDn.body, /<section class="panel panel-create"/);
+        assert.doesNotMatch(createAfterDn.headers['content-security-policy'] || '', /script-src|img-src/);
+        assert.doesNotMatch(createAfterDn.body, /<script/i);
         assert.doesNotMatch(createAfterDn.body, /id="dn-slot" name="o"/);
 
         // Unauthorized / batDoiMk hides own slots in hoang-kim view and rejects POST (staying in hoang-kim view)
