@@ -144,6 +144,7 @@ const ADMIN_CSS =
   '.btn-gold:hover{background:var(--gold-hi)}' +
   'a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}' +
   '.lookup-form{display:grid;gap:.75rem;min-width:0}' +
+  '.player-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem .75rem;align-items:center;padding:.55rem 0;border-bottom:1px solid var(--line);min-width:0}.player-row-main{min-width:0}.player-row a{min-height:44px;display:flex;align-items:center;overflow-wrap:anywhere}.player-meta{color:var(--muted);overflow-wrap:anywhere}.player-nav{display:flex;justify-content:space-between;gap:.75rem}.player-nav a,.player-nav span{min-width:44px;min-height:44px;display:flex;align-items:center}' +
   '.char-list{display:grid;gap:.85rem;min-width:0}' +
   '.char-card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.85rem;display:grid;gap:.75rem}' +
   '.char-head{display:grid;gap:.4rem;min-width:0}' +
@@ -1054,10 +1055,20 @@ async function readPlayerLogout(root, username, now) {
   return null;
 }
 
-function renderPlayerManagement({ accountNames, lookupTen, chars, logout }) {
-  const options = accountNames.map((n) => `<option value="${escapeHtml(n)}"${n === lookupTen ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('');
-  const cards = chars.map((c) => `<article class="char-card"><div class="char-head"><h3 class="char-title">${escapeHtml(c.name)} <span class="char-meta">· Cấp ${escapeHtml(c.lvl)}</span></h3></div><div class="dn-note">${c.equip.length ? c.equip.map((e) => `<details class="equip-detail"><summary><span class="slot-badge">${escapeHtml(e.slot)}</span> ${e.icon ? `<img src="${escapeHtml(e.icon)}" alt="" width="32" height="32"> ` : ''}${escapeHtml(e.name)}</summary><ul>${(e.stats.length ? e.stats : ['Không có thông tin chỉ số.']).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul></details>`).join('') : 'Không có trang bị đang mặc.'}</div></article>`).join('');
-  return `<section class="panel panel-player"><div class="panel-head"><h2>Quản lý người chơi</h2><p>Tra cứu chỉ đọc; trang bị lấy từ ô đang mặc, không gồm túi đồ/kho.</p></div><form class="lookup-form" method="get" action="${ROUTE_PATH}"><input type="hidden" name="muc" value="nguoi-choi"><div class="field"><label for="lookup-ten">Tài khoản người chơi</label><select id="lookup-ten" name="ten" required><option value="">-- Chọn tài khoản --</option>${options}</select></div><button class="btn-jade" type="submit">Tra cứu</button></form>${lookupTen ? (cards || '<p class="empty-note">Chưa có nhân vật.</p>') + `<p class="dn-note">Mốc thoát gần nhất: ${logout ? `${logout.label} · ${logout.time}` : 'Chưa có mốc thoát ghi nhận'}. Nhật ký tối đa 61 ngày, 128 KiB/ngày; heartbeat có thể bị bỏ lỡ.</p>` : ''}</section>`;
+function renderPlayerManagement({ page, totalPages, rows, accountNames, lookupTen, chars, logout }) {
+  if (lookupTen !== undefined) {
+    const options = accountNames.map((n) => `<option value="${escapeHtml(n)}"${n === lookupTen ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('');
+    const cards = chars.map((c) => renderDetail([c])).join('');
+    return `<section class="panel panel-player"><div class="panel-head"><h2>Quản lý người chơi</h2><p>Tra cứu chỉ đọc; trang bị lấy từ ô đang mặc, không gồm túi đồ/kho.</p></div><form class="lookup-form" method="get" action="${ROUTE_PATH}"><input type="hidden" name="muc" value="nguoi-choi"><div class="field"><label for="lookup-ten">Tài khoản người chơi</label><select id="lookup-ten" name="ten" required><option value="">-- Chọn tài khoản --</option>${options}</select></div><button class="btn-jade" type="submit">Tra cứu</button></form>${lookupTen ? (cards || '<p class="empty-note">Chưa có nhân vật.</p>') + `<p class="dn-note">Mốc thoát gần nhất: ${logout ? `${logout.label} · ${logout.time}` : 'Chưa có mốc thoát ghi nhận'}. Nhật ký tối đa 61 ngày, 128 KiB/ngày; heartbeat có thể bị bỏ lỡ.</p>` : ''}</section>`;
+  }
+  const urlFor = (p) => `${ROUTE_PATH}?muc=nguoi-choi&page=${p}`;
+  const cards = rows.map((r) => `<div class="player-row"><div class="player-row-main"><span class="player-meta">${escapeHtml(r.ten)}</span>${r.char ? `<a href="${escapeHtml(`${urlFor(page)}&ten=${encodeURIComponent(r.ten)}&slot=${r.slot}`)}">${escapeHtml(r.char.name)}</a>` : '<span>Chưa có nhân vật</span>'}</div>${r.char ? `<span class="player-meta">Cấp ${escapeHtml(r.char.lvl)}</span>` : '<span></span>'}</div>`).join('');
+  return `<section class="panel panel-player"><div class="panel-head"><h2>Quản lý người chơi</h2><p>Danh sách nhân vật; cấp giảm dần.</p></div>${cards || '<p class="empty-note">Chưa có người chơi.</p>'}<p class="dn-note">Trang ${page}/${totalPages}</p><nav class="player-nav" aria-label="Phân trang">${page > 1 ? `<a href="${urlFor(page - 1)}">Trước</a>` : '<span></span>'}${page < totalPages ? `<a href="${urlFor(page + 1)}">Sau</a>` : '<span></span>'}</nav></section>`;
+}
+
+function renderDetail(chars) {
+  const c = chars[0];
+  return `<article class="char-card"><div class="char-head"><h3 class="char-title">${escapeHtml(c.name)} <span class="char-meta">· Cấp ${escapeHtml(c.lvl)}</span></h3></div><div class="dn-note">${c.equip.length ? c.equip.map((e) => `<details class="equip-detail"><summary><span class="slot-badge">${escapeHtml(e.slot)}</span> ${e.icon ? `<img src="${escapeHtml(e.icon)}" alt="" width="32" height="32"> ` : ''}${escapeHtml(e.name)}</summary><ul>${(e.stats.length ? e.stats : ['Không có thông tin chỉ số.']).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul></details>`).join('') : 'Không có trang bị đang mặc.'}</div></article>`;
 }
 
 function renderFormPage({
@@ -1605,19 +1616,51 @@ function createHandler(deps) {
       const gameAdmin = getGameAdmin(API, req);
       if (queryMuc === 'nguoi-choi') {
         if (!gameAdmin) return sendHtml(res, 403, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: '<section class="panel"><p class="empty-note">Cần đăng nhập game bằng tài khoản quản trị hợp lệ.</p></section>' }), PLAYER_HEADERS);
-        const accountNames = getOrdinaryAccountNames(D).filter((n) => USERNAME_RE.test(n));
-        const selected = new URLSearchParams(req.url.split('?')[1] || '').get('ten') || '';
-        if (!selected) return sendHtml(res, 200, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: renderPlayerManagement({ accountNames, lookupTen: '', chars: [], logout: null }) }), PLAYER_HEADERS);
-        if (!USERNAME_RE.test(selected) || !accountNames.includes(selected)) return sendHtml(res, 400, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: '<section class="panel"><p class="empty-note">Tài khoản không hợp lệ.</p></section>' }), PLAYER_HEADERS);
+        const accounts = D.dsTk();
+        const params = new URLSearchParams(req.url.split('?')[1] || '');
+        const selected = params.get('ten') || '';
+        const hasSlot = params.has('slot');
+        const rawSlot = params.get('slot');
+        const pageRaw = params.get('page') || '';
+        const pageParsed = /^[1-9][0-9]*$/.test(pageRaw) && Number.isSafeInteger(Number(pageRaw)) ? Number(pageRaw) : 1;
+        const slotN = Number.isInteger(D.SLOT_N) && D.SLOT_N > 0 ? D.SLOT_N : 3;
+        if (!selected) {
+          const rows = [];
+          for (const account of Array.isArray(accounts) ? accounts : []) {
+            if (!account || account.admin || typeof account.ten !== 'string' || !USERNAME_RE.test(account.ten)) continue;
+            let appended = 0;
+            for (let slot = 0; slot < slotN; slot += 1) {
+              const h = Array.isArray(account.nv) ? account.nv[slot] : null;
+              if (h && typeof h.name === 'string' && h.name.trim()) {
+                const lvl = h.lvl == null ? 1 : h.lvl;
+                rows.push({ ten: account.ten, slot, char: { name: h.name, lvl: Number.isInteger(lvl) && lvl >= 1 ? lvl : 1 } });
+                appended += 1;
+              }
+            }
+            if (!appended) rows.push({ ten: account.ten, slot: -1, char: null });
+          }
+          const collator = new Intl.Collator('vi');
+          rows.sort((a, b) => (b.char ? b.char.lvl : -1) - (a.char ? a.char.lvl : -1) || (a.char && b.char ? collator.compare(a.char.name, b.char.name) : a.char ? -1 : b.char ? 1 : 0) || a.ten.localeCompare(b.ten) || a.slot - b.slot);
+          const totalPages = Math.max(1, Math.ceil(rows.length / 20));
+          const page = Math.min(pageParsed, totalPages);
+          return sendHtml(res, 200, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: renderPlayerManagement({ page, totalPages, rows: rows.slice((page - 1) * 20, page * 20) }) }), PLAYER_HEADERS);
+        }
+        if (!USERNAME_RE.test(selected) || (hasSlot && (rawSlot === '' || !/^(0|[1-9][0-9]*)$/.test(rawSlot) || !Number.isSafeInteger(Number(rawSlot))))) return sendHtml(res, 400, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: '<section class="panel"><p class="empty-note">Nhân vật không hợp lệ.</p></section>' }), PLAYER_HEADERS);
+        const slot = hasSlot ? Number(rawSlot) : null;
+        const accountNames = (Array.isArray(accounts) ? accounts : []).filter((n) => n && !n.admin && typeof n.ten === 'string' && USERNAME_RE.test(n.ten)).map((n) => n.ten);
+        if (!accountNames.includes(selected)) return sendHtml(res, 400, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: '<section class="panel"><p class="empty-note">Tài khoản không hợp lệ.</p></section>' }), PLAYER_HEADERS);
         const tk = D.docTk(selected);
         if (!tk || typeof tk !== 'object' || tk.admin || tk.ten !== selected) return sendHtml(res, 400, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: '<section class="panel"><p class="empty-note">Tài khoản không hợp lệ.</p></section>' }), PLAYER_HEADERS);
-        const chars = [];
+        const accountChars = Array.isArray(tk.nv) ? tk.nv : [];
+        const charsToRender = hasSlot ? (slot < slotN && accountChars[slot] ? [accountChars[slot]] : []) : accountChars.slice(0, 10);
+        if (hasSlot && (!charsToRender[0] || typeof charsToRender[0] !== 'object' || typeof charsToRender[0].name !== 'string' || !charsToRender[0].name.trim())) return sendHtml(res, 400, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: '<section class="panel"><p class="empty-note">Nhân vật không hợp lệ.</p></section>' }), PLAYER_HEADERS);
         let itemDefs = null;
         try { itemDefs = typeof loadItemData === 'function' ? loadItemData() : null; } catch {}
-        for (const h of (tk && Array.isArray(tk.nv) ? tk.nv : [])) {
+        const chars = [];
+        for (const h of charsToRender) {
           if (!h || typeof h !== 'object' || typeof h.name !== 'string') continue;
           const equip = [];
-          for (const [slot, item] of Object.entries(h.equip || {})) {
+          for (const [equipSlot, item] of Object.entries(h.equip || {})) {
             if (!item || typeof item !== 'object' || typeof item.k !== 'string') continue;
             let info = null;
             try { info = typeof monTin === 'function' ? monTin(item) : null; } catch {}
@@ -1648,12 +1691,16 @@ function createHandler(deps) {
               stats.push(...preview.reqLines);
               if (preview.goldLines.length) stats.push(`Hoàng Kim (khoảng theo danh mục${preview.goldIsRange ? ', không phải chỉ số đã cuộn' : ''}):`, ...preview.goldLines);
             }
-            equip.push({ slot: Object.hasOwn(EQUIP_SLOT_LABELS, slot) ? EQUIP_SLOT_LABELS[slot] : slot, name: info && typeof info.n === 'string' ? info.n : (typeof item.n === 'string' ? item.n : ''), icon: sanitizeHoangKimIconPath(info && info.ic), stats });
+            equip.push({ slot: Object.hasOwn(EQUIP_SLOT_LABELS, equipSlot) ? EQUIP_SLOT_LABELS[equipSlot] : equipSlot, name: info && typeof info.n === 'string' ? info.n : (typeof item.n === 'string' ? item.n : ''), icon: sanitizeHoangKimIconPath(info && info.ic), stats });
           }
-          chars.push({ name: h.name, lvl: Number.isInteger(h.lvl) ? h.lvl : 1, equip });
+          const lvl = h.lvl == null ? 1 : h.lvl;
+          chars.push({ name: h.name, lvl: Number.isInteger(lvl) && lvl >= 1 ? lvl : 1, equip });
         }
         const logout = await readPlayerLogout(D.ROOT, selected, getDeps().now());
-        return sendHtml(res, 200, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: renderPlayerManagement({ accountNames, lookupTen: selected, chars, logout }) }), PLAYER_HEADERS);
+        if (!hasSlot) {
+          return sendHtml(res, 200, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: renderPlayerManagement({ accountNames, lookupTen: selected, chars, logout }) }), PLAYER_HEADERS);
+        }
+        return sendHtml(res, 200, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: `<section class="panel"><div class="player-nav"><a class="btn-jade" href="${ROUTE_PATH}?muc=nguoi-choi&page=${pageParsed}">← Quay lại danh sách</a></div><p class="dn-note">Tài khoản: ${escapeHtml(selected)}</p>${renderDetail(chars)}<p class="dn-note">Mốc thoát gần nhất của tài khoản: ${logout ? `${logout.label} · ${logout.time}` : 'Chưa có mốc thoát ghi nhận'}. Nhật ký tối đa 61 ngày, 128 KiB/ngày; heartbeat có thể bị bỏ lỡ.</p></section>` }), PLAYER_HEADERS);
       }
       return sendHtml(res, 200, VIEW_TITLES[queryMuc] || VIEW_TITLES[DEFAULT_MUC], renderFormPage(buildSessionRenderState(gameAdmin, queryMuc)));
     }
@@ -2162,14 +2209,40 @@ if (require.main === module) {
           assert.equal(qtCalls.length, actions);
           assert.deepEqual(reads, []);
           tkMap.player1 = { ten: 'player1', admin: false, nv: [{ name: '<Hero>', lvl: 9, bag: [{ n: 'PRIVATE_BAG' }], ruong: [{ n: 'PRIVATE_CHEST' }], equip: { Weapon: { k: 'hk:1', n: '<Sword>', ic: 'safe.png' }, Hat: { k: 'x', n: 'Hat', ic: 'https://evil.test/x.png' } } }] };
+          accounts = [{ ten: 'admin_root', admin: true }, { ten: 'player1', admin: false }, { ten: 'player_z', admin: false }];
           const r = await lookup('player1');
-          assert.equal(r.status, 200);
+          assert.equal(r.status, 200, r.body);
           assert.match(r.body, /&lt;Hero&gt;.*Cấp 9/);
           assert.match(r.body, /src="\/assets\/web\/icon\/safe\.png"[^>]*> &lt;Sword&gt;/);
           assert.doesNotMatch(r.body, /<Hero>|<Sword>|evil\.test|PRIVATE_BAG|PRIVATE_CHEST|<option value="admin_root"/);
           assert.match(r.headers['content-security-policy'], /img-src 'self'/);
           assert.match(r.body, /Mốc thoát gần nhất: Đăng xuất · 00:59/);
           assert.deepEqual(reads, ['player1']);
+          const listRoute = `${route}&page=2`;
+          accounts = [{ ten: 'admin_root', admin: true }, ...Array.from({ length: 21 }, (_, i) => ({ ten: `player_${String(i).padStart(2, '0')}`, nv: [{ name: `Hero${String(i).padStart(2, '0')}`, lvl: i === 20 ? 20 : 5 }] }))];
+          reads.length = 0;
+          const pageTwo = await request({ reqPath: listRoute, headers });
+          assert.equal(pageTwo.status, 200);
+          assert.match(pageTwo.body, /Hero/);
+          assert.equal((pageTwo.body.match(/class="player-row"/g) || []).length, 1);
+          assert.match(pageTwo.body, /page=1/);
+          assert.deepEqual(reads, []);
+          tkMap.player_20 = { ten: 'player_20', admin: false, nv: [{ name: 'Hero20', lvl: 20 }] };
+          const detail = await request({ reqPath: `${route}&ten=player_20&slot=0&page=2`, headers });
+          assert.equal(detail.status, 200);
+          assert.match(detail.body, /Hero20/);
+          assert.match(detail.body, /Tài khoản: player_20/);
+          assert.match(detail.body, /muc=nguoi-choi&page=2/);
+          assert.match(detail.body, /Mốc thoát gần nhất của tài khoản: Chưa có mốc thoát ghi nhận/);
+          assert.doesNotMatch(detail.body, /Hero19|lookup-ten/);
+          for (const slot of ['3', '1']) assert.equal((await request({ reqPath: `${route}&ten=player_20&slot=${slot}`, headers })).status, 400);
+          assert.equal((await request({ reqPath: `${route}&ten=player_20&slot=`, headers })).status, 400);
+          assert.equal((await request({ reqPath: `${route}&ten=player_20&slot=0&page=2`, headers })).status, 200);
+          accounts = [{ ten: 'admin_root', admin: true }, { ten: 'player_z', nv: [] }];
+          const emptyList = await request({ reqPath: route, headers });
+          assert.match(emptyList.body, /Chưa có nhân vật/);
+          assert.match(emptyList.body, /Quản lý người chơi/);
+          accounts = [{ ten: 'admin_root', admin: true }, { ten: 'player1' }, { ten: 'player_z' }];
           fs.truncateSync(logPath, 0);
           assert.match((await lookup('player1')).body, /Mốc thoát gần nhất: Rời game · 23:00/);
           fs.truncateSync(path.join(oldDir, 'player1.jsonl'), 0);
