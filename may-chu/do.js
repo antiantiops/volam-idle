@@ -1173,7 +1173,7 @@ function gietQuai(h, ds, ctx) {
         its.push(...require('./pgaming-march').roiCanhHoa({ bat: true, dropBat: true, capTruoc, zone: +cho.z, bacRoi: bacRoiMap(cho.z), now: t }));
       }
       if (CFG.thangSuKien?.noelVer5?.bat === true && laThangNoel(t)) {
-        if (ctx.chung === true && (r[3] | 0) === 0) {
+        if ((r[3] | 0) === 0 && (ctx.chung === true || (Z.lo >= 50 && !require('./quai-chung').bat(cho.z)))) {
           const bacRoi = bacRoiMap(cho.z);
           if (require("./pgaming-noel").roiHopNoel({ bat: true, now: t, cap: capTruoc, capBai: Z.lo, bacRoi, map: cho.z, quaiThuong: true }, crypto.randomInt(1, 1000001))) {
             its.push({ k: "noelHop", n: 1, het: hetThang(t) });
