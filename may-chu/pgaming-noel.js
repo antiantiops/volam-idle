@@ -4,7 +4,7 @@ const VN_OFFSET_MS = 7 * 3600 * 1000;
 const BAC_ROI_CHUNG = new Set([10, 20, 30, 40, 50, 60, 70, 80]);
 const MAP_BAC_90 = new Set([225, 226, 227, 224, 340, 75, 322, 321, 144, 124, 93]);
 const ROI_ROLL_MAX = 1000000;
-const ROI_CUTOFF = 20000;
+const ROI_CUTOFF = 100000;
 const THANG_NOEL_UTC7 = 11;
 const THUONG_ROLL_MAX = 10000000;
 
@@ -156,11 +156,11 @@ if (require.main === module) {
     quaiThuong: true,
   };
 
-  // Probability boundary (1..1000000, cutoff <= 20000)
+  // Probability boundary (1..1000000, cutoff <= 100000)
   assert.equal(roiHopNoel(base, 0), false);
   assert.equal(roiHopNoel(base, 1), true);
-  assert.equal(roiHopNoel(base, 20000), true);
-  assert.equal(roiHopNoel(base, 20001), false);
+  assert.equal(roiHopNoel(base, 100000), true);
+  assert.equal(roiHopNoel(base, 100001), false);
   assert.equal(roiHopNoel(base, 1000000), false);
   assert.equal(roiHopNoel(base, 1000001), false);
   assert.equal(roiHopNoel(base, 1.5), false);
