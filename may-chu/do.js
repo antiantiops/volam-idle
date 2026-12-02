@@ -1175,7 +1175,7 @@ function gietQuai(h, ds, ctx) {
       if (CFG.thangSuKien?.noelVer5?.bat === true && laThangNoel(t)) {
         if (ctx.chung === true && (r[3] | 0) === 0) {
           const bacRoi = bacRoiMap(cho.z);
-          if (bacRoi !== null && require("./pgaming-noel").roiHopNoel({ bat: true, now: t, cap: capTruoc, bacRoi, map: cho.z, quaiThuong: true }, crypto.randomInt(1, 1000001))) {
+          if (require("./pgaming-noel").roiHopNoel({ bat: true, now: t, cap: capTruoc, capBai: Z.lo, bacRoi, map: cho.z, quaiThuong: true }, crypto.randomInt(1, 1000001))) {
             its.push({ k: "noelHop", n: 1, het: hetThang(t) });
           }
         }

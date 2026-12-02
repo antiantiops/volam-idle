@@ -10,16 +10,18 @@ const THUONG_ROLL_MAX = 10000000;
 
 function roiHopNoel(thamSo, roll) {
   if (!thamSo || typeof thamSo !== "object" || Array.isArray(thamSo)) return false;
-  const { bat, now, cap, bacRoi, map, quaiThuong } = thamSo;
+  const { bat, now, cap, capBai, bacRoi, map, quaiThuong } = thamSo;
   if (bat !== true || quaiThuong !== true) return false;
   if (typeof now !== "number" || !Number.isFinite(now)) return false;
   if (new Date(now + VN_OFFSET_MS).getUTCMonth() !== THANG_NOEL_UTC7) return false;
   if (!Number.isInteger(cap) || cap < 50) return false;
   if (!Number.isInteger(map) || map < 1) return false;
-  if (bacRoi === 90) {
-    if (!MAP_BAC_90.has(map)) return false;
-  } else if (!BAC_ROI_CHUNG.has(bacRoi)) {
-    return false;
+  if (!(Number.isInteger(capBai) && capBai >= 50)) {
+    if (bacRoi === 90) {
+      if (!MAP_BAC_90.has(map)) return false;
+    } else if (!BAC_ROI_CHUNG.has(bacRoi)) {
+      return false;
+    }
   }
   if (!Number.isInteger(roll) || roll < 1 || roll > ROI_ROLL_MAX) return false;
   return roll <= ROI_CUTOFF;

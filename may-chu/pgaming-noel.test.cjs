@@ -98,6 +98,13 @@ test("roiHopNoel enforces VN month, level, map, roll cutoff, and valid drop tier
   assert.equal(roiHopNoel({ ...base, bacRoi: 90, map: 93 }, 1), true);
   assert.equal(roiHopNoel({ ...base, bacRoi: 90, map: 53 }, 1), false);
 
+  for (const [map, bacRoi, capBai] of [[152, 90, 90], [341, 90, 60], [342, 90, 60], [336, null, 160]]) {
+    for (const roll of [1, 20000]) {
+      assert.equal(roiHopNoel({ ...base, map, bacRoi, capBai }, roll), true);
+    }
+  }
+  assert.equal(roiHopNoel({ ...base, map: 1, bacRoi: null, capBai: 50 }, 1), true);
+
   assert.equal(roiHopNoel({ ...base, bacRoi: 85 }, 1), false);
   assert.equal(roiHopNoel({ ...base, bacRoi: 100 }, 1), false);
   assert.equal(roiHopNoel({ ...base, bacRoi: "10" }, 1), false);
