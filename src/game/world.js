@@ -1724,7 +1724,10 @@ export class World {
     // thân người / quái xen với vật của lớp che (bản đồ dựng nguyên từ client): vật xếp theo chân vật; trước mỗi vật vẽ những ai đứng
     // sau nó (vật che lên họ), còn lại vẽ sau cùng. Tên + thanh máu vẽ sau hết để nhà / cây không che mất (như client).
     // hình trạng thái của võ công (bùa, vòng sáng, bùa hại): dưới chân + khung "sau lưng" của hình trên thân vẽ trước thân, còn lại sau thân
-    const vc = !!this.P.vc, body = (e) => {
+    const noelBounds = new Map(noelDecor.map((e) => {
+      const A = this.P.npc.act(e.type, "stand1"), F = A && this.P.npc.file(A.file), b = F && F.bbox, a = F && F.anchor;
+      return [e, b && a ? { left: e.x + b[0] - a[0], top: e.y + b[1] - a[1], right: e.x + b[2] - a[0], bottom: e.y + b[3] - a[1] } : null];
+    })), vc = !!this.P.vc, body = (e) => {
       if (vc && (e.kind === "hero" || e.kind === "mob" || e.kind === "other")) this.vcDrawStates(ctx, e, true); // other: vòng sáng người khác đang bật (e.vs)
       if (e.kind === "hero" || e.kind === "other" || (e.tkb && !e.tkq)) this.drawHeroBody(ctx, e); else if (e.kind === "npc") this.drawNpcBody(ctx, e); else if (e.kind === "noelDecor") this.P.npc.draw(ctx, e.type, { act: "stand1", dir: 0, t: this.time, x: e.x, y: e.y }); else this.drawMobBody(ctx, e); // bot Tống Kim: vẽ như người; quân NPC (tkq): như quái
       if (vc && (e.kind === "hero" || e.kind === "mob" || e.kind === "other")) this.vcDrawStates(ctx, e, false);
@@ -1733,7 +1736,13 @@ export class World {
     if (objs.length) {
       const left = new Set(list);
       for (const o of objs) {
-        for (const e of list) if (left.has(e) && map.behind(e, o)) { body(e); left.delete(e); }
+        for (const e of list) if (left.has(e) && map.behind(e, o)) {
+          if (e.kind === "noelDecor") {
+            const b = noelBounds.get(e);
+            if (b && (b.left >= o.x + o.w || b.right <= o.x || b.top >= o.y + o.h || b.bottom <= o.y)) continue;
+          }
+          body(e); left.delete(e);
+        }
         map.drawObj(ctx, o);
       }
       for (const e of list) if (left.has(e)) body(e);
