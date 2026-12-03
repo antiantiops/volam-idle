@@ -27,6 +27,7 @@
 // vòng sáng (ô tay phải) cộng vào chỉ số (refreshStats); quái mang choáng / chậm / độc / bùa hại (mobTick, mobSpeedK, mobAtkK).
 
 import { ldist } from "./map.js";
+import { winterFlakes } from "./winter.js";
 import { dirOf } from "../dir.js";
 import * as R from "./rules.js";
 import { ItemDB, looksOf, equipStats, isPotion, weaponKind, laBuffTk, laHoan, boDinhNghiep } from "./itemdb.js";
@@ -1688,7 +1689,8 @@ export class World {
     ctx.fillStyle = "#0b0d0e"; ctx.fillRect(0, 0, vw, vh);
     // đo giật (anh 06/11 Tống Kim — Công cụ thử → Tống Kim "Đo giật", chỉ máy mình): ẩn tạm từng loại hình để biết loại nào làm card đồ họa nặng
     const AN = this.anVe || {};
-    if (!AN.nen) map.drawBg(ctx, cam, vw, vh);
+    const noelOn = !AN.vat && this.zone.id === 53 && this.noelDecorActive === true;
+    if (!AN.nen) map.drawBg(ctx, cam, vw, vh, noelOn);
     ctx.save(); ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
     if (this.dev.grid) this.drawGrid(ctx, cam, vw, vh);
     // vòng chọn mục tiêu
@@ -1711,7 +1713,7 @@ export class World {
     // Thôn lag quá"): không vẽ thân, tên, vòng sáng của người đang ẩn
     const hien = this.nguoiHien(), anSap = !!this.P.settings.anSap;
     const nguoi = [...this.others.values()].filter((e) => (!hien || hien.has(e.name)) && (!e.an || this.thayAn(e))), ptK = hien ? [...this.ptKhac.values()].filter((e) => hien.has(e.chu)) : this.ptKhac.values();
-    const noelDecor = !AN.vat && this.zone.id === 53 && this.noelDecorActive === true ? (this.noelDecor || []).map((e) => ({ ...e, kind: "noelDecor" })) : [];
+    const noelDecor = noelOn ? (this.noelDecor || []).map((e) => ({ ...e, kind: "noelDecor" })) : [];
     // Tống Kim: người phe kia (e.tkn) đã vẽ ở others — bỏ bản để chọn mục tiêu; bot chết quá 2,5 giây thì ẩn tới lúc hồi sinh
     const list = [...this.mobs, ...this.dongMinh, ...(anSap ? this.npcs.filter((n) => !n.sap) : this.npcs), ...noelDecor, ...nguoi, ...ptK, ...this.phanThan, ...this.botLuyenCongList.values(), this.player].filter((e) => !e.tkn && !(e.tkb && !e.alive && e.deadT > 2.5) && !(AN.bot && e.tkb && !e.tkq) && !(AN.quan && e.tkq) && e.x > cam.x - 200 && e.x < cam.x + vw + 200 && e.y > cam.y - 60 && e.y < cam.y + vh + 250).sort((a, b) => a.y - b.y);
     // bóng tự vẽ cho quái mà hình client không vẽ sẵn bóng (npc.json types[k].shadow) — anh duyệt 23/10; tắt được trong Tùy chỉnh.
@@ -1724,12 +1726,13 @@ export class World {
     // thân người / quái xen với vật của lớp che (bản đồ dựng nguyên từ client): vật xếp theo chân vật; trước mỗi vật vẽ những ai đứng
     // sau nó (vật che lên họ), còn lại vẽ sau cùng. Tên + thanh máu vẽ sau hết để nhà / cây không che mất (như client).
     // hình trạng thái của võ công (bùa, vòng sáng, bùa hại): dưới chân + khung "sau lưng" của hình trên thân vẽ trước thân, còn lại sau thân
+    if (noelOn) for (const e of list) if (e.kind === "hero" || e.kind === "other" || (e.tkb && !e.tkq)) this.drawHeroBody(ctx, e, 1);
     const noelBounds = new Map(noelDecor.map((e) => {
       const A = this.P.npc.act(e.type, "stand1"), F = A && this.P.npc.file(A.file), b = F && F.bbox, a = F && F.anchor;
       return [e, b && a ? { left: e.x + b[0] - a[0], top: e.y + b[1] - a[1], right: e.x + b[2] - a[0], bottom: e.y + b[3] - a[1] } : null];
     })), vc = !!this.P.vc, body = (e) => {
       if (vc && (e.kind === "hero" || e.kind === "mob" || e.kind === "other")) this.vcDrawStates(ctx, e, true); // other: vòng sáng người khác đang bật (e.vs)
-      if (e.kind === "hero" || e.kind === "other" || (e.tkb && !e.tkq)) this.drawHeroBody(ctx, e); else if (e.kind === "npc") this.drawNpcBody(ctx, e); else if (e.kind === "noelDecor") this.P.npc.draw(ctx, e.type, { act: "stand1", dir: 0, t: this.time, x: e.x, y: e.y }); else this.drawMobBody(ctx, e); // bot Tống Kim: vẽ như người; quân NPC (tkq): như quái
+      if (e.kind === "hero" || e.kind === "other" || (e.tkb && !e.tkq)) this.drawHeroBody(ctx, e, noelOn ? 2 : 0); else if (e.kind === "npc") this.drawNpcBody(ctx, e); else if (e.kind === "noelDecor") this.P.npc.draw(ctx, e.type, { act: "stand1", dir: 0, t: this.time, x: e.x, y: e.y }); else this.drawMobBody(ctx, e); // bot Tống Kim: vẽ như người; quân NPC (tkq): như quái
       if (vc && (e.kind === "hero" || e.kind === "mob" || e.kind === "other")) this.vcDrawStates(ctx, e, false);
     };
     const objs = !AN.vat && map.objectsIn ? map.objectsIn(cam, vw, vh) : [];
@@ -1743,10 +1746,14 @@ export class World {
           }
           body(e); left.delete(e);
         }
-        map.drawObj(ctx, o);
+        map.drawObj(ctx, o, noelOn);
       }
       for (const e of list) if (left.has(e)) body(e);
     } else for (const e of list) body(e);
+    if (noelOn && !AN.fx) {
+      ctx.save(); ctx.translate(Math.round(cam.x), Math.round(cam.y));
+      winterFlakes(ctx, this.time, cam, vw, vh); ctx.restore();
+    }
     if (vc && !AN.fx) this.vcDraw(ctx); // đạn võ công đang bay + hình vận công / trúng / tan
     if (!this.hero.auto || this.hero.auto.hien.tenVat) for (const d of drops) if (d.top != null) this.label(ctx, d.x, d.top - 4, d.name, d.color);
     if (!AN.ten) for (const e of list) if (e.kind !== "noelDecor") e.kind === "hero" || e.kind === "other" || (e.tkb && !e.tkq) ? this.drawHeroLabel(ctx, e) : e.kind === "npc" ? this.drawNpcLabel(ctx, e) : this.drawMobLabel(ctx, e);
@@ -1784,7 +1791,7 @@ export class World {
   }
 
   // p = nhân vật mình (kind "hero") hoặc người chơi khác (kind "other": giới / thế đánh do máy chủ báo)
-  drawHeroBody(ctx, p) {
+  drawHeroBody(ctx, p, shadowPass = 0) {
     const jx = this.P.jx, other = p.kind === "other" || !!p.tkb, sex = other ? p.sex : this.hero.sex; // bot Tống Kim (tkb): vẽ như người khác
     const fight = other ? p.fight : !!p.target;
     const A = { stand: fight ? "FightStand" : "NormalStand1", run: fight ? "FightRun" : "NormalRun", attack: p.attack || "Attack1", hurt: "Wound", die: "Die", sit: "SitDown", jump: "Jump" }[p.act];
@@ -1794,6 +1801,10 @@ export class World {
     const dur = { stand: DUR.stand[sex], run: other ? DUR.run : runDur(p.moveSpeed), attack: other ? p.atkDur || DUR.attack : p.cast ? p.castDur : p.atkDur, hurt: other ? DUR.hurt : p.hurtDur ?? DUR.hurt, die: 1.2, sit: undefined, jump: (kcN || 18) / 18 }[p.act];
     // võ công đánh nhiều đòn (Thiên Vương…): động tác đánh lặp lại mỗi đòn (p.swing giây)
     const sw = !other && p.act === "attack" && p.cast && p.swing;
+    // ẩn thân (Ngự Tuyết Ẩn): mình thấy mờ, quái không thấy — độ mờ truyền vào jx.draw (hàm này tự đặt globalAlpha, đặt ngoài bị đè:
+    // anh 26/10 "ẩn thân nhưng hình không mờ")
+    const hid = other ? p.kind === "other" && !!p.an : p.hideUntil > this.time || (p === this.player && !!(this.tk && this.tk.xem)); // người khác đang ẩn thân: chỉ đồng đội còn thấy (mờ); lôi đài: mình là người xem (loidai.js — anh 15/11) cũng vẽ mờ
+    if (shadowPass === 1) { jx.draw(ctx, p.look, { act: A, dir: p.dir, t: sw ? p.t % p.swing : p.t, duration: sw ? p.swing : dur, x: p.x, y: p.y - kcZ, alpha: hid ? HIDE_ALPHA : 1, shadowOnly: true }); return; }
     // bóng mờ khi vung chiêu (BLUR_* ở đầu tệp): chụp hình đang vẽ mỗi BLUR_GAP, vẽ các bản cũ mờ dần dưới thân
     if (!other) {
       const tt = sw ? p.t % p.swing : p.t, dd = sw ? p.swing : dur, B = p.blurs || (p.blurs = []);
@@ -1806,9 +1817,6 @@ export class World {
     }
     // bóng mờ khi lướt (Đoạn Hồn Thích): bản sao nhạt dần ở các chỗ vừa đi qua
     if (!other && p.ghosts && p.ghosts.length) for (const g of p.ghosts) { const a = 0.4 * (1 - (this.time - g.at) / 0.3); if (a > 0) jx.draw(ctx, p.look, { act: A, dir: g.dir, t: g.t, duration: dur, x: g.x, y: g.y, alpha: a, shadow: false }); }
-    // ẩn thân (Ngự Tuyết Ẩn): mình thấy mờ, quái không thấy — độ mờ truyền vào jx.draw (hàm này tự đặt globalAlpha, đặt ngoài bị đè:
-    // anh 26/10 "ẩn thân nhưng hình không mờ")
-    const hid = other ? p.kind === "other" && !!p.an : p.hideUntil > this.time || (p === this.player && !!(this.tk && this.tk.xem)); // người khác đang ẩn thân: chỉ đồng đội còn thấy (mờ); lôi đài: mình là người xem (loidai.js — anh 15/11) cũng vẽ mờ
     // hào quang bộ Định Nghiệp (đủ 6 món khác nhau, còn độ bền) quanh chân nhân vật mình khi không ẩn thân
     if (!other && p === this.player && !hid && this.duBoDinhNghiep()) {
       const t = this.time || 0, pulse = 0.5 + 0.5 * Math.sin(t * 4);
@@ -1840,7 +1848,7 @@ export class World {
     // nhuộm bằng bản tô màu giữ sẵn (loc — spr.js anhLoc), không đặt ctx.filter mỗi khung (anh 06/11: "bị làm chậm mà chạy thì fps tụt không phanh")
     const nTT = other && !p.tkb ? this.nguoiTT(p) : null; // người khác vừa bị mình đánh trúng độc / chậm / choáng (anh 17/11 — nguoiTT)
     const tint = nTT ? nTT.tint : (!other || p.tkb) && this.quaiVC && this.tkNhuom(p) ? this.mobTint(p) : ""; // bot Tống Kim: nhuộm choáng / chậm / độc như quái (giới hạn — tkNhuom)
-    let r = jx.draw(ctx, p.look, { act: A, dir: p.dir, t: sw ? p.t % p.swing : p.t, duration: sw ? p.swing : dur, x: p.x, y: p.y - kcZ, alpha: hid ? HIDE_ALPHA : 1, ...(tint ? { loc: tint } : {}) });
+    let r = jx.draw(ctx, p.look, { act: A, dir: p.dir, t: sw ? p.t % p.swing : p.t, duration: sw ? p.swing : dur, x: p.x, y: p.y - kcZ, alpha: hid ? HIDE_ALPHA : 1, shadow: shadowPass !== 2, ...(tint ? { loc: tint } : {}) });
     if (!r && kcN) r = jx.draw(ctx, p.look, { act: fight ? "FightRun" : "NormalRun", dir: p.dir, t: p.t, duration: DUR.run, x: p.x, y: p.y - kcZ, alpha: hid ? HIDE_ALPHA : 1, shadow: false }); // hình nhảy đang tải: tạm hình chạy, không biến mất
     p.top = p.y - kcZ + (r ? Math.max(-150, r.top) : -90);
   }

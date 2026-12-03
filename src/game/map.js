@@ -1,3 +1,4 @@
+import { winterGround, winterObject } from "./winter.js";
 // Bản đồ trong game: ảnh nền + lưới vật cản của kho bản đồ web (assets/web/map, ×0.75 — xem assets/web/README.md).
 //
 //   const map = await GameMap.load(MAPS, "140");   // MAPS = assets/web/map/map.json, "140" = khóa ảnh bản đồ
@@ -191,14 +192,14 @@ export class GameMap {
     const dx = o.bx - o.ax, t = dx ? Math.max(0, Math.min(1, (e.x - o.ax) / dx)) : 0.5;
     return e.y < o.ay + (o.by - o.ay) * t;
   }
-  drawObj(ctx, o) {
+  drawObj(ctx, o, winter = false) {
     const I = this.oImgs[o.i];
     if (!I.im) { I.im = new Image(); I.im.src = I.src; }
-    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(I.im, o.x, o.y);
+    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(winter ? winterObject(I.im, o) : I.im, o.x, o.y);
   }
 
   // nền trong khung nhìn (cam = góc trên-trái, vw × vh px bản đồ)
-  drawBg(ctx, cam, vw, vh) {
+  drawBg(ctx, cam, vw, vh, winter = false) {
     if (!this.tiles) {
       const sx = Math.max(0, cam.x), sy = Math.max(0, cam.y), sw = Math.min(vw, this.w - sx), sh = Math.min(vh, this.h - sy);
       if (sw > 0 && sh > 0) ctx.drawImage(this.img, sx, sy, sw, sh, sx - cam.x, sy - cam.y, sw, sh);
@@ -215,7 +216,7 @@ export class GameMap {
     };
     for (let ty = ty0 - 1; ty <= ty1 + 1; ty++) for (let tx = tx0 - 1; tx <= tx1 + 1; tx++) {
       const im = get(tx, ty);
-      if (im && tx >= tx0 && tx <= tx1 && ty >= ty0 && ty <= ty1 && im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(tx * S - cam.x), Math.round(ty * S - cam.y));
+      if (im && tx >= tx0 && tx <= tx1 && ty >= ty0 && ty <= ty1 && im.complete && im.naturalWidth) ctx.drawImage(winter ? winterGround(im, tx * S, ty * S) : im, Math.round(tx * S - cam.x), Math.round(ty * S - cam.y));
     }
     // giữ vừa đủ ô quanh khung nhìn (+ vòng kề + 4 ô dư) — bộ nhớ theo cỡ màn hình (1024×768: ~20 ô × 2,25 MB đã giải)
     const keep = (tx1 - tx0 + 3) * (ty1 - ty0 + 3) + 4;
