@@ -13,7 +13,7 @@ export class RoiPack {
     return new RoiPack(await r.json(), base);
   }
   constructor(meta, base) { this.M = meta; this.base = base; this.imgs = {}; }
-  ofItem(k) { const id = this.M.mon[k]; return this.M.vat[id] ? id : null; }
+  ofItem(k) { const id = this.M.mon[k] ?? (k === "noelHop" ? 1 : null); return this.M.vat[id] ? id : null; }
   ofMoney(g) { const t = this.M.tien.find(([max]) => g <= max) || this.M.tien[this.M.tien.length - 1]; return t && this.M.vat[t[1]] ? t[1] : null; }
   // màu tên của vật: 0 trắng (đồ trắng, thuốc, tiền), 3 xanh lam (đồ xanh)
   color(i) { const c = this.M.mau[i] || [255, 255, 255]; return `rgb(${c.join(",")})`; }
