@@ -726,6 +726,13 @@ async function loadZone(zone, opt, L) {
   const w = new World(P, map, zone, hero, { npcs, vcOpen: vcOpen(), canBang: luat().canBang, noiCong: luat().noiCong, kyNang: luat().kyNangPhai, quaiVC: luat().quaiVoCong, tanThu: luat().tanThu, buffs: opt.revive ? null : carryBuffs(), diem: diemQuai(zone), spawnPoints: (P.maps.maps[zone.map] || {}).spawnPoints, suKien: laThuyen(zone) || laAi(zone) || laVd(zone) || laPh(zone) || laTk(zone) || laLd(zone) || laDn(zone) || chung,
     ...(opt.revive ? { at: atOpt || revivePoint(zone, map), hp: REVIVE_HP, rest: true } : { ...cur, ...(TOWN_KINDS.has(zone.kind) ? { at: revivePoint(zone, map) } : {}), ...(atVao ? { at: atVao } : {}), ...(atOpt ? { at: atOpt } : {}), ...(opt.rest ? { rest: true } : {}) }) });
   if (docMang) w.player.poison = docMang; // độc đang dính theo sang bản đồ mới (carryDoc)
+  if (zone.id === 53) {
+    const anchor = npcs.find((n) => n.name === "Lễ quan");
+    if (anchor) w.noelDecor = [
+      { type: "enemy197", x: anchor.x + 95, y: anchor.y },
+      { type: "enemy195", x: anchor.x + 60, y: anchor.y },
+    ].map((e) => { const p = oDi([e.x, e.y]); return p && { ...e, x: p[0], y: p[1] }; }).filter(Boolean);
+  }
   w.chung = chung; // bản quái chung: chỉ thấy người cùng bản (nhịp s.c — may-chu/the-gioi.js)
   w.qcManh = chung ? (luat().quaiChung || {}).manh || null : null; // quái bản chung mạnh hơn (anh 03/11 — quaichung.js: sát thương, tần suất đánh)
   w.satDat = (luat().satThu || {}).dat || null; // Boss Sát thủ chung bậc từ doKho.tuCap: sát thương / chính xác / né tránh đặt sẵn (quaichung.js)
@@ -1385,6 +1392,7 @@ henGio(async () => {
     if ("bhMinh" in j) { bhCcCo = true; bhMinhApply(j.bhMinh); } // bang hội (anh 14/11 — THIET-KE-BANG-HOI 1.8): bang của mình (máy chủ có bang hội thì công cáo đi theo nhịp — bhCc), lời mời, công cáo ghim
     if ("bhMoi" in j) bhMoiApply(j.bhMoi);
     if ("bhCc" in j) bhCcApply(j.bhCc);
+    if (world === w && w.zone.id === 53) w.noelDecorActive = j.noelDecor === true;
     if (j.dc && world === w && w.zone.id === zn) { w.datChung(j.dc.ds); Object.assign(datChung, { w, z: zn, v: j.dc.v }); }
     if (j.cho && world === w && w.zone.id === zn) { Object.assign(choV, { w, z: zn, v: j.cho.v }); sapNhan(w, j.cho.ds); }
     if (j.dat && world === w && w.zone.id === bai) for (const v of j.dat) w.drop(v.x, v.y, { g: v.g, tuoi: v.tuoi || 0.01, ...(v.tien ? { gold: v.tien } : { item: v }) });

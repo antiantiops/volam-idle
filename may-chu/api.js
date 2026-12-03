@@ -424,6 +424,7 @@ function nhip(res, tk, b, trang) {
     if (vdP !== undefined) ket.vdPhong = vdP;
     if (DO.dangNhapDem(h)) ghi = true; // đăng nhập nhận thưởng: sang ngày mới (5 giờ sáng) thì đếm ngày liên tục
     const s = b.s && typeof b.s === "object" ? { zone: b.s.zone | 0, auto: !!b.s.auto && !LD.laSan(b.s.zone | 0) && !DN.laDuong(b.s.zone | 0) } : null; // Lôi Đài / đường đua: Trợ Thủ tắt — không tính ủy thác
+    if (s?.zone === 53) ket.noelDecor = TSK.dang("noel", Date.now());
     if (s) { DO.baiNay(key, s.zone); DTau.daToi(key, s.zone); } // bãi đang đứng (Kỳ Trân Các chỉ mua ở thành / thôn); tới nơi "Đưa ta đến" đã trừ phù: hết quyền hoàn
     // khu vực bang (bang hội đợt 4 — khu-bang.js nhip, O(1)): đang ở bãi bang mà không còn được ở đó (rời / bị đuổi / bang giải tán / đổi lãnh địa / khu đóng) -> lệnh đi kbDi (≤ 1 lần / dayLai giây)
     if (s) { let kd = null; try { kd = KB.nhip(tk.ten, o, h, s.zone); } catch (e) { console.error("Khu vực bang:", e.message); } if (kd) ket.kbDi = kd; }
