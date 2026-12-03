@@ -729,11 +729,11 @@ async function loadZone(zone, opt, L) {
   if (zone.id === 53) {
     const anchor = npcs.find((n) => n.name === "Lễ quan");
     if (anchor) w.noelDecor = [
-      { type: "enemy197", x: anchor.x - 335, y: anchor.y - 105 },
-      { type: "enemy197", x: anchor.x + 130, y: anchor.y - 205 },
-      { type: "enemy195", x: anchor.x - 125, y: anchor.y - 60 },
-      { type: "boss068", x: anchor.x - 285, y: anchor.y - 255 },
-      { type: "boss068", x: anchor.x - 150, y: anchor.y - 190 },
+      { type: "enemy197", x: anchor.x + 17, y: anchor.y - 293 },
+      { type: "enemy197", x: anchor.x + 169, y: anchor.y - 217 },
+      { type: "enemy195", x: anchor.x + 117, y: anchor.y - 288 },
+      { type: "ani069", x: anchor.x - 285, y: anchor.y - 255 },
+      { type: "ani069", x: anchor.x - 150, y: anchor.y - 190 },
     ].map((e) => { const p = oDi([e.x, e.y]); return p && { ...e, x: p[0], y: p[1] }; }).filter(Boolean);
   }
   w.chung = chung; // bản quái chung: chỉ thấy người cùng bản (nhịp s.c — may-chu/the-gioi.js)
