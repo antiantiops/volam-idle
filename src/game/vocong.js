@@ -831,7 +831,8 @@ export function installVoCong(World) {
       if (high) { /* đang rơi trên cao */ } else if (m.src.enemy && (m.src.k.show || m.src.ao)) {
         // chiêu "(ảnh động)" (ClientSend 2 — Phong Quyển Tàn Tuyết, Thiên Tế Tấn Lôi): chỉ vẽ, sát thương ở đạn chính. Chạm quái thì hiện
         // hình trúng / tan như đạn thật. Bản đầu tính sát thương cả 16 đạn ảnh động (Phong Quyển ~45 000 ở cấp 10)
-        if (d.colVanish) for (const e of this.vcDich(m)) if (e.alive && inCells(m.x, m.y, e, Math.max(1, d.colR))) { this.misCollide(m, e); return this.misEnd(m, false); }
+        if (d.colVanish) { for (const e of this.vcDich(m)) if (e.alive && inCells(m.x, m.y, e, Math.max(1, d.colR))) { this.misCollide(m, e); return this.misEnd(m, false); } }
+        else if (m.src.ao && m.src.id === 339) for (const e of this.vcDich(m)) if (e.alive && inCells(m.x, m.y, e, Math.max(1, d.colR)) && !m.hit.has(e)) { m.hit.set(e, m.t); this.misCollide(m, e); }
       } else if (m.src.enemy) {
         if (!moving && d.range && !d.colVanish) {
           // đạn đứng yên có sát thương vùng (Hàng Long Bất Vũ, Phật Quang Phổ Chiếu…): nổ lúc ra + mỗi DmgInterval vòng
