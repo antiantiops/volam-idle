@@ -46,15 +46,17 @@ function forge(h, body, catalog, rng = Math.random, preview = false) {
   if (!def || def.gr !== "xanh") invalid();
   if (Object.values(h.equip || {}).some((it) => it && it.u === gear.u)) invalid();
   const chosen = new Map();
+  let preserveLock = false;
   for (const sel of body.ores) {
     if (!sel || typeof sel !== "object" || Array.isArray(sel) || !Number.isSafeInteger(sel.u) || sel.u <= 0 || !Number.isSafeInteger(sel.n) || sel.n <= 0 || chosen.has(sel.u)) invalid();
     const ore = bag.find((it) => it && it.u === sel.u);
-    if (!ore || !Number.isSafeInteger(ore.n) || sel.n > ore.n || ore.het || ore.kbh || ore.tk || ore.dt || ore.pp || ore.vv) invalid();
+    if (!ore || !Number.isSafeInteger(ore.n) || sel.n > ore.n || ore.het || (ore.kbh && !(ore.k === "ms:147:4" && ore.kbh === 2)) || ore.tk || ore.dt || ore.pp || ore.vv) invalid();
     const match = typeof ore.k === "string" && /^ms:147:(10|[1-9])$/.exec(ore.k);
     if (!match) invalid();
     const od = catalog.get(ore.k);
     const level = Number(match[1]);
     if (!od || od.ktc !== 1 || od.cap !== level) invalid();
+    if (ore.kbh === 2) preserveLock = true;
     chosen.set(sel.u, { ore, n: sel.n, value: ORE_VALUES[Number(match[1]) - 1] });
   }
   let value = 0;
@@ -72,7 +74,7 @@ function forge(h, body, catalog, rng = Math.random, preview = false) {
   const updated = nextBag.filter((it) => !chosen.has(it.u) || it.n > 0);
   if (sockets != null) {
     const i = updated.findIndex((it) => it.u === body.u);
-    updated[i] = { k: nextGear.k, s: nextGear.s, m: nextGear.m, x: nextGear.x, y: nextGear.y, d: [], loKham: sockets, u: h.uN + 1 };
+    updated[i] = { k: nextGear.k, s: nextGear.s, m: nextGear.m, x: nextGear.x, y: nextGear.y, d: [], loKham: sockets, ...(preserveLock ? { kbh: 2 } : {}), u: h.uN + 1 };
   } else {
     const i = updated.findIndex((it) => it.u === body.u);
     if (i >= 0) updated.splice(i, 1);
