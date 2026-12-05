@@ -58,6 +58,7 @@ const ROOT = path.join(__dirname, "..");
 const doc = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
 const PACK = doc("assets/web/item/items.json"), GOC = doc("assets/data/do-goc.json").items, DX = doc("assets/data/dong-xanh.json");
 const HK = doc("src/game/hoang-kim.json");
+const { webRawDefs, webOreDefs } = require("../src/game/kham-tim-web-catalog.js");
 Object.assign(GOC, HK.base);
 const HK_BAO = ["hk:217", "hk:218", "hk:219", "hk:220", "hk:399", "hk:400", "hk:401", "hk:402", "hk:403"].map((k) => { // ms:69 cố định 9 món An Bang / Định Quốc
   const m = HK.items.find((x) => x.k === k);
@@ -91,6 +92,11 @@ const MAPS = doc("assets/web/map/map.json"), FULL = (() => { try { return doc("a
 
 const BY = new Map([...PACK.items, ...HK.items].map((x) => [x.k, x]));
 for (const [k, x] of Object.entries(doc("src/game/kham-tim-items.json"))) {
+  if (BY.has(k)) throw new Error(`duplicate item key: ${k}`);
+  BY.set(k, { ...x, k });
+}
+const WEB_RAW = [...webRawDefs()];
+for (const defs of [WEB_RAW, webOreDefs(DX.rows)]) for (const [k, x] of defs) {
   if (BY.has(k)) throw new Error(`duplicate item key: ${k}`);
   BY.set(k, { ...x, k });
 }
@@ -1172,8 +1178,11 @@ function gietQuai(h, ds, ctx) {
     // Boss Sát thủ phân thân hạ (anh 12/11 "phân thân đánh chết boss sát thủ, đồ rơi ra tính cho ng thuê"): rơi như người thuê tự hạ (tiền + bảng boss bên dưới)
     const g = khongRoi ? 0 : g0;
     if (khongRoi) its.length = 0;
-    if (cho.z === 3360 && id === 674 && (r[3] | 0) === 0 && !ptGiet && !ctx.admin && !ctx.ph && !khongRoi && crypto.randomInt(1000000) < 15000) {
-      its.push({ k: "ms:149", n: 1 });
+    if (cho.z === 3360 && id === 674 && (r[3] | 0) === 0 && !ptGiet && !ctx.admin && !ctx.ph && !khongRoi) {
+      if (crypto.randomInt(1000000) < 15000) its.push({ k: "ms:149", n: 1 });
+      const bonus = crypto.randomInt(100);
+      if (bonus < 3) its.push({ k: "ms:147:1", n: 1 });
+      else if (bonus === 3) its.push({ k: WEB_RAW[crypto.randomInt(WEB_RAW.length)][0], n: 1 });
     }
     if (!va && !sat && !thuyen && !ptGiet && !ctx.ph && !khongRoi && !boss && !ta && Z && FARM.has(Z.kind)) {
       if (CFG.thangSuKien?.marchVer5?.bat === true && CFG.thangSuKien?.marchVer5?.drop?.bat === true && ctx.chung === true && (r[3] | 0) === 0) {
@@ -2622,5 +2631,5 @@ function taoQua(h, q) {
 }
 
 // NOI: phần dùng chung cho may-chu/da-tau.js (Dã Tẩu)
-const NOI = { oTrong: oTrongTui, laTB, campPhai: (fac) => (fac == null ? 0 : PHAI_CAMP.get(+fac) || 0), CFG, BY, ZONES, FARM, THANH, BAI_NAY, capVao, need, MAX_LEVEL, lenCap, loi, ngayVN, tien, themChong, coMon, mayMan, vaoTui, mang: MANG, soThuoc, laThuoc, xepChong, donChong, TIEN_MAX, ROWS, CHIA_XA, KBH_VV, KBH_TAM, CAU_KBH, KHONG_KHOA, CAU_TK, MAPS, FULL }; // chợ trời (may-chu/cho-troi.js): thuốc mang tối đa, gộp chồng, tiền tối đa; ROWS: sạp Hệ thống của Dã Tẩu dựng món; MAPS / FULL: bảng bản đồ đã nạp (region, scale — may-chu/npc-gan.js đổi tọa độ NPC, anh 13/11)
+const NOI = { oTrong: oTrongTui, laTB, campPhai: (fac) => (fac == null ? 0 : PHAI_CAMP.get(+fac) || 0), CFG, BY, DX, ZONES, FARM, THANH, BAI_NAY, capVao, need, MAX_LEVEL, lenCap, loi, ngayVN, tien, themChong, coMon, mayMan, vaoTui, mang: MANG, soThuoc, laThuoc, xepChong, donChong, TIEN_MAX, ROWS, CHIA_XA, KBH_VV, KBH_TAM, CAU_KBH, KHONG_KHOA, CAU_TK, MAPS, FULL }; // chợ trời (may-chu/cho-troi.js): thuốc mang tối đa, gộp chồng, tiền tối đa; ROWS: sạp Hệ thống của Dã Tẩu dựng món; MAPS / FULL: bảng bản đồ đã nạp (region, scale — may-chu/npc-gan.js đổi tọa độ NPC, anh 13/11)
 module.exports = { muaLaiGui, MUA_LAI, NOI, thangSuKien, mobStats: MS, quaiCap: (lv) => (QUAI_CAP ? QUAI_CAP(lv) : null), knBai, baiNay, chuan, hamChieu, laLuyen, sachPhai, luyenDon, luyenCua, diemDaDung, dangNhapDem, thuongDN, dnCho, mauSat, gietQuai, roiMon, luyenKn, nhanChia, nhat, datBai, datChung, doiDo, banMon, coMon, tien, chet, lam, uong, hao, uyThacVe, uyThacDo, buffDem, buffCon, laHoan, CHIEU_SACH, thuUyThac, ghiDev, tenMon, giaBan, SLOT_OF, timMon, taoQua, monTin, tenBai, MAX_LEVEL, RXC, monRuongXanh, choRuongXanh, nhanRuongCho, BUA_MON, LUAT: { muaLai: { phut: MUA_LAI.phut, heSo: MUA_LAI.heSo }, sua: SUA, haoMon: +DB.haoMon || 0, vuKhi: VK, uyThac: { gioNgay: UT.gioNgay, tiLe: UT.tiLe, vangGiay: UT.vangGiay }, get dangNhap() { return { xu: DN.xu, phiTiep: DN.phiTiep }; }, ruongChuy: ((CFG.daTau || {}).ruong || {}).chuy ?? 6, ruongXanh: { soDong: RXC.soDong, oTrong: RXC.oTrong }, ruong: { moRong: RG.moRong }, tienTrang: { luongMotXu: TT.luongMotXu, luongBanXu: TT.luongBanXu, banXuNgay: TT.banXuNgay }, doiPhai: { cap: +((CFG.doiPhai || {}).cap) || 120, ngay: +((CFG.doiPhai || {}).ngay) || 7 }, kyNangPhai: CFG.kyNangPhai || null, choTroi: ((C) => { const t = C.thue ?? 20, b = Number.isFinite(+C.thueBan) ? +C.thueBan : t / 2; return { thue: t, thueBan: b, thueMua: Number.isFinite(+C.thueMua) ? +C.thueMua : t - b, cap: C.cap ?? 10 }; })(CFG.choTroi || {}), get thuongCap() { return ((CFG.thuongCap || {}).moc || []).map((m) => m.cap).filter((c) => c > 0).sort((a, b) => a - b); }, tanThu: CFG.tanThu || null, tangIchDoi: CFG.tangIchDoi || null, quaiChung: CFG.quaiChung ? { bai: (CFG.quaiChung.bai || []).map(Number), thuong: QC_THUONG, manh: CFG.quaiChung.manh || null } : null, satThu: { mau: (CFG.satThu && CFG.satThu.mau) || {}, dat: SAT_DAT }, chong: TC.chongToiDa, mua: TC.muaToiDa, mang: TC.mangToiDa || 60, banLai: TC.banLai, giaBan: CFG.giaBan, thieuCap: VB.thieuCap | 0, noiCong: +((CFG.noiCong || {}).phanTram) || 0, quaiVoCong: { ...(CFG.quaiVoCong || {}), bat: process.env.VL_QUAI_VO_CONG === "1" || !!(CFG.quaiVoCong || {}).bat }, voCong: (CFG.voCong && CFG.voCong.moPhai) || ["shaolin", "emei"], canBang: { trum: CAN_BANG.trum || null, soQuai: CAN_BANG.soQuai || null, tinhAnhMoi: QD.tinhAnhMoi, thuLinhMoi: QD.thuLinhMoi, ta: Object.fromEntries(Object.entries(RDB).map(([z, b]) => [z, { ten: b.ta.ten, mau: b.ta.mau, st: b.ta.st, ar: b.ta.ar, def: b.ta.def }])), bai: Object.fromEntries(Object.entries(CAN_BANG.bai || {}).map(([z, b]) => [z, { mau: b.mau, satThuong: b.satThuong, ...(b.chiSo ? { chiSo: b.chiSo } : {}), ...(b.soQuai ? { soQuai: b.soQuai } : {}), ...Object.fromEntries(["chinhXac", "neTranh", "capQuai", "mauThuLinh", "mauTinhAnh"].filter((k) => b[k] != null).map((k) => [k, b[k]])) }])) } } };

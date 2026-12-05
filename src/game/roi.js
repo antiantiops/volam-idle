@@ -15,6 +15,7 @@ export class RoiPack {
   constructor(meta, base) { this.M = meta; this.base = base; this.imgs = {}; }
   ofItem(k) {
     let id = this.M.mon[k];
+    if (!this.M.vat[id] && (k === "ms:149" || /^ms:ht-raw:(?:[35]|[246]:[0-4])$/.test(k))) id = this.M.mon["ms:147:1"];
     if (!this.M.vat[id] && k === "noelHop") {
       id = "noelHop";
       this.M.vat[id] = { nam: { file: "../icon/item/script/item_chrismasbox.png", w: 24, h: 24, n: 1, cx: 12, cy: 24, ms: 100 } };

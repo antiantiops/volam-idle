@@ -2355,14 +2355,14 @@ function ducMo() {
   const fail = (e) => P.hud.canh(String((e && e.message) || e));
   (async () => {
     try {
-      const ds = await GW.giaoDo({ tieuDe: "Đúc đồ tím", loi: "Đặt 1 trang bị đồ xanh chưa khảm và 1–8 chồng khoáng. Đúc thất bại làm mất trang bị, khoáng đã chọn và phí 10.000 lượng. Đúc chỉ tạo ô khảm trống, không khảm Thủy tinh." });
+      const ds = await GW.giaoDo({ tieuDe: "Đúc đồ tím", loi: "Đặt 1 trang bị trắng hoặc xanh chưa khảm và 1–8 chồng khoáng. Đúc thất bại làm mất trang bị, khoáng đã chọn và phí 10.000 lượng. Đúc chỉ tạo ô khảm trống, không khảm Thủy tinh." });
       if (!ds || !cungNv()) return;
       const bag = hero.bag || [], chosen = ds.map((u) => bag.find((it) => it.u === u)).filter(Boolean);
       const gears = chosen.filter((it) => !/^ms:147:(10|[1-9])$/.test(it.k || ""));
       const ores = chosen.filter((it) => /^ms:147:(10|[1-9])$/.test(it.k || ""));
       if (gears.length !== 1 || ores.length < 1 || ores.length > 8) return P.hud.canh("Chọn đúng 1 trang bị và 1–8 chồng khoáng");
       const gear = gears[0];
-      if (!Number.isSafeInteger(gear.u) || (ItemDB.item(gear.k) || {}).gr !== "xanh" || gear.loKham != null || gear.dt || gear.het || gear.kbh || gear.tk || gear.pp || gear.vv || Object.values(hero.equip || {}).some((it) => it && it.u === gear.u)) return P.hud.canh("Trang bị phải là đồ xanh chưa khảm, tháo ra hành trang trước");
+      if (!Number.isSafeInteger(gear.u) || (ItemDB.item(gear.k) || {}).gr !== "xanh" || gear.loKham != null || gear.dt || gear.het || gear.kbh || gear.tk || gear.pp || gear.vv || Object.values(hero.equip || {}).some((it) => it && it.u === gear.u)) return P.hud.canh("Trang bị phải là đồ trắng hoặc xanh chưa khảm, tháo ra hành trang trước");
       const selections = [];
       for (const ore of ores) {
         if (!Number.isSafeInteger(ore.u) || !Number.isSafeInteger(ore.n) || ore.n < 1 || ore.het || (ore.kbh && !(ore.k === "ms:147:4" && ore.kbh === 2)) || ore.tk || ore.dt || ore.pp || ore.vv) return P.hud.canh("Chồng khoáng không hợp lệ");
@@ -2405,7 +2405,7 @@ function tachKhamTimMo(viec) {
       const gear = chosen.find((it) => /^(meleeweapon|rangeweapon):[1-9]\d*$/.test(it.k || ""));
       const ore = chosen.find((it) => rawK.test(it.k || ""));
       if (!gear || !ore || gear.u === ore.u) return P.hud.canh(tach ? "Chọn 1 vũ khí và 1 Huyền Thiết Nguyên Khoáng" : "Chọn 1 vũ khí và 1 Huyền Thiết Khoáng đã tinh luyện");
-      if (!Number.isSafeInteger(gear.u) || !Number.isSafeInteger(ore.u) || !Number.isSafeInteger(ore.n) || ore.n < 1 || ore.het || ore.kbh || ore.tk || ore.dt || ore.pp || ore.vv || gear.het || gear.kbh || gear.tk || gear.dt || gear.pp || gear.vv || Object.values(hero.equip || {}).some((it) => it && (it.u === gear.u || it.u === ore.u))) return P.hud.canh("Vật phẩm không hợp lệ hoặc đang trang bị");
+      if (!Number.isSafeInteger(gear.u) || !Number.isSafeInteger(ore.u) || !Number.isSafeInteger(ore.n) || ore.n < 1 || ore.het || ore.kbh || ore.tk || ore.dt || ore.pp || ore.vv || gear.het || (gear.kbh && (tach || gear.kbh !== 2)) || gear.tk || gear.dt || gear.pp || gear.vv || Object.values(hero.equip || {}).some((it) => it && (it.u === gear.u || it.u === ore.u))) return P.hud.canh("Vật phẩm không hợp lệ hoặc đang trang bị");
       const def = ItemDB.item(gear.k) || {};
       if (def.gr !== "xanh" || def.t !== 0 && def.t !== 1 || (tach ? gear.loKham != null : ore.n !== 1 || !Number.isInteger(gear.loKham) || gear.loKham < 1 || gear.loKham > 5 || !Array.isArray(gear.d) || gear.d.length !== 0)) return P.hud.canh(tach ? "Vũ khí phải là đồ xanh chưa khảm" : "Chọn vũ khí xanh có lỗ trống và khoáng đơn");
       const body = tach ? { u: gear.u, raw: ore.u } : { u: gear.u, ore: ore.u };
@@ -2427,6 +2427,61 @@ function tachKhamTimMo(viec) {
         detail = `Thành công: ${positive}. Thất bại: ${failure}%. Thất bại giữ vũ khí, mất khoáng và phí.`;
       }
       const ok = await GW.hoi(`Phí ${fmtMoney(preview.fee)}. ${detail}<enter>Tiếp tục?`, tach ? "Xác nhận tách" : "Xác nhận khảm", "Thôi");
+      if (!ok || !cungNv()) return;
+      const result = await Net.khamNam(slot, { ...body, viec: tach ? "tach" : "khamTim" });
+      if (cungNv()) khamApply(result);
+    } catch (e) { fail(e); }
+    finally { ducDangChay = false; }
+  })();
+}
+function tachDongKhamNhieuMo(viec) {
+  if (!GW || !hero || ducDangChay) return;
+  ducDangChay = true;
+  const slot = hero.slot | 0, tenNv = hero.name;
+  const cungNv = () => hero && hero.slot === slot && hero.name === tenNv;
+  const fail = (e) => P.hud.canh(String((e && e.message) || e));
+  const tach = viec === "tachDong";
+  (async () => {
+    try {
+      const ds = await GW.giaoDo({ tieuDe: tach ? "Tách theo dòng" : "Khảm đá ma thuật", loi: tach
+        ? "Chọn 1 trang bị phù hợp, 1 nguyên liệu chính và 1 Huyền Tinh; phụ liệu tùy chọn. Thành công nhận đá ma thuật, thất bại mất trang bị. Cả hai kết quả đều tiêu hao 1 mỗi vật liệu và phí."
+        : "Chọn 1 trang bị phù hợp, 1 nguyên liệu chính và 1 Huyền Tinh; phụ liệu tùy chọn. Thất bại giữ phôi và dòng cũ. Cả hai kết quả đều tiêu hao 1 mỗi vật liệu và phí." });
+      if (!ds || !cungNv()) return;
+      const bag = hero.bag || [];
+      if (!Array.isArray(ds) || (ds.length !== 3 && ds.length !== 4) || new Set(ds).size !== ds.length || ds.some((u) => !Number.isSafeInteger(u) || u <= 0)) return P.hud.canh("Chọn đúng vật phẩm, không trùng");
+      const chosen = ds.map((u) => bag.find((it) => it.u === u));
+      if (chosen.some((it) => !it)) return P.hud.canh("Vật phẩm không còn trong hành trang");
+      const gear = chosen.find((it) => { const d = ItemDB.item(it.k) || {}; return d.gr === "xanh" && [0,1,2,5,6,7,8].includes(d.t); });
+      const crystal = chosen.find((it) => /^ms:147:(10|[1-9])$/.test(it.k || ""));
+      const additives = chosen.filter((it) => /^(qk:238|qk:239|qk:240|ms:124)$/.test(it.k || ""));
+      const primaries = chosen.filter((it) => tach ? (it.k === "ms:149" || Number.isSafeInteger((ItemDB.item(it.k) || {}).htRaw)) : Number.isSafeInteger((ItemDB.item(it.k) || {}).htSlot));
+      if (!gear || !crystal || additives.length > 1 || primaries.length !== 1 || chosen.some((it) => it !== gear && it !== crystal && it !== primaries[0] && !additives.includes(it))) return P.hud.canh("Vật phẩm không đúng loại hoặc trùng vai trò");
+      const primary = primaries[0];
+      if (!primary || gear.u === primary.u || (crystal && (gear.u === crystal.u || crystal.u === primary.u))) return P.hud.canh("Chọn trang bị và vật liệu khác nhau");
+      const def = ItemDB.item(gear.k) || {};
+      const meta = ItemDB.item(primary.k) || {};
+      const line = tach ? (primary.k === "ms:149" ? 1 : meta.htRaw) : meta.htSlot;
+      if (!Number.isInteger(line) || line < 1 || (tach ? line > (gear.d || []).length : line !== (gear.d || []).length + 1 || line > gear.loKham)) return P.hud.canh("Dòng hoặc lỗ không hợp lệ");
+      if (!Number.isSafeInteger(primary.u) || (crystal && !Number.isSafeInteger(crystal.u))) return P.hud.canh("Vật liệu không hợp lệ");
+      const body = { u: gear.u, slot: line, ...(tach ? { raw: primary.u } : { ore: primary.u }), crystal: crystal.u, ...(additives[0] ? { additive: additives[0].u } : {}) };
+      const preview = await Net.khamNam(slot, { ...body, viec: tach ? "tachXem" : "khamTimXem" });
+      if (!cungNv()) return;
+      if (!preview || !Number.isSafeInteger(preview.fee) || preview.fee < 0) throw new Error((preview && preview.msg) || "Không lấy được báo giá");
+      let success;
+      if (tach) {
+        const p = preview.odds?.[preview.tier - 1];
+        if (!Number.isFinite(p) || p <= 0 || p > 1) throw new Error("Báo giá tách không hợp lệ");
+        success = `${(p * 100).toFixed(2)}%`;
+      } else {
+        if (!Array.isArray(preview.outcomes) || preview.outcomes.some((x) => !x || !Number.isFinite(x.odds) || x.odds < 0)) throw new Error("Báo giá khảm không hợp lệ");
+        const odds = preview.outcomes.filter((x) => x.value != null).reduce((a, x) => a + x.odds, 0);
+        if (!Number.isFinite(odds) || !(odds > 0) || odds > 1) throw new Error("Không có kết quả khảm thành công");
+        success = `${(odds * 100).toFixed(2)}%`;
+      }
+      const failure = `${((1 - Number(success.slice(0, -1) / 100)) * 100).toFixed(2)}%`;
+      const names = chosen.map((it) => (ItemDB.item(it.k) || {}).n || it.k).join(", ");
+      const binding = chosen.some((it) => it.kbh === 2) ? " Vật phẩm khóa không thể giao dịch." : "";
+      const ok = await GW.hoi(`${tach ? "Tách dòng" : "Khảm lỗ"} ${line}. ${names}. Thành công ${success}, thất bại ${failure}. Phí ${fmtMoney(preview.fee)}. Tách: thành công nhận đá ma thuật, cả hai kết quả đều mất trang bị. Khảm: thất bại giữ phôi và dòng cũ. Mỗi vật liệu bị tiêu hao đúng 1.${binding} Tiếp tục?`, "Xác nhận", "Thôi");
       if (!ok || !cungNv()) return;
       const result = await Net.khamNam(slot, { ...body, viec: tach ? "tach" : "khamTim" });
       if (cungNv()) khamApply(result);
@@ -3703,7 +3758,7 @@ function xaPhuFn(id) {
 // lượng mang theo lấy Xu, luat().tienTrang.luongMotXu mỗi Xu). Trả { text, opts } như xaPhuFn
 function chucNangFn(id, npc) {
   const L = luat();
-  if (id === "onFoundry" && THO_REN.test(npc?.script || "")) return { text: "Thợ rèn: Muốn chế tạo, tách hay khảm lỗ đầu?", opts: [["Bắt đầu đúc", ducMo], ["Tách khoáng", () => tachKhamTimMo("tach")], ["Khảm lỗ đầu", () => tachKhamTimMo("kham")], ["Thôi", null]] };
+  if (id === "onFoundry" && THO_REN.test(npc?.script || "")) return { text: "Thợ rèn: Muốn chế tạo, tách hay khảm lỗ đầu?", opts: [["Bắt đầu đúc", ducMo], ["Tách khoáng", () => tachKhamTimMo("tach")], ["Khảm lỗ đầu", () => tachKhamTimMo("kham")], ["Tách theo dòng", () => tachDongKhamNhieuMo("tachDong")], ["Khảm đá ma thuật", () => tachDongKhamNhieuMo("khamTim")], ["Thôi", null]] };
   if (id === "NhapMaKichHoat") { nhapMaKichHoat(); return { close: true }; } // Lễ quan Ba Lăng (anh 29/10)
   if (id === "HuyVatPham") { huyVatPham(); return { close: true }; } // Lễ quan: hủy vật phẩm (anh 05/11)
   if (/^MoPassRuong(:|$)/.test(id)) return moPassRuong(id); // Lễ quan: xóa mật mã rương (anh 29/10 lần 3)

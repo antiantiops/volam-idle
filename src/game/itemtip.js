@@ -102,6 +102,10 @@ export function itemTipHtml(T, it, hero, opt = {}) {
     line(span(x.n.trim(), "White"));
     khoa();
     if (x.intro) for (const p of String(x.intro).replace(/<\/?color(?:=[^>]*)?>/gi, "").split(/<enter>|\n/i)) for (const l of splitDesc(p.trim())) line(span(l, "White"));
+    if (x.htStat) {
+      const tpl = T.magic[x.htStat];
+      line(span(tpl ? tpl.replace(/#([dsxm])1([+\-~]?)/g, "").replace(/#[a-zA-Z]\d[+\-~]?/g, "").replace(/<\/?color(?:=[^>]*)?>/gi, "") : x.htStat, "White"));
+    }
     if (laVatTk(it.k)) line(span(TK_CHI, "Orange")); // hàng Quân Nhu quan Tống Kim (đặc tả đợt 2): chỉ dùng trong chiến trường
     // món có hạn (Huân công bài Tống Kim — hết hạn 24:00 ngày hôm sau, máy chủ bỏ khi hết hạn)
     if (it.het) { const s = Math.max(0, (it.het - Date.now()) / 1000), gi = Math.floor(s / 3600), ph = Math.floor((s % 3600) / 60); line(span(`Hạn sử dụng: còn ${gi ? gi + " giờ " : ""}${ph} phút`, "Red")); }

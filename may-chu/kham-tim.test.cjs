@@ -58,4 +58,26 @@ const enchaseSetup = (ore = "ms:200:115:10") => ({ gold: 20000, uN: 1, bag: [
   assert.equal(result.ok, 0); assert.equal(result.value, null); assert.equal(h.gold, 10000);
   assert.equal(h.bag.length, 1); assert.deepEqual(h.bag[0], gearBefore);
 }
+// Bound gear (kbh:2) may be enhanced; preserve binding on success and failure.
+{
+  const h = enchaseSetup(); h.bag[0].kbh = 2; const before = snapshot(h); let calls = 0;
+  assert.equal(enchase(h, { u: 1, ore: 2 }, catalog, 10, () => { calls++; return 0; }, true).fee, 10000);
+  assert.deepEqual(h, before); assert.equal(calls, 0);
+  const result = enchase(h, { u: 1, ore: 2 }, catalog, 10, () => { calls++; return 0; });
+  assert.equal(result.ok, 1); assert.equal(h.gold, 10000); assert.equal(calls, 1);
+  assert.equal(h.bag.some((it) => it.u === 2), false);
+  assert.equal(h.bag.find((it) => it.u === 1).kbh, 2);
+  const low = enchaseSetup("ms:200:115:1"); low.bag[0].kbh = 2; const gearBefore = snapshot(low.bag[0]);
+  assert.equal(enchase(low, { u: 1, ore: 2 }, catalog, 10, () => 0).ok, 0);
+  assert.equal(low.gold, 10000); assert.equal(low.bag.length, 1); assert.deepEqual(low.bag[0], gearBefore);
+}
+// Temporary binding is not valid for eligible gear; bound ore also rejects without mutation.
+{
+  const gear = enchaseSetup(); gear.bag[0].kbh = 1; const gearBefore = snapshot(gear);
+  assert.throws(() => enchase(gear, { u: 1, ore: 2 }, catalog, 10, () => 0), (e) => e.code === 400);
+  assert.deepEqual(gear, gearBefore);
+  const ore = enchaseSetup(); ore.bag[1].kbh = 2; const oreBefore = snapshot(ore);
+  assert.throws(() => enchase(ore, { u: 1, ore: 2 }, catalog, 10, () => 0), (e) => e.code === 400);
+  assert.deepEqual(ore, oreBefore);
+}
 console.log("kham-tim regression: all checks passed");
