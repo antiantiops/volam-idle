@@ -90,6 +90,10 @@ const TD = CFG.trenDat || { giay: 133, toiDa: 100 };
 const MAPS = doc("assets/web/map/map.json"), FULL = (() => { try { return doc("assets/web/map/full/index.json"); } catch { return null; } })();
 
 const BY = new Map([...PACK.items, ...HK.items].map((x) => [x.k, x]));
+for (const [k, x] of Object.entries(doc("src/game/kham-tim-items.json"))) {
+  if (BY.has(k)) throw new Error(`duplicate item key: ${k}`);
+  BY.set(k, { ...x, k });
+}
 for (const [k, x] of Object.entries(THUOC.items)) BY.set(k, { ...x, k, thuoc: 1 });
 const laThuoc = (it) => !!(it && (BY.get(it.k) || {}).thuoc);
 const HANG = new Set(Object.values(THUOC.shops).flat()); // thuốc bày bán ở cửa hàng
@@ -793,7 +797,7 @@ function chuan(h) {
     const ng = NG.sach(o);
     if (!ng.g) { const t = { k: o.k, s, d }; if (ngCu) NG.cu(t); else { NG.gan(t, "?", "", h.name); khongRo(h, t, "chuẩn hóa"); } ng.g = t.g; ng.ng = t.ng; }
     else if (!ng.ng[3] && ng.ng[0] !== "cu" && h.name) ng.ng[3] = String(h.name).slice(0, 40); // người có đầu tiên (món nhặt dưới đất / chờ nhận)
-    return { u, k: o.k, s, d, m: o.m || x.lv || 1, ...ng, ...(ben != null ? { ben } : {}), ...(o.het ? { het: +o.het } : {}), ...(o.dt ? { dt: 1 } : {}), ...(o.vv && !o.het ? { vv: 1 } : {}), ...(+o.pp > 0 ? { pp: clamp(o.pp | 0, 1, 99) } : {}), ...((o.nd | 0) > d.length ? { nd: clamp(o.nd | 0, 1, 6) } : {}), ...kb, ...at };
+    return { u, k: o.k, s, d, m: o.m || x.lv || 1, ...ng, ...(ben != null ? { ben } : {}), ...(o.het ? { het: +o.het } : {}), ...(o.dt ? { dt: 1 } : {}), ...(o.vv && !o.het ? { vv: 1 } : {}), ...(+o.pp > 0 ? { pp: clamp(o.pp | 0, 1, 99) } : {}), ...((o.nd | 0) > d.length ? { nd: clamp(o.nd | 0, 1, 6) } : {}), ...(Number.isInteger(o.loKham) && o.loKham >= 1 && o.loKham <= 5 ? { loKham: o.loKham } : {}), ...kb, ...at };
   };
   const eq = {};
   for (const [s, v] of Object.entries(h.equip || {})) { const it = mon(v); if (it && !laThuoc(it)) { delete it.x; delete it.y; eq[s] = it; } }
@@ -1168,6 +1172,9 @@ function gietQuai(h, ds, ctx) {
     // Boss Sát thủ phân thân hạ (anh 12/11 "phân thân đánh chết boss sát thủ, đồ rơi ra tính cho ng thuê"): rơi như người thuê tự hạ (tiền + bảng boss bên dưới)
     const g = khongRoi ? 0 : g0;
     if (khongRoi) its.length = 0;
+    if (cho.z === 3360 && id === 674 && (r[3] | 0) === 0 && !ptGiet && !ctx.admin && !ctx.ph && !khongRoi && crypto.randomInt(1000000) < 15000) {
+      its.push({ k: "ms:149", n: 1 });
+    }
     if (!va && !sat && !thuyen && !ptGiet && !ctx.ph && !khongRoi && !boss && !ta && Z && FARM.has(Z.kind)) {
       if (CFG.thangSuKien?.marchVer5?.bat === true && CFG.thangSuKien?.marchVer5?.drop?.bat === true && ctx.chung === true && (r[3] | 0) === 0) {
         its.push(...require('./pgaming-march').roiCanhHoa({ bat: true, dropBat: true, capTruoc, zone: +cho.z, bacRoi: bacRoiMap(cho.z), now: t }));

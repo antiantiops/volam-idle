@@ -109,8 +109,10 @@ export function itemTipHtml(T, it, hero, opt = {}) {
     hint();
     return out.join("");
   }
-  const mauTen = d.length ? "Blue" : x.gr === "xanh" ? "White" : "Yellow";
+  const loKhamHopLe = Number.isInteger(it.loKham) && it.loKham >= 1 && it.loKham <= 5;
+  const mauTen = loKhamHopLe ? "Violet" : d.length ? "Blue" : x.gr === "xanh" ? "White" : "Yellow";
   line(span(x.n, mauTen) + (opt.dangMac ? span(DA_MAC, "Green") : "") + span(LEVEL.replace("%d", g.cl || 1), mauTen));
+  if (loKhamHopLe) line(span(`Lỗ khảm: ${it.loKham}`, "Violet"));
   khoa();
   // ngựa từ mã bài Kỳ Trân Các: hạn 30 ngày từ lúc dùng (máy chủ bỏ món khi hết hạn — may-chu/do.js chuan)
   if (it.het) { const s = Math.max(0, (it.het - Date.now()) / 1000), ng = Math.floor(s / 86400), gi = Math.floor((s % 86400) / 3600); line(span(`Hạn sử dụng: còn ${ng ? ng + " ngày " : ""}${gi} giờ`, "Red")); }

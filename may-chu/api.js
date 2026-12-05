@@ -820,6 +820,23 @@ async function xuLyApi(req, res, p) {
       return guiJson(res, 200, { msg, suKien: TSK.tomTat(h, now), nv: nvCua(h), tui: tuiCua(h) });
     }
     if (p === "/api/kham-nam" && m === "POST") {
+      if (["duc", "ducXem", "tach", "tachXem", "khamTim", "khamTimXem"].includes(body.viec)) {
+        if (!Number.isInteger(body.o) || body.o < 0 || body.o >= D.SLOT_N) return loi(res, 400, "Ô nhân vật không hợp lệ");
+        const h = oCua(tk, body);
+        if (!NG.kiemGan(tk.ten, h, "thoRen").ok) return loi(res, 400, "Hãy đứng gần Thợ rèn", "xa-npc");
+        const xem = body.viec.endsWith("Xem");
+        let r;
+        if (body.viec === "duc" || body.viec === "ducXem") r = require("./duc-do-tim").forge(h, body, DO.NOI.BY, undefined, xem);
+        else if (body.viec === "tach" || body.viec === "tachXem") r = require("./kham-tim-distill").distill(h, { u: body.u, raw: body.raw }, DO.NOI.BY, undefined, xem);
+        else {
+          const gear = h.bag.find((it) => it && it.u === body.u);
+          const gearLevel = Number(require("../assets/data/do-goc.json").items[gear?.k]?.cl);
+          r = require("./kham-tim-odds").enchase(h, { u: body.u, ore: body.ore }, DO.NOI.BY, gearLevel, undefined, xem);
+        }
+        if (xem) return guiJson(res, 200, { ...r, nv: nvCua(h), tui: tuiCua(h) });
+        DO.chuan(h); D.ghiTk(tk);
+        return guiJson(res, 200, { ...r, nv: nvCua(h), tui: tuiCua(h) });
+      }
       const h = oCua(tk, body), r = KN.lam(h, body, tk); DO.chuan(h); D.ghiTk(tk);
       if (r.msg && body.viec === "muaHl") NK.hd("mua", r.msg);
       return guiJson(res, 200, { ...r, nv: nvCua(h), tui: tuiCua(h) });

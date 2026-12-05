@@ -1,0 +1,496 @@
+{
+  "ms:149": {
+    "n": "Huyền Thiết Nguyên Khoáng",
+    "intro": "Dùng để tách và khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 1,
+    "ptc": 149
+  },
+  "ms:200:115:1": {
+    "n": "Huyền Thiết Khoáng · Tốc độ đánh cấp 1",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 1,
+    "ptc": 200,
+    "magic": 115,
+    "kc": 1
+  },
+  "ms:200:115:2": {
+    "n": "Huyền Thiết Khoáng · Tốc độ đánh cấp 2",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 2,
+    "ptc": 200,
+    "magic": 115,
+    "kc": 1
+  },
+  "ms:200:115:3": {
+    "n": "Huyền Thiết Khoáng · Tốc độ đánh cấp 3",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 3,
+    "ptc": 200,
+    "magic": 115,
+    "kc": 1
+  },
+  "ms:200:115:4": {
+    "n": "Huyền Thiết Khoáng · Tốc độ đánh cấp 4",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 4,
+    "ptc": 200,
+    "magic": 115,
+    "kc": 1
+  },
+  "ms:200:115:5": {
+    "n": "Huyền Thiết Khoáng · Tốc độ đánh cấp 5",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 5,
+    "ptc": 200,
+    "magic": 115,
+    "kc": 1
+  },
+  "ms:200:115:6": {
+    "n": "Huyền Thiết Khoáng · Tốc độ đánh cấp 6",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 6,
+    "ptc": 200,
+    "magic": 115,
+    "kc": 1
+  },
+  "ms:200:115:7": {
+    "n": "Huyền Thiết Khoáng · Tốc độ đánh cấp 7",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 7,
+    "ptc": 200,
+    "magic": 115,
+    "kc": 1
+  },
+  "ms:200:115:8": {
+    "n": "Huyền Thiết Khoáng · Tốc độ đánh cấp 8",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 8,
+    "ptc": 200,
+    "magic": 115,
+    "kc": 1
+  },
+  "ms:200:115:9": {
+    "n": "Huyền Thiết Khoáng · Tốc độ đánh cấp 9",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 9,
+    "ptc": 200,
+    "magic": 115,
+    "kc": 1
+  },
+  "ms:200:115:10": {
+    "n": "Huyền Thiết Khoáng · Tốc độ đánh cấp 10",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 10,
+    "ptc": 200,
+    "magic": 115,
+    "kc": 1
+  },
+  "ms:200:136:1": {
+    "n": "Huyền Thiết Khoáng · Hút sinh lực cấp 1",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 1,
+    "ptc": 200,
+    "magic": 136,
+    "kc": 1
+  },
+  "ms:200:136:2": {
+    "n": "Huyền Thiết Khoáng · Hút sinh lực cấp 2",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 2,
+    "ptc": 200,
+    "magic": 136,
+    "kc": 1
+  },
+  "ms:200:136:3": {
+    "n": "Huyền Thiết Khoáng · Hút sinh lực cấp 3",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 3,
+    "ptc": 200,
+    "magic": 136,
+    "kc": 1
+  },
+  "ms:200:136:4": {
+    "n": "Huyền Thiết Khoáng · Hút sinh lực cấp 4",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 4,
+    "ptc": 200,
+    "magic": 136,
+    "kc": 1
+  },
+  "ms:200:136:5": {
+    "n": "Huyền Thiết Khoáng · Hút sinh lực cấp 5",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 5,
+    "ptc": 200,
+    "magic": 136,
+    "kc": 1
+  },
+  "ms:200:136:6": {
+    "n": "Huyền Thiết Khoáng · Hút sinh lực cấp 6",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 6,
+    "ptc": 200,
+    "magic": 136,
+    "kc": 1
+  },
+  "ms:200:136:7": {
+    "n": "Huyền Thiết Khoáng · Hút sinh lực cấp 7",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 7,
+    "ptc": 200,
+    "magic": 136,
+    "kc": 1
+  },
+  "ms:200:136:8": {
+    "n": "Huyền Thiết Khoáng · Hút sinh lực cấp 8",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 8,
+    "ptc": 200,
+    "magic": 136,
+    "kc": 1
+  },
+  "ms:200:136:9": {
+    "n": "Huyền Thiết Khoáng · Hút sinh lực cấp 9",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 9,
+    "ptc": 200,
+    "magic": 136,
+    "kc": 1
+  },
+  "ms:200:136:10": {
+    "n": "Huyền Thiết Khoáng · Hút sinh lực cấp 10",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 10,
+    "ptc": 200,
+    "magic": 136,
+    "kc": 1
+  },
+  "ms:200:137:1": {
+    "n": "Huyền Thiết Khoáng · Hút nội lực cấp 1",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 1,
+    "ptc": 200,
+    "magic": 137,
+    "kc": 1
+  },
+  "ms:200:137:2": {
+    "n": "Huyền Thiết Khoáng · Hút nội lực cấp 2",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 2,
+    "ptc": 200,
+    "magic": 137,
+    "kc": 1
+  },
+  "ms:200:137:3": {
+    "n": "Huyền Thiết Khoáng · Hút nội lực cấp 3",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 3,
+    "ptc": 200,
+    "magic": 137,
+    "kc": 1
+  },
+  "ms:200:137:4": {
+    "n": "Huyền Thiết Khoáng · Hút nội lực cấp 4",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 4,
+    "ptc": 200,
+    "magic": 137,
+    "kc": 1
+  },
+  "ms:200:137:5": {
+    "n": "Huyền Thiết Khoáng · Hút nội lực cấp 5",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 5,
+    "ptc": 200,
+    "magic": 137,
+    "kc": 1
+  },
+  "ms:200:137:6": {
+    "n": "Huyền Thiết Khoáng · Hút nội lực cấp 6",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 6,
+    "ptc": 200,
+    "magic": 137,
+    "kc": 1
+  },
+  "ms:200:137:7": {
+    "n": "Huyền Thiết Khoáng · Hút nội lực cấp 7",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 7,
+    "ptc": 200,
+    "magic": 137,
+    "kc": 1
+  },
+  "ms:200:137:8": {
+    "n": "Huyền Thiết Khoáng · Hút nội lực cấp 8",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 8,
+    "ptc": 200,
+    "magic": 137,
+    "kc": 1
+  },
+  "ms:200:137:9": {
+    "n": "Huyền Thiết Khoáng · Hút nội lực cấp 9",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 9,
+    "ptc": 200,
+    "magic": 137,
+    "kc": 1
+  },
+  "ms:200:137:10": {
+    "n": "Huyền Thiết Khoáng · Hút nội lực cấp 10",
+    "intro": "Dùng để khảm lỗ đầu vũ khí.",
+    "ic": "item/script/item_xuanjingkuangshi.png",
+    "c": [
+      1,
+      1
+    ],
+    "o": 425,
+    "ktc": 1,
+    "dung": null,
+    "cap": 10,
+    "ptc": 200,
+    "magic": 137,
+    "kc": 1
+  }
+}

@@ -47,7 +47,7 @@ export const ItemDB = {
   load() {
     // vat-pham.json (cong-cu/dung-tap-hoa.js): Thổ Địa Phù + hàng Tạp hóa Ba Lăng (shops[38] = [{ k, gia, s }]); thuốc: shops[39] = [khóa]
     return (this._p = this._p || Promise.all([json(BASE + "items.json"), json("assets/data/do-goc.json"), json("assets/data/attr.json"), json("assets/data/thuoc.json"), json("assets/data/vat-pham.json").catch(() => ({ items: {}, shops: {} })),
-      json("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), json("src/game/hoang-kim.json"), json("src/game/thang-su-kien.json")]).then(([p, g, attr, th, vp, ktc, hk, tsk]) => {
+      json("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), json("src/game/hoang-kim.json"), json("src/game/thang-su-kien.json"), json("src/game/kham-tim-items.json")]).then(([p, g, attr, th, vp, ktc, hk, tsk, kt]) => {
       this.pack = p; this.by = new Map([...p.items, ...hk.items].map((x) => [x.k, x]));
       for (const [k, x] of Object.entries(th.items)) this.by.set(k, { ...x, k, thuoc: 1 });
       for (const [k, x] of Object.entries(vp.items)) this.by.set(k, { ...x, k });
@@ -55,6 +55,10 @@ export const ItemDB = {
       for (const [k, x] of Object.entries(ktc.items)) this.by.set(k, { ...x, ...(k === "ms:69" ? { intro: "Mở 1 trong 9 món Hoàng Kim:<enter>An Bang hoặc Định Quốc.<enter>Túi đầy: không mất hộp.", goiY: "Mở ra 1 trong 9 món An Bang hoặc Định Quốc. Hành trang không đủ chỗ thì không mất hộp." } : null), k, tuKtc: 1 }); // tuKtc: món của bảng Kỳ Trân Các (cả thuốc trong lễ bao) — windows.js _khongBan
       for (const [k, x] of Object.entries(tsk)) {
         if (this.by.has(k)) throw new Error(`Trung khoa vat pham thang su kien: ${k}`);
+        this.by.set(k, { ...x, k });
+      }
+      for (const [k, x] of Object.entries(kt)) {
+        if (this.by.has(k)) throw new Error(`Trung khoa vat pham khoang: ${k}`);
         this.by.set(k, { ...x, k });
       }
       this.ktc = { the: ktc.the || [], buff: ktc.buff || {}, bua: ktc.bua || { hieu: {}, mon: {} } };
