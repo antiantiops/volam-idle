@@ -14,7 +14,7 @@ import { moUngHoQr } from "./ungho-qr.js";
 import { DoCongCu } from "./do-cong-cu.js"; // dò công cụ tự động bên ngoài — chỉ báo kèm nhịp (anh 13/11 "S2 PRO AUTO") // ủng hộ duy trì máy chủ — khung 4 bước (anh 13/11)
 import { UiWins } from "./uiwin.js";
 import { GameWindows } from "./windows.js";
-import { chonCheTao } from "./foundry-panel.js";
+import { chonCheTao, hieuUngCheTao } from "./foundry-panel.js";
 import { Hotkeys } from "./hotkeys.js";
 import { FxPack } from "./fx.js";
 import { RoiPack } from "./roi.js";
@@ -2357,7 +2357,7 @@ async function cheTaoMo() {
     const bag = (hero.bag || []).filter((it) => Number.isSafeInteger(it.u) && it.u > 0);
     const def = (it) => ItemDB.item(it.k) || {};
     const field = (label, match, flags) => ({ label, options: bag.filter(match).map((it) => ({
-      u: it.u, name: `${String(def(it).n || it.k).trim()}${it.n > 1 ? ` ×${it.n}` : ""} (#${it.u})`,
+      u: it.u, name: `${String(def(it).n || it.k).trim()} (#${it.u})`, icon: def(it).ic, count: it.n > 1 ? it.n : undefined,
     })), ...flags });
     const crystal = (it) => /^ms:147:(10|[1-9])$/.test(it.k);
     const weapon = (it) => def(it).gr === "xanh" && /^(meleeweapon|rangeweapon):[1-9]\d*$/.test(it.k);
@@ -2418,7 +2418,7 @@ async function ducMo(ds, slot, cungNv) {
   const ok = await GW.hoi(`Phí ${fmtMoney(preview.fee)}. Tỉ lệ thất bại ${failPct}%. ${positive || "Không có kết quả thành công."}<enter>Thất bại mất trang bị, khoáng đã chọn và phí. Thành công chỉ tạo trang bị có ô khảm trống; không khảm Thủy tinh. Tiếp tục?`, "Xác nhận đúc", "Thôi");
   if (!ok || !cungNv()) return;
   const result = await Net.khamNam(slot, { ...body, viec: "duc" });
-  if (cungNv()) khamApply(result);
+  if (cungNv()) { khamApply(result); hieuUngCheTao("duc"); }
 }
 async function tachKhamTimMo(viec, ds, slot, cungNv) {
   const tach = viec === "tach", rawK = tach ? /^ms:149$/ : /^ms:200:(115|136|137):(10|[1-9])$/;
@@ -2452,7 +2452,7 @@ async function tachKhamTimMo(viec, ds, slot, cungNv) {
   const ok = await GW.hoi(`${tach ? "Tách dòng 1" : "Khảm lỗ 1"}. Phí ${fmtMoney(preview.fee)}. ${detail}<enter>Tiếp tục?`, tach ? "Xác nhận tách" : "Xác nhận khảm", "Thôi");
   if (!ok || !cungNv()) return;
   const result = await Net.khamNam(slot, { ...body, viec: tach ? "tach" : "khamTim" });
-  if (cungNv()) khamApply(result);
+  if (cungNv()) { khamApply(result); hieuUngCheTao(tach ? "lay" : "kham"); }
 }
 async function tachDongKhamNhieuMo(viec, ds, slot, cungNv) {
   const tach = viec === "tachDong";
@@ -2494,7 +2494,7 @@ async function tachDongKhamNhieuMo(viec, ds, slot, cungNv) {
   const ok = await GW.hoi(`${tach ? "Tách dòng" : "Khảm lỗ"} ${line}. ${names}. Thành công ${success}, thất bại ${failure}. Phí ${fmtMoney(preview.fee)}. ${tach ? "Thành công nhận đá ma thuật; cả hai kết quả đều mất trang bị." : "Thất bại giữ phôi và dòng cũ."} Mỗi vật liệu bị tiêu hao đúng 1.${binding} Tiếp tục?`, "Xác nhận", "Thôi");
   if (!ok || !cungNv()) return;
   const result = await Net.khamNam(slot, { ...body, viec: tach ? "tach" : "khamTim" });
-  if (cungNv()) khamApply(result);
+  if (cungNv()) { khamApply(result); hieuUngCheTao(tach ? "lay" : "kham"); }
 }
 function hoanMo(loai) {
   if (!GW || !hero) return;
