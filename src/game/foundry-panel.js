@@ -29,6 +29,31 @@ export function chonCheTao(tabs) {
         .foundry-panel .foundry-slot[aria-pressed=true] .foundry-slotbox{border-color:#d5ad5a}
         .foundry-help{min-height:80px}.foundry-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
       }
+      dialog.foundry-panel[data-foundry-tab=duc]{width:min(405px,calc(100vw - 16px));height:min(287px,calc((100vw - 16px) * .708642));max-width:none;container-type:inline-size;padding:0;border:0;border-radius:0;overflow:hidden;background:#1b1d14 url("${art('shell')}") center/100% 100% no-repeat}
+      [data-foundry-tab=duc]>.foundry-title{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+      [data-foundry-tab=duc]>.foundry-tabs{position:absolute;inset:7.2% 4.2% auto;height:7%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0;border:0;overflow:visible}
+      [data-foundry-tab=duc]>.foundry-tabs>button{min-height:0;padding:0;border:0;color:transparent;background:none;text-shadow:none}
+      [data-foundry-tab=duc]>.foundry-tabs>[data-tab=lay]{grid-column:2}
+      [data-foundry-tab=duc]>.foundry-tabs>[data-tab=duc]{grid-column:3}
+      [data-foundry-tab=duc]>.foundry-tabs>[data-tab=kham]{grid-column:4}
+      [data-foundry-tab=duc]>.foundry-tabs>button[aria-pressed=true]{box-shadow:inset 0 -1px #d0cfab;background:#dde3b225}
+      [data-foundry-tab=duc]>.foundry-content{position:absolute;inset:14% 4.2% 8%;display:block;padding:0;min-height:0;background:var(--foundry-page) center/100% 100% no-repeat}
+      [data-foundry-tab=duc]>.foundry-content .foundry-chamber,[data-foundry-tab=duc] .foundry-fields,[data-foundry-tab=duc] .foundry-actions{position:absolute;inset:0;display:block;padding:0;margin:0;border:0;background:none;pointer-events:none}
+      [data-foundry-tab=duc] .foundry-fields legend,[data-foundry-tab=duc] .foundry-slot>span:last-child,[data-foundry-tab=duc] .foundry-slotbox>span:not(.foundry-count):not(.foundry-empty){display:none}
+      [data-foundry-tab=duc] .foundry-fields .foundry-slot{position:absolute;display:block;max-width:none;min-height:0;pointer-events:auto}
+      [data-foundry-tab=duc] .foundry-fields fieldset:first-of-type .foundry-slot{left:20.8%;top:20%;width:14.5%;height:49%}
+      [data-foundry-tab=duc] .foundry-fields fieldset:nth-of-type(2) .foundry-slot{left:45.8%;top:3.4%;width:7%;height:12%}
+      [data-foundry-tab=duc] .foundry-fields .foundry-slotbox{width:100%;height:100%;border:1px solid #ccbe63;background:#20412a;box-shadow:none}
+      [data-foundry-tab=duc] .foundry-fields .foundry-slotbox img{width:100%;height:100%;object-fit:contain}
+      [data-foundry-tab=duc] .foundry-empty,[data-foundry-tab=duc] .foundry-count{font-size:3cqw;color:#e2d391}
+      [data-foundry-tab=duc] .foundry-help{position:absolute;inset:2% 2.5% 15% 60%;min-height:0;padding:0;border:0;overflow:auto;background:none;color:#c4ee9e;font:700 3.45cqw/1.05 Georgia,serif;scrollbar-width:thin;text-shadow:1px 1px #000}
+      [data-foundry-tab=duc] .foundry-help p{margin:0;overflow-wrap:anywhere}
+      [data-foundry-tab=duc] .foundry-actions button{position:absolute;min-height:0;padding:0;pointer-events:auto}
+      [data-foundry-tab=duc] .foundry-actions button:first-child{inset:92% 37% 1%;color:transparent;border:0;background:none;text-shadow:none}
+      [data-foundry-tab=duc] .foundry-actions button:last-child{inset:83.1% 15% 10% 69%;border:0;background:url("${art('act-duc')}") top/100% 300% no-repeat;color:transparent;text-shadow:none}
+      [data-foundry-tab=duc] .foundry-actions button:last-child:disabled{opacity:.55}
+      [data-foundry-tab=duc]>.foundry-picker{display:none;position:absolute;z-index:2;inset:14.5% 4.5% 8%;padding:8px;overflow:auto;border:1px solid #8d875a;background:#1b2018}
+      [data-foundry-tab=duc][data-picker=open]>.foundry-picker{display:block}
     `;
     dialog.className = 'foundry-panel';
     const title = document.createElement('h2'); title.id = 'foundry-title'; title.className = 'foundry-title'; title.textContent = 'Chế tạo';
@@ -38,7 +63,9 @@ export function chonCheTao(tabs) {
     const right = document.createElement('section'); right.className = 'foundry-help';
     const picker = document.createElement('section'); picker.className = 'foundry-picker';
     const pickerTitle = document.createElement('h3'); pickerTitle.textContent = 'Túi đồ — chọn vật phẩm';
-    const grid = document.createElement('div'); grid.className = 'foundry-grid'; grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Vật phẩm trong túi'); picker.append(pickerTitle, grid);
+    const pickerClose = document.createElement('button'); pickerClose.type = 'button'; pickerClose.className = 'foundry-picker-close'; pickerClose.textContent = 'Trở về';
+    pickerClose.addEventListener('click', () => { dialog.setAttribute('data-picker', 'closed'); selectors[activeField]?.[activeSlot]?.focus(); });
+    const grid = document.createElement('div'); grid.className = 'foundry-grid'; grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Vật phẩm trong túi'); picker.append(pickerTitle, grid, pickerClose);
     const actions = document.createElement('div'); actions.className = 'foundry-actions';
     const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Đóng';
     const submit = document.createElement('button'); submit.type = 'button';
@@ -149,6 +176,8 @@ export function chonCheTao(tabs) {
         button.addEventListener('click', () => {
           const target = selectors[activeField]?.[activeSlot];
           if (!target) return;
+          dialog.setAttribute('data-picker', 'closed');
+          target.setAttribute('title', String(option.name));
           target.dataset.uid = String(option.u);
           target.dataset.name = String(option.name);
           target.dataset.icon = option.icon || '';
@@ -162,12 +191,17 @@ export function chonCheTao(tabs) {
     const render = () => {
       const tab = tabs[tabIndex];
       const hasArt = nativeTab(tab.id);
+      dialog.setAttribute('data-foundry-tab', tab.id);
+      dialog.setAttribute('data-picker', 'closed');
+      pickerClose.setAttribute('style', tab.id === 'duc' ? '' : 'display:none');
+      content.setAttribute('data-foundry-tab', tab.id);
       content.setAttribute('style', hasArt ? `--foundry-page:url("${art(tab.id)}")` : '');
       submit.className = hasArt ? 'foundry-action-art' : '';
       submit.setAttribute('style', hasArt ? `--button-art:url("${art(`act-${tab.id}`)}")` : '');
       if (!tabRow.childElementCount) tabs.forEach((item, i) => {
         const button = document.createElement('button');
         button.type = 'button';
+        button.setAttribute('data-tab', item.id);
         button.textContent = item.label;
         if (nativeTab(item.id)) {
           button.className = 'foundry-tab-art';
@@ -205,10 +239,15 @@ export function chonCheTao(tabs) {
           button.append(box, label);
           button.addEventListener('click', () => {
             if (button.dataset.uid) {
+              button.setAttribute('title', field.label);
               delete button.dataset.uid; delete button.dataset.name; delete button.dataset.icon;
               setActive(fi, si);
               update();
             } else setActive(fi, si);
+            if (tab.id === 'duc') {
+              dialog.setAttribute('data-picker', 'open');
+              pickerClose.focus();
+            }
           });
           button.addEventListener('focus', () => setActive(fi, si));
           group.push(button);

@@ -2362,6 +2362,7 @@ async function cheTaoMo() {
     const crystal = (it) => /^ms:147:(10|[1-9])$/.test(it.k);
     const weapon = (it) => def(it).gr === "xanh" && /^(meleeweapon|rangeweapon):[1-9]\d*$/.test(it.k);
     const gear = (it) => def(it).gr === "xanh" && [0, 1, 2, 5, 6, 7, 8].includes(def(it).t);
+    const forgeGear = (it) => def(it).gr === "xanh" && /^(meleeweapon|rangeweapon|armor|helm|belt|boot|cuff):[1-9]\d*$/.test(it.k);
     const sockets = (it) => Number.isInteger(it.loKham) && it.loKham >= 1 && it.loKham <= 5;
     const rawLine = (it) => it.k === "ms:149" ? 1 : def(it).htRaw;
     const target = (tach) => ([u, v]) => {
@@ -2375,8 +2376,8 @@ async function cheTaoMo() {
         { id: "tachDong", label: "Tách theo dòng", help: "Loại khoáng thô quyết định dòng lấy.", describe: target(true), fields: [field("Trang bị nguồn", (it) => gear(it) && it.loKham == null), field("Khoáng thô", (it) => Number.isInteger(rawLine(it))), ...advanced] },
         { id: "tach", label: "Tách khoáng (dòng đầu)", help: "Đích: dòng 1 của vũ khí xanh chưa khảm.", fields: [field("Vũ khí nguồn", (it) => weapon(it) && it.loKham == null), field("Huyền Thiết Nguyên Khoáng", (it) => it.k === "ms:149")] },
       ] },
-      { id: "duc", label: "Chế tạo", action: quote, help: "Đúc tạo 1–5 lỗ trống, không khảm Thủy tinh. Thất bại mất trang bị, khoáng đã chọn và phí.", modes: [
-        { id: "duc", fields: [field("Phôi trắng hoặc xanh", (it) => def(it).gr === "xanh" && it.loKham == null), field("Chồng khoáng đúc", crystal, { multiple: true })] },
+      { id: "duc", label: "Chế tạo", action: "Chế tạo", help: "Đá Huyền Tinh cấp cao hơn có cơ hội tạo nhiều lỗ trống hơn, tối đa 5. Kết quả chưa khảm Thủy tinh. Thất bại mất trang bị, khoáng đã chọn và phí.", modes: [
+        { id: "duc", fields: [field("Trang bị trắng hoặc xanh", (it) => forgeGear(it) && it.loKham == null), field("Đá Huyền Tinh", crystal)] },
       ] },
       { id: "kham", label: "Khảm nạm", action: quote, help: "Thất bại giữ phôi và dòng cũ, mất vật liệu và phí.", modes: [
         { id: "khamTim", label: "Khảm đá ma thuật", help: "Đá phải đúng lỗ trống kế tiếp; lỗ chẵn cần đá đúng hệ.", describe: target(false), fields: [field("Phôi đã đúc", (it) => gear(it) && sockets(it) && (it.d || []).length < it.loKham), field("Đá ma thuật", (it) => Number.isInteger(def(it).htSlot)), ...advanced] },
@@ -2393,12 +2394,13 @@ async function cheTaoMo() {
 }
 async function ducMo(ds, slot, cungNv) {
   if (!ds || !cungNv()) return;
+  if (!Array.isArray(ds) || ds.length !== 2 || new Set(ds).size !== 2) return P.hud.canh("Chọn đúng 1 trang bị và 1 chồng khoáng");
   const bag = hero.bag || [], chosen = ds.map((u) => bag.find((it) => it.u === u)).filter(Boolean);
   const gears = chosen.filter((it) => !/^ms:147:(10|[1-9])$/.test(it.k || ""));
   const ores = chosen.filter((it) => /^ms:147:(10|[1-9])$/.test(it.k || ""));
-  if (gears.length !== 1 || ores.length < 1 || ores.length > 8) return P.hud.canh("Chọn đúng 1 trang bị và 1–8 chồng khoáng");
+  if (gears.length !== 1 || ores.length !== 1) return P.hud.canh("Chọn đúng 1 trang bị và 1 chồng khoáng");
   const gear = gears[0];
-  if (!Number.isSafeInteger(gear.u) || (ItemDB.item(gear.k) || {}).gr !== "xanh" || gear.loKham != null || gear.dt || gear.het || gear.kbh || gear.tk || gear.pp || gear.vv || Object.values(hero.equip || {}).some((it) => it && it.u === gear.u)) return P.hud.canh("Trang bị phải là đồ trắng hoặc xanh chưa khảm, tháo ra hành trang trước");
+  if (!Number.isSafeInteger(gear.u) || (ItemDB.item(gear.k) || {}).gr !== "xanh" || !/^(meleeweapon|rangeweapon|armor|helm|belt|boot|cuff):[1-9]\d*$/.test(gear.k || "") || gear.loKham != null || gear.dt || gear.het || gear.kbh || gear.tk || gear.pp || gear.vv || Object.values(hero.equip || {}).some((it) => it && it.u === gear.u)) return P.hud.canh("Trang bị phải là đồ trắng hoặc xanh chưa khảm, tháo ra hành trang trước");
   const selections = [];
   for (const ore of ores) {
     if (!Number.isSafeInteger(ore.u) || !Number.isSafeInteger(ore.n) || ore.n < 1 || ore.het || (ore.kbh && !(ore.k === "ms:147:4" && ore.kbh === 2)) || ore.tk || ore.dt || ore.pp || ore.vv) return P.hud.canh("Chồng khoáng không hợp lệ");
