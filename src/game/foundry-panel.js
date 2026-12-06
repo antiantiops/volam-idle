@@ -17,7 +17,18 @@ export function chonCheTao(tabs) {
       .foundry-panel .foundry-tab-art,.foundry-panel .foundry-tab-art[aria-pressed=true],.foundry-panel .foundry-action-art{background-image:var(--button-art);background-repeat:no-repeat;background-size:100% 200%;text-shadow:0 1px 3px #000,0 -1px 3px #000}
       .foundry-panel .foundry-tab-art[aria-pressed=true]{background-position:0 100%}
       .foundry-panel .foundry-action-art{background-size:100% 300%}.foundry-panel .foundry-action-art:hover:not(:disabled){background-position:0 100%}.foundry-panel .foundry-action-art:active:not(:disabled){background-position:0 50%}
-      @media(max-width:390px){dialog.foundry-panel{padding:8px}.foundry-content{grid-template-columns:1fr}.foundry-help{min-height:80px}.foundry-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+      @media(max-width:480px){
+        dialog.foundry-panel{padding:8px;background-image:none}
+        .foundry-panel .foundry-content{grid-template-columns:minmax(0,1fr);min-height:0;background-image:none}
+        .foundry-panel .foundry-chamber{background-color:#201407dd;background-image:linear-gradient(#201407bb,#201407bb),var(--foundry-page,none);background-size:auto,250% auto;background-position:center,right top;background-repeat:repeat, repeat-y}
+        .foundry-panel .foundry-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+        .foundry-panel .foundry-tab-art,.foundry-panel .foundry-tab-art[aria-pressed=true],.foundry-panel .foundry-action-art,.foundry-panel .foundry-action-art:hover:not(:disabled),.foundry-panel .foundry-action-art:active:not(:disabled){background-image:linear-gradient(180deg,#60451f,#38250f);background-size:auto;background-position:center}
+        .foundry-panel .foundry-tab-art[aria-pressed=true]{background-image:linear-gradient(180deg,#96702e,#60451f)}
+        .foundry-panel .foundry-action-art:disabled{background-image:linear-gradient(180deg,#39332a,#24211c)}
+        .foundry-panel .foundry-tab-art:focus-visible,.foundry-panel .foundry-action-art:focus-visible{outline:2px solid #ffe28a;outline-offset:2px}
+        .foundry-panel .foundry-slot[aria-pressed=true] .foundry-slotbox{border-color:#d5ad5a}
+        .foundry-help{min-height:80px}.foundry-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+      }
     `;
     dialog.className = 'foundry-panel';
     const title = document.createElement('h2'); title.id = 'foundry-title'; title.className = 'foundry-title'; title.textContent = 'Chế tạo';
