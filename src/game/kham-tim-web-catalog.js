@@ -7,6 +7,7 @@ const rawNames = {
   6: 'Chung Nhũ Nguyên Thạch',
 };
 const base = () => ({ ic: 'item/script/item_xuanjingkuangshi.png', c: [1, 1], o: 425, ktc: 1, dung: null });
+const rawIcons = { 2: 'item/script/item_kongqueshi.png', 3: 'item/script/item_miyinkuang.png', 4: 'item/script/item_furongshi.png', 5: 'item/script/item_zhushakuang.png', 6: 'item/script/item_zhongrushi.png' };
 const validSlot = slot => Number.isInteger(slot) && slot >= 1 && slot <= 6;
 const validSeries = (slot, series) => slot % 2 === 1 || (Number.isInteger(series) && series >= 0 && series <= 4);
 
@@ -48,10 +49,10 @@ export function* webRawDefs() {
   for (const slot of [2, 3, 4, 5, 6]) {
     if (!rawNames[slot]) continue;
     if (slot % 2) {
-      yield [rawKey(slot), { ...base(), n: rawNames[slot], intro: 'Nguyên liệu đá ma thuật.', htRaw: slot, htSeries: null }];
+      yield [rawKey(slot), { ...base(), ic: rawIcons[slot], n: rawNames[slot], intro: 'Nguyên liệu đá ma thuật.', htRaw: slot, htSeries: null }];
     } else {
       for (let series = 0; series <= 4; series++) {
-        yield [rawKey(slot, series), { ...base(), n: `${rawNames[slot]} · ${suffixes[series]}`, intro: 'Nguyên liệu đá ma thuật.', htRaw: slot, htSeries: series }];
+        yield [rawKey(slot, series), { ...base(), ic: rawIcons[slot], n: `${rawNames[slot]} · ${suffixes[series]}`, intro: 'Nguyên liệu đá ma thuật.', htRaw: slot, htSeries: series }];
       }
     }
   }
