@@ -114,6 +114,11 @@ const laPhu = (it) => !!(it && (BY.get(it.k) || {}).phu);
 // là thuốc thường (thuoc 1), không bày ở Dược điếm.
 const KTC = (() => { try { return doc("assets/data/ky-tran-cac.json"); } catch { return { items: {}, the: [], buff: {} }; } })();
 for (const [k, x] of Object.entries(KTC.items)) BY.set(k, { ...x, k });
+const KTC_HANG_EXTRA = (() => { try { return doc("src/game/ky-tran-cac-hang.json"); } catch { return []; } })();
+for (const t of KTC.the) if (t.n === "Bảo Thạch") {
+  const extra = KTC_HANG_EXTRA.find((x) => x.n === t.n);
+  if (extra) for (const row of extra.hang) if (!t.hang.some((x) => x.k === row.k)) t.hang.push(row);
+}
 const TSK = doc("src/game/thang-su-kien.json");
 for (const [k, x] of Object.entries(TSK)) {
   if (BY.has(k)) throw new Error(`Trung khoa vat pham thang su kien: ${k}`);

@@ -48,7 +48,7 @@ export const ItemDB = {
   load() {
     // vat-pham.json (cong-cu/dung-tap-hoa.js): Thổ Địa Phù + hàng Tạp hóa Ba Lăng (shops[38] = [{ k, gia, s }]); thuốc: shops[39] = [khóa]
     return (this._p = this._p || Promise.all([json(BASE + "items.json"), json("assets/data/do-goc.json"), json("assets/data/attr.json"), json("assets/data/thuoc.json"), json("assets/data/vat-pham.json").catch(() => ({ items: {}, shops: {} })),
-      json("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), json("src/game/hoang-kim.json"), json("src/game/thang-su-kien.json"), json("src/game/kham-tim-items.json"), json("assets/data/dong-xanh.json")]).then(([p, g, attr, th, vp, ktc, hk, tsk, kt, dx]) => {
+      json("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), json("src/game/hoang-kim.json"), json("src/game/thang-su-kien.json"), json("src/game/kham-tim-items.json"), json("assets/data/dong-xanh.json"), json("src/game/ky-tran-cac-hang.json").catch(() => [])]).then(([p, g, attr, th, vp, ktc, hk, tsk, kt, dx, ktcHangExtra]) => {
       this.pack = p; this.by = new Map([...p.items, ...hk.items].map((x) => [x.k, x]));
       for (const [k, x] of Object.entries(th.items)) this.by.set(k, { ...x, k, thuoc: 1 });
       for (const [k, x] of Object.entries(vp.items)) this.by.set(k, { ...x, k });
@@ -65,6 +65,10 @@ export const ItemDB = {
       for (const defs of [webRawDefs(), webOreDefs(dx.rows)]) for (const [k, x] of defs) {
         if (this.by.has(k)) throw new Error(`Trung khoa vat pham khoang: ${k}`);
         this.by.set(k, { ...x, k });
+      }
+      for (const t of ktc.the || []) if (t.n === "Bảo Thạch") {
+        const extra = ktcHangExtra.find((x) => x.n === t.n);
+        if (extra) for (const row of extra.hang) if (!t.hang.some((x) => x.k === row.k)) t.hang.push(row);
       }
       this.ktc = { the: ktc.the || [], buff: ktc.buff || {}, bua: ktc.bua || { hieu: {}, mon: {} } };
       this.goc = { ...g.items, ...hk.base }; this.serDmg = attr.serDmg || {}; this.shops = { ...th.shops, ...vp.shops };

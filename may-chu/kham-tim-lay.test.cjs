@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { act } = require('./kham-tim-web-action');
 const { webOreDefs } = require('../src/game/kham-tim-web-catalog.js');
 const rows = [1, 2, 3, 4].map(lv => ({ k:'acold', a:126, pre:1, se:-1, lv, p:[[lv * 10, lv * 10 + 9]], w:[1] }));
-const catalog = new Map([['meleeweapon:1', {t:0, gr:'xanh'}], ['ms:149', {ptc:149, cap:1, ktc:1}], ['ms:147:1', {cap:1, ktc:1}], ['qk:238', {ktc:1}], ['ms:122', {ktc:1}], ...webOreDefs(rows)]);
+const catalog = new Map([['meleeweapon:1', {t:0, gr:'xanh'}], ['ms:149', {ptc:149, cap:1, ktc:1}], ['ms:147:1', {cap:1, ktc:1}], ['qk:238', {ktc:1}], ['ms:122', {ktc:1}], ['ms:123', {ktc:1}], ['ms:124', {ktc:1}], ...webOreDefs(rows)]);
 const ids = Array.from({length:8}, (_, i) => 4 + i);
 const seed = () => ({gold:100000, uN:20, equip:{}, bag:[
   {k:'meleeweapon:1',u:1,s:2,d:[['acold',10]]}, {k:'ms:149',u:2,n:1}, {k:'ms:147:1',u:3,n:1},
@@ -20,6 +20,18 @@ assert.deepEqual(h, seed());
 for (const invalid of [{extras:[4,4,4]}, {extras:[...ids,12]}, {extras:Array(1)}, {extras:[2]}, {extras:[3]}, {extras:[99]}, {extras:[true]}, {extras:[4],additive:12}, {raw:3}, {crystal:2}]) {
   assert.throws(() => run(h,invalid,previewOnly,true), {code:400});
   assert.deepEqual(h,seed());
+}
+const xuSeed = seed(); xuSeed.bag.push({k:'ms:123',u:30,n:1,kbh:2});
+const xuBody = {...body,viec:'tach',extras:[30]};
+assert.equal(act(xuSeed,xuBody,catalog,rows,10,previewOnly,true).odds[3],1);
+assert.equal(xuSeed.bag.find(it=>it.u===30).n,1);
+const xuCommit = seed(); xuCommit.bag.push({k:'ms:123',u:30,n:1,kbh:2});
+assert.equal(act(xuCommit,xuBody,catalog,rows,10,()=>1,false).level,4);
+assert.ok(!xuCommit.bag.some(it=>it.u===30));
+assert.equal(xuCommit.bag.find(it=>it.u===21).kbh,2);
+for (const badLock of [1,3,true]) {
+  const bad = seed(); bad.bag.push({k:'ms:123',u:30,n:1,kbh:badLock});
+  assert.throws(() => act(bad,xuBody,catalog,rows,10,previewOnly,true), {code:400});
 }
 for (const flag of ['dt','temporary']) {
   const locked = seed(); locked.bag[3][flag] = true;
