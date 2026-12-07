@@ -6,7 +6,7 @@
   "noelNon": { "n": "Nón Giáng Sinh", "ic": "item/christmas2006/xmascap.png", "c": [1, 1], "ktc": 1, "dung": null, "goiY": "Nguyên liệu ghép Người tuyết. Đến Lễ quan ở Ba Lăng, chọn Sự kiện tháng." },
   "noelKhanXanh": { "n": "Khăn choàng xanh", "ic": "../../../src/game/noel-khan-xanh.png", "c": [1, 1], "ktc": 1, "dung": null, "goiY": "Ghép Người tuyết khăn xanh. Đến Lễ quan ở Ba Lăng, chọn Sự kiện tháng." },
   "noelKhanDo": { "n": "Khăn choàng đỏ", "ic": "../../../src/game/noel-khan-do.png", "c": [1, 1], "ktc": 1, "dung": null, "goiY": "Ghép Người tuyết khăn đỏ. Đến Lễ quan ở Ba Lăng, chọn Sự kiện tháng." },
-  "noelCayThong": { "n": "Cây thông Giáng Sinh", "ic": "item/script/item_chrismasbox.png", "c": [1, 1], "ktc": 1, "dung": null, "goiY": "Ghép Người tuyết đặc biệt. Đến Lễ quan ở Ba Lăng, chọn Sự kiện tháng." },
+  "noelCayThong": { "n": "Cây thông Giáng Sinh", "ic": "item/christmas2006/xmastree.png", "c": [1, 1], "ktc": 1, "dung": null, "goiY": "Ghép Người tuyết đặc biệt. Đến Lễ quan ở Ba Lăng, chọn Sự kiện tháng." },
   "noelNguoiTuyet": { "n": "Người tuyết", "ic": "item/script/item_chrismasbox.png", "c": [1, 1], "ktc": 1, "dung": { "loai": "thangSuKien" } },
   "noelNguoiTuyetXanh": { "n": "Người tuyết khăn xanh", "ic": "item/script/item_chrismasbox.png", "c": [1, 1], "ktc": 1, "dung": { "loai": "thangSuKien" } },
   "noelNguoiTuyetDo": { "n": "Người tuyết khăn đỏ", "ic": "item/script/item_chrismasbox.png", "c": [1, 1], "ktc": 1, "dung": { "loai": "thangSuKien" } },
