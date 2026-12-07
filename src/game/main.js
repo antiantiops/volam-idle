@@ -2377,7 +2377,7 @@ async function cheTaoMo() {
     const quote = "Xem báo giá";
     const picked = await chonCheTao([
       { id: "lay", label: "Lấy", action: quote, help: "Cả thành công và thất bại đều mất trang bị nguồn, vật liệu và phí.", modes: [
-        { id: "tachDong", label: "Tách theo dòng", help: "Dòng 1/3/5 (hiện): nguyên khoáng. Dòng 2/4/6 (ẩn): nguyên thạch đúng hệ.", describe: target(true), fields: [field("Trang bị nguồn", (it) => gear(it) && it.loKham == null), field("Khoáng thô", (it) => Number.isInteger(rawLine(it))), ...advanced] },
+        { id: "tachDong", label: "Tách theo dòng", help: "Dòng 1/3/5 (hiện): nguyên khoáng. Dòng 2/4/6 (ẩn): nguyên thạch đúng hệ.", describe: target(true), fields: [field("Trang bị nguồn", (it) => gear(it) && it.loKham == null), field("Khoáng thô", (it) => Number.isInteger(rawLine(it))), field("Huyền Tinh", crystal), field("Phụ liệu", (it) => /^(qk:23[89]|qk:240|ms:12[234])$/.test(it.k), { optional: true, multiple: true })] },
         { id: "tach", label: "Tách khoáng (dòng đầu)", help: "Đích: dòng 1 của vũ khí xanh chưa khảm.", fields: [field("Vũ khí nguồn", (it) => weapon(it) && it.loKham == null), field("Huyền Thiết Nguyên Khoáng", (it) => it.k === "ms:149")] },
       ] },
       { id: "duc", label: "Chế tạo", action: "Chế tạo", help: "Đá Huyền Tinh cấp cao hơn có cơ hội tạo nhiều lỗ trống hơn, tối đa 5. Kết quả chưa khảm Thủy tinh. Thất bại mất trang bị, khoáng đã chọn và phí.", modes: [
@@ -2464,14 +2464,14 @@ async function tachDongKhamNhieuMo(viec, ds, slot, cungNv) {
   const tach = viec === "tachDong";
   if (!ds || !cungNv()) return;
   const bag = hero.bag || [];
-  if (!Array.isArray(ds) || (ds.length !== 3 && ds.length !== 4) || new Set(ds).size !== ds.length || ds.some((u) => !Number.isSafeInteger(u) || u <= 0)) return P.hud.canh("Chọn đúng vật phẩm, không trùng");
+  if (!Array.isArray(ds) || (tach ? ds.length < 3 || ds.length > 11 : ds.length !== 3 && ds.length !== 4) || new Set(ds).size !== ds.length || ds.some((u) => !Number.isSafeInteger(u) || u <= 0)) return P.hud.canh("Chọn đúng vật phẩm, không trùng");
   const chosen = ds.map((u) => bag.find((it) => it.u === u));
   if (chosen.some((it) => !it)) return P.hud.canh("Vật phẩm không còn trong hành trang");
   const gear = chosen.find((it) => { const d = ItemDB.item(it.k) || {}; return d.gr === "xanh" && [0,1,2,5,6,7,8].includes(d.t); });
   const crystal = chosen.find((it) => /^ms:147:(10|[1-9])$/.test(it.k || ""));
-  const additives = chosen.filter((it) => /^(qk:238|qk:239|qk:240|ms:124)$/.test(it.k || ""));
+  const additives = chosen.filter((it) => (tach ? /^(qk:23[89]|qk:240|ms:12[234])$/ : /^(qk:238|qk:239|qk:240|ms:124)$/).test(it.k || ""));
   const primaries = chosen.filter((it) => tach ? (it.k === "ms:149" || Number.isSafeInteger((ItemDB.item(it.k) || {}).htRaw)) : Number.isSafeInteger((ItemDB.item(it.k) || {}).htSlot));
-  if (!gear || !crystal || additives.length > 1 || primaries.length !== 1 || chosen.some((it) => it !== gear && it !== crystal && it !== primaries[0] && !additives.includes(it))) return P.hud.canh("Vật phẩm không đúng loại hoặc trùng vai trò");
+  if (!gear || !crystal || (tach ? additives.length !== ds.length - 3 : additives.length > 1) || primaries.length !== 1 || chosen.some((it) => it !== gear && it !== crystal && it !== primaries[0] && !additives.includes(it))) return P.hud.canh("Vật phẩm không đúng loại hoặc trùng vai trò");
   const primary = primaries[0];
   if (!primary || gear.u === primary.u || (crystal && (gear.u === crystal.u || crystal.u === primary.u))) return P.hud.canh("Chọn trang bị và vật liệu khác nhau");
   const def = ItemDB.item(gear.k) || {};
@@ -2482,25 +2482,28 @@ async function tachDongKhamNhieuMo(viec, ds, slot, cungNv) {
   if (tach && line % 2 === 0 && meta.htSeries !== gear.s) return P.hud.canh(`Nguyên thạch sai hệ; dòng ${line} cần hệ ${["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"][gear.s]}`);
   if (!tach && (!Number.isInteger(line) || line < 1 || line !== (gear.d || []).length + 1 || line > gear.loKham)) return P.hud.canh("Dòng hoặc lỗ không hợp lệ");
   if (!Number.isSafeInteger(primary.u) || (crystal && !Number.isSafeInteger(crystal.u))) return P.hud.canh("Vật liệu không hợp lệ");
-  const body = { u: gear.u, slot: line, ...(tach ? { raw: primary.u } : { ore: primary.u }), crystal: crystal.u, ...(additives[0] ? { additive: additives[0].u } : {}) };
+  const body = { u: gear.u, slot: line, ...(tach ? { raw: primary.u, extras: additives.map((it) => it.u) } : { ore: primary.u, ...(additives[0] ? { additive: additives[0].u } : {}) }), crystal: crystal.u };
   const preview = await Net.khamNam(slot, { ...body, viec: tach ? "tachXem" : "khamTimXem" });
   if (!cungNv()) return;
   if (!preview || !Number.isSafeInteger(preview.fee) || preview.fee < 0) throw new Error((preview && preview.msg) || "Không lấy được báo giá");
   let success;
   if (tach) {
-    const p = preview.odds?.[preview.tier - 1];
-    if (!Number.isFinite(p) || p <= 0 || p > 1) throw new Error("Báo giá tách không hợp lệ");
-    success = `${(p * 100).toFixed(2)}%`;
+    const odds = preview.odds;
+    if (!Array.isArray(odds) || odds.length !== 10 || odds.some((p) => !Number.isFinite(p) || p < 0 || p > 1) || odds.reduce((a, p) => a + p, 0) > 1 + 1e-12) throw new Error("Báo giá tách không hợp lệ");
+    success = `${(odds.reduce((a, p) => a + p, 0) * 100).toFixed(2)}%`;
   } else {
     if (!Array.isArray(preview.outcomes) || preview.outcomes.some((x) => !x || !Number.isFinite(x.odds) || x.odds < 0)) throw new Error("Báo giá khảm không hợp lệ");
     const odds = preview.outcomes.filter((x) => x.value != null).reduce((a, x) => a + x.odds, 0);
     if (!Number.isFinite(odds) || !(odds > 0) || odds > 1) throw new Error("Không có kết quả khảm thành công");
     success = `${(odds * 100).toFixed(2)}%`;
   }
-  const failure = `${((1 - Number(success.slice(0, -1) / 100)) * 100).toFixed(2)}%`;
+  const successOdds = tach ? preview.odds.reduce((a, p) => a + p, 0) : Number(success.slice(0, -1)) / 100;
+  const failure = `${(Math.max(0, 1 - successOdds) * 100).toFixed(2)}%`;
   const names = chosen.map((it) => (ItemDB.item(it.k) || {}).n || it.k).join(", ");
   const binding = chosen.some((it) => it.kbh === 2) ? " Vật phẩm khóa không thể giao dịch." : "";
-  const ok = await GW.hoi(`${tach ? "Tách dòng" : "Khảm lỗ"} ${line}. ${names}. Thành công ${success}, thất bại ${failure}. Phí ${fmtMoney(preview.fee)}. ${tach ? "Thành công nhận đá ma thuật; cả hai kết quả đều mất trang bị." : "Thất bại giữ phôi và dòng cũ."} Mỗi vật liệu bị tiêu hao đúng 1.${binding} Tiếp tục?`, "Xác nhận", "Thôi");
+  const tiers = tach ? preview.odds.map((p, i) => p > 0 ? `Bậc ${i + 1}: ${(p * 100).toFixed(2)}%` : null).filter(Boolean).join(", ") : "";
+  const loss = tach ? " Thất bại: trang bị nguồn, từng vật liệu và phí đều mất." : "";
+  const ok = await GW.hoi(`${tach ? "Tách dòng" : "Khảm lỗ"} ${line}. ${names}. Thành công ${success}, thất bại ${failure}.${tiers ? ` ${tiers}.` : ""} Phí ${fmtMoney(preview.fee)}. ${tach ? `Thành công nhận đá ma thuật; cả hai kết quả đều mất trang bị.${loss}` : "Thất bại giữ phôi và dòng cũ."} Mỗi vật liệu bị tiêu hao đúng 1.${binding} Tiếp tục?`, "Xác nhận", "Thôi");
   if (!ok || !cungNv()) return;
   const result = await Net.khamNam(slot, { ...body, viec: tach ? "tach" : "khamTim" });
   if (cungNv()) { khamApply(result); hieuUngCheTao(tach ? "lay" : "kham"); }

@@ -48,6 +48,11 @@ export function chonCheTao(tabs) {
       [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(2) .foundry-slot{left:26.14%;top:53.42%;width:6.85%;height:11.54%}
       [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(3) .foundry-slot{left:26.14%;top:20.09%;width:6.60%;height:11.54%}
       [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(4) .foundry-slot{left:37.82%;top:54.70%;width:6.60%;height:11.54%}
+      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(4)[data-multiple="true"] .foundry-slot{width:6.60%;height:11.54%;left:37.82%;top:20.09%}
+      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(4)[data-multiple="true"] .foundry-slot:nth-of-type(even){left:44.92%}
+      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(4)[data-multiple="true"] .foundry-slot:nth-of-type(n+3):nth-of-type(-n+4){top:31.62%}
+      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(4)[data-multiple="true"] .foundry-slot:nth-of-type(n+5):nth-of-type(-n+6){top:43.16%}
+      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(4)[data-multiple="true"] .foundry-slot:nth-of-type(n+7){top:54.70%}
       [data-foundry-tab=lay] .foundry-fields .foundry-slotbox{width:100%;height:100%;border:1px solid #ccbe63;background:rgba(32,65,42,.6);box-shadow:none}
       [data-foundry-tab=lay] .foundry-fields .foundry-slotbox img{width:100%;height:100%;object-fit:contain}
       [data-foundry-tab=lay] .foundry-empty,[data-foundry-tab=lay] .foundry-count{font-size:3cqw;color:#e2d391}
@@ -128,7 +133,7 @@ export function chonCheTao(tabs) {
         const field = mode.fields[i];
         const values = selectors[i].map((button) => button.dataset.uid ? Number(button.dataset.uid) : null).filter((uid) => uid !== null);
         if (!field.optional && values.length === 0) return null;
-        if (field.multiple && (values.length < 1 || values.length > 8)) return null;
+        if (field.multiple && (values.length > 8 || (!field.optional && values.length < 1))) return null;
         if (new Set(values).size !== values.length || values.some((uid) => !Number.isSafeInteger(uid) || uid <= 0)) return null;
         uids.push(...values);
       }
@@ -181,7 +186,10 @@ export function chonCheTao(tabs) {
     const renderPicker = (mode) => {
       const field = mode.fields[activeField];
       grid.replaceChildren();
-      if (!field || !field.options.length) {
+      const uniqueMulti = field?.multiple && mode.id === 'tachDong' && tabs[tabIndex]?.id === 'lay';
+      const unavailable = uniqueMulti ? new Set(selectors.flatMap((group, fi) => group.flatMap((slot, si) => fi === activeField && si === activeSlot ? [] : Number(slot.dataset.uid) ? [Number(slot.dataset.uid)] : []))) : null;
+      const options = field ? field.options.filter((option) => !unavailable?.has(option.u)) : [];
+      if (!field || !options.length) {
         const empty = document.createElement('p');
         empty.className = 'foundry-emptybag';
         empty.textContent = field ? 'Không có vật phẩm phù hợp trong túi.' : 'Không có ô vật phẩm.';
@@ -189,7 +197,7 @@ export function chonCheTao(tabs) {
         return;
       }
       pickerTitle.textContent = `Túi đồ — ${field.label}`;
-      field.options.forEach((option) => {
+      options.forEach((option) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'foundry-item';
@@ -261,6 +269,7 @@ export function chonCheTao(tabs) {
       fields.className = 'foundry-fields';
       mode.fields.forEach((field, fi) => {
         const fieldset = document.createElement('fieldset');
+        if (field.multiple) fieldset.dataset.multiple = 'true';
         const legend = document.createElement('legend');
         legend.textContent = field.label;
         fieldset.append(legend);

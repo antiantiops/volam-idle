@@ -1,0 +1,43 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { act } = require('./kham-tim-web-action');
+const { webOreDefs } = require('../src/game/kham-tim-web-catalog.js');
+const rows = [1, 2, 3, 4].map(lv => ({ k:'acold', a:126, pre:1, se:-1, lv, p:[[lv * 10, lv * 10 + 9]], w:[1] }));
+const catalog = new Map([['meleeweapon:1', {t:0, gr:'xanh'}], ['ms:149', {ptc:149, cap:1, ktc:1}], ['ms:147:1', {cap:1, ktc:1}], ['qk:238', {ktc:1}], ['ms:122', {ktc:1}], ...webOreDefs(rows)]);
+const ids = Array.from({length:8}, (_, i) => 4 + i);
+const seed = () => ({gold:100000, uN:20, equip:{}, bag:[
+  {k:'meleeweapon:1',u:1,s:2,d:[['acold',10]]}, {k:'ms:149',u:2,n:1}, {k:'ms:147:1',u:3,n:1},
+  ...ids.map(u => ({k:'qk:238',u,n:2,...(u === 4 ? {kbh:2} : {})})), {k:'ms:122',u:12,n:1},
+]});
+const body = {viec:'tach',u:1,raw:2,crystal:3,slot:1,extras:[]};
+const h = seed();
+const run = (bag, extra, roll, preview, stats = rows, defs = catalog) => act(bag, {...body,...extra}, defs, stats, 10, roll, preview);
+const previewOnly = () => assert.fail('preview rolled RNG');
+const p = run(h, {}, previewOnly, true).odds;
+assert.ok(Math.abs(p[1] - .05 * (900000 - 310000) / (900000 - 216250)) < 1e-12);
+assert.ok(Math.abs(p.reduce((a,b)=>a+b,0)-1) < 1e-12);
+assert.deepEqual(h, seed());
+for (const invalid of [{extras:[4,4]}, {extras:[...ids,12]}, {extras:Array(1)}, {extras:[2]}, {extras:[3]}, {extras:[99]}, {extras:[true]}, {extras:[4],additive:12}]) {
+  assert.throws(() => run(h,invalid,previewOnly,true), {code:400});
+  assert.deepEqual(h,seed());
+}
+for (const flag of ['dt','temporary']) {
+  const locked = seed(); locked.bag[3][flag] = true;
+  assert.throws(() => run(locked,{extras:[4]},previewOnly,true), {code:400});
+}
+const equipped = seed(); equipped.equip.test = equipped.bag[3];
+assert.throws(() => run(equipped,{extras:[4]},previewOnly,true), {code:400});
+assert.equal(run(h,{extras:ids},previewOnly,true).odds[3],1);
+assert.deepEqual(h, seed());
+assert.equal(run(h,{extras:ids},()=>1,false).level,4);
+assert.equal(h.bag.find(it=>it.u===21).k,'ms:ht-stone:1:x:acold:4');
+assert.equal(h.bag.find(it=>it.u===21).kbh,2);
+assert.ok(ids.every(u=>h.bag.find(it=>it.u===u).n===1));
+const fail = seed(); fail.bag[0].d[0][1]=60;
+const grade6 = {...rows[3],lv:6,p:[[60,69]]};
+const failCatalog = new Map([...catalog,...webOreDefs([grade6])]);
+// Native ID 126 has 500k BASE_VALUE at lv6; even with a dew, grade 6 costs 11.314m.
+assert.equal(run(fail,{extras:[12]},previewOnly,true,[grade6],failCatalog).odds.every(p=>p===0),true);
+assert.equal(run(fail,{extras:[12]},()=>0,false,[grade6],failCatalog).ok,0);
+assert.equal(fail.gold,95000);
+assert.ok(!fail.bag.some(it=>it.u<4 || it.u===12));
