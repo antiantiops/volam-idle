@@ -78,6 +78,7 @@
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const net = require("net");
 const D = require("./du-lieu");
 const TG = require("./the-gioi");
 const NGM = require("./nguon-mon"); // nguồn gốc món (anh 18/11 tối) — NG đã là npc-gan
@@ -167,7 +168,19 @@ const online = new Map(); // tên tài khoản -> lần cuối hỏi máy chủ 
 const trongGame = new Map(); // tên tài khoản -> tên nhân vật đang chơi (nhật ký vào / rời game — nhip)
 const sai = new Map();    // "địa chỉ|tài khoản" -> { n, den } (khóa theo cả tài khoản: 1 người gõ sai không khóa người khác cùng địa chỉ)
 
-const diaChi = (req) => req.headers["cf-connecting-ip"] || req.socket.remoteAddress || "?"; // qua Cloudflare Tunnel: địa chỉ thật của người chơi
+const chuanHoaIP = (ip) => {
+  if (typeof ip !== "string" || net.isIP(ip) === 0) return null;
+  const v = ip.toLowerCase();
+  return v.startsWith("::ffff:") && net.isIP(v.slice(7)) === 4 ? v.slice(7) : v;
+};
+const diaChi = (req) => {
+  const socket = chuanHoaIP(req.socket.remoteAddress);
+  const proxy = chuanHoaIP(process.env.VL_TRUSTED_PROXY_IP);
+  if (!proxy || !socket || socket !== proxy) return socket || "?";
+  const forwarded = req.headers["x-real-ip"];
+  const client = typeof forwarded === "string" && !forwarded.includes(",") ? chuanHoaIP(forwarded.trim()) : null;
+  return client || socket;
+};
 function guiJson(res, code, obj, head = {}) {
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...head });
   res.end(JSON.stringify(obj));
