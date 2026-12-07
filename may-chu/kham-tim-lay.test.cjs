@@ -1,9 +1,9 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { act } = require('./kham-tim-web-action');
-const { webOreDefs } = require('../src/game/kham-tim-web-catalog.js');
+const { webOreDefs, webRawDefs } = require('../src/game/kham-tim-web-catalog.js');
 const rows = [1, 2, 3, 4].map(lv => ({ k:'acold', a:126, pre:1, se:-1, lv, p:[[lv * 10, lv * 10 + 9]], w:[1] }));
-const catalog = new Map([['meleeweapon:1', {t:0, gr:'xanh'}], ['ms:149', {ptc:149, cap:1, ktc:1}], ['ms:147:1', {cap:1, ktc:1}], ['qk:238', {ktc:1}], ['ms:122', {ktc:1}], ['ms:123', {ktc:1}], ['ms:124', {ktc:1}], ...webOreDefs(rows)]);
+const catalog = new Map([['meleeweapon:1', {t:0, gr:'xanh'}], ['ms:149', {ptc:149, cap:1, ktc:1}], ['ms:147:1', {cap:1, ktc:1}], ['qk:238', {ktc:1}], ['ms:122', {ktc:1}], ['ms:123', {ktc:1}], ['ms:124', {ktc:1}], ...webRawDefs(), ...webOreDefs(rows)]);
 const ids = Array.from({length:8}, (_, i) => 4 + i);
 const seed = () => ({gold:100000, uN:20, equip:{}, bag:[
   {k:'meleeweapon:1',u:1,s:2,d:[['acold',10]]}, {k:'ms:149',u:2,n:1}, {k:'ms:147:1',u:3,n:1},
@@ -17,7 +17,24 @@ const p = run(h, {}, previewOnly, true).odds;
 assert.ok(Math.abs(p[1] - .05 * (900000 - 310000) / (900000 - 216250)) < 1e-12);
 assert.ok(Math.abs(p.reduce((a,b)=>a+b,0)-1) < 1e-12);
 assert.deepEqual(h, seed());
-for (const invalid of [{extras:[4,4,4]}, {extras:[...ids,12]}, {extras:Array(1)}, {extras:[2]}, {extras:[3]}, {extras:[99]}, {extras:[true]}, {extras:[4],additive:12}, {raw:3}, {crystal:2}]) {
+const rawIds = ['ms:149', ...Array.from(webRawDefs(), ([k]) => k)];
+const shop = require('../src/game/ky-tran-cac-hang.json').find(section => section.n === 'Bảo Thạch').hang;
+assert.deepEqual(shop.filter(item => rawIds.includes(item.k)).map(item => item.k).sort(), rawIds.slice().sort());
+assert.ok(shop.filter(item => rawIds.includes(item.k)).every(item => item.gia === 40));
+assert.ok(shop.some(item => item.k === 'ms:122' && item.gia === 2));
+assert.ok(shop.some(item => item.k === 'ms:123' && item.gia === 4));
+assert.ok(shop.some(item => item.k === 'ms:124' && item.gia === 10));
+assert.ok(!shop.some(item => ['ms:147:5','ms:147:6'].includes(item.k)));
+const lockedRaw = seed(); lockedRaw.bag[1].kbh = 2;
+const lockedRawBefore = structuredClone(lockedRaw);
+run(lockedRaw,{},previewOnly,true);
+assert.deepEqual(lockedRaw,lockedRawBefore);
+const lockedRawCommit = seed(); lockedRawCommit.bag[1].kbh = 2;
+run(lockedRawCommit,{},()=>0,false);
+assert.equal(lockedRawCommit.bag.find(item => item.u === 21).kbh,2);
+const badRawLock = seed(); badRawLock.bag[1].kbh = 1;
+assert.throws(() => run(badRawLock,{},previewOnly,true), {code:400});
+for (const invalid of [{extras:[4,4,4]},  {extras:[...ids,12]}, {extras:Array(1)}, {extras:[2]}, {extras:[3]}, {extras:[99]}, {extras:[true]}, {extras:[4],additive:12}, {raw:3}, {crystal:2}]) {
   assert.throws(() => run(h,invalid,previewOnly,true), {code:400});
   assert.deepEqual(h,seed());
 }

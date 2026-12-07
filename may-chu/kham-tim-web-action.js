@@ -57,7 +57,7 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
     const line = gear.d[slot - 1], key = line[0];
     if (slot === 1 && (gearDef.t === 0 || gearDef.t === 1) && BALANCED.has(key)) invalid();
     const rawDef = catalog.get(material.k), expectedRaw = rawKey(slot, series);
-    if (material.k !== expectedRaw || !rawDef || (slot === 1 ? rawDef.ptc !== 149 || rawDef.cap !== 1 || rawDef.ktc !== 1 : rawDef.htRaw !== slot || rawDef.htSeries !== series || rawDef.ktc !== 1) || material.kbh) invalid();
+    if (material.k !== expectedRaw || !rawDef || (slot === 1 ? rawDef.ptc !== 149 || rawDef.cap !== 1 || rawDef.ktc !== 1 : rawDef.htRaw !== slot || rawDef.htSeries !== series || rawDef.ktc !== 1) || (material.kbh && material.kbh !== 2)) invalid();
     quote = extractQuote(rows, { type: gearDef.t, series: gear.s, slot, key, value: line[1], crystal: tier, additive: addPoints, ...(own(body, 'extras') ? { extraValue: extras.reduce((sum, it) => sum + EXTRA_VALUE[it.k], 0) } : {}) });
     if (!quote || !safe(quote.tier, 1)) invalid();
     stat = key;
