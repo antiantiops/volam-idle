@@ -195,6 +195,7 @@ export class GameMap {
   drawObj(ctx, o, winter = false) {
     const I = this.oImgs[o.i];
     if (!I.im) { I.im = new Image(); I.im.src = I.src; }
+    else if (I.im.fetchPriority === "low") I.im.fetchPriority = "auto";
     if (I.im.complete && I.im.naturalWidth) ctx.drawImage(winter ? winterObject(I.im, o) : I.im, o.x, o.y);
   }
 
@@ -214,9 +215,28 @@ export class GameMap {
       C.set(k, im); // dùng gần đây nhất đứng cuối
       return im;
     };
+    let warmCandidate = null;
     for (let ty = ty0 - 1; ty <= ty1 + 1; ty++) for (let tx = tx0 - 1; tx <= tx1 + 1; tx++) {
       const im = get(tx, ty);
+      if (winter && !warmCandidate && im && (tx < tx0 || tx > tx1 || ty < ty0 || ty > ty1) && im.complete && im.naturalWidth) {
+        const warmed = T.winterWarmed || (T.winterWarmed = new WeakSet());
+        if (!warmed.has(im)) warmCandidate = [im, tx * S, ty * S];
+      }
       if (im && tx >= tx0 && tx <= tx1 && ty >= ty0 && ty <= ty1 && im.complete && im.naturalWidth) ctx.drawImage(winter ? winterGround(im, tx * S, ty * S) : im, Math.round(tx * S - cam.x), Math.round(ty * S - cam.y));
+    }
+    if (warmCandidate) { const [im, x, y] = warmCandidate; (T.winterWarmed || (T.winterWarmed = new WeakSet())).add(im); winterGround(im, x, y); }
+    if (winter && this.objs) {
+      const bounds = `${Math.floor(cam.x / OB)}:${Math.floor(cam.y / OB)}:${Math.floor((cam.x + vw) / OB)}:${Math.floor((cam.y + vh) / OB)}`;
+      if (bounds !== this.objectPrefetchBounds) {
+        this.objectPrefetchBounds = bounds;
+        this.objectPrefetch = this.objectsIn({ x: cam.x - 256, y: cam.y - 256 }, vw + 512, vh + 512).filter(o => !this.oImgs[o.i].im);
+      }
+      let started = 0;
+      while (started < 2 && this.objectPrefetch.length) {
+        const I = this.oImgs[this.objectPrefetch.shift().i];
+        if (I.im) continue;
+        I.im = new Image(); I.im.fetchPriority = "low"; I.im.src = I.src; started++;
+      }
     }
     // giữ vừa đủ ô quanh khung nhìn (+ vòng kề + 4 ô dư) — bộ nhớ theo cỡ màn hình (1024×768: ~20 ô × 2,25 MB đã giải)
     const keep = (tx1 - tx0 + 3) * (ty1 - ty0 + 3) + 4;
