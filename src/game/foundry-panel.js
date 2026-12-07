@@ -29,6 +29,43 @@ export function chonCheTao(tabs) {
         .foundry-panel .foundry-slot[aria-pressed=true] .foundry-slotbox{border-color:#d5ad5a}
         .foundry-help{min-height:80px}.foundry-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
       }
+      dialog.foundry-panel[data-foundry-tab=lay]{width:min(405px,calc(100vw - 16px));height:min(287px,calc((100vw - 16px) * .708642));max-width:none;container-type:inline-size;padding:0;border:0;border-radius:0;overflow:hidden;background:#1b1d14 url("${art('shell')}") center/100% 100% no-repeat}
+      [data-foundry-tab=lay]>.foundry-title{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+      [data-foundry-tab=lay]>.foundry-tabs{position:absolute;inset:7.2% 4.2% auto;height:7%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0;border:0;overflow:visible}
+      [data-foundry-tab=lay]>.foundry-tabs>button{min-height:0;padding:0;border:0;color:transparent;background:none;text-shadow:none}
+      [data-foundry-tab=lay]>.foundry-tabs>[data-tab=lay]{grid-column:2}
+      [data-foundry-tab=lay]>.foundry-tabs>[data-tab=duc]{grid-column:3}
+      [data-foundry-tab=lay]>.foundry-tabs>[data-tab=kham]{grid-column:4}
+      [data-foundry-tab=lay]>.foundry-tabs>button[aria-pressed=true]{box-shadow:inset 0 -1px #d0cfab;background:#dde3b225}
+      .foundry-panel[data-foundry-tab=lay]>.foundry-tabs>[data-tab=lay].foundry-tab-art{background-image:url("${art('tab-lay')}");background-size:100% 200%;background-position:0 0}
+      .foundry-panel[data-foundry-tab=lay]>.foundry-tabs>[data-tab=lay].foundry-tab-art[aria-pressed=true]{background-image:url("${art('tab-lay')}");background-position:0 100%}
+      .foundry-panel[data-foundry-tab=lay] .foundry-tab-art:focus-visible,.foundry-panel[data-foundry-tab=lay] .foundry-action-art:focus-visible{outline:2px solid #ffe28a;outline-offset:2px}
+      [data-foundry-tab=lay]>.foundry-content{position:absolute;inset:14% 4.2% 8%;display:block;padding:0;min-height:0;background:var(--foundry-page) center/100% 100% no-repeat}
+      [data-foundry-tab=lay] .foundry-chamber,[data-foundry-tab=lay] .foundry-fields,[data-foundry-tab=lay] .foundry-actions{position:absolute;inset:0;display:block;padding:0;margin:0;border:0;background:none;pointer-events:none}
+      [data-foundry-tab=lay] .foundry-fields legend,[data-foundry-tab=lay] .foundry-slot>span:last-child,[data-foundry-tab=lay] .foundry-slotbox>span:not(.foundry-count):not(.foundry-empty){display:none}
+      [data-foundry-tab=lay] .foundry-fields .foundry-slot{position:absolute;display:block;max-width:none;min-height:0;pointer-events:auto}
+      [data-foundry-tab=lay] .foundry-fields fieldset:first-of-type .foundry-slot{left:7.5%;top:19%;width:14%;height:47%}
+      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(2) .foundry-slot{left:26.2%;top:54%;width:7%;height:12%}
+      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(3) .foundry-slot{left:26.2%;top:20.5%;width:7%;height:12%}
+      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(4) .foundry-slot{left:38%;top:55%;width:7%;height:12%}
+      [data-foundry-tab=lay] .foundry-fields .foundry-slotbox{width:100%;height:100%;border:1px solid #ccbe63;background:#20412a;box-shadow:none}
+      [data-foundry-tab=lay] .foundry-fields .foundry-slotbox img{width:100%;height:100%;object-fit:contain}
+      [data-foundry-tab=lay] .foundry-empty,[data-foundry-tab=lay] .foundry-count{font-size:3cqw;color:#e2d391}
+      [data-foundry-tab=lay] .foundry-help{position:absolute;inset:2% 2.5% 15% 60%;min-height:0;padding:0;border:0;overflow:hidden;background:none;color:#c4ee9e;font:700 3.1cqw/1.05 Georgia,serif;text-shadow:1px 1px #000;display:flex;flex-direction:column}
+      [data-foundry-tab=lay] .foundry-help>p{flex:1 1 auto;min-height:0;margin:0;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
+      [data-foundry-tab=lay] .foundry-help>.foundry-description{flex:0 0 auto;max-height:30%;overflow:auto}
+      [data-foundry-tab=lay] .foundry-help>.foundry-mode{flex:0 0 auto;margin-top:3px}
+      [data-foundry-tab=lay] .foundry-actions button{position:absolute;min-height:0;padding:0;pointer-events:auto}
+      [data-foundry-tab=lay] .foundry-actions button:first-child{inset:92% 37% 1%;color:transparent;border:0;background:none;text-shadow:none}
+      [data-foundry-tab=lay] .foundry-actions button:last-child{inset:83.1% 15% 10% 69%;border:0;background:url("${art('act-lay')}") top/100% 300% no-repeat;color:transparent;text-shadow:none}
+      [data-foundry-tab=lay] .foundry-actions button:last-child:disabled{opacity:.55}
+      [data-foundry-tab=lay]>.foundry-picker{display:none;position:absolute;z-index:2;inset:14.5% 4.5% 8%;padding:8px;overflow:auto;border:1px solid #8d875a;background:#1b2018}
+      [data-foundry-tab=lay][data-picker=open]>.foundry-picker{display:block}
+      [data-foundry-tab=lay] .foundry-mode{margin-top:5px}
+      [data-foundry-tab=lay] .foundry-mode button{min-height:22px;padding:1px 4px;font-size:10px}
+      .foundry-panel[data-foundry-tab=lay] .foundry-action-art:disabled,.foundry-panel[data-foundry-tab=lay] .foundry-action-art:disabled:hover{background:url("${art('act-lay')}") top/100% 300% no-repeat;opacity:.55}
+      .foundry-panel[data-foundry-tab=lay] .foundry-action-art:hover:not(:disabled){background-position:0 100%}
+      .foundry-panel[data-foundry-tab=lay] .foundry-action-art:active:not(:disabled){background-position:0 50%}
       dialog.foundry-panel[data-foundry-tab=duc]{width:min(405px,calc(100vw - 16px));height:min(287px,calc((100vw - 16px) * .708642));max-width:none;container-type:inline-size;padding:0;border:0;border-radius:0;overflow:hidden;background:#1b1d14 url("${art('shell')}") center/100% 100% no-repeat}
       [data-foundry-tab=duc]>.foundry-title{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
       [data-foundry-tab=duc]>.foundry-tabs{position:absolute;inset:7.2% 4.2% auto;height:7%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0;border:0;overflow:visible}
@@ -193,7 +230,7 @@ export function chonCheTao(tabs) {
       const hasArt = nativeTab(tab.id);
       dialog.setAttribute('data-foundry-tab', tab.id);
       dialog.setAttribute('data-picker', 'closed');
-      pickerClose.setAttribute('style', tab.id === 'duc' ? '' : 'display:none');
+      pickerClose.setAttribute('style', tab.id === 'duc' || tab.id === 'lay' ? '' : 'display:none');
       content.setAttribute('data-foundry-tab', tab.id);
       content.setAttribute('style', hasArt ? `--foundry-page:url("${art(tab.id)}")` : '');
       submit.className = hasArt ? 'foundry-action-art' : '';
@@ -244,7 +281,7 @@ export function chonCheTao(tabs) {
               setActive(fi, si);
               update();
             } else setActive(fi, si);
-            if (tab.id === 'duc') {
+            if (tab.id === 'duc' || tab.id === 'lay') {
               dialog.setAttribute('data-picker', 'open');
               pickerClose.focus();
             }
