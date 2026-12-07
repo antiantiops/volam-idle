@@ -2367,13 +2367,17 @@ async function cheTaoMo() {
     const rawLine = (it) => it.k === "ms:149" ? 1 : def(it).htRaw;
     const target = (tach) => ([u, v]) => {
       const item = bag.find((it) => it.u === u), stone = bag.find((it) => it.u === v);
-      return tach ? `Dòng lấy: ${rawLine(stone)}.` : `Đá dành cho lỗ ${def(stone).htSlot}. Lỗ trống tiếp theo: ${(item.d || []).length + 1} / ${item.loKham}.`;
+      if (!tach) return `Đá dành cho lỗ ${def(stone).htSlot}. Lỗ trống tiếp theo: ${(item.d || []).length + 1} / ${item.loKham}.`;
+      const line = rawLine(stone), present = Array.isArray(item.d) && item.d[line - 1] != null;
+      if (!present) return `Trang bị không có thuộc tính ở dòng ${line}.`;
+      if (line % 2 === 0 && def(stone).htSeries !== item.s) return `Dòng ${line} (ẩn): nguyên thạch sai hệ; cần hệ ${["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"][item.s]}.`;
+      return `Dòng ${line} (${line % 2 ? "hiện" : "ẩn"}): ${line % 2 ? "nguyên khoáng" : "nguyên thạch đúng hệ"}.`;
     };
     const advanced = [field("Huyền Tinh", crystal), field("Phụ liệu", (it) => /^(qk:238|qk:239|qk:240|ms:124)$/.test(it.k), { optional: true })];
     const quote = "Xem báo giá";
     const picked = await chonCheTao([
       { id: "lay", label: "Lấy", action: quote, help: "Cả thành công và thất bại đều mất trang bị nguồn, vật liệu và phí.", modes: [
-        { id: "tachDong", label: "Tách theo dòng", help: "Loại khoáng thô quyết định dòng lấy.", describe: target(true), fields: [field("Trang bị nguồn", (it) => gear(it) && it.loKham == null), field("Khoáng thô", (it) => Number.isInteger(rawLine(it))), ...advanced] },
+        { id: "tachDong", label: "Tách theo dòng", help: "Dòng 1/3/5 (hiện): nguyên khoáng. Dòng 2/4/6 (ẩn): nguyên thạch đúng hệ.", describe: target(true), fields: [field("Trang bị nguồn", (it) => gear(it) && it.loKham == null), field("Khoáng thô", (it) => Number.isInteger(rawLine(it))), ...advanced] },
         { id: "tach", label: "Tách khoáng (dòng đầu)", help: "Đích: dòng 1 của vũ khí xanh chưa khảm.", fields: [field("Vũ khí nguồn", (it) => weapon(it) && it.loKham == null), field("Huyền Thiết Nguyên Khoáng", (it) => it.k === "ms:149")] },
       ] },
       { id: "duc", label: "Chế tạo", action: "Chế tạo", help: "Đá Huyền Tinh cấp cao hơn có cơ hội tạo nhiều lỗ trống hơn, tối đa 5. Kết quả chưa khảm Thủy tinh. Thất bại mất trang bị, khoáng đã chọn và phí.", modes: [
@@ -2473,7 +2477,10 @@ async function tachDongKhamNhieuMo(viec, ds, slot, cungNv) {
   const def = ItemDB.item(gear.k) || {};
   const meta = ItemDB.item(primary.k) || {};
   const line = tach ? (primary.k === "ms:149" ? 1 : meta.htRaw) : meta.htSlot;
-  if (!Number.isInteger(line) || line < 1 || (tach ? line > (gear.d || []).length : line !== (gear.d || []).length + 1 || line > gear.loKham)) return P.hud.canh("Dòng hoặc lỗ không hợp lệ");
+  if (tach && (!Number.isInteger(line) || line < 1)) return P.hud.canh("Không xác định được dòng lấy");
+  if (tach && (!Array.isArray(gear.d) || gear.d[line - 1] == null)) return P.hud.canh(`Trang bị không có thuộc tính ở dòng ${line}`);
+  if (tach && line % 2 === 0 && meta.htSeries !== gear.s) return P.hud.canh(`Nguyên thạch sai hệ; dòng ${line} cần hệ ${["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"][gear.s]}`);
+  if (!tach && (!Number.isInteger(line) || line < 1 || line !== (gear.d || []).length + 1 || line > gear.loKham)) return P.hud.canh("Dòng hoặc lỗ không hợp lệ");
   if (!Number.isSafeInteger(primary.u) || (crystal && !Number.isSafeInteger(crystal.u))) return P.hud.canh("Vật liệu không hợp lệ");
   const body = { u: gear.u, slot: line, ...(tach ? { raw: primary.u } : { ore: primary.u }), crystal: crystal.u, ...(additives[0] ? { additive: additives[0].u } : {}) };
   const preview = await Net.khamNam(slot, { ...body, viec: tach ? "tachXem" : "khamTimXem" });
