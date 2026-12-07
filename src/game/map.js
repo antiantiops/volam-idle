@@ -85,15 +85,22 @@ export class GameMap {
 
   // bản đồ ô ảnh: tải sẵn các ô + hình vật trong khung nhìn (cam, vw × vh) — màn chờ đợi xong mới mở, vào là thấy nền ngay, không đen.
   // Trả [promise, …] (lỗi tải cũng coi là xong)
-  warm(cam, vw, vh) {
+  warm(cam, vw, vh, extraRing = false) {
     if (!this.tiles) return [];
-    const T = this.tiles, S = T.size, out = [];
+    const T = this.tiles, S = T.size, out = [], visible = new Set();
     const wait = (im) => (im.complete ? Promise.resolve() : new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); setTimeout(r, O_MS); }));
-    for (let ty = Math.floor(cam.y / S); ty <= Math.floor((cam.y + vh) / S); ty++) for (let tx = Math.floor(cam.x / S); tx <= Math.floor((cam.x + vw) / S); tx++) {
+    const x0 = Math.floor(cam.x / S), y0 = Math.floor(cam.y / S), x1 = Math.floor((cam.x + vw) / S), y1 = Math.floor((cam.y + vh) / S);
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
       if (tx < 0 || ty < 0 || tx >= T.nx || ty >= T.ny) continue;
-      const k = tx + "_" + ty; let im = T.cache.get(k);
+      const k = tx + "_" + ty; visible.add(k); let im = T.cache.get(k);
       if (!im) { im = new Image(); im.src = T.base + T.dir + k + ".jpg"; T.cache.set(k, im); }
+      else if (T.lowPriority?.has(im)) { im.fetchPriority = "auto"; T.lowPriority.delete(im); }
       out.push(wait(im));
+    }
+    if (extraRing) for (let ty = Math.max(0, y0 - 1); ty <= Math.min(T.ny - 1, y1 + 1); ty++) for (let tx = Math.max(0, x0 - 1); tx <= Math.min(T.nx - 1, x1 + 1); tx++) {
+      const k = tx + "_" + ty; if (visible.has(k)) continue;
+      let im = T.cache.get(k);
+      if (!im) { im = new Image(); im.fetchPriority = "low"; im.src = T.base + T.dir + k + ".jpg"; T.cache.set(k, im); (T.lowPriority || (T.lowPriority = new WeakSet())).add(im); }
     }
     for (const o of this.objectsIn(cam, vw, vh)) { const I = this.oImgs[o.i]; if (!I.im) { I.im = new Image(); I.im.src = I.src; } out.push(wait(I.im)); }
     return out;
@@ -211,7 +218,7 @@ export class GameMap {
     const get = (tx, ty) => {
       if (tx < 0 || ty < 0 || tx >= T.nx || ty >= T.ny) return null;
       const k = tx + "_" + ty; let im = C.get(k);
-      if (im) C.delete(k); else { im = new Image(); im.src = T.base + T.dir + k + ".jpg"; } // ô chưa có file (ngoài bản đồ): lỗi tải -> bỏ qua
+      if (im) { C.delete(k); if (tx >= tx0 && tx <= tx1 && ty >= ty0 && ty <= ty1 && T.lowPriority?.has(im)) { im.fetchPriority = "auto"; T.lowPriority.delete(im); } } else { im = new Image(); im.src = T.base + T.dir + k + ".jpg"; } // ô chưa có file (ngoài bản đồ): lỗi tải -> bỏ qua
       C.set(k, im); // dùng gần đây nhất đứng cuối
       return im;
     };

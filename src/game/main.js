@@ -887,6 +887,7 @@ async function loadZone(zone, opt, L) {
     if (!thanh && !diXe) P.hud.msg(`Tự đánh tạm dừng ở ${zone.n} (không đánh mộc nhân) — ra bãi luyện công sẽ tự đánh tiếp, tắt rồi bật lại Tự đánh để tự về bãi${bt ? `; boss thế giới ${bt.ten} ${bt.noi || "ngoài thành"} — tới gần boss là tự đánh boss` : ""}${sn ? "; đang có Nhím béo phì ngoài thành — tới gần nhím là tự đánh nhím" : ""}`);
   }
   hero.zone = zone.id; save();
+  if (zone.id === 53 && zone.map === "c53" && tilePart) { snapCam(); map.warm(cam, vw / zoom, vh / zoom, true); }
   const look = world.player.look;
   let nAct = 0;
   await coHanP(Promise.all(ACTS.map((a) => P.jx.ensure(look, a).finally(() => actPart(++nAct / ACTS.length)))), TAI_PHAN.nguoi, "hình nhân vật", L); // đã đổi world: không ném lỗi

@@ -28,4 +28,18 @@ try {
   plain.w = 2304; plain.h = 768; plain.tiles = { size: 768, nx: 3, ny: 1, base: "", dir: "", cache: new Map() };
   plain.drawBg({ drawImage: (im, x) => draws.push([im, x]) }, { x: 0, y: 0 }, 768, 768, false);
   assert.equal(jobs.length, 0, "nonwinter does not enqueue snow");
+
+  const streamed = Object.create(GameMap.prototype);
+  streamed.w = 2304; streamed.h = 2304; streamed.tiles = { size: 768, nx: 3, ny: 3, base: "", dir: "", cache: new Map() }; streamed.objectsIn = () => [];
+  const visibleWait = streamed.warm({ x: 768, y: 768 }, 768, 768, true);
+  assert.equal(visibleWait.length, 4, "only four visible tiles enter loading wait");
+  assert.equal(streamed.tiles.cache.size, 9, "visible tile plus clipped ring requested");
+  assert.equal(streamed.tiles.cache.get("0_0").fetchPriority, "low");
+  const first = streamed.tiles.cache.get("1_1");
+  streamed.warm({ x: 768, y: 768 }, 768, 768, true);
+  assert.equal(streamed.tiles.cache.size, 9, "repeated warm deduplicates requests");
+  assert.equal(streamed.tiles.cache.get("1_1"), first, "visible image reused");
+  streamed.warm({ x: 0, y: 0 }, 768, 768);
+  assert.equal(streamed.tiles.cache.get("0_0").fetchPriority, "auto", "ring tile promoted when visible");
+  assert.equal(streamed.warm({ x: 0, y: 0 }, 768, 768).length, 4, "default warm waits only visible tiles");
 } finally { globalThis.requestIdleCallback = idle; globalThis.Image = Img; globalThis.document = doc; }
