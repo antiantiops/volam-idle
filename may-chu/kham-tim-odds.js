@@ -12,11 +12,12 @@ const TABLES = {
 };
 
 function enchaseOdds({ sockets, level, detail, particular, series, magic, oreValue } = {}) {
-  if (![sockets, level, detail, particular, series, magic, oreValue].every(Number.isSafeInteger) || sockets < 1 || sockets > 5 || level < 1 || level > 10 || detail < 0 || detail > 1 || particular < 0 || series < 0 || series > 4 || ![115, 136, 137].includes(magic) || oreValue <= 0) return null;
+  if (![sockets, level, detail, particular, series, magic, oreValue].every(Number.isSafeInteger) || sockets < 1 || sockets > 6 || level < 1 || level > 10 || detail < 0 || detail > 1 || particular < 0 || series < 0 || series > 4 || ![115, 136, 137].includes(magic) || oreValue <= 0) return null;
   if (particular >= (detail === 0 ? 6 : 3)) particular = 0;
   const t = particular + (detail === 1 ? 6 : 0);
-  const base = SOCKET_VALUE[sockets - 1];
-  const old = SOCKET_VALUE[sockets];
+  const pricedSockets = Math.min(sockets, 5);
+  const base = SOCKET_VALUE[pricedSockets - 1];
+  const old = SOCKET_VALUE[pricedSockets];
   const column = magic === 115 ? t : magic === 136 ? [0,0,0,1,1,2,3,3,3][t] : [0,0,0,1,2,2,3,3,3][t];
   const rows = magic === 115 ? [0,0,0,1,1,1,2,2,2,2] : Array.from({length: 10}, (_, i) => i);
   const bonusRows = magic === 115 ? [10,20,30] : null;
@@ -53,7 +54,7 @@ function enchase(h, body, catalog, gearLevel, rng = Math.random, preview = false
   if (!Number.isSafeInteger(body.u) || body.u <= 0 || !Number.isSafeInteger(body.ore) || body.ore <= 0 || body.u === body.ore) invalid();
   const bag = h.bag, gear = bag.find((it) => it && it.u === body.u), ore = bag.find((it) => it && it.u === body.ore);
   const weapon = gear && typeof gear.k === "string" && /^(meleeweapon|rangeweapon):[1-9]\d*$/.test(gear.k);
-  if (!weapon || !ore || !Number.isSafeInteger(ore.n) || ore.n !== 1 || !Number.isInteger(gear.loKham) || gear.loKham < 1 || gear.loKham > 5 || !Array.isArray(gear.d) || gear.d.length !== 0 || gear.dt || gear.het || (gear.kbh && gear.kbh !== 2) || gear.tk || gear.pp || gear.vv || ore.het || ore.kbh || ore.tk || ore.dt || ore.pp || ore.vv || Object.values(h.equip || {}).some((it) => it && (it.u === gear.u || it.u === ore.u))) invalid();
+  if (!weapon || !ore || !Number.isSafeInteger(ore.n) || ore.n !== 1 || !Number.isInteger(gear.loKham) || gear.loKham < 1 || gear.loKham > 6 || !Array.isArray(gear.d) || gear.d.length !== 0 || gear.dt || gear.het || (gear.kbh && gear.kbh !== 2) || gear.tk || gear.pp || gear.vv || ore.het || ore.kbh || ore.tk || ore.dt || ore.pp || ore.vv || Object.values(h.equip || {}).some((it) => it && (it.u === gear.u || it.u === ore.u))) invalid();
   const def = catalog.get(gear.k), oreMatch = typeof ore.k === "string" && /^ms:200:(115|136|137):(10|[1-9])$/.exec(ore.k);
   const oreDef = oreMatch && catalog.get(ore.k), magic = oreMatch && Number(oreMatch[1]), oreLevel = oreMatch && Number(oreMatch[2]);
   if (!def || def.gr !== "xanh" || (def.t !== 0 && def.t !== 1) || !Number.isSafeInteger(def.p) || bag.filter((it) => it && (it.u === gear.u || it.u === ore.u)).length !== 2 || !oreDef || oreDef.ptc !== 200 || oreDef.magic !== magic || oreDef.cap !== oreLevel || oreDef.ktc !== 1 || oreDef.kc !== 1) invalid();

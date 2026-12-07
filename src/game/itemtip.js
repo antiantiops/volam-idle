@@ -113,7 +113,7 @@ export function itemTipHtml(T, it, hero, opt = {}) {
     hint();
     return out.join("");
   }
-  const loKhamHopLe = Number.isInteger(it.loKham) && it.loKham >= 1 && it.loKham <= 5;
+  const loKhamHopLe = Number.isInteger(it.loKham) && it.loKham >= 1 && it.loKham <= 6;
   const mauTen = loKhamHopLe ? "Violet" : d.length ? "Blue" : x.gr === "xanh" ? "White" : "Yellow";
   line(span(x.n, mauTen) + (opt.dangMac ? span(DA_MAC, "Green") : "") + span(LEVEL.replace("%d", g.cl || 1), mauTen));
   khoa();

@@ -59,7 +59,7 @@ function khangO(w, ten, A, v, c) {
 }
 
 const SERIES = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
-const purpleKham = (it) => Number.isInteger(it?.loKham) && it.loKham >= 1 && it.loKham <= 5;
+const purpleKham = (it) => Number.isInteger(it?.loKham) && it.loKham >= 1 && it.loKham <= 6;
 const fmt = (n) => Math.round(n).toLocaleString("vi-VN");
 // mua lại đồ đã bán cho NPC (anh 13/11 lượt 88 — may-chu/do.js act muaLai): câu khịa của chủ tiệm; danh sách hero.muaLai [{ it: món, gia, het: giờ máy chủ }] còn hạn —
 // now = giờ máy chủ ước tính (lech: GameWindows.mlLech — main.js applyServer)

@@ -58,6 +58,17 @@ const enchaseSetup = (ore = "ms:200:115:10") => ({ gold: 20000, uN: 1, bag: [
   assert.equal(result.ok, 0); assert.equal(result.value, null); assert.equal(h.gold, 10000);
   assert.equal(h.bag.length, 1); assert.deepEqual(h.bag[0], gearBefore);
 }
+// Six sockets retain 5-socket pricing and preserve six plus original fields.
+{
+  const five = enchaseSetup(), six = enchaseSetup(); six.bag[0].loKham = 6;
+  const fiveQuote = enchase(snapshot(five), { u: 1, ore: 2 }, catalog, 10, () => 0, true);
+  const sixQuote = enchase(snapshot(six), { u: 1, ore: 2 }, catalog, 10, () => 0, true);
+  assert.deepEqual(sixQuote, fiveQuote);
+  const result = enchase(six, { u: 1, ore: 2 }, catalog, 10, () => 0);
+  assert.equal(result.ok, 1); assert.equal(result.value, 30); assert.equal(six.gold, 10000);
+  assert.equal(six.bag.some((it) => it.u === 2), false);
+  assert.deepEqual(six.bag.find((it) => it.u === 1), { ...five.bag[0], d: [["attackspeed_v", 30]], loKham: 6 });
+}
 // Bound gear (kbh:2) may be enhanced; preserve binding on success and failure.
 {
   const h = enchaseSetup(); h.bag[0].kbh = 2; const before = snapshot(h); let calls = 0;

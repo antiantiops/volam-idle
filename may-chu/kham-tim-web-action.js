@@ -54,7 +54,7 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
     const out = catalog.get(resultKey);
     if (!out || out.htSlot !== slot || out.htSeries !== series || out.htStat !== key || out.cap !== quote.tier || out.ktc !== 1) invalid();
   } else {
-    if (!safe(gear.loKham, 1, 5) || slot !== gear.d.length + 1 || slot > gear.loKham || (material.kbh && material.kbh !== 2)) invalid();
+    if (!safe(gear.loKham, 1, 6) || slot !== gear.d.length + 1 || slot > gear.loKham || (material.kbh && material.kbh !== 2)) invalid();
     const def = catalog.get(material.k);
     if (!def || def.htSlot !== slot || def.htSeries !== series || def.visible != null || def.ktc !== 1 ||
         material.k !== magicKey(slot, series, def.htStat, def.cap) || !safe(def.cap, 1, 10)) invalid();

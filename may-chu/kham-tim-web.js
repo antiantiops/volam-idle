@@ -25,7 +25,7 @@ function extractQuote(rows, { type, series, slot, key, value, crystal, additive 
 }
 
 function socketQuote(rows, { type, series, gearLevel, slot, key, tier, crystal, additive } = {}) {
-  if (!TYPES.has(type) || !int(series, 0, 4) || !int(gearLevel, 1, 10) || !int(slot, 1, 5) ||
+  if (!TYPES.has(type) || !int(series, 0, 4) || !int(gearLevel, 1, 10) || !int(slot, 1, 6) ||
       !int(tier, 1, 10) || !int(crystal, 1, 10) || !int(additive, 0, 15)) return null;
   const row = eligible(rows, type, series, slot, key).filter(r => r.lv <= Math.min(tier, gearLevel))
     .sort((a, b) => b.lv - a.lv)[0];

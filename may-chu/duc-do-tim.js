@@ -23,7 +23,8 @@ function sortedValueOdds(value, values) {
 
 function socketOdds(value) {
   if (!Number.isSafeInteger(value) || value < 0) throw new RangeError("Invalid ore value");
-  return sortedValueOdds(value, VALUES);
+  if (value >= ORE_VALUES[4]) return [0, 0, 0, 0, 0, 1];
+  return [...sortedValueOdds(value, VALUES), 0];
 }
 
 function rollSockets(value, roll) {

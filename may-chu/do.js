@@ -803,7 +803,7 @@ function chuan(h) {
     const ng = NG.sach(o);
     if (!ng.g) { const t = { k: o.k, s, d }; if (ngCu) NG.cu(t); else { NG.gan(t, "?", "", h.name); khongRo(h, t, "chuẩn hóa"); } ng.g = t.g; ng.ng = t.ng; }
     else if (!ng.ng[3] && ng.ng[0] !== "cu" && h.name) ng.ng[3] = String(h.name).slice(0, 40); // người có đầu tiên (món nhặt dưới đất / chờ nhận)
-    return { u, k: o.k, s, d, m: o.m || x.lv || 1, ...ng, ...(ben != null ? { ben } : {}), ...(o.het ? { het: +o.het } : {}), ...(o.dt ? { dt: 1 } : {}), ...(o.vv && !o.het ? { vv: 1 } : {}), ...(+o.pp > 0 ? { pp: clamp(o.pp | 0, 1, 99) } : {}), ...((o.nd | 0) > d.length ? { nd: clamp(o.nd | 0, 1, 6) } : {}), ...(Number.isInteger(o.loKham) && o.loKham >= 1 && o.loKham <= 5 ? { loKham: o.loKham } : {}), ...kb, ...at };
+    return { u, k: o.k, s, d, m: o.m || x.lv || 1, ...ng, ...(ben != null ? { ben } : {}), ...(o.het ? { het: +o.het } : {}), ...(o.dt ? { dt: 1 } : {}), ...(o.vv && !o.het ? { vv: 1 } : {}), ...(+o.pp > 0 ? { pp: clamp(o.pp | 0, 1, 99) } : {}), ...((o.nd | 0) > d.length ? { nd: clamp(o.nd | 0, 1, 6) } : {}), ...(Number.isInteger(o.loKham) && o.loKham >= 1 && o.loKham <= 6 ? { loKham: o.loKham } : {}), ...kb, ...at };
   };
   const eq = {};
   for (const [s, v] of Object.entries(h.equip || {})) { const it = mon(v); if (it && !laThuoc(it)) { delete it.x; delete it.y; eq[s] = it; } }

@@ -7,6 +7,7 @@ const catalog = new Map([
   ["armor:1", { gr: "xanh" }],
   ["ms:147:1", { ktc: 1, cap: 1 }],
   ["ms:147:2", { ktc: 1, cap: 2 }],
+  ["ms:147:5", { ktc: 1, cap: 5 }],
 ]);
 function setup({ gold = FEE, uN = 2, gear = {}, ore = {}, ore2 = null } = {}) {
   const h = { gold, uN, bag: [
@@ -49,6 +50,23 @@ function rejectsUnchanged(change, overrides = {}) {
   assert.deepEqual(result, { odds: socketOdds(10000), fee: FEE });
   assert.deepEqual(h, before);
   assert.equal(calls, 0);
+}
+// New tier appends zero probability below 3,300,000; threshold guarantees six sockets.
+{
+  const below = socketOdds(3299999), at = socketOdds(3300000);
+  assert.equal(below.length, 6);
+  assert.deepEqual(below.slice(0, 5), socketOdds(3299999).slice(0, 5));
+  assert.equal(below[5], 0);
+  assert.deepEqual(socketOdds(1000000), [0, 0, 0, 0, 1, 0]);
+  assert.deepEqual(at, [0, 0, 0, 0, 0, 1]);
+  const h = setup({ ore: { k: "ms:147:5" }, ore2: { k: "ms:147:5" } });
+  const sixSocketBody = { u: 1, ores: [{ u: 2, n: 1 }] };
+  const quote = forge(h, sixSocketBody, catalog, () => 1, true);
+  assert.equal(quote.odds.length, 6);
+  assert.deepEqual(quote.odds, at);
+  const result = forge(h, sixSocketBody, catalog, () => 1);
+  assert.equal(result.loKham, 6);
+  assert.equal(h.bag.find((it) => it.u === 3).loKham, 6);
 }
 // Every invalid request rejects with 400 and preserves full state.
 rejectsUnchanged((b) => ({ ...b, ores: [{ u: 999, n: 1 }] }));
