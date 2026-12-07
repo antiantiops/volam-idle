@@ -44,7 +44,7 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
   if (extras.some(it => !own(EXTRA_VALUE, it.k) || catalog.get(it.k)?.ktc !== 1 || (it.kbh && !(it.kbh === 2 && (it.k.startsWith('qk:') || ['ms:122','ms:123','ms:124'].includes(it.k)))))) invalid();
   const crystalDef = catalog.get(crystal.k), crystalTierMatch = /^ms:147:(10|[1-9])$/.exec(crystal.k || '');
   if (!crystalTierMatch || Number(crystalTierMatch[1]) !== crystalDef?.cap || crystalDef?.ktc !== 1 ||
-      (crystal.kbh && !(crystal.kbh === 2 && crystal.k === 'ms:147:4'))) invalid();
+      (crystal.kbh && !(crystal.kbh === 2 && /^ms:147:[456]$/.test(crystal.k)))) invalid();
   let addPoints = 0;
   if (additive) {
     addPoints = ADDITIVE[additive.k] || 0;

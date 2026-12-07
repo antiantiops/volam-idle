@@ -2407,7 +2407,7 @@ async function ducMo(ds, slot, cungNv) {
   if (!Number.isSafeInteger(gear.u) || (ItemDB.item(gear.k) || {}).gr !== "xanh" || !/^(meleeweapon|rangeweapon|armor|helm|belt|boot|cuff):[1-9]\d*$/.test(gear.k || "") || gear.loKham != null || gear.dt || gear.het || gear.kbh || gear.tk || gear.pp || gear.vv || Object.values(hero.equip || {}).some((it) => it && it.u === gear.u)) return P.hud.canh("Trang bị phải là đồ trắng hoặc xanh chưa khảm, tháo ra hành trang trước");
   const selections = [];
   for (const ore of ores) {
-    if (!Number.isSafeInteger(ore.u) || !Number.isSafeInteger(ore.n) || ore.n < 1 || ore.het || (ore.kbh && !(ore.k === "ms:147:4" && ore.kbh === 2)) || ore.tk || ore.dt || ore.pp || ore.vv) return P.hud.canh("Chồng khoáng không hợp lệ");
+    if (!Number.isSafeInteger(ore.u) || !Number.isSafeInteger(ore.n) || ore.n < 1 || ore.het || (ore.kbh && !(/^ms:147:[456]$/.test(ore.k) && ore.kbh === 2)) || ore.tk || ore.dt || ore.pp || ore.vv) return P.hud.canh("Chồng khoáng không hợp lệ");
     if (ore.n > 1) {
       const n = await GW.chonSo({ tieuDe: "Chọn số khoáng đúc", ten: (ItemDB.item(ore.k) || {}).n || ore.k, toiDa: ore.n, san: 1 });
       if (n == null || !cungNv()) return;

@@ -51,7 +51,7 @@ function forge(h, body, catalog, rng = Math.random, preview = false) {
   for (const sel of body.ores) {
     if (!sel || typeof sel !== "object" || Array.isArray(sel) || !Number.isSafeInteger(sel.u) || sel.u <= 0 || !Number.isSafeInteger(sel.n) || sel.n <= 0 || chosen.has(sel.u)) invalid();
     const ore = bag.find((it) => it && it.u === sel.u);
-    if (!ore || !Number.isSafeInteger(ore.n) || sel.n > ore.n || ore.het || (ore.kbh && !(ore.k === "ms:147:4" && ore.kbh === 2)) || ore.tk || ore.dt || ore.pp || ore.vv) invalid();
+    if (!ore || !Number.isSafeInteger(ore.n) || sel.n > ore.n || ore.het || (ore.kbh && !(/^ms:147:[456]$/.test(ore.k) && ore.kbh === 2)) || ore.tk || ore.dt || ore.pp || ore.vv) invalid();
     const match = typeof ore.k === "string" && /^ms:147:(10|[1-9])$/.exec(ore.k);
     if (!match) invalid();
     const od = catalog.get(ore.k);
