@@ -59,6 +59,7 @@ function khangO(w, ten, A, v, c) {
 }
 
 const SERIES = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
+const purpleKham = (it) => Number.isInteger(it?.loKham) && it.loKham >= 1 && it.loKham <= 5;
 const fmt = (n) => Math.round(n).toLocaleString("vi-VN");
 // mua lại đồ đã bán cho NPC (anh 13/11 lượt 88 — may-chu/do.js act muaLai): câu khịa của chủ tiệm; danh sách hero.muaLai [{ it: món, gia, het: giờ máy chủ }] còn hạn —
 // now = giờ máy chủ ước tính (lech: GameWindows.mlLech — main.js applyServer)
@@ -261,6 +262,7 @@ export class GameWindows {
       const it = eq[s], x = it && s !== held && ItemDB.item(it.k), ok = !!(x && x.ic); // món đang cầm trên tay: ô để trống
       el.querySelector("img")?.remove();
       el.classList.toggle("jw-dn", ok && (x.bo === "dinhNghiep" || (typeof it.k === "string" && it.k.startsWith("hk:"))));
+      el.classList.toggle("jw-tim", ok && purpleKham(it));
       if (ok) { const im = document.createElement("img"); im.src = "assets/web/icon/" + x.ic; im.className = "jw-icon"; el.appendChild(im); }
     }
   }
@@ -770,7 +772,7 @@ export class GameWindows {
   _itemEl(h, b, x, B, held) {
     const [cw, ch] = x.c || [1, 1], bg = canWear(h, b) ? "ok" : "no", pot = x.thuoc || x.phu || x.ktc; // món Kỳ Trân Các: số chồng (lễ bao: số viên còn)
     const el = document.createElement("div");
-    el.className = "jw-it" + (b.u === held ? " held" : "") + (x.bo === "dinhNghiep" ? " jw-dn" : "");
+    el.className = "jw-it" + (b.u === held ? " held" : "") + (x.bo === "dinhNghiep" ? " jw-dn" : "") + (purpleKham(b) ? " jw-tim" : "");
     Object.assign(el.style, { left: b.x * UNIT + "px", top: b.y * UNIT + "px", width: cw * UNIT + "px", height: ch * UNIT + "px" });
     let html = "";
     if (!pot) for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) html += `<i class="jw-cell ${bg}" style="left:${i * UNIT + B}px;top:${j * UNIT + B}px;width:${UNIT - 2 * B}px;height:${UNIT - 2 * B}px"></i>`;

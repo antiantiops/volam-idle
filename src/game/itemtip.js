@@ -116,7 +116,6 @@ export function itemTipHtml(T, it, hero, opt = {}) {
   const loKhamHopLe = Number.isInteger(it.loKham) && it.loKham >= 1 && it.loKham <= 5;
   const mauTen = loKhamHopLe ? "Violet" : d.length ? "Blue" : x.gr === "xanh" ? "White" : "Yellow";
   line(span(x.n, mauTen) + (opt.dangMac ? span(DA_MAC, "Green") : "") + span(LEVEL.replace("%d", g.cl || 1), mauTen));
-  if (loKhamHopLe) line(span(`Lỗ khảm: ${it.loKham}`, "Violet"));
   khoa();
   // ngựa từ mã bài Kỳ Trân Các: hạn 30 ngày từ lúc dùng (máy chủ bỏ món khi hết hạn — may-chu/do.js chuan)
   if (it.het) { const s = Math.max(0, (it.het - Date.now()) / 1000), ng = Math.floor(s / 86400), gi = Math.floor((s % 86400) / 3600); line(span(`Hạn sử dụng: còn ${ng ? ng + " ngày " : ""}${gi} giờ`, "Red")); }
@@ -175,6 +174,7 @@ export function itemTipHtml(T, it, hero, opt = {}) {
   }
   // dòng xanh: "kỹ năng hệ X" của vũ khí hiện thành sát thương nội công hệ tương ứng (như bản 2 — attr.json serDmg)
   d.forEach(([k, v], i) => line(span(fill(ItemDB.serDmg[k] || k, v), coTacDung(i, opt.kich || 0) && it.ben !== 0 ? "Blue" : "DBlue"))); // độ bền 0: xám hết
+  if (loKhamHopLe) for (let i = d.length; i < it.loKham; i++) line(span("Chưa khảm nạm", "Gold"));
   // tiến độ bộ Định Nghiệp: chỉ hiện trên món thuộc bộ (6 món, còn độ bền, đủ 6/6 kích hoạt hào quang)
   if (x.bo === "dinhNghiep" || DINH_NGHIEP.includes(it.k)) {
     const co = boDinhNghiep(hero), n = co.size;
