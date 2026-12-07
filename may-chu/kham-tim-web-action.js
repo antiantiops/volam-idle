@@ -18,7 +18,7 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
       typeof rng !== 'function' || !['tach', 'khamTim'].includes(body.viec) || !safe(body.u, 1) || !safe(body.slot, 1, 6) ||
       !safe(body.crystal, 1) || (own(body, 'additive') && !safe(body.additive, 1)) ||
       (body.viec === 'tach' ? (!safe(body.raw, 1) || own(body, 'ore')) : (!safe(body.ore, 1) || own(body, 'raw'))) ||
-      (own(body, 'extras') && (!Array.isArray(body.extras) || body.extras.length > 8 || new Set(body.extras).size !== body.extras.length ||
+      (own(body, 'extras') && (!Array.isArray(body.extras) || body.extras.length > 8 ||
        Array.from(body.extras).some(uid => !safe(uid, 1)) || own(body, 'additive') || body.viec !== 'tach'))) invalid();
   const bag = h.bag, equipped = Object.values(h.equip || {}).filter(Boolean);
   const unique = uid => { const found = bag.filter(it => it && it.u === uid); return found.length === 1 ? found[0] : null; };
@@ -26,7 +26,12 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
   const material = unique(primaryUid), crystal = unique(body.crystal), additive = own(body, 'additive') ? unique(body.additive) : null;
   const extras = own(body, 'extras') ? body.extras.map(unique) : [];
   const inputs = [gear, material, crystal, ...(own(body, 'additive') ? [additive] : []), ...extras];
-  if (!gear || (gear.n != null && gear.n !== 1) || inputs.slice(1).some(it => !it || !safe(it.n, 1)) || new Set(inputs).size !== inputs.length ||
+  const extraCounts = new Map();
+  for (const uid of body.extras || []) extraCounts.set(uid, (extraCounts.get(uid) || 0) + 1);
+  const primary = inputs.slice(0, 3 + (own(body, 'additive') ? 1 : 0));
+  if (!gear || (gear.n != null && gear.n !== 1) || inputs.slice(1).some(it => !it || !safe(it.n, 1)) ||
+      Array.from(extraCounts, ([uid, count]) => count > unique(uid)?.n).some(Boolean) ||
+      new Set(primary).size !== primary.length || primary.some(it => extras.includes(it)) ||
       equipped.some(it => inputs.some(input => it.u === input.u))) invalid();
   const gearDef = catalog.get(gear.k);
   const typeMatch = typeof gear.k === 'string' && /^(meleeweapon|rangeweapon|armor|boot|belt|helm|cuff):[1-9]\d*$/.exec(gear.k);
@@ -99,10 +104,11 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
     let sum = 0;
     for (const outcome of quote.outcomes) { sum += outcome.odds; if (roll <= sum) { value = outcome.value; break; } }
   }
-  const spent = new Set(inputs.slice(1));
+  const spent = new Map();
+  for (const item of inputs.slice(1)) spent.set(item, (spent.get(item) || 0) + 1);
   const bound = inputs.some(item => item.kbh === 2) ? { kbh: 2 } : {};
   const next = bag.flatMap(item => {
-    if (spent.has(item)) return item.n === 1 ? [] : [{ ...item, n: item.n - 1 }];
+    if (spent.has(item)) return item.n === spent.get(item) ? [] : [{ ...item, n: item.n - spent.get(item) }];
     if (item !== gear) return [item];
     if (body.viec === 'tach') return value == null ? [] : [{ k: resultKey, n: 1, u: h.uN + 1, x: gear.x, y: gear.y, ...bound }];
     return value == null ? [gear] : [{ ...gear, d: [...gear.d, [stat, value]], ...bound }];

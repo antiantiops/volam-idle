@@ -17,7 +17,7 @@ const p = run(h, {}, previewOnly, true).odds;
 assert.ok(Math.abs(p[1] - .05 * (900000 - 310000) / (900000 - 216250)) < 1e-12);
 assert.ok(Math.abs(p.reduce((a,b)=>a+b,0)-1) < 1e-12);
 assert.deepEqual(h, seed());
-for (const invalid of [{extras:[4,4]}, {extras:[...ids,12]}, {extras:Array(1)}, {extras:[2]}, {extras:[3]}, {extras:[99]}, {extras:[true]}, {extras:[4],additive:12}]) {
+for (const invalid of [{extras:[4,4,4]}, {extras:[...ids,12]}, {extras:Array(1)}, {extras:[2]}, {extras:[3]}, {extras:[99]}, {extras:[true]}, {extras:[4],additive:12}, {raw:3}, {crystal:2}]) {
   assert.throws(() => run(h,invalid,previewOnly,true), {code:400});
   assert.deepEqual(h,seed());
 }
@@ -27,12 +27,25 @@ for (const flag of ['dt','temporary']) {
 }
 const equipped = seed(); equipped.equip.test = equipped.bag[3];
 assert.throws(() => run(equipped,{extras:[4]},previewOnly,true), {code:400});
-assert.equal(run(h,{extras:ids},previewOnly,true).odds[3],1);
+assert.equal(run(h,{extras:[4,4]},previewOnly,true).odds[3],1);
 assert.deepEqual(h, seed());
-assert.equal(run(h,{extras:ids},()=>1,false).level,4);
+assert.equal(run(h,{extras:[4,4]},()=>1,false).level,4);
 assert.equal(h.bag.find(it=>it.u===21).k,'ms:ht-stone:1:x:acold:4');
 assert.equal(h.bag.find(it=>it.u===21).kbh,2);
-assert.ok(ids.every(u=>h.bag.find(it=>it.u===u).n===1));
+assert.ok(!h.bag.some(it=>it.u===4));
+const remain = seed();
+assert.equal(run(remain,{extras:[4]},previewOnly,true).odds[3],1);
+assert.deepEqual(remain,seed());
+assert.equal(run(remain,{extras:[4]},()=>1,false).level,4);
+assert.equal(remain.bag.find(it=>it.u===4).n,1);
+assert.throws(() => run(seed(),{extras:[4,4,4]},previewOnly,true), {code:400});
+const oneUnit = seed(); oneUnit.bag[3].n = 1;
+assert.throws(() => run(oneUnit,{extras:[4,4]},previewOnly,true), {code:400});
+const full = seed();
+assert.equal(run(full,{extras:ids},previewOnly,true).odds[3],1);
+assert.deepEqual(full,seed());
+assert.equal(run(full,{extras:ids},()=>1,false).level,4);
+assert.ok(ids.every(u=>full.bag.find(it=>it.u===u).n===1));
 const fail = seed(); fail.bag[0].d[0][1]=60;
 const grade6 = {...rows[3],lv:6,p:[[60,69]]};
 const failCatalog = new Map([...catalog,...webOreDefs([grade6])]);

@@ -128,16 +128,22 @@ export function chonCheTao(tabs) {
       return `assets/web/icon/${parts.map(encodeURIComponent).join('/')}`;
     };
     const collect = () => {
-      const mode = getMode(tabs[tabIndex]), uids = [];
-      for (let i = 0; i < mode.fields.length; i++) {
-        const field = mode.fields[i];
-        const values = selectors[i].map((button) => button.dataset.uid ? Number(button.dataset.uid) : null).filter((uid) => uid !== null);
-        if (!field.optional && values.length === 0) return null;
-        if (field.multiple && (values.length > 8 || (!field.optional && values.length < 1))) return null;
-        if (new Set(values).size !== values.length || values.some((uid) => !Number.isSafeInteger(uid) || uid <= 0)) return null;
+      const mode = getMode(tabs[tabIndex]), uids = [], seen = new Set();
+      for (const [i, field] of mode.fields.entries()) {
+        const values = selectors[i].filter(button => button.dataset.uid).map(button => Number(button.dataset.uid));
+        if ((!field.optional && !values.length) || values.length > (field.multiple ? 8 : 1)) return null;
+        const repeatable = field.multiple && mode.id === 'tachDong' && tabs[tabIndex]?.id === 'lay';
+        const counts = new Map();
+        for (const uid of values) {
+          if (!Number.isSafeInteger(uid) || uid <= 0 || seen.has(uid)) return null;
+          const count = (counts.get(uid) || 0) + 1;
+          if (count > (repeatable ? field.options.find(option => option.u === uid)?.count ?? 1 : 1)) return null;
+          counts.set(uid, count);
+        }
+        for (const uid of counts.keys()) seen.add(uid);
         uids.push(...values);
       }
-      return new Set(uids).size === uids.length ? uids : null;
+      return uids;
     };
     const update = () => {
       const uids = collect();
@@ -170,7 +176,8 @@ export function chonCheTao(tabs) {
         if (option?.count != null) {
           const count = document.createElement('span');
           count.className = 'foundry-count';
-          count.textContent = `×${option.count}`;
+          const repeatable = getMode(tabs[tabIndex]).id === 'tachDong' && tabs[tabIndex]?.id === 'lay' && getMode(tabs[tabIndex]).fields[fieldIndex]?.multiple;
+          count.textContent = `×${repeatable ? 1 : option.count}`;
           box.append(count);
         }
       }));
@@ -187,8 +194,8 @@ export function chonCheTao(tabs) {
       const field = mode.fields[activeField];
       grid.replaceChildren();
       const uniqueMulti = field?.multiple && mode.id === 'tachDong' && tabs[tabIndex]?.id === 'lay';
-      const unavailable = uniqueMulti ? new Set(selectors.flatMap((group, fi) => group.flatMap((slot, si) => fi === activeField && si === activeSlot ? [] : Number(slot.dataset.uid) ? [Number(slot.dataset.uid)] : []))) : null;
-      const options = field ? field.options.filter((option) => !unavailable?.has(option.u)) : [];
+      const unavailable = uniqueMulti ? new Set(selectors.flatMap((group, fi) => group.flatMap((slot, si) => fi === activeField && si === activeSlot ? [] : Number(slot.dataset.uid) && !(fi === activeField && field?.multiple) ? [Number(slot.dataset.uid)] : []))) : null;
+      const options = field ? field.options.filter((option) => !unavailable?.has(option.u) && (!uniqueMulti || (option.count ?? 1) > selectors[activeField].filter((slot, si) => si !== activeSlot && Number(slot.dataset.uid) === option.u).length)) : [];
       if (!field || !options.length) {
         const empty = document.createElement('p');
         empty.className = 'foundry-emptybag';
@@ -215,7 +222,8 @@ export function chonCheTao(tabs) {
         button.append(name);
         if (option.count != null) {
           const count = document.createElement('span');
-          count.textContent = `×${option.count}`;
+          const selectedCount = uniqueMulti ? selectors[activeField].filter((slot, si) => !(si === activeSlot) && Number(slot.dataset.uid) === option.u).length : 0;
+          count.textContent = `×${option.count - selectedCount}`;
           button.append(count);
         }
         button.addEventListener('click', () => {
