@@ -44,11 +44,11 @@ export function chonCheTao(tabs) {
       [data-foundry-tab=lay] .foundry-chamber,[data-foundry-tab=lay] .foundry-fields,[data-foundry-tab=lay] .foundry-actions{position:absolute;inset:0;display:block;padding:0;margin:0;border:0;background:none;pointer-events:none}
       [data-foundry-tab=lay] .foundry-fields legend,[data-foundry-tab=lay] .foundry-slot>span:last-child,[data-foundry-tab=lay] .foundry-slotbox>span:not(.foundry-count):not(.foundry-empty){display:none}
       [data-foundry-tab=lay] .foundry-fields .foundry-slot{position:absolute;display:block;max-width:none;min-height:0;pointer-events:auto}
-      [data-foundry-tab=lay] .foundry-fields fieldset:first-of-type .foundry-slot{left:7.5%;top:19%;width:14%;height:47%}
-      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(2) .foundry-slot{left:26.2%;top:54%;width:7%;height:12%}
-      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(3) .foundry-slot{left:26.2%;top:20.5%;width:7%;height:12%}
-      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(4) .foundry-slot{left:38%;top:55%;width:7%;height:12%}
-      [data-foundry-tab=lay] .foundry-fields .foundry-slotbox{width:100%;height:100%;border:1px solid #ccbe63;background:#20412a;box-shadow:none}
+      [data-foundry-tab=lay] .foundry-fields fieldset:first-of-type .foundry-slot{left:7.36%;top:18.80%;width:13.71%;height:47.44%}
+      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(2) .foundry-slot{left:26.14%;top:53.42%;width:6.85%;height:11.54%}
+      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(3) .foundry-slot{left:26.14%;top:20.09%;width:6.60%;height:11.54%}
+      [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(4) .foundry-slot{left:37.82%;top:54.70%;width:6.60%;height:11.54%}
+      [data-foundry-tab=lay] .foundry-fields .foundry-slotbox{width:100%;height:100%;border:1px solid #ccbe63;background:rgba(32,65,42,.6);box-shadow:none}
       [data-foundry-tab=lay] .foundry-fields .foundry-slotbox img{width:100%;height:100%;object-fit:contain}
       [data-foundry-tab=lay] .foundry-empty,[data-foundry-tab=lay] .foundry-count{font-size:3cqw;color:#e2d391}
       [data-foundry-tab=lay] .foundry-help{position:absolute;inset:2% 2.5% 15% 60%;min-height:0;padding:0;border:0;overflow:hidden;background:none;color:#c4ee9e;font:700 3.1cqw/1.05 Georgia,serif;text-shadow:1px 1px #000;display:flex;flex-direction:column}
