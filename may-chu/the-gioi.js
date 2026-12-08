@@ -122,7 +122,7 @@ function ccDau(h, t) {
 
 function conLai(t) { for (const [k, b] of ben) if (t - b.at > BEN_MS) ben.delete(k); }
 
-const HOA_MASK = new Map([["mask:72", 726], ["mask:73", 727], ["mask:74", 728]]);
+const HOA_MASK = new Map([["mask:72", 726], ["mask:73", 727], ["mask:74", 728], ["noelMatNaThienSu", 624]]);
 
 function nhip(tk, b) {
   const t = Date.now(), oNv = nguyen(b.o, 0, tk.nv.length - 1), h = tk.nv[oNv];

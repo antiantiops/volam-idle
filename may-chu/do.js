@@ -1497,6 +1497,7 @@ function lam(h, b, key, tk) { // tk: tài khoản (api.js /api/do) — việc đ
       let slot = own;
       if (own === "Ring1") slot = b.slot === "Ring1" || b.slot === "Ring2" ? b.slot : h.equip.Ring1 && !h.equip.Ring2 ? "Ring2" : "Ring1";
       else if (b.slot && b.slot !== own) loi(`${tenMon(it)} không mặc vào ô này được`);
+      if (slot === "Mask" && it.het != null && !(typeof it.het === "number" && Number.isFinite(it.het) && it.het > Date.now())) loi(`${tenMon(it)} đã hết hạn`);
       const why = yeuCau(h, it); if (why) loi(`${tenMon(it)}: ${why}`);
       const old = h.equip[slot];
       h.bag.splice(i, 1);
