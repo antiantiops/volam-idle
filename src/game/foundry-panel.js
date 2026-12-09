@@ -433,7 +433,11 @@ function foundryEffect(tabId, target, single = false) {
   holder.className = 'foundry-effect';
   holder.setAttribute('aria-hidden', 'true');
   if (single && !target?.isConnected) return;
-  if (target && (single || tabId === 'duc')) holder.style.cssText = 'position:absolute;z-index:2;pointer-events:none;left:50%;top:50%;width:120px;height:200px;transform:translate(-50%,-50%)';
+  if (single && target) {
+    const rect = target.getBoundingClientRect();
+    const scale = Math.min(1, rect.width / 60, rect.height / 125);
+    holder.style.cssText = `position:absolute;z-index:2;pointer-events:none;left:50%;top:50%;width:120px;height:200px;transform-origin:0 0;transform:translate(${-57.5 * scale}px,${-101 * scale}px) scale(${scale})`;
+  } else if (target && tabId === 'duc') holder.style.cssText = 'position:absolute;z-index:2;pointer-events:none;left:50%;top:50%;width:120px;height:200px;transform:translate(-50%,-50%)';
   else holder.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;inset:50% auto auto 50%;width:240px;height:200px;transform:translate(-50%,-50%)';
   const positions = single ? [[0, 0]] : tabId === 'duc' ? [target ? [0, 0] : [52, 3]] : [[tabId === 'lay' ? 2 : 0, tabId === 'lay' ? 0 : -2], [120, 0]];
   for (const [x, y] of positions) {
