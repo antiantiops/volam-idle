@@ -33,6 +33,7 @@ import { hitPercent, atkFrames, LUYEN, mobDamageHe, khangThat, ccCong, capChieuT
 import { equipStats } from "./itemdb.js";
 
 const BASE = "assets/web/vocong/";
+const STUN_STATE = 50; // ID trạng thái choáng trong danh sách sprite.
 const TICK = 1 / 18, SCALE = 0.75;
 const CELL = 32 * SCALE;                 // 1 ô bản đồ client (m_nCellWidth / m_nCellHeight = 32 đơn vị) — đơn vị của CollidRange / DmgRange
 // quái mà ô của nó cách ô (x, y) không quá n ô theo cả 2 chiều — engine dò ô vuông quanh đạn (KMissle::CheckCollision / ProcessCollision)
@@ -122,7 +123,10 @@ export class VoCongPack {
   static async load(base = BASE) {
     const r = await fetch(base + "vocong.json");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
-    return new VoCongPack(base, await r.json());
+    const pack = new VoCongPack(base, await r.json());
+    const stun = pack.M.st?.[STUN_STATE];
+    if (stun?.spr) pack.spr(stun.spr);
+    return pack;
   }
   constructor(base, M) {
     this.base = base; this.M = M; this.files = new Map();
@@ -1529,6 +1533,9 @@ export function installVoCong(World) {
       const TT = this.tanThu;
       // lôi đài (anh 15/11 — đỡ rối mắt khi đấu, tuyển thủ từ cấp 60 nên nhiều người dưới capDuoi): không vẽ vòng tân thủ trong sân
       if (TT && TT.vong && !(this.tk && this.tk.loai === "ld") && ((e.kind === "hero" && !this.laQt && (this.hero.lvl || 1) < TT.capDuoi) || (e.kind === "other" && !e.qt && (e.lvl || 1) < TT.capDuoi))) L.push(TT.vong);
+      const remote = e.kind === "other" && !e.pt ? this.tk?.nguoi?.get(e.name) : null;
+      const choang = (e.kind === "hero" && e.hp > 0 && e.stunUntil > this.time) || (e.kind === "mob" && e.alive && !e.mienChoang && e.stunUntil > this.time) || (remote && e.act !== "die" && remote.alive && remote.hienChoang > this.time);
+      if (choang && !L.includes(STUN_STATE)) L.push(STUN_STATE);
       return L;
     },
     // Như engine KNpcRes::Draw:
@@ -1548,7 +1555,8 @@ export function installVoCong(World) {
         const n = Math.max(1, st.n || VC.frames(st.spr) || 1), f = Math.floor((this.time + (e.uid || 0) * 0.37) / TICK) % n;
         const behind = st.part === "Foot" || (st.part === "Body" && st.behind && f >= st.behind[0] && f < st.behind[1]);
         if (behind !== back) continue;
-        const h = st.part === "Head" ? 70 + (ride ? 28 : 0) - (hero && e.sit ? 20 : 0) : st.part === "Body" && ride ? 38 : 0;
+        // Sprite choáng gốc đã lệch lên trên theo điểm neo SPR.
+        const h = st.part === "Head" ? (id === STUN_STATE ? 0 : 70) + (ride ? 28 : 0) - (hero && e.sit ? 20 : 0) : st.part === "Body" && ride ? 38 : 0;
         VC.draw(ctx, st.spr, f, e.x, e.y, h, 1, e.vongSt === id ? e.vongTo || 1 : 1);
       }
     },
