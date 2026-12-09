@@ -804,16 +804,22 @@ export class World {
     // người đó đang đứng yên (2 mốc cuối trùng chỗ — độ mượt bước 1, 13/11 tối): đồng hồ vẽ chạy theo thời gian thật, không dừng ở mốc cuối (lúc đứng yên mốc chỉ tới
     // mỗi 250 ms — trước đồng hồ tụt ~0,2 giây rồi bắt đầu chạy mới đuổi theo); đang chạy thì như cũ (không vẽ quá mốc mới nhất)
     const Bc = B[B.length - 1], Bt = B[B.length - 2], tinh = !Bt || (Math.abs(Bc.x - Bt.x) < 0.5 && Math.abs(Bc.y - Bt.y) < 0.5), dichVe = this.time - e.off - Math.min(OTHER_DELAY_MAX, e.lag + e.gap + OTHER_DU);
+    const prevRt = e.vt;
     const rt = e.tkb && this._dhBot && e.dhBot === this._dhBot.id ? this._veBot() : (e.vt = buocVe(e.vt, dichVe, tinh && !e.tkb ? Math.max(Bc.ts, dichVe + VE_SAP_HET) : Bc.ts, dt));
     while (B.length > 1 && B[1].ts <= rt) B.shift();
     const a = B[0], b = B[1];
     // bot Tống Kim lên / xuống ngựa đúng lúc vẽ tới mốc đó (soát lần 2 06/11: trước đổi ngay lúc tin tới — ngựa mất trước khi bot vẽ tới chỗ đứng đánh 0,2–0,4 giây)
     if (e.tkb && e.coNgua && a.ngua != null && a.ngua !== !!e.ngua) { e.ngua = a.ngua; e.look = e.ngua ? e.lookNgua : e.lookBo; }
-    let moving = false;
+    let moving = false, moved = 0;
+    const x0 = e.x, y0 = e.y;
     if (b && rt > a.ts) {
       const k = (rt - a.ts) / (b.ts - a.ts);
       e.x = a.x + (b.x - a.x) * k; e.y = a.y + (b.y - a.y) * k;
       moving = Math.hypot(b.x - a.x, b.y - a.y) > 2;
+      // Không tính bước nhảy tọa độ lúc đồng hồ nhìn người khác đồng bộ lại.
+      if (!e.tkb && moving && Number.isFinite(prevRt) && rt >= prevRt && rt - prevRt <= dt * VE_NHANH + 1e-6) {
+        moved = prevRt < a.ts ? ldist(a.x, a.y, e.x, e.y) : ldist(x0, y0, e.x, e.y);
+      }
       if (moving) e.chayLuc = this.time;
       if (moving) e.dir = dirOf(b.x - a.x, (b.y - a.y) * 2);
     } else { e.x = a.x; e.y = a.y; }
@@ -825,6 +831,7 @@ export class World {
     const giuChay = !moving && !["sit", "die", "hurt"].includes(a.act) && a.act !== "attack" && this.time - (e.chayLuc ?? -9) < GIU_CHAY;
     if (!moving && !giuChay) e.dir = a.dir;
     this.setAct(e, moving || giuChay ? "run" : ["sit", "die", "hurt"].includes(a.act) ? a.act : "stand");
+    if (moved) e.hoaRunT = (e.hoaRunT || 0) + moved / RUN;
   }
 
   // ---------- cập nhật ----------
@@ -1015,6 +1022,7 @@ export class World {
     if (p.path && p.path.length) {
       if (this.follow(p, p.path, this.tocEp != null ? this.tocEp : RUN * (1 + (p.moveSpeed || 0) / 100) * K, dt)) { p.path = null; if (p.goal) { p.goal = null; p.manual = false; } } // "Tốc độ di chuyển +%": giày, ngựa; đường đua: tốc cố định (tocEp — duangua.js)
       this.setAct(p, "run");
+      p.hoaRunT = (p.hoaRunT || 0) + ldist(x0, y0, p.x, p.y) / RUN;
     } else this.setAct(p, "stand");
     this.unstick(p, x0, y0, dt);
   }
@@ -1430,7 +1438,7 @@ export class World {
     }
   }
 
-  setAct(e, act) { if (e.act !== act) { e.act = act; e.t = 0; } }
+  setAct(e, act) { if (e.act !== act) { e.act = act; e.t = 0; if (e.hoaRunT != null) e.hoaRunT = 0; } }
 
   // anh 16/11 — đánh boss phải đứng gần: người ra đòn là mình / phân thân thì phải cách boss ≤ BOSS_TAM (đơn vị client) + thân + 40 dư (đạn bay, boss chạy);
   // nguồn khác (quái, không rõ) không xét
@@ -1921,7 +1929,7 @@ export class World {
     const tint = nTT ? nTT.tint : (!other || p.tkb) && this.quaiVC && this.tkNhuom(p) ? this.mobTint(p) : ""; // bot Tống Kim: nhuộm choáng / chậm / độc như quái (giới hạn — tkNhuom)
     const y = p.y - kcZ, alpha = hid ? HIDE_ALPHA : 1;
     if (hoaAct) {
-      const r = this.P.npc.draw(ctx, hoaType, { act: hoaAct, dir: p.dir, t: sw ? p.t % p.swing : p.t, x: p.x, y, alpha, ...(tint ? { loc: tint } : {}) });
+      const r = this.P.npc.draw(ctx, hoaType, { act: hoaAct, dir: p.dir, t: p.act === "run" ? (p.hoaRunT ?? p.t) : sw ? p.t % p.swing : p.t, x: p.x, y, alpha, ...(tint ? { loc: tint } : {}) });
       if (r) { p.top = Math.max(y - 220, r.top); return; }
     }
     let r = jx.draw(ctx, p.look, { act: A, dir: p.dir, t: sw ? p.t % p.swing : p.t, duration: sw ? p.swing : dur, x: p.x, y, alpha, ...(tint ? { loc: tint } : {}) });
