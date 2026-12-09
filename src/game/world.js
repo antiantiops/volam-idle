@@ -610,7 +610,7 @@ export class World {
       e.hangCap = s.pt ? 0 : s.hangCap;
       e.bh = typeof s.bh === "string" && s.bh ? s.bh : null; // dòng bang trên đầu "Tên bang(Chức)" (anh 14/11 — máy chủ dựng 1 lần ở nhịp người đó; Tống Kim / phân thân không có)
       e.bhc = e.bh && typeof s.bhc === "string" ? s.bhc : null; // mã chức (chu / lao / doi / de / an) — màu chức vụ (veDongBang)
-      e.hoaNpc = s.hoaNpc === 624 || s.hoaNpc === 726 || s.hoaNpc === 727 || s.hoaNpc === 728 ? s.hoaNpc : null; // mặt nạ hóa hình do máy chủ báo
+      e.hoaNpc = s.hoaNpc === 623 || s.hoaNpc === 624 || s.hoaNpc === 726 || s.hoaNpc === 727 || s.hoaNpc === 728 ? s.hoaNpc : null; // mặt nạ hóa hình do máy chủ báo
       e.an = !!(s.bl && s.bl.includes(AN_BL)); // đang ẩn thân (AN_BL)
       e.kd = s.kd || null; // kháng / né thật họ đang có (Tống Kim — tkbot.js tkKhangPhat, lượt 86)
       e.bc = s.bc || null; // bùa hại họ đang dính (Tống Kim — tkbot.js buaHaiPhat; tongkim.js dongBo gắn lên bản chọn mục tiêu)
@@ -1842,14 +1842,14 @@ export class World {
     } else if (p.kind === "other" && !p.tkb) {
       id = p.hoaNpc;
     }
-    return id === 624 || id === 726 || id === 727 || id === 728 ? id : 0;
+    return id === 623 || id === 624 || id === 726 || id === 727 || id === 728 ? id : 0;
   }
 
   // p = nhân vật mình (kind "hero") hoặc người chơi khác (kind "other": giới / thế đánh do máy chủ báo)
   drawHeroBody(ctx, p) {
     const jx = this.P.jx, other = p.kind === "other" || !!p.tkb, sex = other ? p.sex : this.hero.sex; // bot Tống Kim (tkb): vẽ như người khác
     const fight = other ? p.fight : !!p.target;
-    const hoaNpc = this.hoaNpcCua(p), hoaType = hoaNpc && p.act !== "die" && this.P.npc ? (hoaNpc === 624 ? "enemy196" : `npc05011100${hoaNpc - 725}`) : null;
+    const hoaNpc = this.hoaNpcCua(p), hoaType = hoaNpc && p.act !== "die" && this.P.npc ? (hoaNpc === 623 ? "enemy195" : hoaNpc === 624 ? "enemy196" : `npc05011100${hoaNpc - 725}`) : null;
     const hoaActs = hoaType && typeof this.P.npc.type === "function" ? this.P.npc.type(hoaType)?.acts : null;
     const hoaStand = fight ? "fightStand" : "stand1", hoaRun = fight ? "run" : "walk";
     const hoaAct = hoaType ? {
