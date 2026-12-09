@@ -68,6 +68,7 @@ export function chonCheTao(tabs, onForge) {
       [data-foundry-tab=lay]>.foundry-picker{display:none;position:absolute;z-index:2;inset:14.5% 4.5% 8%;padding:8px;overflow:auto;border:1px solid #8d875a;background:#1b2018}
       [data-foundry-tab=lay][data-picker=open]>.foundry-picker{display:block}
       [data-foundry-tab=lay] .foundry-mode{margin-top:5px}
+      .foundry-picker-close{margin-top:8px}
       [data-foundry-tab=lay] .foundry-mode button{min-height:22px;padding:1px 4px;font-size:10px}
       .foundry-panel[data-foundry-tab=lay] .foundry-action-art:disabled,.foundry-panel[data-foundry-tab=lay] .foundry-action-art:disabled:hover{background:url("${art('act-lay')}") top/100% 300% no-repeat;opacity:.55}
       .foundry-panel[data-foundry-tab=lay] .foundry-action-art:hover:not(:disabled){background-position:0 100%}
