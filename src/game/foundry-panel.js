@@ -1,8 +1,8 @@
 const art = (name) => `/src/game/foundry-art/${name}.png`;
 const nativeTab = (id) => ['lay', 'duc', 'kham'].includes(id);
 
-export function chonCheTao(tabs) {
-  return new Promise((resolve) => {
+export function chonCheTao(tabs, onForge) {
+  return new Promise((resolve, reject) => {
     const dialog = document.createElement('dialog');
     dialog.setAttribute('aria-labelledby', 'foundry-title');
     const style = document.createElement('style');
@@ -55,7 +55,7 @@ export function chonCheTao(tabs) {
       [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(4)[data-multiple="true"] .foundry-slot:nth-of-type(n+5):nth-of-type(-n+6){top:43.16%}
       [data-foundry-tab=lay] .foundry-fields fieldset:nth-of-type(4)[data-multiple="true"] .foundry-slot:nth-of-type(n+7){top:54.70%}
       [data-foundry-tab=lay] .foundry-fields .foundry-slotbox{width:100%;height:100%;border:1px solid #ccbe63;background:rgba(32,65,42,.6);box-shadow:none}
-      [data-foundry-tab=lay] .foundry-fields .foundry-slotbox img{width:100%;height:100%;object-fit:contain}
+      [data-foundry-tab=lay] .foundry-fields .foundry-slotbox img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;margin:auto}
       [data-foundry-tab=lay] .foundry-empty,[data-foundry-tab=lay] .foundry-count{font-size:3cqw;color:#e2d391}
       [data-foundry-tab=lay] .foundry-help{position:absolute;inset:2% 2.5% 15% 60%;min-height:0;padding:0;border:0;overflow:hidden;background:none;color:#c4ee9e;font:700 3.1cqw/1.05 Georgia,serif;text-shadow:1px 1px #000;display:flex;flex-direction:column}
       [data-foundry-tab=lay] .foundry-help>p{flex:1 1 auto;min-height:0;margin:0;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
@@ -143,16 +143,35 @@ export function chonCheTao(tabs) {
     };
     const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Đóng';
     const submit = document.createElement('button'); submit.type = 'button';
-    let tabIndex = 0, modeIndex = 0, activeField = 0, activeSlot = 0, settled = false, selectors = [];
-    const finish = (result) => {
+    let tabIndex = 0, modeIndex = 0, activeField = 0, activeSlot = 0, settled = false, busy = false, selectors = [];
+    const finish = (result, failed = false) => {
       if (settled) return;
       settled = true;
       if (dialog.open) dialog.close();
       dialog.remove();
       style.remove();
-      resolve(result);
+      if (failed) reject(result); else resolve(result);
     };
     const getMode = (tab) => tab.modes[modeIndex];
+    const confirm = (message, yes, no) => new Promise((resolve, rejectModal) => {
+      const nested = document.createElement('dialog'); nested.className = 'foundry-panel foundry-confirm'; nested.setAttribute('aria-label', 'Xác nhận');
+      nested.addEventListener('keydown', (event) => event.stopPropagation());
+      nested.style.cssText = 'width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:16px;overflow:auto;line-height:1.5';
+      const text = document.createElement('div');
+      for (const line of String(message).split('<enter>')) { const p = document.createElement('p'); p.textContent = line; text.append(p); }
+      const accept = document.createElement('button'); accept.type = 'button'; accept.textContent = String(yes);
+      const reject = document.createElement('button'); reject.type = 'button'; reject.textContent = String(no);
+      const controls = document.createElement('div'); controls.className = 'foundry-actions'; controls.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:12px'; controls.append(reject, accept); nested.append(text, controls); document.body.append(nested);
+      let done = false;
+      const finishConfirm = (value) => { if (done) return; done = true; nested.removeEventListener('cancel', cancel); if (nested.open) nested.close(); nested.remove(); resolve(value); };
+      const cancel = (event) => { event.preventDefault(); finishConfirm(false); };
+      nested.addEventListener('cancel', cancel); nested.addEventListener('close', () => finishConfirm(false), { once: true });
+      accept.addEventListener('click', () => finishConfirm(true), { once: true });
+      reject.addEventListener('click', () => finishConfirm(false), { once: true });
+      try { nested.showModal(); } catch (error) { nested.remove(); rejectModal(error); }
+    });
+    const unlock = () => { busy = false; dialog.removeAttribute('data-busy'); for (const child of dialog.children) child.inert = false; };
+    dialog.addEventListener('keydown', (event) => { if (busy && !event.target.closest?.('.foundry-confirm')) event.stopPropagation(); });
     const iconUrl = (icon) => {
       if (typeof icon !== 'string' || !icon) return '';
       const parts = icon.replaceAll('\\', '/').split('/');
@@ -375,12 +394,23 @@ export function chonCheTao(tabs) {
       renderPicker(mode);
       update();
     };
-    close.addEventListener('click', () => finish(null));
-    submit.addEventListener('click', () => {
+    close.addEventListener('click', () => { if (!busy) finish(null); });
+    submit.addEventListener('click', async () => {
       const uids = collect();
-      if (uids) finish({ id: getMode(tabs[tabIndex]).id, uids });
+      if (!uids || busy) return;
+      const result = { id: getMode(tabs[tabIndex]).id, uids };
+      const fieldIndex = getMode(tabs[tabIndex]).fields.findIndex((field) => field.quantity);
+      if (fieldIndex >= 0) result.quantity = Number(selectors[fieldIndex].find((button) => button.dataset.uid)?.dataset.quantity || 1);
+      if (!['tach', 'tachDong'].includes(result.id) || typeof onForge !== 'function') { finish(result); return; }
+      const target = selectors.slice(0, 2).map(([button]) => button);
+      busy = true; dialog.dataset.busy = 'true';
+      for (const child of dialog.children) child.inert = true;
+      dialog.tabIndex = -1; dialog.inert = false; dialog.focus();
+      try { if (await onForge(result, { confirm, target }) === true) finish(null); }
+      catch (error) { finish(error, true); }
+      finally { if (!settled) { unlock(); submit.focus(); } }
     });
-    dialog.addEventListener('cancel', (event) => { event.preventDefault(); finish(null); });
+    dialog.addEventListener('cancel', (event) => { event.preventDefault(); if (!busy) finish(null); });
     dialog.addEventListener('close', () => finish(null));
     actions.append(close, submit);
     content.append(left, right);
@@ -392,13 +422,20 @@ export function chonCheTao(tabs) {
   });
 }
 
-export function hieuUngCheTao(tabId) {
+export function hieuUngCheTao(tabId, target) {
+  if (tabId === 'lay' && Array.isArray(target)) return Promise.all(target.map(slot => foundryEffect(tabId, slot, true)));
+  return foundryEffect(tabId, target);
+}
+
+function foundryEffect(tabId, target, single = false) {
   if (!nativeTab(tabId) || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || !document.body) return;
   const holder = document.createElement('div');
   holder.className = 'foundry-effect';
   holder.setAttribute('aria-hidden', 'true');
-  holder.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;inset:50% auto auto 50%;width:240px;height:200px;transform:translate(-50%,-50%)';
-  const positions = tabId === 'duc' ? [[52, 3]] : [[tabId === 'lay' ? 2 : 0, tabId === 'lay' ? 0 : -2], [120, 0]];
+  if (single && !target?.isConnected) return;
+  if (target && (single || tabId === 'duc')) holder.style.cssText = 'position:absolute;z-index:2;pointer-events:none;left:50%;top:50%;width:120px;height:200px;transform:translate(-50%,-50%)';
+  else holder.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;inset:50% auto auto 50%;width:240px;height:200px;transform:translate(-50%,-50%)';
+  const positions = single ? [[0, 0]] : tabId === 'duc' ? [target ? [0, 0] : [52, 3]] : [[tabId === 'lay' ? 2 : 0, tabId === 'lay' ? 0 : -2], [120, 0]];
   for (const [x, y] of positions) {
     const sprite = document.createElement('div');
     sprite.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:120px;height:200px;background:url("${art('effect')}") no-repeat`;
@@ -406,6 +443,6 @@ export function hieuUngCheTao(tabId) {
     sprite.animate([{ backgroundPositionY: '0px' }, { backgroundPositionY: '-5400px' }], { duration: 1620, easing: 'steps(27, end)' });
     holder.append(sprite);
   }
-  document.body.append(holder);
-  setTimeout(() => holder.remove(), 1620);
+  (target && (single || tabId === 'duc') ? target : document.body).append(holder);
+  return new Promise(resolve => setTimeout(() => { holder.remove(); resolve(); }, 1620));
 }
