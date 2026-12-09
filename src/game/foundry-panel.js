@@ -128,6 +128,7 @@ export function chonCheTao(tabs) {
       const dismiss = () => { review.close(); review.remove(); };
       const cancel = () => { dismiss(); itemButton.focus(); };
       back.addEventListener('click', cancel);
+      review.addEventListener('keydown', (event) => { if (event.key === 'Escape') event.stopPropagation(); });
       review.addEventListener('cancel', (event) => { event.preventDefault(); cancel(); });
       confirm.addEventListener('click', () => { if (confirm.disabled || !review.open) return; dismiss(); commit(); });
       actions.append(back, confirm); review.append(title, content, actions);
