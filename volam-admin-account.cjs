@@ -30,6 +30,8 @@ const MAX_BODY_BYTES = 4096;
 const MAX_LEVEL = 200;
 const MAX_XU_GRANT = 1000000;
 const MAX_XU_BALANCE = 2147483647;
+const MAX_CARRIED_GOLD = 2000000000;
+const MAX_TIEN_VAN = Math.floor(MAX_CARRIED_GOLD / 10000);
 const XU_TOKEN_TTL_MS = 15 * 60 * 1000;
 const MAX_XU_TOKENS = 1024;
 const DN_SLOT_SENTINEL = -1;
@@ -83,6 +85,7 @@ const MENU_ITEMS = [
   { id: 'tao', label: 'Tạo tài khoản' },
   { id: 'cap', label: 'Tăng cấp' },
   { id: 'xu', label: 'Cộng Xu' },
+  { id: 'tien', label: 'Cộng tiền vạn' },
   { id: 'hoang-kim', label: 'Cấp Hoàng Kim' },
   { id: 'nguoi-choi', label: 'Quản lý người chơi' },
 ];
@@ -92,6 +95,7 @@ const VIEW_TITLES = {
   tao: 'Tạo tài khoản Võ Lâm',
   cap: 'Tăng cấp nhân vật Võ Lâm',
   xu: 'Cộng Xu nhân vật Võ Lâm',
+  tien: 'Cộng tiền vạn nhân vật Võ Lâm',
   'hoang-kim': 'Cấp Hoàng Kim Võ Lâm',
   'nguoi-choi': 'Quản lý người chơi Võ Lâm',
 };
@@ -860,6 +864,18 @@ function renderPlayerCharCards({ mode, lookupTen, chars, issueXuToken }) {
             '            <summary>Tăng cấp nhân vật</summary>\n' +
             `            <p class="max-note">Đã đạt cấp tối đa (${MAX_LEVEL}).</p>\n` +
             '          </details>';
+      } else if (mode === 'tien') {
+        const token = typeof issueXuToken === 'function' ? issueXuToken(c.o, 'tien') : '';
+        actionBox = '          <details open class="action-box action-xu">\n' +
+          '            <summary>Cộng tiền vạn</summary>\n' +
+          `            <p>Tiền mang theo: <strong>${formatViInt(c.gold)} lượng</strong>. 1 vạn = 10.000 lượng.</p>\n` +
+          `            <form class="action-form" method="post" action="${formAction}" enctype="application/x-www-form-urlencoded">\n` +
+          `              <input type="hidden" name="action" value="tien"><input type="hidden" name="ten" value="${escapeHtml(lookupTen)}"><input type="hidden" name="o" value="${c.o}"><input type="hidden" name="tenNv" value="${escapeHtml(c.name)}"><input type="hidden" name="goldHienTai" value="${c.gold}"><input type="hidden" name="tienToken" value="${escapeHtml(token)}">\n` +
+          `              <div class="field"><label for="tien-${c.o}">Số vạn cộng (1–${MAX_TIEN_VAN})</label><input id="tien-${c.o}" name="van" type="number" required min="1" max="${MAX_TIEN_VAN}" step="1" placeholder="Ví dụ: 3"></div>\n` +
+          `              <div class="field"><label for="tien-mk2-${c.o}">Mã khóa 2 (6 chữ số)</label><input id="tien-mk2-${c.o}" name="mk2" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off"></div>\n` +
+          '              <button class="btn-gold" type="submit">Cộng tiền vạn</button>\n' +
+          '            </form>\n' +
+          '          </details>';
       } else {
         const xuToken = typeof issueXuToken === 'function' ? issueXuToken(c.o) : '';
         actionBox =
@@ -894,11 +910,12 @@ function renderPlayerCharCards({ mode, lookupTen, chars, issueXuToken }) {
 
 function renderPlayerLookupPanel({ mode, accountNames, lookupTen, chars, issueXuToken }) {
   const isCap = mode === 'cap';
-  const headingId = isCap ? 'heading-cap' : 'heading-xu';
-  const headingText = isCap ? 'Tăng cấp nhân vật' : 'Cộng Xu nhân vật';
+  const isTien = mode === 'tien';
+  const headingId = isCap ? 'heading-cap' : (isTien ? 'heading-tien' : 'heading-xu');
+  const headingText = isCap ? 'Tăng cấp nhân vật' : (isTien ? 'Cộng tiền vạn nhân vật' : 'Cộng Xu nhân vật');
   const descText = isCap
     ? 'Chọn tài khoản người chơi, tải nhân vật và tăng cấp (tối đa 200) bằng mã khóa 2.'
-    : 'Chọn tài khoản người chơi, tải nhân vật và cộng Xu theo từng ô bằng mã khóa 2.';
+    : (isTien ? 'Chọn tài khoản người chơi, tải nhân vật và cộng tiền vạn theo từng ô bằng mã khóa 2.' : 'Chọn tài khoản người chơi, tải nhân vật và cộng Xu theo từng ô bằng mã khóa 2.');
   let body;
   if (Array.isArray(accountNames)) {
     const optionsHtml = accountNames
@@ -1107,7 +1124,7 @@ function renderFormPage({
   let activePanelHtml;
   if (muc === 'tao') {
     activePanelHtml = renderCreatePanel({ ten, chu });
-  } else if (muc === 'cap' || muc === 'xu') {
+  } else if (muc === 'cap' || muc === 'xu' || muc === 'tien') {
     activePanelHtml = renderPlayerLookupPanel({ mode: muc, accountNames, lookupTen, chars, issueXuToken });
   } else if (muc === 'nguoi-choi') {
     activePanelHtml = playerPanel;
@@ -1171,7 +1188,7 @@ function sendActionError(res, title, err, renderFn, state, secretToHide) {
   return sendHtml(res, code, title, renderFn(Object.assign({}, state, { statusText: msg, isError: true })));
 }
 
-function readTargetChars(D, ten) {
+function readTargetChars(D, ten, { validateGold = false } = {}) {
   const tk = D.docTk(ten);
   if (!tk || typeof tk !== 'object') return { code: 404, error: 'Không tìm thấy tài khoản.' };
   if (tk.admin) return { code: 403, error: 'Không được phép chỉnh sửa tài khoản quản trị.' };
@@ -1186,7 +1203,9 @@ function readTargetChars(D, ten) {
     if (!Number.isInteger(xu) || xu < 0 || xu > MAX_XU_BALANCE) {
       return { code: 409, error: 'Dữ liệu Xu nhân vật không hợp lệ.' };
     }
-    chars.push({ o, name: s.name, lvl, xu });
+    const gold = s.gold == null ? 0 : s.gold;
+    if (validateGold && (!Number.isSafeInteger(gold) || gold < 0 || gold > MAX_CARRIED_GOLD)) return { code: 409, error: 'Dữ liệu tiền mang theo nhân vật không hợp lệ.' };
+    chars.push({ o, name: s.name, lvl, xu, gold });
   }
   return { slotN, chars };
 }
@@ -1202,25 +1221,27 @@ function renderBlockedChan(res, chanErr, renderPage, state) {
 function handleAdminActionPost(req, res, params, { D, QT, API, BM, loadHoangKim, issueXuTokenFor, peekXuToken, consumeXuToken }) {
   const queryMuc = parseActiveMuc(req.url);
   const rawAction = params.get('action') ?? '';
-  const activeMuc = rawAction === 'dinh-nghiep'
+  const activeMuc = rawAction === 'tien'
+    ? 'tien'
+    : (rawAction === 'dinh-nghiep'
     ? 'hoang-kim'
     : (rawAction === 'cap'
       ? 'cap'
       : (rawAction === 'xu'
         ? 'xu'
-        : (rawAction === 'tim' ? (queryMuc === 'xu' ? 'xu' : 'cap') : queryMuc)));
+        : (rawAction === 'tim' ? (queryMuc === 'tien' ? 'tien' : (queryMuc === 'xu' ? 'xu' : 'cap')) : queryMuc))));
   const admin = getGameAdmin(API, req);
   if (!admin) {
     return sendHtml(res, 403, 'Truy cập bị từ chối', renderFormPage({ activeMuc, statusText: 'Cần phiên quản trị game hợp lệ và không bị bắt đổi mật khẩu.', isError: true }));
   }
-  const needsAccounts = activeMuc === 'cap' || activeMuc === 'xu';
+  const needsAccounts = activeMuc === 'cap' || activeMuc === 'xu' || activeMuc === 'tien';
   const needsDn = activeMuc === 'hoang-kim';
   const accountNames = needsAccounts ? getOrdinaryAccountNames(D) : null;
   const sessionHash = getAdminSessionHash(admin, req);
   const dnKey = `dn:${admin.ten}`;
   const renderAdminPage = (state) => {
-    const issueFn = activeMuc === 'xu' && state && state.lookupTen && Array.isArray(state.chars)
-      ? (slotIdx) => issueXuTokenFor(sessionHash, state.lookupTen, slotIdx)
+    const issueFn = (activeMuc === 'xu' || activeMuc === 'tien') && state && state.lookupTen && Array.isArray(state.chars)
+      ? (slotIdx, purpose = activeMuc) => issueXuTokenFor(sessionHash, state.lookupTen, slotIdx, purpose)
       : null;
     const own = needsDn
       ? (state && state.ownData ? state.ownData : readOwnAdminChars(D, admin))
@@ -1344,14 +1365,14 @@ function handleAdminActionPost(req, res, params, { D, QT, API, BM, loadHoangKim,
     }
   }
 
-  if (action !== 'tim' && action !== 'cap' && action !== 'xu') {
+  if (action !== 'tim' && action !== 'cap' && action !== 'xu' && action !== 'tien') {
     return sendHtml(res, 400, 'Dữ liệu không hợp lệ', renderAdminPage({ statusText: 'Hành động không hợp lệ.', isError: true }));
   }
   const expectedKeys = action === 'tim'
     ? ['action', 'ten']
     : (action === 'cap'
       ? ['action', 'ten', 'o', 'lv', 'tenNv', 'lvHienTai', 'mk2']
-      : ['action', 'ten', 'o', 'xu', 'tenNv', 'xuHienTai', 'mk2', 'xuToken']);
+      : (action === 'tien' ? ['action', 'ten', 'o', 'van', 'tenNv', 'goldHienTai', 'mk2', 'tienToken'] : ['action', 'ten', 'o', 'xu', 'tenNv', 'xuHienTai', 'mk2', 'xuToken']));
   const keyErr = checkFormKeys(params, expectedKeys);
   if (keyErr) return sendHtml(res, 400, 'Dữ liệu không hợp lệ', renderAdminPage({ statusText: keyErr, isError: true }));
   const ten = params.get('ten') ?? '';
@@ -1359,7 +1380,7 @@ function handleAdminActionPost(req, res, params, { D, QT, API, BM, loadHoangKim,
     return sendHtml(res, 400, 'Dữ liệu không hợp lệ', renderAdminPage({ statusText: 'Tên tài khoản không hợp lệ.', isError: true, lookupTen: ten }));
   }
   if (action === 'tim') {
-    const target = readTargetChars(D, ten);
+    const target = readTargetChars(D, ten, { validateGold: activeMuc === 'tien' });
     if (target.error) return sendHtml(res, target.code, 'Không thể tra cứu', renderAdminPage({ statusText: target.error, isError: true, lookupTen: ten }));
     return sendHtml(res, 200, 'Quản trị tài khoản Võ Lâm', renderAdminPage({
       lookupTen: ten,
@@ -1369,7 +1390,7 @@ function handleAdminActionPost(req, res, params, { D, QT, API, BM, loadHoangKim,
     }));
   }
   const getRetryChars = () => {
-    const t = readTargetChars(D, ten);
+    const t = readTargetChars(D, ten, { validateGold: activeMuc === 'tien' });
     return t.error ? null : t.chars;
   };
   if (!expectedKeys.every((k) => params.has(k))) {
@@ -1418,6 +1439,34 @@ function handleAdminActionPost(req, res, params, { D, QT, API, BM, loadHoangKim,
     } finally {
       try { BM.khoaTrang(admin.ten, trang); } catch {}
     }
+  }
+
+  if (action === 'tien') {
+    const vanStr = params.get('van'), goldStr = params.get('goldHienTai'), token = params.get('tienToken');
+    const van = INT_RE.test(vanStr) ? Number(vanStr) : -1;
+    const gold = INT_RE.test(goldStr) ? Number(goldStr) : -1;
+    if (o < 0 || !Number.isSafeInteger(van) || van < 1 || van > MAX_TIEN_VAN || !Number.isSafeInteger(gold) || gold < 0 || gold > MAX_CARRIED_GOLD || !tenNv || tenNv.length > 64 || CONTROL_CHAR_RE.test(tenNv) || !mk2 || !PIN6_RE.test(mk2) || !token || !XU_TOKEN_RE.test(token)) {
+      return sendHtml(res, 400, 'Dữ liệu không hợp lệ', renderAdminPage({ statusText: 'Thông số Cộng tiền vạn hoặc mã khóa 2 không hợp lệ.', isError: true, lookupTen: ten, chars: getRetryChars() }));
+    }
+    const target = readTargetChars(D, ten, { validateGold: true });
+    if (target.error) return sendHtml(res, target.code, 'Không thể cộng tiền', renderAdminPage({ statusText: target.error, isError: true, lookupTen: ten }));
+    if (o >= target.slotN) return sendHtml(res, 400, 'Dữ liệu không hợp lệ', renderAdminPage({ statusText: 'Ô nhân vật không hợp lệ.', isError: true, lookupTen: ten, chars: target.chars }));
+    const slot = target.chars.find((c) => c.o === o);
+    if (!slot || slot.name !== tenNv || slot.gold !== gold) return sendHtml(res, 409, 'Dữ liệu đã thay đổi', renderAdminPage({ statusText: 'Thông tin nhân vật hoặc tiền mang theo đã thay đổi, vui lòng tra cứu lại.', isError: true, lookupTen: ten, chars: target.chars }));
+    if (gold + van * 10000 > MAX_CARRIED_GOLD) return sendHtml(res, 400, 'Vượt giới hạn tiền mang theo', renderAdminPage({ statusText: 'Tiền mang theo sau khi cộng vượt giới hạn 2.000.000.000 lượng.', isError: true, lookupTen: ten, chars: target.chars }));
+    if (!peekXuToken(token, { sessionHash, ten, o, purpose: 'tien' })) return sendHtml(res, 409, 'Phiên thao tác đã hết hạn', renderAdminPage({ statusText: 'Mã xác nhận Cộng tiền vạn hết hạn, không khớp phiên hoặc đã sử dụng.', isError: true, lookupTen: ten, chars: target.chars }));
+    const trang = crypto.randomBytes(18).toString('base64url'), ip = (req.socket && req.socket.remoteAddress) || '', qtBody = { ten, o, tien: van * 10000 };
+    try {
+      BM.lam(admin, { viec: 'mo', mk: mk2 }, { trang, ip });
+      const chanErr = BM.chan(admin, trang, '/api/quan-tri/qua', 'POST', qtBody);
+      if (chanErr) return renderBlockedChan(res, chanErr, renderAdminPage, { lookupTen: ten, chars: target.chars });
+      if (!consumeXuToken(token, { sessionHash, ten, o, purpose: 'tien' })) return sendHtml(res, 409, 'Phiên thao tác đã hết hạn', renderAdminPage({ statusText: 'Mã xác nhận đã hết hạn hoặc đã được sử dụng.', isError: true, lookupTen: ten, chars: target.chars }));
+      const result = QT.lam('qua', admin, qtBody, {});
+      const okMsg = result && typeof result.msg === 'string' && result.msg.trim() ? result.msg.trim() : `Đã cộng ${formatViInt(van)} vạn (${formatViInt(van * 10000)} lượng) cho ${slot.name}.`;
+      const refreshed = readTargetChars(D, ten, { validateGold: true });
+      return sendHtml(res, 200, 'Cộng tiền thành công', renderAdminPage({ statusText: `Đã cộng ${formatViInt(van)} vạn (${formatViInt(van * 10000)} lượng). ${okMsg}`, isError: false, lookupTen: ten, chars: refreshed.error ? null : refreshed.chars }));
+    } catch (err) { return sendActionError(res, 'Không thể cộng tiền', err, renderAdminPage, { lookupTen: ten, chars: target.chars }, mk2); }
+    finally { try { BM.khoaTrang(admin.ten, trang); } catch {} }
   }
 
   const xuStr = params.get('xu');
@@ -1492,7 +1541,7 @@ function createHandler(deps) {
     }
   }
 
-  function issueXuTokenFor(sessionHash, ten, o) {
+  function issueXuTokenFor(sessionHash, ten, o, purpose = 'xu') {
     const now = getDeps().now();
     pruneExpiredXuTokens(now);
     while (xuTokens.size >= MAX_XU_TOKENS) {
@@ -1501,22 +1550,22 @@ function createHandler(deps) {
       xuTokens.delete(oldest);
     }
     const token = crypto.randomBytes(18).toString('base64url');
-    xuTokens.set(token, { sessionHash, ten, o, expiresAt: now + XU_TOKEN_TTL_MS });
+    xuTokens.set(token, { sessionHash, ten, o, purpose, expiresAt: now + XU_TOKEN_TTL_MS });
     return token;
   }
 
-  function peekXuToken(token, { sessionHash, ten, o }) {
+  function peekXuToken(token, { sessionHash, ten, o, purpose = 'xu' }) {
     const entry = xuTokens.get(token);
     if (!entry) return false;
     if (entry.expiresAt <= getDeps().now()) {
       xuTokens.delete(token);
       return false;
     }
-    return entry.sessionHash === sessionHash && entry.ten === ten && entry.o === o;
+    return entry.sessionHash === sessionHash && entry.ten === ten && entry.o === o && entry.purpose === purpose;
   }
 
-  function consumeXuToken(token, { sessionHash, ten, o }) {
-    if (!peekXuToken(token, { sessionHash, ten, o })) return false;
+  function consumeXuToken(token, context) {
+    if (!peekXuToken(token, context)) return false;
     xuTokens.delete(token);
     return true;
   }
@@ -1592,7 +1641,7 @@ function createHandler(deps) {
 
     const buildSessionRenderState = (gameAdmin, activeMuc, extra) => {
       const muc = ALLOWED_MUC.has(activeMuc) ? activeMuc : DEFAULT_MUC;
-      const needsAccounts = muc === 'cap' || muc === 'xu';
+      const needsAccounts = muc === 'cap' || muc === 'xu' || muc === 'tien';
       const needsDn = muc === 'hoang-kim';
       const accountNames = gameAdmin && needsAccounts ? getOrdinaryAccountNames(D) : null;
       const own = gameAdmin && needsDn ? readOwnAdminChars(D, gameAdmin) : null;
