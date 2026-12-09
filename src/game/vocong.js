@@ -786,6 +786,7 @@ export function installVoCong(World) {
     },
     misStep(m, dk) {
       const d = m.d;
+      const botFallFx = m.fall && m.src.ao && m.src.goc?.botLuyenFx && d.a[3]?.spr && d.a[3].spr === d.a[2]?.spr;
       if (m.t < 0) { m.t += dk; if (m.t < 0) return; this.misSnd(d, 1, m); }
       const t0 = m.t; m.t += dk;
       // đạn bám mục tiêu mà con đó đã chết (vd tia Kim Đỉnh Phật Quang khi phát nổ Phong Sương giết quái trước): bám con gần nhất quanh
@@ -797,7 +798,14 @@ export function installVoCong(World) {
       // rơi (m.fall): chạm đất -> nổ + tan; còn cao hơn 20 thì chưa va chạm
       if (m.fall) {
         const F = m.fall; F.h += F.v * dk; F.v -= F.a * dk; m.z = Math.max(0, F.h) - (d.h || 0);
-        if (F.h <= 0) { if (m.src.enemy && !m.src.k.show && !m.src.ao && d.explode) { this.misArea(m, m.x, m.y); this.misSnd(d, 3, m); } return this.misEnd(m, true); }
+        if (F.h <= 0) {
+          if (botFallFx && !d.range) {
+            const target = this.vcDich(m).find((e) => e.alive && inCells(m.x, m.y, e, Math.max(1, d.colR)));
+            if (target) return this.misEnd(m, true, target);
+          }
+          if (m.src.enemy && !m.src.k.show && !m.src.ao && d.explode) { this.misArea(m, m.x, m.y); this.misSnd(d, 3, m); }
+          return this.misEnd(m, true);
+        }
       }
       const high = m.fall && m.fall.h > FALL_COL_H;
       // bay
@@ -831,8 +839,8 @@ export function installVoCong(World) {
       if (high) { /* đang rơi trên cao */ } else if (m.src.enemy && (m.src.k.show || m.src.ao)) {
         // chiêu "(ảnh động)" (ClientSend 2 — Phong Quyển Tàn Tuyết, Thiên Tế Tấn Lôi): chỉ vẽ, sát thương ở đạn chính. Chạm quái thì hiện
         // hình trúng / tan như đạn thật. Bản đầu tính sát thương cả 16 đạn ảnh động (Phong Quyển ~45 000 ở cấp 10)
-        if (d.colVanish) { for (const e of this.vcDich(m)) if (e.alive && inCells(m.x, m.y, e, Math.max(1, d.colR))) { this.misCollide(m, e); return this.misEnd(m, false); } }
-        else if (m.src.ao && m.src.id === 339) for (const e of this.vcDich(m)) if (e.alive && inCells(m.x, m.y, e, Math.max(1, d.colR)) && !m.hit.has(e)) { m.hit.set(e, m.t); this.misCollide(m, e); }
+        if (d.colVanish) { for (const e of this.vcDich(m)) if (e.alive && inCells(m.x, m.y, e, Math.max(1, d.colR))) { if (botFallFx) return this.misEnd(m, true, d.range ? undefined : e); if (m.src.ao && m.src.goc?.botLuyenFx && d.range && d.a[3]) this.vfxAt(d.a[3].spr, d.a[3], { x: m.x, y: m.y }, 0); this.misCollide(m, e); return this.misEnd(m, false); } }
+        else if (m.src.ao && (m.src.id === 339 || (m.src.goc?.botLuyenFx && !d.range && (d.a[3] || (d.multi && d.b[3]))))) for (const e of this.vcDich(m)) if (e.alive && inCells(m.x, m.y, e, Math.max(1, d.colR)) && !m.hit.has(e)) { m.hit.set(e, m.t); this.misCollide(m, e); }
       } else if (m.src.enemy) {
         if (!moving && d.range && !d.colVanish) {
           // đạn đứng yên có sát thương vùng (Hàng Long Bất Vũ, Phật Quang Phổ Chiếu…): nổ lúc ra + mỗi DmgInterval vòng
@@ -888,7 +896,7 @@ export function installVoCong(World) {
       // đầu 3 phi đao sinh ngay trên con đó, va luôn rồi tan, quái chết mới thấy bay ra — anh báo 26/10)
       if (ce) this.fire(ce, this.evLv(m), { ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: e.x, y: e.y, tgt: e, skip: e, pt: [e.x + Math.cos(m.a) * 10, e.y + Math.sin(m.a) * 5], depth: m.src.depth + 1, who: m.src.who, once: m.src.once, luot: m.src.luot });
     },
-    misEnd(m, vanish) {
+    misEnd(m, vanish, impact) {
       if (m.done) return; m.done = true;
       // đạn đứng yên chạy hình 1 lần (tia sét Ngũ Lôi Chánh Pháp, Lôi Động Cửu Thiên, Bình Địa Hám Lôi) trúng quái ngay khung đầu là tan:
       // client vẫn chiếu hết hình đạn tại chỗ (đạn chỉ bị xóa khi mọi hình đã chạy xong — KMissle::Paint) -> chiếu nốt hình bay; bản trước
@@ -896,7 +904,7 @@ export function installVoCong(World) {
       const d = m.d;
       if (d.move === 0 && !d.loop && !m.fall && d.a[1] && m.t < m.life / 2) this.vfxAt(d.a[1].spr, d.a[1], { x: m.x, y: m.y }, zNow(m));
       if (vanish) {
-        if (m.d.a[2]) this.vfxAt(m.d.a[2].spr, m.d.a[2], { x: m.x, y: m.y }, zNow(m));
+        if (m.d.a[2]) this.vfxAt(m.d.a[2].spr, m.d.a[2], impact || { x: m.x, y: m.y }, impact ? 0 : zNow(m));
         if (m.d.b[2] && m.d.multi) this.vfxAt(m.d.b[2].spr, m.d.b[2], { x: m.x, y: m.y }, zNow(m));
         this.misSnd(m.d, 2, m);
         const ve = this.evOf(m.src.id, m.src.lv, "vanish");

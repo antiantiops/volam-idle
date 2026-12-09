@@ -679,7 +679,7 @@ export class World {
         lookKey, look: this.P.jx.look(safeLookReq),
         x, y, dir, t: 0, act: "stand", atkN: 0,
         buf: [], gap: 0.1, lag: 0.2, off: 0, fight: false,
-        castN: 0,
+        castN: 0, botLuyenFx: true,
       };
     } else if (e.lookKey !== lookKey) {
       e.lookKey = lookKey;
