@@ -1929,7 +1929,9 @@ export class World {
     const tint = nTT ? nTT.tint : (!other || p.tkb) && this.quaiVC && this.tkNhuom(p) ? this.mobTint(p) : ""; // bot Tống Kim: nhuộm choáng / chậm / độc như quái (giới hạn — tkNhuom)
     const y = p.y - kcZ, alpha = hid ? HIDE_ALPHA : 1;
     if (hoaAct) {
-      const r = this.P.npc.draw(ctx, hoaType, { act: hoaAct, dir: p.dir, t: p.act === "run" ? (p.hoaRunT ?? p.t) : sw ? p.t % p.swing : p.t, x: p.x, y, alpha, ...(tint ? { loc: tint } : {}) });
+      const opts = { act: hoaAct, dir: p.dir, t: p.act === "run" ? (p.hoaRunT ?? p.t) : sw ? p.t % p.swing : p.t, x: p.x, y, alpha, ...(tint ? { loc: tint } : {}) };
+      if (p.act === "run") this.P.npc.drawShadow(ctx, hoaType, opts);
+      const r = this.P.npc.draw(ctx, hoaType, opts);
       if (r) { p.top = Math.max(y - 220, r.top); return; }
     }
     let r = jx.draw(ctx, p.look, { act: A, dir: p.dir, t: sw ? p.t % p.swing : p.t, duration: sw ? p.swing : dur, x: p.x, y, alpha, ...(tint ? { loc: tint } : {}) });
