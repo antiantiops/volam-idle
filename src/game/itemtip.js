@@ -102,7 +102,16 @@ export function itemTipHtml(T, it, hero, opt = {}) {
   if (x.ktc) { // món Kỳ Trân Các (27/10 — cong-cu/dung-ky-tran-cac.js): tên · câu mô tả client (<enter> xuống dòng) · giá Xu
     line(span(x.n.trim(), "White"));
     khoa();
-    if (x.intro) for (const p of String(x.intro).replace(/<\/?color(?:=[^>]*)?>/gi, "").split(/<enter>|\n/i)) for (const l of splitDesc(p.trim())) line(span(l, "White"));
+    const rawLine = Number.isSafeInteger(x.htRaw) ? x.htRaw : it.k === "ms:149" ? 1 : 0;
+    if (rawLine) {
+      const hidden = rawLine % 2 === 0, series = x.htSeries;
+      line(span(`Lấy dòng ${rawLine} (${hidden ? "ẩn" : "hiện"} ${Math.ceil(rawLine / 2)}) trên trang bị xanh.`, "White"));
+      line(span(hidden ? `Trang bị phải cùng hệ ${SERIES[series] ?? ""}.` : "Nguyên liệu dùng cho mọi hệ.", "White"));
+    } else if (x.intro && !x.htSlot) for (const p of String(x.intro).replace(/<\/?color(?:=[^>]*)?>/gi, "").split(/<enter>|\n/i)) for (const l of splitDesc(p.trim())) line(span(l, "White"));
+    if (x.htSlot) {
+      line(span(`Khảm vào lỗ ${x.htSlot}.`, "White"));
+      line(span(x.htSeries == null ? "Đá không giới hạn hệ." : `Trang bị phải cùng hệ ${SERIES[x.htSeries] ?? ""}.`, "White"));
+    }
     if (x.htStat) {
       const tpl = T.magic[x.htStat];
       line(span(tpl ? tpl.replace(/#([dsxm])1([+\-~]?)/g, "").replace(/#[a-zA-Z]\d[+\-~]?/g, "").replace(/<\/?color(?:=[^>]*)?>/gi, "") : x.htStat, "White"));
