@@ -9,6 +9,7 @@ export function chonCheTao(tabs) {
     style.textContent = `
       dialog.foundry-panel{box-sizing:border-box;width:min(440px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:12px;border:4px ridge #987345;border-radius:5px;background:linear-gradient(135deg,#493923,#17130f 24%,#211a12 75%,#523e25);color:#ead7aa;font:14px/1.35 system-ui,sans-serif;box-shadow:inset 0 0 0 2px #21180e,0 10px 40px #000b}
       dialog.foundry-panel::backdrop{background:#000b}.foundry-panel *{box-sizing:border-box}.foundry-panel button{min-height:42px;padding:7px 10px;border:1px solid #80633a;border-radius:3px;background:linear-gradient(#383027,#201b16);color:inherit;font:inherit;cursor:pointer}.foundry-panel button:focus-visible{outline:2px solid #e4c06f;outline-offset:2px}.foundry-panel button[aria-pressed=true]{background:linear-gradient(#90703a,#553d1d);border-color:#e6c575;color:#fff1c6}
+      dialog.foundry-review{box-sizing:border-box;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:12px;border:3px ridge #987345;background:#211a12;color:#ead7aa;font:14px/1.4 system-ui,sans-serif}.foundry-review-content{max-height:min(60dvh,480px);overflow:auto}.foundry-review-content{overflow-wrap:anywhere}.foundry-review-content>p{color:#ffd47a}.foundry-review-actions{display:flex;gap:8px;margin-top:10px}.foundry-review-actions button{flex:1;min-height:44px}
       .foundry-title{margin:0 0 9px;text-align:center;font-size:18px;color:#f2d991;text-shadow:0 1px #000}.foundry-tabs{display:flex;gap:5px;overflow:auto;padding:2px 1px 8px;border-bottom:1px solid #80633a}.foundry-tabs button{white-space:nowrap;min-height:38px}.foundry-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,.7fr);gap:10px;padding:10px 0}.foundry-chamber{position:relative;min-width:0;padding:8px;border:1px solid #987345;background:radial-gradient(ellipse,#47371f 0%,#241c13 72%);overflow:hidden}.foundry-chamber:before{content:"";position:absolute;width:140px;height:140px;border:2px solid #c29a50;border-radius:50%;left:50%;top:48%;transform:translate(-50%,-50%);opacity:.36;pointer-events:none}.foundry-fields{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;justify-items:center}.foundry-fields fieldset{display:contents}.foundry-fields legend{grid-column:1/-1;width:100%;text-align:center;color:#dec27d}.foundry-slot{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;max-width:100px;padding:0!important;border:0!important;background:transparent!important;font-size:12px}.foundry-slot:first-of-type{grid-column:1/-1;max-width:116px}.foundry-slotbox{position:relative;display:grid;place-items:center;width:58px;height:58px;border:2px ridge #aa8245;background:#100e0b;box-shadow:inset 0 0 8px #000}.foundry-slot:first-of-type .foundry-slotbox{width:78px;height:78px}.foundry-slotbox img{max-width:100%;max-height:100%;object-fit:contain}.foundry-slotbox .foundry-count{position:absolute;right:2px;bottom:0;color:#fff;background:#000b;font-size:11px}.foundry-empty{font-size:20px;color:#9b8358}.foundry-help{min-width:0;padding:10px;border:1px solid #6f5835;background:#17140f;color:#bed68e}.foundry-help p{margin:0 0 9px;white-space:pre-wrap}.foundry-help .foundry-description{color:#f0d78e}.foundry-mode{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.foundry-mode button{min-height:38px}.foundry-picker{border-top:1px solid #80633a;padding-top:8px}.foundry-picker h3{margin:0 0 6px;font-size:13px;color:#e1c47e}.foundry-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px}.foundry-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0!important;min-height:62px!important;padding:4px!important;text-align:center;font-size:11px!important}.foundry-item img{width:34px;height:34px;object-fit:contain}.foundry-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.foundry-actions{display:flex;justify-content:space-between;margin-top:7px;padding-top:8px;border-top:2px ridge #987345}.foundry-actions button{flex:1}.foundry-emptybag{color:#ad9a77}
       dialog.foundry-panel{background-image:url("${art('shell')}");background-size:100% auto;background-repeat:no-repeat;background-color:#241810}
       .foundry-panel .foundry-content{min-height:233px;background-image:var(--foundry-page,none);background-size:100% 100%;background-repeat:no-repeat}
@@ -109,6 +110,29 @@ export function chonCheTao(tabs) {
     pickerClose.addEventListener('click', () => { dialog.setAttribute('data-picker', 'closed'); selectors[activeField]?.[activeSlot]?.focus(); });
     const grid = document.createElement('div'); grid.className = 'foundry-grid'; grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Vật phẩm trong túi'); picker.append(pickerTitle, grid, pickerClose);
     const actions = document.createElement('div'); actions.className = 'foundry-actions';
+    const openReview = (itemButton, details, commit) => {
+      const review = document.createElement('dialog');
+      review.className = 'foundry-review';
+      review.setAttribute('aria-labelledby', 'foundry-review-title');
+      const title = document.createElement('h2'); title.id = 'foundry-review-title'; title.textContent = 'Xem trang bị nguồn';
+      const content = document.createElement('div'); content.className = 'foundry-review-content';
+      if (details?.html) {
+        content.innerHTML = details.html;
+        if (!details.hasLines) {
+          const warning = document.createElement('p'); warning.textContent = 'Trang bị không có dòng thuộc tính.'; content.append(warning);
+        }
+      } else content.textContent = 'Không thể hiển thị chi tiết trang bị.';
+      const actions = document.createElement('div'); actions.className = 'foundry-review-actions';
+      const back = document.createElement('button'); back.type = 'button'; back.textContent = 'Trở về';
+      const confirm = document.createElement('button'); confirm.type = 'button'; confirm.textContent = 'Xác nhận'; confirm.disabled = !details?.html;
+      const dismiss = () => { review.close(); review.remove(); };
+      const cancel = () => { dismiss(); itemButton.focus(); };
+      back.addEventListener('click', cancel);
+      review.addEventListener('cancel', (event) => { event.preventDefault(); cancel(); });
+      confirm.addEventListener('click', () => { if (confirm.disabled || !review.open) return; dismiss(); commit(); });
+      actions.append(back, confirm); review.append(title, content, actions);
+      dialog.append(review); review.showModal(); back.focus();
+    };
     const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Đóng';
     const submit = document.createElement('button'); submit.type = 'button';
     let tabIndex = 0, modeIndex = 0, activeField = 0, activeSlot = 0, settled = false, selectors = [];
@@ -229,14 +253,18 @@ export function chonCheTao(tabs) {
         button.addEventListener('click', () => {
           const target = selectors[activeField]?.[activeSlot];
           if (!target) return;
-          dialog.setAttribute('data-picker', 'closed');
-          target.setAttribute('title', String(option.name));
-          target.dataset.uid = String(option.u);
-          target.dataset.name = String(option.name);
-          target.dataset.icon = option.icon || '';
-          const next = field.multiple ? selectors[activeField].findIndex((slot) => !slot.dataset.uid) : -1;
-          setActive(activeField, next < 0 ? activeSlot : next, true);
-          update();
+          const commit = () => {
+            dialog.setAttribute('data-picker', 'closed');
+            target.setAttribute('title', String(option.name));
+            target.dataset.uid = String(option.u);
+            target.dataset.name = String(option.name);
+            target.dataset.icon = option.icon || '';
+            const next = field.multiple ? selectors[activeField].findIndex((slot) => !slot.dataset.uid) : -1;
+            setActive(activeField, next < 0 ? activeSlot : next, true);
+            update();
+          };
+          if (field.review) openReview(button, field.review(option.u), commit);
+          else commit();
         });
         grid.append(button);
       });
@@ -292,7 +320,7 @@ export function chonCheTao(tabs) {
           const label = document.createElement('span'); label.textContent = field.multiple ? `${field.label} ${si + 1}` : field.label;
           button.append(box, label);
           button.addEventListener('click', () => {
-            if (button.dataset.uid) {
+            if (button.dataset.uid && !field.review) {
               button.setAttribute('title', field.label);
               delete button.dataset.uid; delete button.dataset.name; delete button.dataset.icon;
               setActive(fi, si);

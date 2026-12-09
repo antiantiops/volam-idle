@@ -32,7 +32,7 @@ import { UngHo } from "./ungho.js"; // khung Ủng hộ tác giả: tâm thư + 
 import { PhanThan } from "./phanthan.js"; // Phân Thân: thuê phân thân của người chơi khác (anh 05/11 — khung Kiểu 2)
 import { BauCua } from "./baucua.js"; // Bầu Cua: bàn cược ở Chủ sòng bạc (anh 10/11 — mẫu B)
 import { KhoaAnToan, gioNgay } from "./khoaantoan.js";
-import { datXemNguon } from "./itemtip.js"; // nguồn gốc món: chỉ quản trị thấy trong ô xem món (anh 18/11 tối) // Khóa an toàn: mật khẩu cấp 2 + tự đổi mật khẩu đăng nhập (anh 10/11 "Duyệt hết a")
+import { datXemNguon, itemTipHtml } from "./itemtip.js"; // nguồn gốc món: chỉ quản trị thấy trong ô xem món (anh 18/11 tối) // Khóa an toàn: mật khẩu cấp 2 + tự đổi mật khẩu đăng nhập (anh 10/11 "Duyệt hết a")
 import { VoCongPack, kindOf, isHeal, suaVoCong, auraGhep, KC_ID } from "./vocong.js";
 import { ZoneLoading } from "./loading.js";
 import { dungDangNhap, dungManCho, dungTrongGame, TIN_VAO, KY_NGAN, kyChuan, voKy, loiChao } from "./an-ky.js"; // ấn ký bản gốc: logo + chữ ký Heo Búy + cảnh báo bản nhái (anh 11/11)
@@ -2359,6 +2359,11 @@ async function cheTaoMo() {
     const field = (label, match, flags) => ({ label, options: bag.filter(match).map((it) => ({
       u: it.u, name: `${String(def(it).n || it.k).trim()} (#${it.u})`, icon: def(it).ic, count: it.n > 1 ? it.n : undefined,
     })), ...flags });
+    const reviewSource = (u) => {
+      const it = bag.find((item) => item.u === u);
+      if (!it || !P.skillTip || !cungNv()) return null;
+      return { html: itemTipHtml(P.skillTip, it, hero, { factions: P.factions }), hasLines: Array.isArray(it.d) && it.d.some((line) => line != null) };
+    };
     const crystal = (it) => /^ms:147:(10|[1-9])$/.test(it.k);
     const weapon = (it) => def(it).gr === "xanh" && /^(meleeweapon|rangeweapon):[1-9]\d*$/.test(it.k);
     const gear = (it) => def(it).gr === "xanh" && [0, 1, 2, 5, 6, 7, 8].includes(def(it).t);
@@ -2377,7 +2382,7 @@ async function cheTaoMo() {
     const quote = "Xem báo giá";
     const picked = await chonCheTao([
       { id: "lay", label: "Lấy", action: quote, help: "Cả thành công và thất bại đều mất trang bị nguồn, vật liệu và phí.", modes: [
-        { id: "tachDong", label: "Tách theo dòng", help: "Dòng 1/3/5 (hiện): nguyên khoáng. Dòng 2/4/6 (ẩn): nguyên thạch đúng hệ.", describe: target(true), fields: [field("Trang bị nguồn", (it) => gear(it) && it.loKham == null), field("Khoáng thô", (it) => Number.isInteger(rawLine(it))), field("Huyền Tinh", crystal), field("Phụ liệu", (it) => /^(qk:23[89]|qk:240|ms:12[234])$/.test(it.k), { optional: true, multiple: true })] },
+        { id: "tachDong", label: "Tách theo dòng", help: "Dòng 1/3/5 (hiện): nguyên khoáng. Dòng 2/4/6 (ẩn): nguyên thạch đúng hệ.", describe: target(true), fields: [field("Trang bị nguồn", (it) => gear(it) && it.loKham == null, { review: reviewSource }), field("Khoáng thô", (it) => Number.isInteger(rawLine(it))), field("Huyền Tinh", crystal), field("Phụ liệu", (it) => /^(qk:23[89]|qk:240|ms:12[234])$/.test(it.k), { optional: true, multiple: true })] },
         { id: "tach", label: "Tách khoáng (dòng đầu)", help: "Đích: dòng 1 của vũ khí xanh chưa khảm.", fields: [field("Vũ khí nguồn", (it) => weapon(it) && it.loKham == null), field("Huyền Thiết Nguyên Khoáng", (it) => it.k === "ms:149")] },
       ] },
       { id: "duc", label: "Chế tạo", action: "Chế tạo", help: "Đá Huyền Tinh cấp cao hơn có cơ hội tạo nhiều lỗ trống hơn, tối đa 5. Kết quả chưa khảm Thủy tinh. Thất bại mất trang bị, khoáng đã chọn và phí.", modes: [
