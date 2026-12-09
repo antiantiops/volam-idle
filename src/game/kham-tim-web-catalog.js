@@ -37,7 +37,7 @@ export function* webOreDefs(rows) {
       seen.add(key);
       const suffix = series === null ? '' : ` · ${suffixes[series]}`;
       yield [key, {
-        ...base(), n: `Đá ma thuật · Dòng ${slot}${suffix} · Cấp ${lv}`,
+        ...base(), ic: slot === 1 ? 'item/script/item_xuantiekuang.png' : rawIcons[slot], n: `Đá ma thuật · Dòng ${slot}${suffix} · Cấp ${lv}`,
         intro: `Dùng để khảm; thuộc tính ${k}.`, htSlot: slot, htSeries: series,
         htStat: k, cap: lv,
       }];
