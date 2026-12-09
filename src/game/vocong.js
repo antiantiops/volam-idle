@@ -403,8 +403,9 @@ export function skillSupport(hero, db) {
 }
 
 // ---------- trận: cài vào World ----------
-// Sprite mặt đất: bãi lửa Thiên Nhẫn và sáu hình bẫy Đường Môn lúc chờ.
-const FX_MAT_DAT = new Set(["85ab1f14c7", "79dbe98a8f", "d2e55e8b52", "d05551038f", "7802f9d66d", "cf0dc5abaa", "eff5130341"]);
+// Sprite mặt đất: nhóm cũ, cộng các khung chỉ có mặt đất của hai hiệu ứng đã xác minh.
+const FX_MAT_DAT = new Set(["85ab1f14c7", "79dbe98a8f", "d2e55e8b52", "d05551038f", "7802f9d66d", "cf0dc5abaa", "eff5130341", "50c0b48752", "99d2d7e4f4"]);
+const fxMatDatKhung = (spr, frame) => (spr === "968b8365d5" && frame >= 6 && frame <= 7) || (spr === "89ea92f33c" && (frame <= 2 || (frame >= 11 && frame <= 14)));
 
 export function installVoCong(World) {
   Object.assign(World.prototype, {
@@ -1471,17 +1472,24 @@ export function installVoCong(World) {
         // lớp B chỉ vẽ khi MultiShow = 1 (client: vụ nổ bẫy Địa Diệm Hỏa / Xuyên Tâm / Hàn Băng / Lôi Kích có lớp B "bz_du3" mà MultiShow 0
         // — bản đầu vẽ cả 2 lớp, anh báo "nổ 2 loại hiệu ứng")
         for (const an of [d.a[1] || d.a[0], d.multi ? d.b[1] || d.b[0] : null]) {
-          if (!an || FX_MAT_DAT.has(an.spr) !== matDat) continue;
+          if (!an) continue;
           // hình lặp (LoopPlay): mỗi khung an.interval vòng; hình chạy 1 lần: trải đều suốt đời đạn (Mạn Thiên Hoa Vũ 40 khung / 39 vòng,
           // Phong Sương 40 khung / 12 vòng — bản đầu 3 vòng / khung + vẽ nốt sau khi đạn hết -> rơi chậm 6–7 giây, anh báo 26/10)
           const dirs = an.dirs || 1, per = Math.max(1, Math.floor((an.n || VC.frames(an.spr)) / dirs));
           const f = d.loop ? Math.floor(m.t / (an.interval || 1)) % per : Math.min(per - 1, Math.floor((m.t / Math.max(1, m.life)) * per));
           const dir = dirs > 1 ? dirN(Math.cos(m.a), Math.sin(m.a), dirs) : 0;
           const z = m.z || 0; // ném vòng cung: độ cao (m.lob)
-          VC.draw(ctx, an.spr, dir * per + f, m.x, m.y, d.h + z);
+          const frame = dir * per + f;
+          if ((FX_MAT_DAT.has(an.spr) || fxMatDatKhung(an.spr, frame)) !== matDat) continue;
+          VC.draw(ctx, an.spr, frame, m.x, m.y, d.h + z);
         }
       }
-      if (!matDat) for (const f of this.vfx || []) if (!(bo && bo.has(f))) VC.draw(ctx, f.k, Math.min(f.n - 1, (f.k0 || 0) + Math.floor(f.t / f.per)), f.e.x, f.e.y, f.h);
+      for (const f of this.vfx || []) {
+        if (bo && bo.has(f)) continue;
+        const frame = Math.min(f.n - 1, (f.k0 || 0) + Math.floor(f.t / f.per));
+        if ((FX_MAT_DAT.has(f.k) || fxMatDatKhung(f.k, frame)) !== matDat) continue;
+        VC.draw(ctx, f.k, frame, f.e.x, f.e.y, f.h);
+      }
     },
     // bùa hại đang dính của người chơi khác e trong Tống Kim (bản chọn mục tiêu cùng tên — tongkim.js datNguoi) | null
     vcBuaNguoi(e) { const T = this.tk; if (!T || e.kind !== "other" || !T.nguoi) return null; const n = T.nguoi.get(e.name); return n && n.curse && n.curse.length ? n.curse : null; },
