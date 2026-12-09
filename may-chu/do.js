@@ -726,7 +726,7 @@ function mayMan(h, key) {
   for (const [slot, it] of Object.entries(h.equip || {})) {
     if (it.ben === 0) continue; // độ bền 0: không còn tác dụng
     const kich = soKich(h, slot, it);
-    it.d.forEach(([k, v], i) => { if (k === "lucky_v" && coTacDung(i, kich)) n += v; });
+    if (Array.isArray(it?.d)) it.d.forEach(([k, v], i) => { if (k === "lucky_v" && coTacDung(i, kich)) n += v; });
   }
   if (key) for (const b of Object.keys(buffCon(h, key))) n += (KTC.buff[b] || {}).mayMan || 0; // Thiên Sơn Bảo Lộ +10, Quế Hoa Tửu +20
   return n;
