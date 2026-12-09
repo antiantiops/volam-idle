@@ -34,6 +34,7 @@ const tabs = [
   { id: 'lay', label: 'Forge', action: 'Forge', help: '', modes: [
     { id: 'basic', label: 'Basic', fields: [{ label: 'ore', options: [{ name: 'A', u: 11, icon: 'ore/a.png', count: 2 }] }, { label: 'gem', optional: true, options: [{ name: 'B', u: 22 }] }] },
     { id: 'multi', label: 'Multi', fields: [{ label: 'ingredients', multiple: true, options: [{ name: 'A', u: 11 }, { name: 'B', u: 22 }, { name: 'C', u: 33 }] }] },
+    { id: 'tachDong', label: 'Tách dòng', fields: [{ label: 'ore', options: [{ name: 'Ore', u: 41, count: 6 }] }, { label: 'crystal', options: [{ name: 'Crystal', u: 42, count: 5 }] }] },
   ] },
   { id: 'mix', label: 'Mix', action: 'Mix', help: '', modes: [{ id: 'mix', label: 'Mix', fields: [{ label: 'dust', options: [{ name: 'C', u: 33 }] }] }] },
 ];
@@ -43,6 +44,7 @@ const tabs = [
   assert.equal(submit.disabled, true, 'required field blocks submit');
   assert.equal(slots[0].attrs['aria-pressed'], 'true', 'first slot active initially');
   click(byClass(dlg, 'foundry-item')[0]);
+  assert.equal(byClass(dlg, 'foundry-count')[0].textContent, '×2');
   assert.equal(slots[0].dataset.uid, '11');
   assert.equal(byClass(dlg, 'foundry-slotbox')[0].children[0].tag, 'img', 'icon prepended inside slot');
   assert.equal(slots[0].attrs['aria-pressed'], 'true');
@@ -78,6 +80,19 @@ const tabs = [
   assert.equal(stack[1].dataset.uid, undefined, 'occupied stack slot removes item');
   click(byClass(dlg, 'foundry-item')[1]);
   assert.deepEqual(await (click(walk(dlg, el => el.tag === 'button').at(-1)), promise), { id: 'multi', uids: [11, 22] }, 'stack preserves UID order');
+
+  promise = chonCheTao(tabs); dlg = opened();
+  const splitMode = walk(byClass(dlg, 'foundry-mode')[0], el => el.tag === 'button');
+  click(splitMode[2]);
+  let item = byClass(dlg, 'foundry-item')[0];
+  assert.match(item.textContent, /×6/);
+  click(item);
+  click(byClass(dlg, 'foundry-slot')[1]);
+  item = byClass(dlg, 'foundry-item')[0];
+  assert.match(item.textContent, /×5/);
+  click(item);
+  assert.deepEqual(byClass(dlg, 'foundry-count').map(el => el.textContent), ['×1', '×1']);
+  assert.deepEqual(await (click(walk(dlg, el => el.tag === 'button').at(-1)), promise), { id: 'tachDong', uids: [41, 42] });
 
   promise = chonCheTao(tabs); dlg = opened(); dlg.listeners.cancel({ preventDefault() {} });
   assert.equal(await promise, null, 'dialog cancel returns null');

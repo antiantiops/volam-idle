@@ -208,7 +208,7 @@ export function chonCheTao(tabs) {
         if (option?.count != null) {
           const count = document.createElement('span');
           count.className = 'foundry-count';
-          const repeatable = getMode(tabs[tabIndex]).id === 'tachDong' && tabs[tabIndex]?.id === 'lay' && getMode(tabs[tabIndex]).fields[fieldIndex]?.multiple;
+          const repeatable = tabs[tabIndex]?.id === 'lay' && getMode(tabs[tabIndex]).id === 'tachDong';
           count.textContent = `×${repeatable ? 1 : option.count}`;
           box.append(count);
         }
