@@ -7,8 +7,18 @@ const STAT_BASES = Object.freeze({
   stealmanaenhance_p: Object.freeze([3000000, 10000000, 15000000, 30000000, 40000000, 50000000, 80000000, 100000000, 120000000, 150000000]),
 });
 
-function distillOdds(line, manaValue = 0) {
-  if (!Array.isArray(line) || line.length !== 2 || !Number.isSafeInteger(manaValue) || manaValue < 0) return null;
+function extractionValue(main, extras) {
+  let score = main;
+  for (const [threshold, weight] of [[2, .6], [1.5, .7], [1, .8], [.5, .9], [0, 1]]) {
+    const segment = Math.max(0, extras - main * threshold);
+    score += segment * weight;
+    extras -= segment;
+  }
+  return score;
+}
+
+function distillOdds(line, crystalValue = 0, extras = 0) {
+  if (!Array.isArray(line) || line.length !== 2 || !Number.isSafeInteger(crystalValue) || crystalValue < 0 || !Number.isSafeInteger(extras) || extras < 0) return null;
   const [key, value] = line;
   if (typeof key !== "string" || !Number.isSafeInteger(value)) return null;
   const bases = STAT_BASES[key];
@@ -17,8 +27,8 @@ function distillOdds(line, manaValue = 0) {
     : (key === "steallifeenhance_p" || key === "stealmanaenhance_p") && value >= 1 && value <= 10
       ? bases[value - 1]
       : undefined;
-  if (base === undefined || !Number.isSafeInteger(base + manaValue)) return null;
-  return { fee: 5000, odds: sortedValueOdds(base + manaValue, ORE_VALUES) };
+  if (base === undefined || !Number.isSafeInteger(base + crystalValue)) return null;
+  return { fee: 5000, odds: sortedValueOdds(extractionValue(base + crystalValue, extras), ORE_VALUES) };
 }
 
 function distill(h, body, catalog, rng = Math.random, preview = false) {
@@ -58,4 +68,4 @@ function distill(h, body, catalog, rng = Math.random, preview = false) {
   return { ok: output ? 1 : 0, level: output ? level : null, msg: output ? `Tách thành công — cấp ${level}` : "Tách thất bại — mất vũ khí, khoáng và phí" };
 }
 
-module.exports = { distillOdds, distill };
+module.exports = { distillOdds, distill, extractionValue };

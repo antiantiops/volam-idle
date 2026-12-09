@@ -1,10 +1,13 @@
 'use strict';
 
 const { extractQuote, socketQuote } = require('./kham-tim-web');
+const { distillOdds } = require('./kham-tim-distill');
+const { ORE_VALUES } = require('./duc-do-tim');
 const { rawKey, magicKey } = require('../src/game/kham-tim-web-catalog.js');
 
 const TYPES = { 0: 'meleeweapon', 1: 'rangeweapon', 2: 'armor', 5: 'boot', 6: 'belt', 7: 'helm', 8: 'cuff' };
-const BALANCED = new Set(['attackspeed_v', 'steallifeenhance_p', 'stealmanaenhance_p', 'atkSpeed', 'hutSinh', 'hutNoi']);
+const LEGACY_ALIASES = { atkSpeed: 'attackspeed_v', hutSinh: 'steallifeenhance_p', hutNoi: 'stealmanaenhance_p' };
+const BALANCED_MAGIC = { attackspeed_v: 115, steallifeenhance_p: 136, stealmanaenhance_p: 137 };
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const safe = (n, min = 0, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= min && n <= max;
 const ADDITIVE = { 'qk:238': 5, 'qk:239': 10, 'qk:240': 15, 'ms:124': 15 };
@@ -16,14 +19,14 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
   if (!h || !Array.isArray(h.bag) || !safe(h.gold) || !safe(h.uN, 0, 2147483647) ||
         !body || typeof body !== 'object' || Array.isArray(body) || !(catalog instanceof Map) || !Array.isArray(rows) ||
       typeof rng !== 'function' || !['tach', 'khamTim'].includes(body.viec) || !safe(body.u, 1) || !safe(body.slot, 1, 6) ||
-      !safe(body.crystal, 1) || (own(body, 'additive') && !safe(body.additive, 1)) || (own(body, 'fortune') && (!safe(body.fortune, 1) || body.viec !== 'khamTim')) || (own(body, 'extras') && (!Array.isArray(body.extras) || body.extras.length > 8 || own(body, 'additive') || own(body, 'fortune') || Array.from(body.extras).some(uid => !safe(uid, 1)) || (body.viec !== 'tach' && new Set(body.extras).size !== body.extras.length))) ||
+      (own(body, 'crystal') && !safe(body.crystal, 1)) || (body.viec === 'khamTim' && !own(body, 'crystal')) || (own(body, 'additive') && !safe(body.additive, 1)) || (own(body, 'fortune') && (!safe(body.fortune, 1) || body.viec !== 'khamTim')) || (own(body, 'extras') && (!Array.isArray(body.extras) || body.extras.length > 8 || own(body, 'additive') || own(body, 'fortune') || Array.from(body.extras).some(uid => !safe(uid, 1)) || (body.viec !== 'tach' && new Set(body.extras).size !== body.extras.length))) ||
         (body.viec === 'tach' ? (!safe(body.raw, 1) || own(body, 'ore') || own(body, 'fortune')) : (!safe(body.ore, 1) || own(body, 'raw')))) invalid();
   const bag = h.bag, equipped = Object.values(h.equip || {}).filter(Boolean);
   const unique = uid => { const found = bag.filter(it => it && it.u === uid); return found.length === 1 ? found[0] : null; };
   const gear = unique(body.u), primaryUid = body.viec === 'tach' ? body.raw : body.ore;
-  const material = unique(primaryUid), crystal = unique(body.crystal), additive = own(body, 'additive') ? unique(body.additive) : null, fortune = own(body, 'fortune') ? unique(body.fortune) : null;
+  const material = unique(primaryUid), crystal = own(body, 'crystal') ? unique(body.crystal) : null, additive = own(body, 'additive') ? unique(body.additive) : null, fortune = own(body, 'fortune') ? unique(body.fortune) : null;
   const extras = own(body, 'extras') ? body.extras.map(unique) : [];
-  const primary = [gear, material, crystal, ...(own(body, 'additive') ? [additive] : []), ...(own(body, 'fortune') ? [fortune] : [])];
+  const primary = [gear, material, ...(own(body, 'crystal') ? [crystal] : []), ...(own(body, 'additive') ? [additive] : []), ...(own(body, 'fortune') ? [fortune] : [])];
   const inputs = [...primary, ...extras];
   const spent = new Map();
   for (const item of inputs.slice(1)) spent.set(item, (spent.get(item) || 0) + 1);
@@ -35,11 +38,11 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
       !Array.isArray(gear.d) || Array.from(gear.d).some(line => !Array.isArray(line) || line.length !== 2 || typeof line[0] !== 'string' || !safe(line[1])) ||
       UNIVERSAL_LOCKS.some(k => gear[k]) || gear.temporary || (gear.kbh && !(body.viec === 'khamTim' && gear.kbh === 2))) invalid();
   const unlocked = it => !UNIVERSAL_LOCKS.some(k => it[k]) && !it.temporary;
-  if (!unlocked(material) || !unlocked(crystal) || (additive && !unlocked(additive)) || (fortune && !unlocked(fortune))) invalid();
+  if (!unlocked(material) || (crystal && !unlocked(crystal)) || (additive && !unlocked(additive)) || (fortune && !unlocked(fortune))) invalid();
   if (body.viec === 'tach' && extras.some(it => !unlocked(it) || !Object.hasOwn(EXTRA_VALUE, it.k) || catalog.get(it.k)?.ktc !== 1 || (it.kbh && it.kbh !== 2))) invalid();
-  const crystalDef = catalog.get(crystal.k), crystalTierMatch = /^ms:147:(10|[1-9])$/.exec(crystal.k || '');
-  if (!crystalTierMatch || Number(crystalTierMatch[1]) !== crystalDef?.cap || crystalDef?.ktc !== 1 ||
-      (crystal.kbh && !(crystal.kbh === 2 && /^ms:147:[456]$/.test(crystal.k)))) invalid();
+  const crystalDef = crystal && catalog.get(crystal.k), crystalTierMatch = crystal && /^ms:147:(10|[1-9])$/.exec(crystal.k || '');
+  if (crystal && (!crystalTierMatch || Number(crystalTierMatch[1]) !== crystalDef?.cap || crystalDef?.ktc !== 1 ||
+      (crystal.kbh && !(crystal.kbh === 2 && /^ms:147:[456]$/.test(crystal.k))))) invalid();
   let addPoints = 0;
   if (additive) {
     addPoints = ADDITIVE[additive.k] || 0;
@@ -56,24 +59,37 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
     }
     addPoints += Math.min(30, extraPoints);
   }
-  const tier = Number(crystalTierMatch[1]), slot = body.slot, series = slot % 2 ? null : gear.s, stoneSeries = slot % 2 ? gear.s : series;
-  let quote, stat, resultKey;
+  const tier = crystalTierMatch ? Number(crystalTierMatch[1]) : 0, slot = body.slot, series = slot % 2 ? null : gear.s, stoneSeries = slot % 2 ? gear.s : series;
+  let quote, stat, resultKey, magic;
   if (body.viec === 'tach') {
     if (gear.kbh || gear.loKham != null || slot > gear.d.length) invalid();
     const line = gear.d[slot - 1], key = line[0];
-    if (slot === 1 && (gearDef.t === 0 || gearDef.t === 1) && BALANCED.has(key)) invalid();
     const rawDef = catalog.get(material.k), expectedRaw = rawKey(slot, series);
     if (material.k !== expectedRaw || !rawDef || (slot === 1 ? rawDef.ptc !== 149 || rawDef.cap !== 1 || rawDef.ktc !== 1 : rawDef.htRaw !== slot || rawDef.htSeries !== series || rawDef.ktc !== 1) || (material.kbh && material.kbh !== 2)) invalid();
-    quote = extractQuote(rows, { type: gearDef.t, series: gear.s, slot, key, value: line[1], crystal: tier, additive: addPoints, ...(own(body, 'extras') ? { extraValue: extras.reduce((sum, it) => sum + EXTRA_VALUE[it.k], 0) } : {}) });
+    const legacyStat = own(LEGACY_ALIASES, key) ? LEGACY_ALIASES[key] : key;
+    if (slot === 1 && (gearDef.t === 0 || gearDef.t === 1) && own(BALANCED_MAGIC, legacyStat)) magic = BALANCED_MAGIC[legacyStat];
+    const weighted = own(body, 'extras') || !crystal;
+    const extraValue = extras.reduce((sum, it) => sum + EXTRA_VALUE[it.k], 0);
+    if (magic) {
+      const legacy = distillOdds([legacyStat, line[1]], crystal ? ORE_VALUES[tier - 1] : 0, extraValue + (additive ? EXTRA_VALUE[additive.k] : 0));
+      if (!legacy || !magic) invalid();
+      quote = { ...legacy, tier: 1 };
+      for (let level = 1; level <= 10; level++) {
+        const out = catalog.get(`ms:200:${magic}:${level}`);
+        if (!out || out.ptc !== 200 || out.magic !== magic || out.cap !== level || out.kc !== 1) invalid();
+      }
+    } else {
+      quote = extractQuote(rows, { type: gearDef.t, series: gear.s, slot, key, value: line[1], crystal: tier, additive: addPoints, ...(weighted ? { extraValue: extraValue + (additive ? EXTRA_VALUE[additive.k] : 0) } : {}) });
+    }
     if (!quote || !safe(quote.tier, 1)) invalid();
     stat = key;
-    if (own(body, 'extras')) {
+    if (!magic && weighted) {
       for (const [i, odds] of quote.odds.entries()) {
         if (!odds) continue;
         const out = catalog.get(magicKey(slot, stoneSeries, key, i + 1));
         if (!out || out.htSlot !== slot || out.htSeries !== stoneSeries || out.htStat !== key || out.cap !== i + 1 || out.ktc !== 1) invalid();
       }
-    } else {
+    } else if (!magic) {
       resultKey = magicKey(slot, stoneSeries, key, quote.tier);
       const out = catalog.get(resultKey);
       if (!out || out.htSlot !== slot || out.htSeries !== stoneSeries || out.htStat !== key || out.cap !== quote.tier || out.ktc !== 1) invalid();
@@ -87,7 +103,7 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
     const existing = new Set(gear.d.map(line => line[0]));
     const families = new Set(rows.filter(row => row?.k === stat && row.a != null).map(row => row.a));
     if (existing.has(stat) || rows.some(row => existing.has(row?.k) && families.has(row.a))) invalid();
-    if (slot === 1 && (gearDef.t === 0 || gearDef.t === 1) && BALANCED.has(stat)) invalid();
+    if (slot === 1 && (gearDef.t === 0 || gearDef.t === 1) && (own(BALANCED_MAGIC, stat) || own(LEGACY_ALIASES, stat))) invalid();
     quote = socketQuote(rows, { type: gearDef.t, series: gear.s, gearLevel, slot, key: stat, tier: def.cap, crystal: tier, additive: addPoints });
     if (!quote) invalid();
     resultKey = material.k;
@@ -102,12 +118,13 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
   let value = null, level = null;
   if (body.viec === 'tach') {
     let sum = 0;
-    const multi = own(body, 'extras'), last = quote.odds.findLastIndex(p => p > 0);
+    const multi = !magic && (own(body, 'extras') || !crystal), last = quote.odds.findLastIndex(p => p > 0);
     for (let i = 0; i < quote.odds.length; i++) {
       sum += quote.odds[i];
-      if (quote.odds[i] > 0 && (multi ? roll < sum || i === last : roll <= sum)) { level = i + 1; value = gear.d[slot - 1][1]; break; }
+      if (quote.odds[i] > 0 && (multi ? roll < sum || i === last : roll <= sum || (magic && i === last))) { level = i + 1; value = gear.d[slot - 1][1]; break; }
     }
-    if (level != null && multi) resultKey = magicKey(slot, stoneSeries, stat, level);
+    if (level != null && magic) resultKey = `ms:200:${magic}:${level}`;
+    else if (level != null && multi) resultKey = magicKey(slot, stoneSeries, stat, level);
   } else {
     let sum = 0;
     for (const outcome of quote.outcomes) { sum += outcome.odds; if (roll <= sum) { value = outcome.value; break; } }

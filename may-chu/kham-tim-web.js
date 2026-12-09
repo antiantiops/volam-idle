@@ -14,7 +14,8 @@ function eligible(rows, type, series, slot, key) {
 }
 
 const nativeValues = require('./kham-tim-lay-values.json').values;
-const oreValues = [10000, 50000, 225000, 900000, 3300000, 11314000, 36770000, 126070000, 462250000, 1849000000];
+const { ORE_VALUES: oreValues } = require('./duc-do-tim');
+const { extractionValue } = require('./kham-tim-distill');
 const variants = { '1::111:4': [22, 24, 1000000], '1::96:2': [1, 1, 300000] };
 function gearValue(row, value) {
   const id = `${row.pre}:${row.se === -1 ? '' : row.se}:${row.a}:${row.lv}`;
@@ -29,17 +30,11 @@ function gearValue(row, value) {
 
 function extractQuote(rows, { type, series, slot, key, value, crystal, additive, extraValue } = {}) {
   if (extraValue !== undefined) {
-    if (!int(extraValue, 0, 400000000) || !int(value, 0, Number.MAX_SAFE_INTEGER) || !int(crystal, 1, 10)) return null;
+    if (!int(extraValue, 0, 400000000) || !int(value, 0, Number.MAX_SAFE_INTEGER) || !int(crystal, 0, 10)) return null;
     const candidates = eligible(rows, type, series, slot, key).sort((a, b) => a.lv - b.lv);
     const row = candidates.find(r => value >= r.p[0][0] && value <= r.p[0][1]);
     if (!row) return null;
-    const main = gearValue(row, value) + oreValues[crystal - 1];
-    let score = main, rest = extraValue;
-    for (const [threshold, weight] of [[2, .6], [1.5, .7], [1, .8], [.5, .9], [0, 1]]) {
-      const segment = Math.max(0, rest - main * threshold);
-      score += segment * weight;
-      rest -= segment;
-    }
+    const score = extractionValue(gearValue(row, value) + (crystal ? oreValues[crystal - 1] : 0), extraValue);
     const grades = [...new Set(candidates.map(r => r.lv))], values = grades.map(lv => oreValues[lv - 1]);
     const odds = Array(10).fill(0), upper = values.findIndex(v => v > score);
     if (upper < 0) odds[grades.at(-1) - 1] = 1;
