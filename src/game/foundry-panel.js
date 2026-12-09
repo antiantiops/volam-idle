@@ -402,7 +402,9 @@ export function chonCheTao(tabs, onForge) {
       const fieldIndex = getMode(tabs[tabIndex]).fields.findIndex((field) => field.quantity);
       if (fieldIndex >= 0) result.quantity = Number(selectors[fieldIndex].find((button) => button.dataset.uid)?.dataset.quantity || 1);
       if (!['tach', 'tachDong'].includes(result.id) || typeof onForge !== 'function') { finish(result); return; }
-      const target = selectors.slice(0, 2).map(([button]) => button);
+      const target = selectors.slice(0, 3).flat().filter(button => button.dataset.uid);
+      const auxiliary = selectors[3];
+      if (auxiliary?.some(button => button.dataset.uid)) target.push(auxiliary);
       busy = true; dialog.dataset.busy = 'true';
       for (const child of dialog.children) child.inert = true;
       dialog.tabIndex = -1; dialog.inert = false; dialog.focus();
@@ -423,17 +425,29 @@ export function chonCheTao(tabs, onForge) {
 }
 
 export function hieuUngCheTao(tabId, target) {
-  if (tabId === 'lay' && Array.isArray(target)) return Promise.all(target.map(slot => foundryEffect(tabId, slot, true)));
+  if (tabId === 'lay' && Array.isArray(target)) return Promise.all(target.map(slot => Array.isArray(slot) ? foundryEffect(tabId, slot, 'group') : foundryEffect(tabId, slot, true)));
   return foundryEffect(tabId, target);
 }
 
 function foundryEffect(tabId, target, single = false) {
+  if (single === 'group') {
+    if (!target?.length || target.some(slot => !slot.isConnected)) return;
+    const container = target[0].closest('.foundry-fields');
+    if (!container || target.some(slot => slot.closest('.foundry-fields') !== container)) return;
+    const rects = target.map(slot => slot.getBoundingClientRect());
+    const bounds = { left: Math.min(...rects.map(rect => rect.left)), top: Math.min(...rects.map(rect => rect.top)), right: Math.max(...rects.map(rect => rect.right)), bottom: Math.max(...rects.map(rect => rect.bottom)) };
+    target = { container, bounds };
+  }
   if (!nativeTab(tabId) || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || !document.body) return;
   const holder = document.createElement('div');
   holder.className = 'foundry-effect';
   holder.setAttribute('aria-hidden', 'true');
-  if (single && !target?.isConnected) return;
-  if (single && target) {
+  if (single === 'group') {
+    const containerRect = target.container.getBoundingClientRect();
+    const scale = Math.min(1, (target.bounds.right - target.bounds.left) / 60, (target.bounds.bottom - target.bounds.top) / 125);
+    holder.style.cssText = `position:absolute;z-index:2;pointer-events:none;left:${(target.bounds.left + target.bounds.right) / 2 - containerRect.left}px;top:${(target.bounds.top + target.bounds.bottom) / 2 - containerRect.top}px;width:120px;height:200px;transform-origin:0 0;transform:translate(${-57.5 * scale}px,${-101 * scale}px) scale(${scale})`;
+  } else if (single && !target?.isConnected) return;
+  else if (single && target) {
     const rect = target.getBoundingClientRect();
     const scale = Math.min(1, rect.width / 60, rect.height / 125);
     holder.style.cssText = `position:absolute;z-index:2;pointer-events:none;left:50%;top:50%;width:120px;height:200px;transform-origin:0 0;transform:translate(${-57.5 * scale}px,${-101 * scale}px) scale(${scale})`;
@@ -447,6 +461,6 @@ function foundryEffect(tabId, target, single = false) {
     sprite.animate([{ backgroundPositionY: '0px' }, { backgroundPositionY: '-5400px' }], { duration: 1620, easing: 'steps(27, end)' });
     holder.append(sprite);
   }
-  (target && (single || tabId === 'duc') ? target : document.body).append(holder);
+  (single === 'group' ? target.container : target && (single || tabId === 'duc') ? target : document.body).append(holder);
   return new Promise(resolve => setTimeout(() => { holder.remove(); resolve(); }, 1620));
 }
