@@ -2365,7 +2365,7 @@ async function cheTaoMo() {
       const hasLines = Array.isArray(it.d) && it.d.some((line) => line != null);
       const d = hasLines ? it.d.slice() : [];
       d.forEach((line, i) => { if (line == null) delete d[i]; }); // Preserve visible/hidden line positions.
-      try { return { html: itemTipHtml(P.skillTip, { ...it, d }, hero, { factions: P.factions }), hasLines }; }
+      try { return { html: itemTipHtml(P.skillTip, { ...it, d }, hero, { factions: P.factions }), hasLines, box: P.skillTip.box }; }
       catch (err) { console.error('Không thể hiển thị chi tiết trang bị nguồn', err); return null; }
     };
     const crystal = (it) => /^ms:147:(10|[1-9])$/.test(it.k);
