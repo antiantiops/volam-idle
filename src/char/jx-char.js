@@ -216,6 +216,7 @@ export class JxChar {
       return r;
     };
     if (opt.shadow !== false) { const sh = this.shadowFile(look, ai); if (sh) blit(sh, false); }
+    if (opt.shadowOnly) { ctx.globalAlpha = pa; ctx.imageSmoothingEnabled = ps; return null; }
     for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
       const part = this.codePart[code];
       if (!part || !look.parts[part]) continue;

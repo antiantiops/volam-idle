@@ -36,6 +36,7 @@ const TEN_O = { Cap: "Nón", Cloth: "Y phục", Sash: "Thắt lưng", Weapon: "V
 const DA_MAC = " (đã trang bị)";                                       // engine "(已装备)" sau tên món ở ô so sánh
 const DOC_CO = ["hk:4135", "hk:4136"];
 const GOLD_TPL = {
+  energy_v: "Nội công: #d1+ điểm",
   lifemax_yan_v: "Sinh lực tối đa: #d1+ điểm",
   manamax_yan_v: "Nội lực tối đa: +#d1-",
   lightingres_yan_p: "Kháng lôi: +#d1-%",
@@ -102,6 +103,10 @@ export function itemTipHtml(T, it, hero, opt = {}) {
     line(span(x.n.trim(), "White"));
     khoa();
     if (x.intro) for (const p of String(x.intro).replace(/<\/?color(?:=[^>]*)?>/gi, "").split(/<enter>|\n/i)) for (const l of splitDesc(p.trim())) line(span(l, "White"));
+    if (x.htStat) {
+      const tpl = T.magic[x.htStat];
+      line(span(tpl ? tpl.replace(/#([dsxm])1([+\-~]?)/g, "").replace(/#[a-zA-Z]\d[+\-~]?/g, "").replace(/<\/?color(?:=[^>]*)?>/gi, "") : x.htStat, "White"));
+    }
     if (laVatTk(it.k)) line(span(TK_CHI, "Orange")); // hàng Quân Nhu quan Tống Kim (đặc tả đợt 2): chỉ dùng trong chiến trường
     // món có hạn (Huân công bài Tống Kim — hết hạn 24:00 ngày hôm sau, máy chủ bỏ khi hết hạn)
     if (it.het) { const s = Math.max(0, (it.het - Date.now()) / 1000), gi = Math.floor(s / 3600), ph = Math.floor((s % 3600) / 60); line(span(`Hạn sử dụng: còn ${gi ? gi + " giờ " : ""}${ph} phút`, "Red")); }
@@ -109,7 +114,8 @@ export function itemTipHtml(T, it, hero, opt = {}) {
     hint();
     return out.join("");
   }
-  const mauTen = d.length ? "Blue" : x.gr === "xanh" ? "White" : "Yellow";
+  const loKhamHopLe = Number.isInteger(it.loKham) && it.loKham >= 1 && it.loKham <= 6;
+  const mauTen = loKhamHopLe ? "Violet" : d.length ? "Blue" : x.gr === "xanh" ? "White" : "Yellow";
   line(span(x.n, mauTen) + (opt.dangMac ? span(DA_MAC, "Green") : "") + span(LEVEL.replace("%d", g.cl || 1), mauTen));
   khoa();
   // ngựa từ mã bài Kỳ Trân Các: hạn 30 ngày từ lúc dùng (máy chủ bỏ món khi hết hạn — may-chu/do.js chuan)
@@ -142,7 +148,7 @@ export function itemTipHtml(T, it, hero, opt = {}) {
     requiresex: (v) => (v ? "f" : "m") === hero.sex, require_translife: () => false,
   };
   for (const [k, v] of g.req || []) if (k !== "requireseries" && k !== "requiremenpai") line(span(fill(k, v), !ok[k] || ok[k](v) ? "White" : "Red"));
-  // thuộc tính Hoàng Kim cố định (g.gold): luôn hiển thị vàng Gold (độ bền 0: xám DBlue như dòng xanh)
+  // thuộc tính Hoàng Kim (ưu tiên dải gốc g.goldRanges nếu có, fallback g.gold): vàng Gold (độ bền 0: xám DBlue như dòng xanh)
   const pieceAlive = it.ben == null || it.ben > 0;
   const fmtGold = (entry, baseCol) => {
     const [k, v, s] = entry, kk = ItemDB.serDmg[k] || k;
@@ -159,16 +165,39 @@ export function itemTipHtml(T, it, hero, opt = {}) {
     const tpl = T.magic[kk] || ((kk.endsWith("_yan_v") || kk.endsWith("_yan_p")) && T.magic[kk.replace("_yan_", "_")]) || GOLD_TPL[kk];
     return { text: fill(kk, v, tpl), color: baseCol };
   };
-  if ((g.gold || []).length) {
+  const fmtGoldRange = ([k, lo, hi], baseCol) => {
+    const a = fmtGold([k, lo], baseCol);
+    if (hi == null || lo === hi) return a;
+    const b = fmtGold([k, hi], baseCol);
+    if (a.text === b.text) return a;
+    let p = 0, s = 0;
+    while (p < a.text.length && p < b.text.length && a.text[p] === b.text[p]) p++;
+    while (p > 0 && /\d/.test(a.text[p - 1])) p--;
+    if (p > 0 && (a.text[p - 1] === "+" || a.text[p - 1] === "-")) p--;
+    while (a.text.length - s > p && b.text.length - s > p && a.text[a.text.length - 1 - s] === b.text[b.text.length - 1 - s]) s++;
+    while (s > 0 && /\d/.test(a.text[a.text.length - s])) s--;
+    const suf = s ? a.text.slice(-s) : "";
+    return { text: `${a.text.slice(0, p)}${a.text.slice(p, a.text.length - s)} ~ ${b.text.slice(p, b.text.length - s)}${suf}`, color: a.color };
+  };
+  const goldRanges = Array.isArray(g.goldRanges) && g.goldRanges.length ? g.goldRanges : null;
+  if (goldRanges || (g.gold || []).length) {
     const colGold = it.ben !== 0 ? "Gold" : "DBlue";
     line(span("Thuộc tính Hoàng Kim", colGold));
-    for (const entry of g.gold) {
-      const r = fmtGold(entry, colGold);
-      line(span(r.text, r.color));
+    if (goldRanges) {
+      for (const entry of goldRanges) {
+        const r = fmtGoldRange(entry, colGold);
+        line(span(r.text, r.color));
+      }
+    } else {
+      for (const entry of g.gold) {
+        const r = fmtGold(entry, colGold);
+        line(span(r.text, r.color));
+      }
     }
   }
   // dòng xanh: "kỹ năng hệ X" của vũ khí hiện thành sát thương nội công hệ tương ứng (như bản 2 — attr.json serDmg)
   d.forEach(([k, v], i) => line(span(fill(ItemDB.serDmg[k] || k, v), coTacDung(i, opt.kich || 0) && it.ben !== 0 ? "Blue" : "DBlue"))); // độ bền 0: xám hết
+  if (loKhamHopLe) for (let i = d.length; i < it.loKham; i++) line(span("Chưa khảm nạm", "Gold"));
   // tiến độ bộ Định Nghiệp: chỉ hiện trên món thuộc bộ (6 món, còn độ bền, đủ 6/6 kích hoạt hào quang)
   if (x.bo === "dinhNghiep" || DINH_NGHIEP.includes(it.k)) {
     const co = boDinhNghiep(hero), n = co.size;

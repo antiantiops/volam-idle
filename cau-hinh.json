@@ -2396,7 +2396,7 @@
   },
   "_tienTrang": "Tiền trang Ba Lăng (anh 27/10: \"đổi tiền vạn ra xu, 500 vạn 1 xu trước, tỉ lệ điều chỉnh sau\"; anh 01/11: \"đổi 100 vạn được 1 xu\"): luongMotXu = số lượng ngân lượng đổi 1 Xu (100 vạn = 1.000.000), chỉ đổi chiều ngân lượng -> Xu. Sửa xong bật lại Chay_Game.bat; anh tối 11/11: \"đổi giới hạn đổi xu từ 100v/1 => 50v/1 xu\" -> 500.000. Anh 14/11: 'cho đổi xu sang tiền vạn, 1 xu = 25 vạn, mỗi tài khoản giới hạn 10 xu / ngày' -> luongBanXu = ngân lượng nhận khi đổi 1 Xu ra (250.000 = 25 vạn; phải nhỏ hơn luongMotXu, không thì máy chủ tạm ngừng chiều này), banXuNgay = số Xu mỗi tài khoản đổi ra mỗi ngày (giờ Việt Nam, đếm chung các nhân vật)",
   "tienTrang": {
-    "luongMotXu": 500000
+    "luongMotXu": 10000
   },
   "_kyNangPhai": "Thông số kỹ năng từng phái (anh 11/11 tối: \"chỉnh thông số của kĩ năng các phái, lẽ ra admin đều có thể thao tác\" — F10 → Cấu hình → Kỹ năng phái): phai = { <mã phái>: % sát thương võ công của phái }, chieu = { <mã chiêu>: % sát thương của chiêu } — 100 = như client, bỏ trống = 100. Nhân vào sát thương chiêu cùng chỗ nhân Nội công (src/game/vocong.js kyK — cả độc, lực tay ở bảng Thuộc tính, phân thân, bot Tống Kim). Mã phái: shaolin tianwang tangmen wudu emei cuiyan gaibang tianren wudang kunlun. Trình duyệt nhận qua LUAT.kyNangPhai: sửa xong khởi động lại máy chủ + bắt cả máy chủ F5",
   "kyNangPhai": {
@@ -2765,6 +2765,14 @@
         "kinhNghiem": 2.3,
         "tien": 2.36,
         "chiSo": 24
+      }
+    }
+  },
+  "thangSuKien": {
+    "marchVer5": {
+      "bat": false,
+      "drop": {
+        "bat": false
       }
     }
   }

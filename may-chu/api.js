@@ -78,6 +78,7 @@
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const net = require("net");
 const D = require("./du-lieu");
 const TG = require("./the-gioi");
 const NGM = require("./nguon-mon"); // nguồn gốc món (anh 18/11 tối) — NG đã là npc-gan
@@ -143,7 +144,7 @@ const TT = require("./ti-thi"); // anh 17/11 — tỉ thí: /api/ti-thi (chiến
 Object.defineProperty(DO.LUAT, "tkHoan", { enumerable: true, configurable: true, get: () => TKM.hoanGiay() }); // anh 17/11: giây tối đa của hoàn trong trận Tống Kim — trình duyệt ghi ở ô xem món
 const PACK = require("../assets/server.json");
 
-// VL_TEN_MAY ghi đè tên máy chủ trong assets/server.json; trình duyệt hiển thị tên này (src/game/main.js tenMay).
+// VL_TEN_MAY ghi đè tên máy chủ trong assets/server.json.
 const SV = { server: PACK.server, name: String(process.env.VL_TEN_MAY || PACK.name).slice(0, 40), luat: DO.LUAT }; // luat: số bình mỗi chồng / mỗi lần mua, giá bán lại (cau-hinh.json)
 const COOKIE = "vl_phien", COOKIE_AGE = 30 * 86400;     // giây
 const BODY_MAX = 512 * 1024, NV_MAX = 256 * 1024;       // byte
@@ -167,7 +168,19 @@ const online = new Map(); // tên tài khoản -> lần cuối hỏi máy chủ 
 const trongGame = new Map(); // tên tài khoản -> tên nhân vật đang chơi (nhật ký vào / rời game — nhip)
 const sai = new Map();    // "địa chỉ|tài khoản" -> { n, den } (khóa theo cả tài khoản: 1 người gõ sai không khóa người khác cùng địa chỉ)
 
-const diaChi = (req) => req.headers["cf-connecting-ip"] || req.socket.remoteAddress || "?"; // qua Cloudflare Tunnel: địa chỉ thật của người chơi
+const chuanHoaIP = (ip) => {
+  if (typeof ip !== "string" || net.isIP(ip) === 0) return null;
+  const v = ip.toLowerCase();
+  return v.startsWith("::ffff:") && net.isIP(v.slice(7)) === 4 ? v.slice(7) : v;
+};
+const diaChi = (req) => {
+  const socket = chuanHoaIP(req.socket.remoteAddress);
+  const proxy = chuanHoaIP(process.env.VL_TRUSTED_PROXY_IP);
+  if (!proxy || !socket || socket !== proxy) return socket || "?";
+  const forwarded = req.headers["x-real-ip"];
+  const client = typeof forwarded === "string" && !forwarded.includes(",") ? chuanHoaIP(forwarded.trim()) : null;
+  return client || socket;
+};
 function guiJson(res, code, obj, head = {}) {
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...head });
   res.end(JSON.stringify(obj));
@@ -407,7 +420,7 @@ function nhip(res, tk, b, trang) {
     // chủ, lệnh vào ải khi đội trưởng báo danh (túi / tiền đã trừ phí), trạng thái phòng khi kênh chưa mở
     if (b.vad) VAI.danhP(tk.ten, b.vad);
     const va = VAI.nhanPhong(h, tk.ten, key);
-    if (va) { ket.vaKq = va; ket.nv = nvCua(h); ghi = true; ghiHd("Vượt Ải", tk.ten, h.name, va.kn > 0 ? `+${va.kn} kinh nghiệm` : "", va.tin, va.tinVa || [], va.nhan.length ? `rơi: ${chuMonNk(va.nhan)}` : ""); }
+    if (va) { if (va.tui) { delete va.tui; ket.tui = tuiCua(h); } ket.vaKq = va; ket.nv = nvCua(h); ghi = true; ghiHd("Vượt Ải", tk.ten, h.name, va.kn > 0 ? `+${va.kn} kinh nghiệm` : "", va.tin, va.tinVa || [], va.nhan.length ? `rơi: ${chuMonNk(va.nhan)}` : ""); }
     // Boss Sát thủ (anh 18/11 — sat-thu.js nhanDoi): đội trưởng vừa nhận nhiệm vụ giùm -> câu báo + nhân vật mới (trình duyệt dựng boss)
     { const sd = SAT.layDoi(tk.ten); if (sd) { for (const t of sd) TG.thongBaoTk(t, tk.ten); ket.nv = nvCua(h); ghiHd("Boss Sát thủ", tk.ten, h.name, sd); } }
     const vaDi = VAI.layDi(tk.ten);
@@ -424,6 +437,7 @@ function nhip(res, tk, b, trang) {
     if (vdP !== undefined) ket.vdPhong = vdP;
     if (DO.dangNhapDem(h)) ghi = true; // đăng nhập nhận thưởng: sang ngày mới (5 giờ sáng) thì đếm ngày liên tục
     const s = b.s && typeof b.s === "object" ? { zone: b.s.zone | 0, auto: !!b.s.auto && !LD.laSan(b.s.zone | 0) && !DN.laDuong(b.s.zone | 0) } : null; // Lôi Đài / đường đua: Trợ Thủ tắt — không tính ủy thác
+    if (s?.zone === 53) ket.noelDecor = TSK.dang("noel", Date.now());
     if (s) { DO.baiNay(key, s.zone); DTau.daToi(key, s.zone); } // bãi đang đứng (Kỳ Trân Các chỉ mua ở thành / thôn); tới nơi "Đưa ta đến" đã trừ phù: hết quyền hoàn
     // khu vực bang (bang hội đợt 4 — khu-bang.js nhip, O(1)): đang ở bãi bang mà không còn được ở đó (rời / bị đuổi / bang giải tán / đổi lãnh địa / khu đóng) -> lệnh đi kbDi (≤ 1 lần / dayLai giây)
     if (s) { let kd = null; try { kd = KB.nhip(tk.ten, o, h, s.zone); } catch (e) { console.error("Khu vực bang:", e.message); } if (kd) ket.kbDi = kd; }
@@ -808,15 +822,46 @@ async function xuLyApi(req, res, p) {
       const view = { ...h, duCho: () => true };
       const plan = viec === "che" ? TSK.che(view, body.recipe, now) : viec === "moc" ? TSK.moc(view, body.kind, body.moc, now) : null;
       if (!plan || !plan.ok) return loi(res, 400, (plan && plan.msg) || "Việc sự kiện không hợp lệ");
-      const gan = NG.kiemGan(tk.ten, h, "leQuan");
-      if (!gan.ok || gan.zone !== 53) return loi(res, 400, "Hãy đứng gần Lễ quan ở Ba Lăng", "xa-npc");
+      const feb = plan.kind === "feb";
+      const gan = NG.kiemGan(tk.ten, h, feb ? "thanTai" : "leQuan");
+      if (!gan.ok || (!feb && gan.zone !== 53)) return loi(res, 400, feb ? "Hãy đứng gần Thần Tài" : "Hãy đứng gần Lễ quan ở Ba Lăng", "xa-npc");
+      if (viec === "che" && feb && DO.NOI.oTrong(h) < plan.minFreeSlots) return loi(res, 400, `Túi cần ít nhất ${plan.minFreeSlots} ô trống để chế pháo`);
+      if (viec === "moc" && (plan.ver5 === true || plan.kind === "tet" || plan.kind === "march") && DO.NOI.oTrong(h) < 30) return loi(res, 400, "Túi cần ít nhất 30 ô trống để nhận mốc");
       DO.thangSuKien(h, plan, now); DO.chuan(h); D.ghiTk(tk);
       const qua = plan.award.map((x) => `${x.n > 1 ? x.n + " " : ""}${DO.tenMon(x).trim()}`).join(", ");
-      const msg = viec === "che" ? `Chế tạo thành công: ${qua}` : `Nhận mốc ${plan.tier}: ${qua}`;
+      if (plan.craftFailed) {
+        const msg = "Chế pháo thất bại: pháo đã hỏng, nguyên liệu đã mất";
+        ghiHd("Sự kiện tháng", tk.ten, h.name, msg);
+        return guiJson(res, 200, { msg, suKien: TSK.tomTat(h, now), nv: nvCua(h), tui: tuiCua(h) });
+      }
+      const msg = plan.recipeId === "tetTreoLien" ? `Đã treo ${plan.treoLien} liễn Phúc–Lộc–Thọ${qua ? `: nhận ${qua}` : " (không còn lượt thưởng)"}`
+        : viec === "che" ? `Chế tạo thành công: ${qua}` : `Nhận mốc ${plan.tier}: ${qua}`;
       ghiHd("Sự kiện tháng", tk.ten, h.name, msg);
       return guiJson(res, 200, { msg, suKien: TSK.tomTat(h, now), nv: nvCua(h), tui: tuiCua(h) });
     }
     if (p === "/api/kham-nam" && m === "POST") {
+      if (["duc", "ducXem", "tach", "tachXem", "khamTim", "khamTimXem"].includes(body.viec)) {
+        if (!Number.isInteger(body.o) || body.o < 0 || body.o >= D.SLOT_N) return loi(res, 400, "Ô nhân vật không hợp lệ");
+        const h = oCua(tk, body);
+        if (!NG.kiemGan(tk.ten, h, "thoRen").ok) return loi(res, 400, "Hãy đứng gần Thợ rèn", "xa-npc");
+        const xem = body.viec.endsWith("Xem");
+        let r;
+        if (body.viec === "duc" || body.viec === "ducXem") r = require("./duc-do-tim").forge(h, body, DO.NOI.BY, undefined, xem);
+        else if (["slot", "crystal", "additive"].some((k) => Object.hasOwn(body, k))) {
+          const gear = h.bag.find((it) => it && it.u === body.u);
+          const gearLevel = Number(require("../assets/data/do-goc.json").items[gear?.k]?.cl);
+          r = require("./kham-tim-web-action").act(h, { ...body, viec: xem ? body.viec.slice(0, -3) : body.viec }, DO.NOI.BY, DO.NOI.DX.rows, gearLevel, undefined, xem);
+        }
+        else if (body.viec === "tach" || body.viec === "tachXem") r = require("./kham-tim-distill").distill(h, { u: body.u, raw: body.raw }, DO.NOI.BY, undefined, xem);
+        else {
+          const gear = h.bag.find((it) => it && it.u === body.u);
+          const gearLevel = Number(require("../assets/data/do-goc.json").items[gear?.k]?.cl);
+          r = require("./kham-tim-odds").enchase(h, { u: body.u, ore: body.ore }, DO.NOI.BY, gearLevel, undefined, xem);
+        }
+        if (xem) return guiJson(res, 200, { ...r, nv: nvCua(h), tui: tuiCua(h) });
+        DO.chuan(h); D.ghiTk(tk);
+        return guiJson(res, 200, { ...r, nv: nvCua(h), tui: tuiCua(h) });
+      }
       const h = oCua(tk, body), r = KN.lam(h, body, tk); DO.chuan(h); D.ghiTk(tk);
       if (r.msg && body.viec === "muaHl") NK.hd("mua", r.msg);
       return guiJson(res, 200, { ...r, nv: nvCua(h), tui: tuiCua(h) });

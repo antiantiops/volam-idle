@@ -14,6 +14,7 @@ import { moUngHoQr } from "./ungho-qr.js";
 import { DoCongCu } from "./do-cong-cu.js"; // dò công cụ tự động bên ngoài — chỉ báo kèm nhịp (anh 13/11 "S2 PRO AUTO") // ủng hộ duy trì máy chủ — khung 4 bước (anh 13/11)
 import { UiWins } from "./uiwin.js";
 import { GameWindows } from "./windows.js";
+import { chonCheTao, hieuUngCheTao } from "./foundry-panel.js";
 import { Hotkeys } from "./hotkeys.js";
 import { FxPack } from "./fx.js";
 import { RoiPack } from "./roi.js";
@@ -31,7 +32,7 @@ import { UngHo } from "./ungho.js"; // khung Ủng hộ tác giả: tâm thư + 
 import { PhanThan } from "./phanthan.js"; // Phân Thân: thuê phân thân của người chơi khác (anh 05/11 — khung Kiểu 2)
 import { BauCua } from "./baucua.js"; // Bầu Cua: bàn cược ở Chủ sòng bạc (anh 10/11 — mẫu B)
 import { KhoaAnToan, gioNgay } from "./khoaantoan.js";
-import { datXemNguon } from "./itemtip.js"; // nguồn gốc món: chỉ quản trị thấy trong ô xem món (anh 18/11 tối) // Khóa an toàn: mật khẩu cấp 2 + tự đổi mật khẩu đăng nhập (anh 10/11 "Duyệt hết a")
+import { datXemNguon, itemTipHtml } from "./itemtip.js"; // nguồn gốc món: chỉ quản trị thấy trong ô xem món (anh 18/11 tối) // Khóa an toàn: mật khẩu cấp 2 + tự đổi mật khẩu đăng nhập (anh 10/11 "Duyệt hết a")
 import { VoCongPack, kindOf, isHeal, suaVoCong, auraGhep, KC_ID } from "./vocong.js";
 import { ZoneLoading } from "./loading.js";
 import { dungDangNhap, dungManCho, dungTrongGame, TIN_VAO, KY_NGAN, kyChuan, voKy, loiChao } from "./an-ky.js"; // ấn ký bản gốc: logo + chữ ký Heo Búy + cảnh báo bản nhái (anh 11/11)
@@ -70,7 +71,7 @@ const SERVERS = [
   { id: 2, n: "S2 · Hoàng Kim môn phái", d: "Thêm đồ Hoàng Kim môn phái, An Bang, Định Quốc…, Bạch Kim môn phái." },
   { id: 3, n: "S3 · Tất cả", d: "Mọi trang bị của client: Thanh Câu, Kim Ô, Bạch Hổ, Xích Lân…, ngựa mới." },
 ];
-// tên máy chủ do máy chủ báo (may-chu/api.js VL_TEN_MAY): trang-thai
+// tên máy chủ do máy chủ báo (anh 12/11: 2 máy chung mã — S1 máy chủ tương thích; may-chu/api.js VL_TEN_MAY): trang-thai
 // ở màn đăng nhập, Net.me.sv sau khi đăng nhập -> đổi tên thẻ máy chủ cùng mã (màn đăng nhập, chọn nhân vật, chọn máy chủ, bảng nhân vật)
 function tenMay(sv) {
   const s = sv && sv.name && SERVERS.find((x) => x.id === sv.server);
@@ -89,7 +90,18 @@ const cv = $("#cv"), ctx = cv.getContext("2d");
 
 function show(id) { $$(".screen").forEach((s) => s.classList.toggle("on", s.id === id)); $("#hud").classList.toggle("on", id === null); }
 
+// chống sao chép (anh 10/11 — có người chép nguyên game đem lên chỗ khác): bản này chỉ chạy ở tên miền của máy chủ (so mã băm) + máy thử / mạng LAN
+const bam32 = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+// Mã băm hostname tương thích với bản triển khai cũ.
+const mienDung = (h) => String(h).toLowerCase() === "volam.nimtechnology.com" || [3220334552, 2208418873].includes(bam32(String(h).toLowerCase())) || /\.localhost$/.test(h) ||
+  /^(localhost|127(\.\d+){3}|\[::1\]|::1|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$/.test(h);
 async function boot() {
+  if (!mienDung(location.hostname)) { // thông báo có đường link bấm được (rà soát lượt 60: chữ thường không chạm / chép được trên điện thoại)
+    const m = $("#load-msg"), a = document.createElement("a");
+    m.textContent = "Bản game này không chính thức — vào chơi tại ";
+    a.href = "https://volam.nimtechnology.com"; a.textContent = "volam.nimtechnology.com"; a.style.cssText = "color:#ffd36b;text-decoration:underline;user-select:text;-webkit-user-select:text";
+    m.append(a); return;
+  }
   loiChao(); if (kyChuan() !== 0xdb5473f) { voKy("khởi động"); return; } // ấn ký bản gốc bị sửa: dừng (an-ky.js)
   P.dx = "DX·S2·5630e77e"; // dấu riêng của bản gốc (README lượt 60): bản chép nào có chuỗi này là chép từ máy chủ của anh
   dangKySW(); // service worker: giữ file assets/ đã tải trong trình duyệt (src/sw.js — anh 28/10)
@@ -726,6 +738,16 @@ async function loadZone(zone, opt, L) {
   const w = new World(P, map, zone, hero, { npcs, vcOpen: vcOpen(), canBang: luat().canBang, noiCong: luat().noiCong, kyNang: luat().kyNangPhai, quaiVC: luat().quaiVoCong, tanThu: luat().tanThu, buffs: opt.revive ? null : carryBuffs(), diem: diemQuai(zone), spawnPoints: (P.maps.maps[zone.map] || {}).spawnPoints, suKien: laThuyen(zone) || laAi(zone) || laVd(zone) || laPh(zone) || laTk(zone) || laLd(zone) || laDn(zone) || chung,
     ...(opt.revive ? { at: atOpt || revivePoint(zone, map), hp: REVIVE_HP, rest: true } : { ...cur, ...(TOWN_KINDS.has(zone.kind) ? { at: revivePoint(zone, map) } : {}), ...(atVao ? { at: atVao } : {}), ...(atOpt ? { at: atOpt } : {}), ...(opt.rest ? { rest: true } : {}) }) });
   if (docMang) w.player.poison = docMang; // độc đang dính theo sang bản đồ mới (carryDoc)
+  if (zone.id === 53) {
+    const anchor = npcs.find((n) => n.name === "Lễ quan");
+    if (anchor) w.noelDecor = [
+      { type: "enemy197", x: anchor.x + 17, y: anchor.y - 293 },
+      { type: "enemy197", x: anchor.x + 169, y: anchor.y - 217 },
+      { type: "enemy195", x: anchor.x + 117, y: anchor.y - 288 },
+      { type: "ani069", x: anchor.x - 285, y: anchor.y - 255 },
+      { type: "ani069", x: anchor.x - 150, y: anchor.y - 190 },
+    ].map((e) => { const p = oDi([e.x, e.y]); return p && { ...e, x: p[0], y: p[1] }; }).filter(Boolean);
+  }
   w.chung = chung; // bản quái chung: chỉ thấy người cùng bản (nhịp s.c — may-chu/the-gioi.js)
   w.qcManh = chung ? (luat().quaiChung || {}).manh || null : null; // quái bản chung mạnh hơn (anh 03/11 — quaichung.js: sát thương, tần suất đánh)
   w.satDat = (luat().satThu || {}).dat || null; // Boss Sát thủ chung bậc từ doKho.tuCap: sát thương / chính xác / né tránh đặt sẵn (quaichung.js)
@@ -876,6 +898,7 @@ async function loadZone(zone, opt, L) {
     if (!thanh && !diXe) P.hud.msg(`Tự đánh tạm dừng ở ${zone.n} (không đánh mộc nhân) — ra bãi luyện công sẽ tự đánh tiếp, tắt rồi bật lại Tự đánh để tự về bãi${bt ? `; boss thế giới ${bt.ten} ${bt.noi || "ngoài thành"} — tới gần boss là tự đánh boss` : ""}${sn ? "; đang có Nhím béo phì ngoài thành — tới gần nhím là tự đánh nhím" : ""}`);
   }
   hero.zone = zone.id; save();
+  if (zone.id === 53 && zone.map === "c53" && tilePart) { snapCam(); map.warm(cam, vw / zoom, vh / zoom, true); }
   const look = world.player.look;
   let nAct = 0;
   await coHanP(Promise.all(ACTS.map((a) => P.jx.ensure(look, a).finally(() => actPart(++nAct / ACTS.length)))), TAI_PHAN.nguoi, "hình nhân vật", L); // đã đổi world: không ném lỗi
@@ -1385,6 +1408,7 @@ henGio(async () => {
     if ("bhMinh" in j) { bhCcCo = true; bhMinhApply(j.bhMinh); } // bang hội (anh 14/11 — THIET-KE-BANG-HOI 1.8): bang của mình (máy chủ có bang hội thì công cáo đi theo nhịp — bhCc), lời mời, công cáo ghim
     if ("bhMoi" in j) bhMoiApply(j.bhMoi);
     if ("bhCc" in j) bhCcApply(j.bhCc);
+    if (world === w && w.zone.id === 53) w.noelDecorActive = j.noelDecor === true;
     if (j.dc && world === w && w.zone.id === zn) { w.datChung(j.dc.ds); Object.assign(datChung, { w, z: zn, v: j.dc.v }); }
     if (j.cho && world === w && w.zone.id === zn) { Object.assign(choV, { w, z: zn, v: j.cho.v }); sapNhan(w, j.cho.ds); }
     if (j.dat && world === w && w.zone.id === bai) for (const v of j.dat) w.drop(v.x, v.y, { g: v.g, tuoi: v.tuoi || 0.01, ...(v.tien ? { gold: v.tien } : { item: v }) });
@@ -1549,7 +1573,7 @@ function applyServer(j, at) {
   }
   if (j.phat) P.hud.msg(`Bạn đã trọng thương: mất ${fmtN(j.phat.exp)} kinh nghiệm${j.phat.gold ? `, ${fmtMoney(j.phat.gold)}` : ""}`);
   if (j.uyThac) baoUyThac(j.uyThac);
-  if (j.hang !== undefined) hangCap = j.hang;
+  if (j.hang !== undefined) { hangCap = j.hang; if (world && world.player) world.player.hangCap = j.hang; }
   // sách / điểm từ vật phẩm Kỳ Trân Các (máy chủ giữ): nâng chiêu tới cấp tối thiểu, tính lại điểm chưa dùng
   // anh 16/11 — chỉ nhận đối tượng sách / điểm (api.js knCua): kn là SỐ (kinh nghiệm vừa nhận — Báo Đáp Ân Sư / hương bao) thì bỏ qua (đọc K.skMin của số -> lỗi, mất books)
   if (j.kn && typeof j.kn === "object") {
@@ -1642,15 +1666,77 @@ function phucDuyen(b) {
 }
 // Phú Quý Cẩm Hạp — Thần Tài Biện Kinh (anh 03/11 — may-chu/phu-quy.js, câu theo script máy chủ fuguijinhe.lua): say { text, opts: [[nhãn, việc,
 // số hộp mua]] } / talk (xong quay lại khung) / tin — như Phúc duyên
+function phuQuySameHero(h0, slot, ten, w0) {
+  return !!hero && hero === h0 && (hero.slot | 0) === slot && hero.name === ten && world === w0;
+}
 function phuQuy(b) {
   if (!hero) return;
-  Net.phuQuy(hero.slot | 0, b).then((j) => {
+  const h0 = hero, slot = h0.slot | 0, ten = h0.name, w0 = world;
+  const load = b.viec === "mo"
+    ? Net.phuQuy(slot, b).then(async (j) => {
+      if (!phuQuySameHero(h0, slot, ten, w0)) return;
+      let feb = null;
+      try {
+        const state = await Net.call("POST", "thang-su-kien", { o: slot, viec: "xem" });
+        if (!phuQuySameHero(h0, slot, ten, w0)) return;
+        if (state?.suKien?.feb?.active === true) feb = state.suKien.feb;
+      } catch {}
+      if (!phuQuySameHero(h0, slot, ten, w0)) return;
+      return { ...j, feb };
+    })
+    : Net.phuQuy(slot, b);
+  load.then((j) => {
+    if (!j || !phuQuySameHero(h0, slot, ten, w0)) return;
     applyServer(j);
+    const h1 = hero;
     for (const t of j.tin || []) P.hud.msg(t.replace(/<color=?\w*>/g, ""), MAU_TIN.tien);
     if (GW) GW.refresh(true);
-    if (j.say && NPCD) NPCD.choose("msgsel", "InfoText", richText(j.say.text, hero.name, "Thần Tài"), j.say.opts.map(([nhan, viec, n]) => [nhan, viec ? () => phuQuy({ viec, n }) : null]));
-    if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, hero.name, "Thần Tài")), 0, () => phuQuy({ viec: "mo" }));
-  }).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); });
+    if (j.say && NPCD) {
+      const opts = j.say.opts.map(([nhan, viec, n]) => [nhan, viec ? () => phuQuy({ viec, n }) : null]);
+      if (j.feb) opts.push(["Nâng cấp / chế pháo tháng 2", () => phuQuyFebMenu(j.feb, h1, slot, ten, w0)]);
+      NPCD.choose("msgsel", "InfoText", richText(j.say.text, ten, "Thần Tài"), opts);
+    }
+    if (j.talk && NPCD) NPCD.talk(j.talk.map((t) => richText(t, ten, "Thần Tài")), 0, () => phuQuy({ viec: "mo" }));
+  }).catch((e) => { if (e.ma !== "het-phien" && phuQuySameHero(h0, slot, ten, w0)) P.hud.msg(e.message); });
+}
+function phuQuyFebMenu(feb, h0, slot, ten, w0) {
+  if (!NPCD || !phuQuySameHero(h0, slot, ten, w0)) return;
+  const used = feb?.specialUsed | 0, claimed = feb?.claimed || {};
+  const da = [1, 2, 3].filter((m) => claimed[m]).map((m) => [1000, 1500, 2000][m - 1]);
+  const text = `Chọn nâng cấp / chế pháo tháng 2:<enter>Đã dùng pháo đại đặc biệt: <color=yellow>${used}<color>${da.length ? ` (đã nhận mốc ${da.join(", ")})` : ""}`;
+  const mocOpts = [[1, 1000], [2, 1500], [3, 2000]]
+    .filter(([m]) => !claimed[m])
+    .map(([m, ng]) => [`Nhận thưởng mốc ${ng}`, () => phuQuyFebMoc(m, h0, slot, ten, w0)]);
+  NPCD.choose("msgsel", "InfoText", richText(text, ten, "Thần Tài"), [
+    ["Nâng cấp pháo (Đại)", () => phuQuyFebChe("febNangPhaoDai", h0, slot, ten, w0)],
+    ["Nâng cấp pháo (Trung)", () => phuQuyFebChe("febNangPhaoTrung", h0, slot, ten, w0)],
+    ["Chế Phong Pháo Tiểu Đặc Biệt", () => phuQuyFebChe("febGhepPhaoTieu", h0, slot, ten, w0)],
+    ["Chế Phong Pháo Trung Đặc Biệt", () => phuQuyFebChe("febGhepPhaoTrung", h0, slot, ten, w0)],
+    ["Chế Phong Pháo Đại Đặc Biệt", () => phuQuyFebChe("febGhepPhaoDai", h0, slot, ten, w0)],
+    ...mocOpts,
+    ["Quay lại Phú Quý", () => phuQuy({ viec: "mo" })],
+  ]);
+}
+function phuQuyFebChe(recipe, h0, slot, ten, w0) {
+  if (!phuQuySameHero(h0, slot, ten, w0)) return;
+  Net.call("POST", "thang-su-kien", { o: slot, viec: "che", recipe }).then((j) => {
+    if (!j || !phuQuySameHero(h0, slot, ten, w0)) return;
+    applyServer(j);
+    if (j.msg) P.hud.msg(j.msg, MAU_TIN.tien);
+    for (const t of j.tin || []) P.hud.msg(String(t).replace(/<color=?\w*>/g, ""), MAU_TIN.tien);
+    if (GW) GW.refresh(true);
+  }).catch((e) => { if (e.ma !== "het-phien" && phuQuySameHero(h0, slot, ten, w0)) P.hud.msg(e.message); });
+}
+function phuQuyFebMoc(moc, h0, slot, ten, w0) {
+  if (!phuQuySameHero(h0, slot, ten, w0)) return;
+  Net.call("POST", "thang-su-kien", { o: slot, viec: "moc", kind: "feb", moc }).then((j) => {
+    if (!j || !phuQuySameHero(h0, slot, ten, w0)) return;
+    applyServer(j);
+    if (j.msg) P.hud.msg(j.msg, MAU_TIN.tien);
+    for (const t of j.tin || []) P.hud.msg(String(t).replace(/<color=?\w*>/g, ""), MAU_TIN.tien);
+    if (GW) GW.refresh(true);
+    if (j.suKien?.feb?.active === true && NPCD) phuQuyFebMenu(j.suKien.feb, hero, slot, ten, w0);
+  }).catch((e) => { if (e.ma !== "het-phien" && phuQuySameHero(h0, slot, ten, w0)) P.hud.msg(e.message); });
 }
 // Nhiệm vụ Võ Lâm Minh Chủ hằng ngày (anh 03/11 — may-chu/minh-chu.js, câu theo script máy chủ activitysys\config\32): Hắc Bạch Sứ Giả (Biện Kinh,
 // Ba Lăng — NPC cờ mc "su") / người nhận thư (Tiểu Chiêu, Phụng Phụng — mc "thu": b.ai = tên): say / talk / tin như Phú Quý; nói hết câu với sứ
@@ -2317,11 +2403,11 @@ const khamBao = (j) => {
 };
 // cho = promise (anh 17/11 lần 2 "hiệu ứng chạy 2 lần … xong mới hiện thông báo thành công hay thất bại"): túi / tiền cập nhật ngay (không giữ bản cũ — tránh đè số mới hơn),
 // câu báo đợi hiệu ứng của khung khảm chạy xong (windows.js _khamHieuUng)
-const khamApply = (j, cho) => {
+const khamApply = (j, cho, cungNv = () => true) => {
   if (!j) return j;
   if (j.khamNam) knLuatCu = j.khamNam;
   applyServer(j);
-  if (cho) Promise.resolve(cho).then(() => khamBao(j)); else khamBao(j);
+  if (cho) Promise.resolve(cho).then(() => { if (cungNv()) khamBao(j); }); else khamBao(j);
   return j;
 };
 const khamGoi = (b, o) => Net.khamNam(hero.slot | 0, b).then((j) => khamApply(j, o && o.sau));
@@ -2334,6 +2420,198 @@ function hoanDoiGioi(k) {
   const cl = ItemDB.base(k).cl, cung = hoanXanh().filter((y) => y.t === x.t && ItemDB.base(y.k).cl === cl);
   const A = cung.filter((y) => y.x === x.x).sort((a, b) => a.p - b.p), B = cung.filter((y) => y.x === 1 - x.x).sort((a, b) => a.p - b.p), i = A.findIndex((y) => y.k === k);
   return i >= 0 && i < B.length ? B[i].k : null;
+}
+let ducDangChay = false;
+async function cheTaoMo() {
+  if (!GW || !hero || ducDangChay) return;
+  ducDangChay = true;
+  const slot = hero.slot | 0, tenNv = hero.name;
+  const cungNv = () => hero && hero.slot === slot && hero.name === tenNv;
+  try {
+    const bag = (hero.bag || []).filter((it) => Number.isSafeInteger(it.u) && it.u > 0);
+    const def = (it) => ItemDB.item(it.k) || {};
+    const field = (label, match, flags) => ({ label, options: bag.filter(match).map((it) => ({
+      u: it.u, name: `${String(def(it).n || it.k).trim()} (#${it.u})`, icon: def(it).ic, count: it.n > 1 ? it.n : undefined,
+    })), ...flags });
+    const reviewSource = (u) => {
+      const it = bag.find((item) => item.u === u);
+      if (!it || !P.skillTip || !cungNv()) return null;
+      const hasLines = Array.isArray(it.d) && it.d.some((line) => line != null);
+      const d = hasLines ? it.d.slice() : [];
+      d.forEach((line, i) => { if (line == null) delete d[i]; }); // Preserve visible/hidden line positions.
+      try { return { html: itemTipHtml(P.skillTip, { ...it, d }, hero, { factions: P.factions }), hasLines, box: P.skillTip.box }; }
+      catch (err) { console.error('Không thể hiển thị chi tiết trang bị nguồn', err); return null; }
+    };
+    const crystal = (it) => /^ms:147:(10|[1-9])$/.test(it.k);
+    const weapon = (it) => def(it).gr === "xanh" && /^(meleeweapon|rangeweapon):[1-9]\d*$/.test(it.k);
+    const gear = (it) => def(it).gr === "xanh" && [0, 1, 2, 5, 6, 7, 8].includes(def(it).t);
+    const forgeGear = (it) => def(it).gr === "xanh" && /^(meleeweapon|rangeweapon|armor|helm|belt|boot|cuff):[1-9]\d*$/.test(it.k);
+    const sockets = (it) => Number.isInteger(it.loKham) && it.loKham >= 1 && it.loKham <= 6;
+    const rawLine = (it) => it.k === "ms:149" ? 1 : def(it).htRaw;
+    const target = (tach) => ([u, v, w]) => {
+      const item = bag.find((it) => it.u === u), stone = bag.find((it) => it.u === (tach ? v : w));
+      if (!tach) return `Đá dành cho lỗ ${def(stone).htSlot}. Lỗ trống tiếp theo: ${(item.d || []).length + 1} / ${item.loKham}.`;
+      const line = rawLine(stone), present = Array.isArray(item.d) && item.d[line - 1] != null;
+      if (!present) return `Trang bị không có thuộc tính ở dòng ${line}.`;
+      if (line % 2 === 0 && def(stone).htSeries !== item.s) return `Dòng ${line} (ẩn): nguyên thạch sai hệ; cần hệ ${["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"][item.s]}.`;
+      return `Dòng ${line} (${line % 2 ? "hiện" : "ẩn"}): ${line % 2 ? "nguyên khoáng" : "nguyên thạch đúng hệ"}.`;
+    };
+    const crystalField = field("Đá Huyền Tinh", crystal);
+    const quote = "Xem báo giá";
+    let forged = false;
+    const picked = await chonCheTao([
+      { id: "lay", label: "Lấy", action: quote, help: "Cả thành công và thất bại đều mất trang bị nguồn, vật liệu và phí.", modes: [
+        { id: "tachDong", label: "Tách theo dòng", help: "Dòng 1/3/5 (hiện): nguyên khoáng. Dòng 2/4/6 (ẩn): nguyên thạch đúng hệ.", describe: target(true), fields: [field("Trang bị nguồn", (it) => gear(it) && it.loKham == null, { review: reviewSource }), field("Khoáng thô", (it) => Number.isInteger(rawLine(it))), crystalField, field("Phụ liệu", (it) => /^(qk:23[89]|qk:240|ms:12[234])$/.test(it.k), { optional: true, multiple: true })] },
+        { id: "tach", label: "Tách khoáng (dòng đầu)", help: "Đích: dòng 1 của vũ khí xanh chưa khảm.", fields: [field("Vũ khí nguồn", (it) => weapon(it) && it.loKham == null), field("Huyền Thiết Nguyên Khoáng", (it) => it.k === "ms:149")] },
+      ] },
+      { id: "duc", label: "Chế tạo", action: "Chế tạo", help: "Đá Huyền Tinh cấp cao hơn có cơ hội tạo nhiều lỗ trống hơn, tối đa 5. Kết quả chưa khảm Thủy tinh. Thất bại mất trang bị, khoáng đã chọn và phí.", modes: [
+        { id: "duc", fields: [field("Trang bị trắng hoặc xanh", (it) => forgeGear(it) && it.loKham == null), field("Đá Huyền Tinh", crystal, { quantity: true })] },
+      ] },
+      { id: "kham", label: "Khảm nạm", action: "Khảm nạm", help: "Thất bại giữ phôi và dòng cũ, mất vật liệu và phí.", modes: [
+        { id: "khamTim", label: "Khảm đá ma thuật", help: "Lưới 8 ô: Thủy Tinh, Phúc Duyên Lộ (Đại). Tối đa +30 điểm phụ liệu; mọi món chọn đều bị tiêu hao.", describe: target(false), fields: [field("Trang bị Huyền Tinh", (it) => gear(it) && sockets(it) && (it.d || []).length < it.loKham), crystalField, field("Đá ma thuật", (it) => Number.isInteger(def(it).htSlot)), field("Phụ liệu", (it) => /^(qk:23[89]|qk:240|ms:124)$/.test(it.k), { optional: true, multiple: true })] },
+        { id: "kham", label: "Khảm lỗ đầu", help: "Đích: lỗ 1 của vũ khí xanh chưa khảm đá.", fields: [field("Vũ khí đã đúc", (it) => weapon(it) && sockets(it) && Array.isArray(it.d) && !it.d.length), field("Huyền Thiết Khoáng tinh luyện", (it) => /^ms:200:(115|136|137):(10|[1-9])$/.test(it.k))] },
+      ] },
+    ], async ({ id, uids, quantity }, ui) => {
+      forged = await (id === "duc" ? ducMo(uids, quantity, slot, cungNv, ui) :
+        id === "tach" ? tachKhamTimMo(id, uids, slot, cungNv, ui) : tachDongKhamNhieuMo(id, uids, slot, cungNv, ui));
+      return forged || !cungNv();
+    });
+    if (forged && cungNv() && !GW.W.get("items")?.visible) GW.toggle("Items");
+    if (!picked || !cungNv()) return;
+    const { id, uids } = picked;
+    if (id === "kham") await tachKhamTimMo(id, uids, slot, cungNv);
+    else if (id === "khamTim") await tachDongKhamNhieuMo(id, uids, slot, cungNv);
+  } catch (e) { P.hud.canh(String((e && e.message) || e)); }
+  finally { ducDangChay = false; }
+}
+async function ducMo(ds, quantity, slot, cungNv, ui) {
+  if (!ds || !cungNv()) return;
+  if (!Array.isArray(ds) || ds.length !== 2 || new Set(ds).size !== 2) return P.hud.canh("Chọn đúng 1 trang bị và 1 chồng khoáng");
+  const bag = hero.bag || [], chosen = ds.map((u) => bag.find((it) => it.u === u)).filter(Boolean);
+  const gears = chosen.filter((it) => !/^ms:147:(10|[1-9])$/.test(it.k || ""));
+  const ores = chosen.filter((it) => /^ms:147:(10|[1-9])$/.test(it.k || ""));
+  if (gears.length !== 1 || ores.length !== 1) return P.hud.canh("Chọn đúng 1 trang bị và 1 chồng khoáng");
+  const gear = gears[0];
+  if (!Number.isSafeInteger(gear.u) || (ItemDB.item(gear.k) || {}).gr !== "xanh" || !/^(meleeweapon|rangeweapon|armor|helm|belt|boot|cuff):[1-9]\d*$/.test(gear.k || "") || gear.loKham != null || gear.dt || gear.het || gear.kbh || gear.tk || gear.pp || gear.vv || Object.values(hero.equip || {}).some((it) => it && it.u === gear.u)) return P.hud.canh("Trang bị phải là đồ trắng hoặc xanh chưa khảm, tháo ra hành trang trước");
+  const selections = [];
+  for (const ore of ores) {
+    if (!Number.isSafeInteger(ore.u) || !Number.isSafeInteger(ore.n) || ore.n < 1 || ore.het || (ore.kbh && !(/^ms:147:[456]$/.test(ore.k) && ore.kbh === 2)) || ore.tk || ore.dt || ore.pp || ore.vv) return P.hud.canh("Chồng khoáng không hợp lệ");
+    const n = quantity;
+    if (!Number.isSafeInteger(n) || n < 1 || n > ore.n) return P.hud.canh("Số khoáng không hợp lệ");
+    selections.push({ u: ore.u, n });
+  }
+  const body = { o: slot, u: gear.u, ores: selections };
+  const preview = await Net.khamNam(slot, { ...body, viec: "ducXem" });
+  if (!cungNv()) return;
+  if (!preview || !Array.isArray(preview.odds) || preview.odds.length !== 6) throw new Error((preview && preview.msg) || "Không lấy được tỉ lệ đúc");
+  const odds = preview.odds, failPct = Math.max(0, 100 * (1 - odds.reduce((a, b) => a + b, 0))).toFixed(2);
+  const positive = odds.map((p, i) => p > 0 ? `${i + 1} lỗ: ${(p * 100).toFixed(2)}%` : null).filter(Boolean).join(", ");
+  const ok = await ui.confirm(`Phí ${fmtMoney(preview.fee)}. Tỉ lệ thất bại ${failPct}%. ${positive || "Không có kết quả thành công."}<enter>Thất bại mất trang bị, khoáng đã chọn và phí. Thành công chỉ tạo trang bị có ô khảm trống; không khảm Thủy tinh. Tiếp tục?`, "Xác nhận đúc", "Thôi");
+  if (!ok || !cungNv()) return;
+  const effect = hieuUngCheTao("duc", ui.target);
+  let result;
+  try {
+    result = await Net.khamNam(slot, { ...body, viec: "duc" });
+    if (cungNv()) khamApply(result, effect);
+  } finally { await effect; }
+  return Boolean(cungNv() && result?.ok === 1);
+}
+async function tachKhamTimMo(viec, ds, slot, cungNv, ui) {
+  const tach = viec === "tach", rawK = tach ? /^ms:149$/ : /^ms:200:(115|136|137):(10|[1-9])$/;
+  if (!ds || !cungNv()) return;
+  const bag = hero.bag || [], chosen = ds.map((u) => bag.find((it) => it.u === u)).filter(Boolean);
+  if (ds.length !== 2 || chosen.length !== 2 || chosen[0].u === chosen[1].u) return P.hud.canh("Chọn đúng 2 vật phẩm khác nhau");
+  const gear = chosen.find((it) => /^(meleeweapon|rangeweapon):[1-9]\d*$/.test(it.k || ""));
+  const ore = chosen.find((it) => rawK.test(it.k || ""));
+  if (!gear || !ore || gear.u === ore.u) return P.hud.canh(tach ? "Chọn 1 vũ khí và 1 Huyền Thiết Nguyên Khoáng" : "Chọn 1 vũ khí và 1 Huyền Thiết Khoáng đã tinh luyện");
+  if (!Number.isSafeInteger(gear.u) || !Number.isSafeInteger(ore.u) || !Number.isSafeInteger(ore.n) || ore.n < 1 || ore.het || ore.kbh || ore.tk || ore.dt || ore.pp || ore.vv || gear.het || (gear.kbh && (tach || gear.kbh !== 2)) || gear.tk || gear.dt || gear.pp || gear.vv || Object.values(hero.equip || {}).some((it) => it && (it.u === gear.u || it.u === ore.u))) return P.hud.canh("Vật phẩm không hợp lệ hoặc đang trang bị");
+  const def = ItemDB.item(gear.k) || {};
+  if (def.gr !== "xanh" || def.t !== 0 && def.t !== 1 || (tach ? gear.loKham != null : ore.n !== 1 || !Number.isInteger(gear.loKham) || gear.loKham < 1 || gear.loKham > 6 || !Array.isArray(gear.d) || gear.d.length !== 0)) return P.hud.canh(tach ? "Vũ khí phải là đồ xanh chưa khảm" : "Chọn vũ khí xanh có lỗ trống và khoáng đơn");
+  const body = tach ? { u: gear.u, raw: ore.u } : { u: gear.u, ore: ore.u };
+  const preview = await Net.khamNam(slot, { ...body, viec: tach ? "tachXem" : "khamTimXem" });
+  if (!cungNv()) return;
+  if (!preview || !Number.isSafeInteger(preview.fee) || preview.fee < 0) throw new Error((preview && preview.msg) || "Không lấy được báo giá");
+  let detail;
+  if (tach) {
+    if (!Array.isArray(preview.odds) || !preview.odds.length || preview.odds.some((p) => typeof p !== "number" || !Number.isFinite(p) || p < 0)) throw new Error("Báo giá tách không hợp lệ");
+    const positive = preview.odds.map((p, i) => p > 0 ? `Cấp ${i + 1}: ${(p * 100).toFixed(2)}%` : null).filter(Boolean).join(", ");
+    if (!positive) throw new Error("Không có kết quả tách thành công");
+    const failure = Math.max(0, 100 * (1 - preview.odds.reduce((a, b) => a + b, 0))).toFixed(2);
+    detail = `Thành công: ${positive}. Thất bại: ${failure}%. Cả hai kết quả đều mất vũ khí, 1 khoáng thô và phí.`;
+  } else {
+    if (!Array.isArray(preview.outcomes) || !preview.outcomes.length || preview.outcomes.some((x) => !x || typeof x.odds !== "number" || !Number.isFinite(x.odds) || x.odds < 0)) throw new Error("Báo giá khảm không hợp lệ");
+    const positive = preview.outcomes.filter((x) => x.value !== null && x.odds > 0).map((x) => `Giá trị ${x.value}: ${(x.odds * 100).toFixed(2)}%`).join(", ");
+    if (!positive) throw new Error("Không có kết quả khảm thành công");
+    const failure = (preview.outcomes.filter((x) => x.value === null).reduce((a, x) => a + x.odds, 0) * 100).toFixed(2);
+    detail = `Thành công: ${positive}. Thất bại: ${failure}%. Thất bại giữ vũ khí, mất khoáng và phí.`;
+  }
+  const ok = await (tach ? ui.confirm : GW.hoi.bind(GW))(`${tach ? "Tách dòng 1" : "Khảm lỗ 1"}. Phí ${fmtMoney(preview.fee)}. ${detail}<enter>Tiếp tục?`, tach ? "Xác nhận tách" : "Xác nhận khảm", "Thôi");
+  if (!ok || !cungNv()) return;
+  const result = await Net.khamNam(slot, { ...body, viec: tach ? "tach" : "khamTim" });
+  if (tach) return ketQuaLay(result, ui, cungNv);
+  if (cungNv()) { khamApply(result); hieuUngCheTao("kham"); }
+}
+async function tachDongKhamNhieuMo(viec, ds, slot, cungNv, ui) {
+  const tach = viec === "tachDong";
+  if (!ds || !cungNv()) return;
+  const bag = hero.bag || [];
+  if (!Array.isArray(ds) || (tach ? ds.length < 3 || ds.length > 11 : (ds.length < 3 || ds.length > (viec === "khamTim" ? 11 : 5))) || new Set(ds).size !== ds.length || ds.some((u) => !Number.isSafeInteger(u) || u <= 0)) return P.hud.canh("Chọn đúng vật phẩm, không trùng");
+  const chosen = ds.map((u) => bag.find((it) => it.u === u));
+  if (chosen.some((it) => !it)) return P.hud.canh("Vật phẩm không còn trong hành trang");
+  const gear = chosen.find((it) => { const d = ItemDB.item(it.k) || {}; return d.gr === "xanh" && [0,1,2,5,6,7,8].includes(d.t); });
+  const crystal = chosen.find((it) => /^ms:147:(10|[1-9])$/.test(it.k || ""));
+  const khamTim = viec === "khamTim";
+  const extras = khamTim ? chosen.filter((it) => /^(qk:238|qk:239|qk:240|ms:124)$/.test(it.k || "")) : [];
+  const additives = chosen.filter((it) => (tach ? /^(qk:23[89]|qk:240|ms:12[234])$/ : /^(qk:238|qk:239|qk:240)$/).test(it.k || ""));
+  const fortune = chosen.find((it) => it.k === "ms:124");
+  const additive = khamTim || tach ? null : additives[0];
+  const primaries = chosen.filter((it) => tach ? (it.k === "ms:149" || Number.isSafeInteger((ItemDB.item(it.k) || {}).htRaw)) : Number.isSafeInteger((ItemDB.item(it.k) || {}).htSlot));
+  if (!gear || !crystal || (tach ? additives.length !== ds.length - 3 : !khamTim && additives.length > 1) || primaries.length !== 1 || chosen.some((it) => it !== gear && it !== crystal && it !== primaries[0] && (khamTim ? !extras.includes(it) : tach ? !additives.includes(it) : it !== fortune && !additives.includes(it))) || (khamTim && (ds.length < 3 || ds.length > 11 || extras.length !== ds.length - 3))) return P.hud.canh("Vật phẩm không đúng loại hoặc trùng vai trò");
+  const primary = primaries[0];
+  if (!primary || gear.u === primary.u || (crystal && (gear.u === crystal.u || crystal.u === primary.u))) return P.hud.canh("Chọn trang bị và vật liệu khác nhau");
+  const def = ItemDB.item(gear.k) || {};
+  const meta = ItemDB.item(primary.k) || {};
+  const line = tach ? (primary.k === "ms:149" ? 1 : meta.htRaw) : meta.htSlot;
+  if (tach && (!Number.isInteger(line) || line < 1)) return P.hud.canh("Không xác định được dòng lấy");
+  if (tach && (!Array.isArray(gear.d) || gear.d[line - 1] == null)) return P.hud.canh(`Trang bị không có thuộc tính ở dòng ${line}`);
+  if (tach && line % 2 === 0 && meta.htSeries !== gear.s) return P.hud.canh(`Nguyên thạch sai hệ; dòng ${line} cần hệ ${["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"][gear.s]}`);
+  if (!tach && (!Number.isInteger(line) || line < 1 || line !== (gear.d || []).length + 1 || line > gear.loKham)) return P.hud.canh("Dòng hoặc lỗ không hợp lệ");
+  if (!tach && !(meta.htSeries === gear.s || (line % 2 === 1 && meta.htSeries === null))) return P.hud.canh("Đá ma thuật không đúng hệ trang bị");
+  if (!Number.isSafeInteger(primary.u) || (crystal && !Number.isSafeInteger(crystal.u))) return P.hud.canh("Vật liệu không hợp lệ");
+  const body = { u: gear.u, slot: line, ...(tach ? { raw: primary.u, extras: additives.map((it) => it.u) } : { ore: primary.u }), crystal: crystal.u, ...(additive ? { additive: additive.u } : {}), ...(!tach && fortune && !khamTim ? { fortune: fortune.u } : {}), ...(khamTim && extras.length ? { extras: extras.map((it) => it.u) } : {}) };
+  const preview = await Net.khamNam(slot, { ...body, viec: tach ? "tachXem" : "khamTimXem" });
+  if (!cungNv()) return;
+  if (!preview || !Number.isSafeInteger(preview.fee) || preview.fee < 0) throw new Error((preview && preview.msg) || "Không lấy được báo giá");
+  let success;
+  if (tach) {
+    const odds = preview.odds;
+    if (!Array.isArray(odds) || odds.length !== 10 || odds.some((p) => !Number.isFinite(p) || p < 0 || p > 1) || odds.reduce((a, p) => a + p, 0) > 1 + 1e-12) throw new Error("Báo giá tách không hợp lệ");
+    success = `${(odds.reduce((a, p) => a + p, 0) * 100).toFixed(2)}%`;
+  } else {
+    if (!Array.isArray(preview.outcomes) || preview.outcomes.some((x) => !x || !Number.isFinite(x.odds) || x.odds < 0)) throw new Error("Báo giá khảm không hợp lệ");
+    const odds = preview.outcomes.filter((x) => x.value != null).reduce((a, x) => a + x.odds, 0);
+    if (!Number.isFinite(odds) || !(odds > 0) || odds > 1) throw new Error("Không có kết quả khảm thành công");
+    success = `${(odds * 100).toFixed(2)}%`;
+  }
+  const successOdds = tach ? preview.odds.reduce((a, p) => a + p, 0) : Number(success.slice(0, -1)) / 100;
+  const failure = `${(Math.max(0, 1 - successOdds) * 100).toFixed(2)}%`;
+  const names = chosen.map((it) => (ItemDB.item(it.k) || {}).n || it.k).join(", ");
+  const binding = chosen.some((it) => it.kbh === 2) ? " Vật phẩm khóa không thể giao dịch." : "";
+  const tiers = tach ? preview.odds.map((p, i) => p > 0 ? `Bậc ${i + 1}: ${(p * 100).toFixed(2)}%` : null).filter(Boolean).join(", ") : "";
+  const loss = tach ? " Thất bại: trang bị nguồn, từng vật liệu và phí đều mất." : "";
+  const ok = await (tach ? ui.confirm : GW.hoi.bind(GW))(`${tach ? "Tách dòng" : "Khảm lỗ"} ${line}. ${names}. Thành công ${success}, thất bại ${failure}.${tiers ? ` ${tiers}.` : ""} Phí ${fmtMoney(preview.fee)}. ${tach ? `Thành công nhận đá ma thuật; cả hai kết quả đều mất trang bị.${loss}` : "Thất bại giữ phôi và dòng cũ."} Mỗi vật liệu bị tiêu hao đúng 1.${binding} Tiếp tục?`, "Xác nhận", "Thôi");
+  if (!ok || !cungNv()) return;
+  const result = await Net.khamNam(slot, { ...body, viec: tach ? "tach" : "khamTim" });
+  if (tach) return ketQuaLay(result, ui, cungNv);
+  if (cungNv()) { khamApply(result); hieuUngCheTao("kham"); }
+}
+async function ketQuaLay(result, ui, cungNv) {
+  if (!cungNv()) return false;
+  if ((result?.ok !== 0 && result?.ok !== 1) || !Array.isArray(result.tui?.bag)) throw new Error("Không nhận được kết quả tách hợp lệ. Kiểm tra Hành trang trước khi thử lại.");
+  const effect = hieuUngCheTao("lay", ui.target);
+  khamApply(result, effect, cungNv);
+  await effect;
+  return true;
 }
 function hoanMo(loai) {
   if (!GW || !hero) return;
@@ -2507,28 +2785,29 @@ async function thangSuKienDlg(id) {
     if (viet) applyServer(j);
     if (j.msg) P.hud.msg(j.msg);
     const sk = j.suKien || {}, noel = sk.noel || {}, tet = sk.tet || {};
-    const kinds = [...(noel.active ? ["noel"] : []), ...(tet.active ? ["tet"] : [])];
+    const kinds = [...(noel.active ? ["noel"] : []), ...(tet.active ? ["tet"] : []), ...((sk.march || {}).active ? ["march"] : [])];
     if (!kinds.length) return { desc: 1, text: LE_QUAN + "Hiện chưa có sự kiện tháng nào đang mở.", opts: [["Thoát", null]] };
-    const ten = { noel: "Giáng Sinh (Noel)", tet: "Tết (Bánh Chưng)" };
-    const cheOpts = (k) => (k === "noel"
-      ? [["Ghép Người tuyết", "ThangSuKien:che:noelThuong"], ["Ghép Người tuyết khăn xanh", "ThangSuKien:che:noelXanh"], ["Ghép Người tuyết khăn đỏ", "ThangSuKien:che:noelDo"]]
-      : [["Gói Bánh chưng thường (20.000 lượng)", "ThangSuKien:che:tetThuong"], ["Gói Bánh chưng hảo hạng", "ThangSuKien:che:tetHao"], ["Gói Bánh chưng thượng hạng", "ThangSuKien:che:tetThuongHang"], ["Mua Bí quyết hảo hạng (100.000 lượng)", "ThangSuKien:che:tetMuaBiQuyetHao"], ["Mua Bí quyết thượng hạng (200.000 lượng)", "ThangSuKien:che:tetMuaBiQuyetThuong"]]);
+    const ten = { noel: "Giáng Sinh (Noel)", tet: "Tết (Bánh Chưng)", march: "8/3 (Hoa Hồng – Hoa Cúc)" };
+    const cheOpts = (k) => (k === "march" ? [["Gói Hoa Hồng (10 hoa hồng, 300.000 lượng)", "ThangSuKien:che:marchGoiHong"], ["Gói Hoa Cúc (10 hoa cúc, 50.000 lượng)", "ThangSuKien:che:marchGoiCuc"]] : k === "noel"
+      ? [["Ghép Người tuyết (thường)", "ThangSuKien:che:noelV5Thuong"], ["Ghép Người tuyết khăn xanh (thường)", "ThangSuKien:che:noelV5Xanh"], ["Ghép Người tuyết khăn đỏ (thường)", "ThangSuKien:che:noelV5Do"], ["Ghép Người tuyết đặc biệt (10.000 lượng)", "ThangSuKien:che:noelV5ThuongDB"], ["Ghép Người tuyết khăn xanh đặc biệt (20.000 lượng)", "ThangSuKien:che:noelV5XanhDB"], ["Ghép Người tuyết khăn đỏ đặc biệt (20.000 lượng)", "ThangSuKien:che:noelV5DoDB"]]
+      : [["Gói Bánh chưng thường (20.000 lượng)", "ThangSuKien:che:tetThuong"], ["Gói Bánh chưng hảo hạng", "ThangSuKien:che:tetHao"], ["Gói Bánh chưng thượng hạng", "ThangSuKien:che:tetThuongHang"], ["Mua Bí quyết hảo hạng (100.000 lượng)", "ThangSuKien:che:tetMuaBiQuyetHao"], ["Mua Bí quyết thượng hạng (200.000 lượng)", "ThangSuKien:che:tetMuaBiQuyetThuong"], ["Treo liễn Phúc–Lộc–Thọ (9.999 lượng)", "ThangSuKien:che:tetTreoLien"]]);
     const mocOpts = (k, st) => [[1, 1000], [2, 1500], [3, 2000]]
       .filter(([m, ng]) => (st.specialUsed | 0) >= ng && !(st.claimed && st.claimed[m]))
       .map(([m, ng]) => [`Nhận thưởng mốc ${ng}`, `ThangSuKien:moc:${k}:${m}`]);
     const tomTat = (k) => {
       const st = sk[k] || {}, da = [1, 2, 3].filter((m) => st.claimed && st.claimed[m]).map((m) => [1000, 1500, 2000][m - 1]);
-      return `<enter><color=yellow>${ten[k]}<color>: đã dùng đặc biệt <color=yellow>${st.specialUsed | 0}<color>${da.length ? ` (đã nhận mốc ${da.join(", ")})` : ""}`;
+      const nhan = k === "noel" ? "đã dùng khăn đỏ đặc biệt" : k === "march" ? "đã dùng bó hoa hồng" : "đã dùng đặc biệt";
+      return `<enter><color=yellow>${ten[k]}<color>: ${nhan} <color=yellow>${st.specialUsed | 0}<color>${da.length ? ` (đã nhận mốc ${da.join(", ")})` : ""}${k === "tet" ? ` · đã treo ${st.treoLien ?? 0} liễn` : ""}`;
     };
     const tin = j.msg ? `<enter><color=green>${j.msg}<color>` : "";
-    if (act === "menu" && (parts[2] === "noel" || parts[2] === "tet") && (sk[parts[2]] || {}).active) {
+    if (act === "menu" && kinds.includes(parts[2]) && (sk[parts[2]] || {}).active) {
       const k = parts[2];
       return { desc: 1, text: LE_QUAN + `Sự kiện <color=yellow>${ten[k]}<color>:` + tomTat(k) + tin, opts: [...cheOpts(k), ...mocOpts(k, sk[k] || {}), ...(kinds.length > 1 ? [["Trở lại", "ThangSuKien"]] : []), ["Thoát", null]] };
     }
     if (kinds.length > 1 && act === "xem") {
       return { desc: 1, text: LE_QUAN + "Sự kiện tháng đang mở:" + kinds.map(tomTat).join("") + tin, opts: [...kinds.map((k) => [ten[k], `ThangSuKien:menu:${k}`]), ["Thoát", null]] };
     }
-    const k = (act === "che" && parts[2] && parts[2].startsWith("tet")) || (act === "moc" && parts[2] === "tet") ? "tet" : kinds[0];
+    const k = (act === "che" && parts[2] && parts[2].startsWith("tet")) || (act === "moc" && parts[2] === "tet") ? "tet" : (act === "che" && parts[2] && parts[2].startsWith("march")) || (act === "moc" && parts[2] === "march") ? "march" : kinds[0];
     const chon = (sk[k] || {}).active ? k : kinds[0];
     return { desc: 1, text: LE_QUAN + `Sự kiện <color=yellow>${ten[chon]}<color>:` + tomTat(chon) + tin, opts: [...cheOpts(chon), ...mocOpts(chon, sk[chon] || {}), ...(kinds.length > 1 ? [["Chọn sự kiện khác", "ThangSuKien"]] : []), ["Thoát", null]] };
   } catch (e) {
@@ -3603,6 +3882,7 @@ function xaPhuFn(id) {
 // lượng mang theo lấy Xu, luat().tienTrang.luongMotXu mỗi Xu). Trả { text, opts } như xaPhuFn
 function chucNangFn(id, npc) {
   const L = luat();
+  if (id === "onFoundry" && THO_REN.test(npc?.script || "")) return { text: "Thợ rèn: Muốn chế tạo, lấy thuộc tính hay khảm nạm?", opts: [["Mở cửa sổ Chế tạo", cheTaoMo], ["Thôi", null]] };
   if (id === "NhapMaKichHoat") { nhapMaKichHoat(); return { close: true }; } // Lễ quan Ba Lăng (anh 29/10)
   if (id === "HuyVatPham") { huyVatPham(); return { close: true }; } // Lễ quan: hủy vật phẩm (anh 05/11)
   if (/^MoPassRuong(:|$)/.test(id)) return moPassRuong(id); // Lễ quan: xóa mật mã rương (anh 29/10 lần 3)

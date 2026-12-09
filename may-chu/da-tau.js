@@ -101,24 +101,45 @@ const HET_NGAY = "Ha! Ha! Vị thiếu hịêp này! Mỗi ngày làm 30 lần l
 function chonW(ws) { const t = ws.reduce((a, b) => a + b, 0); if (t <= 0) return -1; let r = ri(1, t); for (let i = 0; i < ws.length; i++) { r -= ws[i]; if (r <= 0) return i; } return ws.length - 1; }
 
 // ---------- giao nhiệm vụ (tl_dealtask) ----------
-function bai4(h, nv) { // bãi thu thập địa đồ: bản đồ của client là bãi luyện công của game thì giữ, không thì chọn bãi hợp cấp
-  const lv = h.lvl || 1, Z0 = N.ZONES.get(nv.map);
-  if (Z0 && N.FARM.has(Z0.kind) && N.capVao(Z0) <= lv && Z0.hi >= lv - 15) return Z0;
-  const ds = [...N.ZONES.values()].filter((z) => N.FARM.has(z.kind) && !z.chiThuyen && z.m && z.m.length && N.capVao(z) <= lv); // không giao bờ Bắc Phong Lăng Độ (chỉ tới bằng thuyền)
+const hopBai4 = (Z, lv, chi) => !!Z && N.capVao(Z) <= lv && N.baiCoChi(Z, chi);
+const coBai4 = (lv, chi) => [...N.ZONES.values()].some((z) => hopBai4(z, lv, chi));
+function bai4(h, nv, chi = nv && nv.loai) { // bãi thu thập địa đồ: bản đồ của client hợp cấp & thật sự rơi đúng chí thì giữ, không thì chọn bãi hợp cấp rơi được
+  const lv = h.lvl || 1, Z0 = nv && nv.map != null ? N.ZONES.get(nv.map) : null;
+  if (hopBai4(Z0, lv, chi) && Z0.hi >= lv - 15) return Z0;
+  const ds = [...N.ZONES.values()].filter((z) => hopBai4(z, lv, chi));
+  if (!ds.length) return null;
   const hop = ds.filter((z) => z.hi >= lv - 10);
   const L = hop.length ? hop : ds.sort((a, b) => b.lo - a.lo).slice(0, 1);
   return L[ri(0, L.length - 1)];
+}
+// sửa nhiệm vụ loại 4 đang dở rơi vào bãi không vào được / không có rơi đúng chí: chuyển sang bãi hợp lệ, giữ nguyên D.co/can/chi và mọi bộ đếm
+function suaBai4(h, D, tin) {
+  if (!D || D.buoc !== 1 || D.loai !== 4 || (D.co | 0) >= (D.can | 0)) return { ok: 1 };
+  const lv = h.lvl || 1, cu = D.bai != null ? N.ZONES.get(D.bai) : null;
+  if (hopBai4(cu, lv, D.chi)) return { ok: 1 };
+  const nv = DT.nv[4] && DT.nv[4][D.dong], Z = bai4(h, nv, D.chi), tenChi = D.chi === 2 ? "Mật chí" : "Địa Đồ chí";
+  if (Z) {
+    D.bai = Z.id;
+    tin.push(`Dã Tẩu đổi bãi thu thập ${tenChi} sang ${Z.n}${cu ? ` (${cu.n} hiện không rơi ${tenChi})` : ""} — giữ nguyên tiến độ (${D.co | 0}/${D.can | 0}), không mất lượt.`);
+    return { doi: 1, z: Z };
+  }
+  const ly = `Nhiệm vụ thu thập ${tenChi}${cu ? ` tại ${cu.n}` : ""} hiện không có bãi phù hợp cấp ${lv} rơi ${tenChi} (giữ nguyên tiến độ ${D.co | 0}/${D.can | 0})`;
+  tin.push(ly);
+  return { ket: 1, ly };
 }
 // dòng tạm bỏ (cau-hinh.json daTau.tamBo — khóa món đầu như vậy; anh 02/11 khuya: "bỏ luôn nv giao huyền tinh cho tới khi update"): không giao
 const TAM_BO = CFG.tamBo || [];
 const tamBo = (nv) => !!(nv && nv.k) && TAM_BO.some((d) => nv.k.startsWith(d));
 // ep = loại ép (công cụ thử): có dòng ở link này thì dùng, không thì bốc như thường
 function giao(h, D, ep) {
-  const lk = (D.lk = linkKho(D)); // link độ khó: link của chuỗi + bậc mốc
-  const w = DT.tiLe[lk - 1] || DT.tiLe[0], coDong = (l) => DT.nv[l] && DT.nv[l].some((x) => x.r[lk - 1] > 0 && !tamBo(x));
-  let loai = ep && coDong(ep) ? ep : chonW(w) + 1;
-  if (!DT.nv[loai] || !DT.nv[loai].some((x) => x.r[lk - 1] != null)) loai = 2;
-  const ds = DT.nv[loai], cand = ds.map((x, i) => [i, x.r[lk - 1]]).filter(([i, r]) => r != null && r > 0 && !tamBo(ds[i]));
+  const lv = h.lvl || 1, lk = (D.lk = linkKho(D)); // link độ khó: link của chuỗi + bậc mốc
+  const w = DT.tiLe[lk - 1] || DT.tiLe[0];
+  const candCua = (l) => (DT.nv[l] || []).map((x, i) => [i, x.r[lk - 1]]).filter(([i, r]) => r != null && r > 0 && !tamBo(DT.nv[l][i]) && (l !== 4 || coBai4(lv, DT.nv[l][i].loai)));
+  const coDong = (l) => candCua(l).length > 0;
+  const wHop = w.map((v, idx) => (v > 0 && coDong(idx + 1) ? v : 0));
+  let loai = ep && coDong(ep) ? ep : chonW(wHop) + 1;
+  if (!loai || !coDong(loai)) loai = [2, 1, 3, 5, 6].find(coDong) || 2;
+  const ds = DT.nv[loai], cand = candCua(loai);
   const i = cand.length ? cand[chonW(cand.map((c) => c[1]))][0] : 0;
   Object.assign(D, { loai, dong: i, buoc: 1, mo: 1 });
   delete D.thuong; delete D.bai; delete D.chi; delete D.can; delete D.co; delete D.goc;
@@ -554,6 +575,7 @@ function lam(h, b, key) {
       const tin = []; traNo(h, D, tin);
       // nhiệm vụ đang làm thuộc dòng tạm bỏ (Huyền tinh — nhận trước khi bỏ): giao nhiệm vụ khác cùng chỗ, không tính lượt, không tốn cơ hội hủy
       if (D.buoc === 1 && D.loai && tamBo(DT.nv[D.loai][D.dong])) { D.soNgay = Math.max(0, (D.soNgay | 0) - 1); giao(h, D); tin.push("Dã Tẩu đổi nhiệm vụ khác: món ngươi đang tìm tạm chưa có trong game (không mất lượt, không tốn cơ hội hủy)"); }
+      suaBai4(h, D, tin);
       const r = moDau(h, D); return tin.length ? { ...r, tin: [...tin, ...(r.tin || [])] } : r;
     }
     case "nhan": return D.buoc ? moDau(h, D) : nhan(h, D);
@@ -604,6 +626,8 @@ function buocTu(h, opt = {}) {
   }
   const nhanMoi = () => tin.push(`Dã Tẩu giao nhiệm vụ thứ ${tongNv(D) + 1}: ${tomTat(h, D)}`);
   if (D.buoc === 1 && D.loai && tamBo(DT.nv[D.loai][D.dong])) { D.soNgay = Math.max(0, (D.soNgay | 0) - 1); giao(h, D); nhanMoi(); return ra("lai"); }
+  const s4 = suaBai4(h, D, tin);
+  if (s4.ket) return ra("dung", { ly: s4.ly });
   if (!D.buoc) {
     if ((h.lvl || 1) < CAP_NHAN) return ra("dung", { ly: `Cấp ${CAP_NHAN} mới nhận được nhiệm vụ Dã Tẩu` });
     if (!conNgay(D)) return ra("het");

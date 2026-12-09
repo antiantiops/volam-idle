@@ -1,3 +1,4 @@
+import { winterGround, winterObject } from "./winter.js";
 // Bản đồ trong game: ảnh nền + lưới vật cản của kho bản đồ web (assets/web/map, ×0.75 — xem assets/web/README.md).
 //
 //   const map = await GameMap.load(MAPS, "140");   // MAPS = assets/web/map/map.json, "140" = khóa ảnh bản đồ
@@ -84,15 +85,22 @@ export class GameMap {
 
   // bản đồ ô ảnh: tải sẵn các ô + hình vật trong khung nhìn (cam, vw × vh) — màn chờ đợi xong mới mở, vào là thấy nền ngay, không đen.
   // Trả [promise, …] (lỗi tải cũng coi là xong)
-  warm(cam, vw, vh) {
+  warm(cam, vw, vh, extraRing = false) {
     if (!this.tiles) return [];
-    const T = this.tiles, S = T.size, out = [];
+    const T = this.tiles, S = T.size, out = [], visible = new Set();
     const wait = (im) => (im.complete ? Promise.resolve() : new Promise((r) => { im.addEventListener("load", r, { once: true }); im.addEventListener("error", r, { once: true }); setTimeout(r, O_MS); }));
-    for (let ty = Math.floor(cam.y / S); ty <= Math.floor((cam.y + vh) / S); ty++) for (let tx = Math.floor(cam.x / S); tx <= Math.floor((cam.x + vw) / S); tx++) {
+    const x0 = Math.floor(cam.x / S), y0 = Math.floor(cam.y / S), x1 = Math.floor((cam.x + vw) / S), y1 = Math.floor((cam.y + vh) / S);
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
       if (tx < 0 || ty < 0 || tx >= T.nx || ty >= T.ny) continue;
-      const k = tx + "_" + ty; let im = T.cache.get(k);
+      const k = tx + "_" + ty; visible.add(k); let im = T.cache.get(k);
       if (!im) { im = new Image(); im.src = T.base + T.dir + k + ".jpg"; T.cache.set(k, im); }
+      else if (T.lowPriority?.has(im)) { im.fetchPriority = "auto"; T.lowPriority.delete(im); }
       out.push(wait(im));
+    }
+    if (extraRing) for (let ty = Math.max(0, y0 - 1); ty <= Math.min(T.ny - 1, y1 + 1); ty++) for (let tx = Math.max(0, x0 - 1); tx <= Math.min(T.nx - 1, x1 + 1); tx++) {
+      const k = tx + "_" + ty; if (visible.has(k)) continue;
+      let im = T.cache.get(k);
+      if (!im) { im = new Image(); im.fetchPriority = "low"; im.src = T.base + T.dir + k + ".jpg"; T.cache.set(k, im); (T.lowPriority || (T.lowPriority = new WeakSet())).add(im); }
     }
     for (const o of this.objectsIn(cam, vw, vh)) { const I = this.oImgs[o.i]; if (!I.im) { I.im = new Image(); I.im.src = I.src; } out.push(wait(I.im)); }
     return out;
@@ -191,14 +199,15 @@ export class GameMap {
     const dx = o.bx - o.ax, t = dx ? Math.max(0, Math.min(1, (e.x - o.ax) / dx)) : 0.5;
     return e.y < o.ay + (o.by - o.ay) * t;
   }
-  drawObj(ctx, o) {
+  drawObj(ctx, o, winter = false) {
     const I = this.oImgs[o.i];
     if (!I.im) { I.im = new Image(); I.im.src = I.src; }
-    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(I.im, o.x, o.y);
+    else if (I.im.fetchPriority === "low") I.im.fetchPriority = "auto";
+    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(winter ? winterObject(I.im, o) : I.im, o.x, o.y);
   }
 
   // nền trong khung nhìn (cam = góc trên-trái, vw × vh px bản đồ)
-  drawBg(ctx, cam, vw, vh) {
+  drawBg(ctx, cam, vw, vh, winter = false) {
     if (!this.tiles) {
       const sx = Math.max(0, cam.x), sy = Math.max(0, cam.y), sw = Math.min(vw, this.w - sx), sh = Math.min(vh, this.h - sy);
       if (sw > 0 && sh > 0) ctx.drawImage(this.img, sx, sy, sw, sh, sx - cam.x, sy - cam.y, sw, sh);
@@ -209,13 +218,32 @@ export class GameMap {
     const get = (tx, ty) => {
       if (tx < 0 || ty < 0 || tx >= T.nx || ty >= T.ny) return null;
       const k = tx + "_" + ty; let im = C.get(k);
-      if (im) C.delete(k); else { im = new Image(); im.src = T.base + T.dir + k + ".jpg"; } // ô chưa có file (ngoài bản đồ): lỗi tải -> bỏ qua
+      if (im) { C.delete(k); if (tx >= tx0 && tx <= tx1 && ty >= ty0 && ty <= ty1 && T.lowPriority?.has(im)) { im.fetchPriority = "auto"; T.lowPriority.delete(im); } } else { im = new Image(); im.src = T.base + T.dir + k + ".jpg"; } // ô chưa có file (ngoài bản đồ): lỗi tải -> bỏ qua
       C.set(k, im); // dùng gần đây nhất đứng cuối
       return im;
     };
+    let warmCandidate = null;
     for (let ty = ty0 - 1; ty <= ty1 + 1; ty++) for (let tx = tx0 - 1; tx <= tx1 + 1; tx++) {
       const im = get(tx, ty);
-      if (im && tx >= tx0 && tx <= tx1 && ty >= ty0 && ty <= ty1 && im.complete && im.naturalWidth) ctx.drawImage(im, Math.round(tx * S - cam.x), Math.round(ty * S - cam.y));
+      if (winter && !warmCandidate && im && (tx < tx0 || tx > tx1 || ty < ty0 || ty > ty1) && im.complete && im.naturalWidth) {
+        const warmed = T.winterWarmed || (T.winterWarmed = new WeakSet());
+        if (!warmed.has(im)) warmCandidate = [im, tx * S, ty * S];
+      }
+      if (im && tx >= tx0 && tx <= tx1 && ty >= ty0 && ty <= ty1 && im.complete && im.naturalWidth) ctx.drawImage(winter ? winterGround(im, tx * S, ty * S) : im, Math.round(tx * S - cam.x), Math.round(ty * S - cam.y));
+    }
+    if (warmCandidate) { const [im, x, y] = warmCandidate; (T.winterWarmed || (T.winterWarmed = new WeakSet())).add(im); winterGround(im, x, y); }
+    if (winter && this.objs) {
+      const bounds = `${Math.floor(cam.x / OB)}:${Math.floor(cam.y / OB)}:${Math.floor((cam.x + vw) / OB)}:${Math.floor((cam.y + vh) / OB)}`;
+      if (bounds !== this.objectPrefetchBounds) {
+        this.objectPrefetchBounds = bounds;
+        this.objectPrefetch = this.objectsIn({ x: cam.x - 256, y: cam.y - 256 }, vw + 512, vh + 512).filter(o => !this.oImgs[o.i].im);
+      }
+      let started = 0;
+      while (started < 2 && this.objectPrefetch.length) {
+        const I = this.oImgs[this.objectPrefetch.shift().i];
+        if (I.im) continue;
+        I.im = new Image(); I.im.fetchPriority = "low"; I.im.src = I.src; started++;
+      }
     }
     // giữ vừa đủ ô quanh khung nhìn (+ vòng kề + 4 ô dư) — bộ nhớ theo cỡ màn hình (1024×768: ~20 ô × 2,25 MB đã giải)
     const keep = (tx1 - tx0 + 3) * (ty1 - ty0 + 3) + 4;

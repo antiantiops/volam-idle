@@ -59,6 +59,7 @@ function khangO(w, ten, A, v, c) {
 }
 
 const SERIES = ["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"];
+const purpleKham = (it) => Number.isInteger(it?.loKham) && it.loKham >= 1 && it.loKham <= 6;
 const fmt = (n) => Math.round(n).toLocaleString("vi-VN");
 // mua lại đồ đã bán cho NPC (anh 13/11 lượt 88 — may-chu/do.js act muaLai): câu khịa của chủ tiệm; danh sách hero.muaLai [{ it: món, gia, het: giờ máy chủ }] còn hạn —
 // now = giờ máy chủ ước tính (lech: GameWindows.mlLech — main.js applyServer)
@@ -261,6 +262,7 @@ export class GameWindows {
       const it = eq[s], x = it && s !== held && ItemDB.item(it.k), ok = !!(x && x.ic); // món đang cầm trên tay: ô để trống
       el.querySelector("img")?.remove();
       el.classList.toggle("jw-dn", ok && (x.bo === "dinhNghiep" || (typeof it.k === "string" && it.k.startsWith("hk:"))));
+      el.classList.toggle("jw-tim", ok && purpleKham(it));
       if (ok) { const im = document.createElement("img"); im.src = "assets/web/icon/" + x.ic; im.className = "jw-icon"; el.appendChild(im); }
     }
   }
@@ -740,11 +742,11 @@ export class GameWindows {
     box.querySelectorAll(".jw-it").forEach((e) => e.remove());
     for (const b of bag) {
       const x = ItemDB.item(b.k); if (!x || b.x == null) continue;
-      const n = (b.d || []).length, pot = x.thuoc || x.phu, el = this._itemEl(h, b, x, B, held); // pot: xếp chồng
+      const n = (b.d || []).length, pot = x.thuoc || x.phu, isNoelMask = x.t === 11, el = this._itemEl(h, b, x, B, held); // pot: xếp chồng
       // đang mở rương / rương mở rộng / túi tử mẫu: chuột phải = cất vào đó (_khoNhan); chế độ Sửa của cửa hàng: bấm = sửa
       const ruong = () => this._khoNhan() != null;
       const tach = (b.n | 0) > 1 ? " · Shift + chuột phải: tách" : ""; // chồng ≥ 2 (thuốc, phù, mật đồ…)
-      const goiYDung = () => x.ktc ? this._ktcHint(b, x) : x.phu ? [`Còn ${b.n} tấm`, "Chuột phải: dùng — về thành, Xa phu đưa trở lại chỗ cũ" + tach] : pot ? this._potHint(x, b.n, "Chuột phải: uống · Bấm: cầm lên (đặt vào ô 1–9 thanh dưới)" + tach, b.tk) : b.het ? "Bấm: cầm lên · Chuột phải: mặc (ngựa Kỳ Trân Các không bán được)" : "Bấm: cầm lên · Chuột phải: mặc · Ctrl + chuột phải: bán";
+      const goiYDung = () => isNoelMask ? "Bấm: cầm lên · Chuột phải: mặc" : x.ktc ? this._ktcHint(b, x) : x.phu ? [`Còn ${b.n} tấm`, "Chuột phải: dùng — về thành, Xa phu đưa trở lại chỗ cũ" + tach] : pot ? this._potHint(x, b.n, "Chuột phải: uống · Bấm: cầm lên (đặt vào ô 1–9 thanh dưới)" + tach, b.tk) : b.het ? "Bấm: cầm lên · Chuột phải: mặc (ngựa Kỳ Trân Các không bán được)" : "Bấm: cầm lên · Chuột phải: mặc · Ctrl + chuột phải: bán";
       el.onmousemove = (e) => { if (!this.hand) this._showTip(b, e, this.cho && this.cho.dinhGiaMo ? this.cho.goiY(b) : this.giaoMo ? "Bấm: cầm lên (đặt vào ô của khung Giao) · Chuột phải: đặt vào khung Giao" : this.khamMoi ? "Bấm: cầm lên (đặt vào ô của khung Khảm nạm) · Chuột phải: đặt vào khung Khảm nạm" : this._sua() ? this._suaHint(b) : this.shopMode === "sell" && this.W.get("shop").visible ? this._khongBan(b) || "Bấm: bán" : [].concat(ruong() ? this._goiYKho(goiYDung) : goiYDung(), KHOE)); };
       el.onmouseleave = () => this._hideTip();
       // chuột phải: mặc (thuốc: uống); Shift + chuột phải trên chồng ≥ 2: tách (như client — anh 28/10); Ctrl (hoặc Shift trên món lẻ) + chuột
@@ -757,7 +759,7 @@ export class GameWindows {
         if (this._gd) return this._gdThem(b); // đang giao dịch: đặt món vào lưới giao dịch của mình
         if (e.shiftKey && !e.ctrlKey && (b.n | 0) > 1) return this.tachMon(b);
         if (ruong() && !(e.ctrlKey || e.shiftKey || e.altKey)) return this.api.doItem({ act: "cat", u: b.u, r: this._khoNhan() }); // Alt: nút Dùng / Mặc trên điện thoại (_goiYKho)
-        if (!(e.ctrlKey || e.shiftKey)) return x.ktc ? this.api.dungVat(b) : x.phu ? this.api.dungPhu(b) : pot ? this.api.drink(b) : this._khoaChan() ? null : this.api.doItem({ act: "mac", u: b.u });
+        if (!(e.ctrlKey || e.shiftKey)) return x.ktc && !isNoelMask ? this.api.dungVat(b) : x.phu ? this.api.dungPhu(b) : pot ? this.api.drink(b) : this._khoaChan() ? null : this.api.doItem({ act: "mac", u: b.u });
         const kb = this._khongBan(b); if (kb) return this.api.msg(kb);
         if (n < 4 || !((this.api.hero().auto || {}).baoVe)) return this.api.doItem({ act: "ban", u: b.u }); // Bảo vệ trang bị tắt (Trợ Thủ → Khác): bán luôn
         this.hoi(`Bán <color=yellow>${x.n} (${n} dòng)<color>?`).then((ok) => ok && this.api.doItem({ act: "ban", u: b.u }));
@@ -770,7 +772,7 @@ export class GameWindows {
   _itemEl(h, b, x, B, held) {
     const [cw, ch] = x.c || [1, 1], bg = canWear(h, b) ? "ok" : "no", pot = x.thuoc || x.phu || x.ktc; // món Kỳ Trân Các: số chồng (lễ bao: số viên còn)
     const el = document.createElement("div");
-    el.className = "jw-it" + (b.u === held ? " held" : "") + (x.bo === "dinhNghiep" ? " jw-dn" : "");
+    el.className = "jw-it" + (b.u === held ? " held" : "") + (typeof b.k === "string" && b.k.startsWith("hk:") ? " jw-dn" : "") + (purpleKham(b) ? " jw-tim" : "");
     Object.assign(el.style, { left: b.x * UNIT + "px", top: b.y * UNIT + "px", width: cw * UNIT + "px", height: ch * UNIT + "px" });
     let html = "";
     if (!pot) for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) html += `<i class="jw-cell ${bg}" style="left:${i * UNIT + B}px;top:${j * UNIT + B}px;width:${UNIT - 2 * B}px;height:${UNIT - 2 * B}px"></i>`;

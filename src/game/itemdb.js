@@ -41,13 +41,14 @@ const MAGIC_LINE = { addphysicsmagic_v: "physics", addcoldmagic_v: "cold", addfi
 // Cầm — tools/lib/phai.js). Món không còn trong kho: máy chủ bỏ khi nạp nhân vật (may-chu/do.js chuan).
 
 const json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
+import { webRawDefs, webOreDefs } from './kham-tim-web-catalog.js';
 export const ItemDB = {
   pack: null, by: null, ktc: { the: [], buff: {}, bua: { hieu: {}, mon: {} } }, _bd: new Map(), goc: null, serDmg: {}, shops: {}, _text: null, _p: null, _pt: null,
   vuKhi: null, // độ bền + giá gốc vũ khí theo cấp đồ (máy chủ gửi: luat().vuKhi — cau-hinh.json doBen.vuKhi; main.js đặt lúc vào game)
   load() {
     // vat-pham.json (cong-cu/dung-tap-hoa.js): Thổ Địa Phù + hàng Tạp hóa Ba Lăng (shops[38] = [{ k, gia, s }]); thuốc: shops[39] = [khóa]
     return (this._p = this._p || Promise.all([json(BASE + "items.json"), json("assets/data/do-goc.json"), json("assets/data/attr.json"), json("assets/data/thuoc.json"), json("assets/data/vat-pham.json").catch(() => ({ items: {}, shops: {} })),
-      json("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), json("src/game/hoang-kim.json"), json("src/game/thang-su-kien.json")]).then(([p, g, attr, th, vp, ktc, hk, tsk]) => {
+      json("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), json("src/game/hoang-kim.json"), json("src/game/thang-su-kien.json"), json("src/game/kham-tim-items.json"), json("assets/data/dong-xanh.json"), json("src/game/ky-tran-cac-hang.json").catch(() => [])]).then(([p, g, attr, th, vp, ktc, hk, tsk, kt, dx, ktcHangExtra]) => {
       this.pack = p; this.by = new Map([...p.items, ...hk.items].map((x) => [x.k, x]));
       for (const [k, x] of Object.entries(th.items)) this.by.set(k, { ...x, k, thuoc: 1 });
       for (const [k, x] of Object.entries(vp.items)) this.by.set(k, { ...x, k });
@@ -56,6 +57,18 @@ export const ItemDB = {
       for (const [k, x] of Object.entries(tsk)) {
         if (this.by.has(k)) throw new Error(`Trung khoa vat pham thang su kien: ${k}`);
         this.by.set(k, { ...x, k });
+      }
+      for (const [k, x] of Object.entries(kt)) {
+        if (this.by.has(k)) throw new Error(`Trung khoa vat pham khoang: ${k}`);
+        this.by.set(k, { ...x, k });
+      }
+      for (const defs of [webRawDefs(), webOreDefs(dx.rows)]) for (const [k, x] of defs) {
+        if (this.by.has(k)) throw new Error(`Trung khoa vat pham khoang: ${k}`);
+        this.by.set(k, { ...x, k });
+      }
+      for (const t of ktc.the || []) if (t.n === "Bảo Thạch") {
+        const extra = ktcHangExtra.find((x) => x.n === t.n);
+        if (extra) for (const row of extra.hang) if (!t.hang.some((x) => x.k === row.k)) t.hang.push(row);
       }
       this.ktc = { the: ktc.the || [], buff: ktc.buff || {}, bua: ktc.bua || { hieu: {}, mon: {} } };
       this.goc = { ...g.items, ...hk.base }; this.serDmg = attr.serDmg || {}; this.shops = { ...th.shops, ...vp.shops };
@@ -190,6 +203,10 @@ export function equipStats(hero, riding) {
     };
     for (const entry of g.gold || []) { // thuộc tính Hoàng Kim cố định: luôn có tác dụng khi độ bền > 0, không cần kích Ngũ hành
       if (!Array.isArray(entry) || entry.length < 2 || entry.length > 3) continue;
+      if (entry[0] === "energy_v") {
+        if (typeof entry[1] === "number" && Number.isFinite(entry[1])) B.eng += entry[1];
+        continue;
+      }
       applyStat(entry[0], entry[1], entry.length === 2 ? 0 : entry[2]);
     }
     if (Array.isArray(g.extGold)) {

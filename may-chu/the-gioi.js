@@ -30,6 +30,7 @@ const BH = () => require("./bang-hoi"); // bang hội (anh 14/11): nhãn bang tr
 const DO = () => require("./do"); // tên món khoe đồ (do.js cũng nạp file này)
 const GD = () => require("./giao-dich"); // như trên: giao-dich.js nạp file này
 const VAI = () => require("./vuot-ai"); // Vượt Ải: ở bãi ải chỉ thấy người cùng phòng (tổ đội — anh 31/10), mỗi đội 1 ải riêng như client
+const XH = () => require("./xep-hang"); // xếp hạng cấp máy chủ (snapshot đệm trong xep-hang.js)
 const ACTS = new Set(["stand", "run", "attack", "hurt", "die", "sit", "jump"]); // jump: khinh công (anh 10/11) — mốc jump mang số vòng nhảy ở ô atkN
 const MOC_GUI = 12, MOC_GIU = 12; // nhận tối đa 12 mốc / lần gửi; giữ 12 mốc gần nhất (1,2 giây — mốc 10 lần / giây)
 const VT_CACH = 40;              // kênh tức thời: tối đa 1 tin vị trí / 40 ms / người (trình duyệt gửi tới 20 lần / giây khi đang chạy — độ mượt bước 1, 13/11 tối)
@@ -39,7 +40,7 @@ const BL_MAX = 8; // bùa lợi đang có (của mình + đồng đội dùng l�
 // lệnh bí mật chỉ máy chủ bản gốc có (anh 11/11 — chống bản nhái, README lượt 73): KHÔNG nằm trong mã trình duyệt, KHÔNG ghi tin cập nhật. Gõ đúng
 // chuỗi này vào ô chat -> chỉ người gõ thấy dòng xác nhận bản gốc, không phát cho ai. Server nhái gõ mà cũng hiện = họ đang có mã máy chủ của anh
 const GOC_LENH = "#goc-hbee67", GOC_BAT = Date.now();
-const gocCau = () => { const d = new Date(GOC_BAT + 7 * 3600e3).toISOString(); return `Võ Lâm Idle · S2 Đồ Xanh — bản gốc của Heo Búy · DX·S2·5630e77e · máy chủ bật ${d.slice(11, 16)} ${d.slice(8, 10)}/${d.slice(5, 7)}`; };
+const gocCau = () => { const d = new Date(GOC_BAT + 7 * 3600e3).toISOString(); return `Võ Lâm Idle · S2 Đồ Xanh — bản gốc của Heo Búy · volam.nimtechnology.com · DX·S2·5630e77e · máy chủ bật ${d.slice(11, 16)} ${d.slice(8, 10)}/${d.slice(5, 7)}`; };
 const PT_MAX = 8; // phân thân đang theo gửi cho người cùng bãi: người chơi tối đa phanThan.toiDa (2 — phan-than.js chặn lúc gọi), quản trị không giới hạn (anh 18/11) — gửi tối đa 8
 
 const ben = new Map(); // tên tài khoản -> người đang trong game
@@ -121,6 +122,8 @@ function ccDau(h, t) {
 
 function conLai(t) { for (const [k, b] of ben) if (t - b.at > BEN_MS) ben.delete(k); }
 
+const HOA_MASK = new Map([["mask:72", 726], ["mask:73", 727], ["mask:74", 728], ["noelMatNaThienSu", 624], ["noelMatNaOngGia", 623]]);
+
 function nhip(tk, b) {
   const t = Date.now(), oNv = nguyen(b.o, 0, tk.nv.length - 1), h = tk.nv[oNv];
   const s = h && sach(b.s);
@@ -135,20 +138,28 @@ function nhip(tk, b) {
     // bang hội (anh 14/11): nhãn "Tên bang(Chức)" + phe bang dựng 1 lần ở nhịp của chính người này (bang-hoi.js nhan — tra O(1)); lỗi bang không làm hỏng nhịp
     let bx = null; try { bx = BH().nhan(tk.ten, oNv, h); } catch (e) { console.error("Nhãn bang hội:", e.message); }
     const cc = ccDau(h, t); // vầng trăng Nhất Kỷ / Càn khôn (anh 16/11)
-    ben.set(tk.ten, { ...s, tr, pt, name: h.name, sex: h.sex === "f" ? "f" : "m", series: h.series, fac: h.fac, lvl: h.lvl || s.lvl, lead: h.leadLv || 1, at: t, oNv, ...(tk.admin ? { qt: 1 } : {}), ...(cc ? { cc } : {}), ...(bx ? { bh: bx.bh, bhp: bx.bhp, bid: bx.id, bhc: bx.cv } : {}) }); // qt: tài khoản quản trị (tên vàng kim + vòng sáng — world.js QT_MAU / QT_VONG); bid: mã bang — khu vực bang chỉ thấy người cùng bang (khu-bang.js cungBan)
+    const mk = h.equip?.Mask, hoaNpc = mk && typeof mk === "object" && (mk.het == null || (Number.isFinite(mk.het) && mk.het > t)) ? (HOA_MASK.get(mk.k) || 0) : 0;
+    ben.set(tk.ten, { ...s, tr, pt, name: h.name, sex: h.sex === "f" ? "f" : "m", series: h.series, fac: h.fac, lvl: h.lvl || s.lvl, lead: h.leadLv || 1, at: t, oNv, ...(tk.admin ? { qt: 1 } : {}), ...(cc ? { cc } : {}), ...(hoaNpc ? { hoaNpc } : {}), ...(bx ? { bh: bx.bh, bhp: bx.bhp, bid: bx.id, bhc: bx.cv } : {}) }); // qt: tài khoản quản trị (tên vàng kim + vòng sáng — world.js QT_MAU / QT_VONG); bid: mã bang — khu vực bang chỉ thấy người cùng bang (khu-bang.js cungBan)
     // chỗ đứng theo nhân vật (viTriNv): mốc MỚI NHẤT của chính nhịp này; n tăng mỗi nhịp — npc-gan.js đếm nhịp sau lời gọi để xác nhận cờ đỏ (soát 13/11)
     { const kv = tk.ten + "\u0001" + h.name, cv = VT_NV.get(kv), z = s.tr[s.tr.length - 1] || (cung ? tr[tr.length - 1] : null);
       if (z) VT_NV.set(kv, { zone: s.zone, x: z[1], y: z[2], at: t, n: ((cv && cv.n) | 0) + 1 }); }
   } else ben.delete(tk.ten);
   conLai(t);
   const toi = ben.get(tk.ten);
+  const top3 = new Map();
+  if (toi) {
+    try {
+      const ds = XH().dsKhoa();
+      for (let i = 0; i < 3 && i < ds.length; i++) if (ds[i] && ds[i].key) top3.set(ds[i].key, i + 1);
+    } catch (e) { console.error("Hạng cấp:", e.message); }
+  }
   // co: đội trưởng của đội đang mở -> cờ trên đầu (to-doi.js coMo — engine menu state 队伍开放状态)
   // + phân thân đang theo của họ (pt: 1 — cùng phe người thuê, không qt / cờ)
   // bh: nhãn bang của người đó (đã dựng ở nhịp của họ) — người đang trong Tống Kim không gửi (bot không có bang, anh chốt C4); bhp (phe bang) chỉ để tính cp, không gửi
   const ai = toi ? [...ben].filter(([k, x]) => k !== tk.ten && x.zone === toi.zone && !x.chung === !toi.chung && VAI().cungCho(k, tk.ten, x.zone)).flatMap(([k, x]) => {
-    const { at, zone, lead, chung, pt, oNv: _o, bh, bhp: _bp, bid: _bi, bhc, ...r } = x, g = GD().co(k), tkp = TKM().pheCua(k, x.zone), cp = pheNay(k, x, tkp);
+    const { at, zone, lead, chung, pt, oNv: _o, bh, bhp: _bp, bid: _bi, bhc, ...r } = x, g = GD().co(k), tkp = TKM().pheCua(k, x.zone), cp = pheNay(k, x, tkp), hangCap = top3.get(k + "|" + x.oNv) || 0;
     // bhc: mã chức của người đó (màu chức vụ ở dòng bang — mẫu 4, anh 14/11)
-    return [{ ...r, cp, ...(bh && tkp == null ? { bh, ...(bhc ? { bhc } : {}) } : {}), ...(TD().coMo(k) ? { co: 1 } : {}), ...(g ? { gd: g } : {}) }, ...(pt || []).map(({ i, ...c }) => ({ ...c, cp, hp: 100, mp: 100, pt: 1, chu: x.name }))];
+    return [{ ...r, cp, ...(hangCap ? { hangCap } : {}), ...(bh && tkp == null ? { bh, ...(bhc ? { bhc } : {}) } : {}), ...(TD().coMo(k) ? { co: 1 } : {}), ...(g ? { gd: g } : {}) }, ...(pt || []).map(({ i, ...c }) => ({ ...c, cp, hp: 100, mp: 100, pt: 1, chu: x.name }))];
   }) : [];
   // tin chat: mới hơn mã đã nhận (lần đầu, hoặc máy chủ vừa bật lại nên mã đã nhận > mã mới nhất: TIN_DAU tin gần nhất); không gửi
   // lại tin của chính mình; phụ cận / thành thị chỉ cùng bản đồ; kênh Bang hội chỉ cùng bang (mã bang của nhân vật đang chơi — tra O(1))

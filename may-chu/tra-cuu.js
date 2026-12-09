@@ -1660,6 +1660,13 @@ function vatMuc(k) {
 function dungDuLieu() {
   const DO = require("./do.js"), N = DO.NOI;
   C = { DO, N, CFG: N.CFG || {}, KTC: tinh("ktc", "assets/data/ky-tran-cac.json") || {}, NG: new Map(), CD: new Map(), MUA: new Map(), sau: [] };
+  try {
+    const extra = require("../src/game/ky-tran-cac-hang.json");
+    for (const t of C.KTC.the || []) if (t.n === "Bảo Thạch") {
+      const rows = extra.find((x) => x.n === t.n)?.hang || [];
+      for (const row of rows) if (!t.hang.some((x) => x.k === row.k)) t.hang.push(row);
+    }
+  } catch {}
   C.F = {
     ph: cf("./phong-hoa.js", "phongHoa"), btg: cf("./boss-tg.js", "bossTheGioi"), pld: cf("./phong-lang-do.js", "phongLangDo"), sn: cf("./san-nhim.js", "sanNhim"),
     rtb: cf("./ruong-tb.js", "ruongThanBi"), pq: cf("./phu-quy.js", "phuQuy"), va: cf("./vuot-ai.js", "vuotAi"), vd: cf("./viem-de.js", "viemDe"), st: cf("./sat-thu.js", "satThu"),

@@ -58,6 +58,7 @@ const ROOT = path.join(__dirname, "..");
 const doc = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
 const PACK = doc("assets/web/item/items.json"), GOC = doc("assets/data/do-goc.json").items, DX = doc("assets/data/dong-xanh.json");
 const HK = doc("src/game/hoang-kim.json");
+const { webRawDefs, webOreDefs } = require("../src/game/kham-tim-web-catalog.js");
 Object.assign(GOC, HK.base);
 const HK_BAO = ["hk:217", "hk:218", "hk:219", "hk:220", "hk:399", "hk:400", "hk:401", "hk:402", "hk:403"].map((k) => { // ms:69 cố định 9 món An Bang / Định Quốc
   const m = HK.items.find((x) => x.k === k);
@@ -67,14 +68,38 @@ const HK_BAO = ["hk:217", "hk:218", "hk:219", "hk:220", "hk:399", "hk:400", "hk:
 const NKD = () => require("./nhat-ky"); // sổ hoạt động từng tài khoản (nạp lúc dùng)
 const NG = require("./nguon-mon"); // nguồn gốc món: mã riêng + nơi sinh ra + đường đi (anh 18/11 tối — may-chu/nguon-mon.js)
 const CHR = doc("assets/data/char.json"), MS = doc("assets/data/mobstats.json"), CFG = require("./cau-hinh-qt").apDung(doc("cau-hinh.json")); // + phần quản trị sửa ở F10 → Cấu hình (du-lieu/cau-hinh-qt.json — anh 11/11)
-// cau-hinh.json: thangSuKien { bat, drop: { bat, tiLe } }; mặc định tắt, chỉ chạy đúng tháng VN.
-require("./thang-su-kien").cf({ bat: CFG.thangSuKien?.bat === true, drop: { bat: CFG.thangSuKien?.drop?.bat === true, tiLe: CFG.thangSuKien?.drop?.tiLe } });
+// cau-hinh.json: thangSuKien { bat, drop: { bat, tiLe }, noelVer5: { bat } }; mặc định tắt, chỉ chạy đúng tháng VN.
+require("./thang-su-kien").cf({ bat: CFG.thangSuKien?.bat === true, drop: { bat: CFG.thangSuKien?.drop?.bat === true, tiLe: CFG.thangSuKien?.drop?.tiLe }, baoLiXi: CFG.thangSuKien?.baoLiXi, noelVer5: CFG.thangSuKien?.noelVer5, marchVer5: CFG.thangSuKien?.marchVer5 });
 const hetThang = (now = Date.now()) => { const vn = new Date(now + 7 * 3600000); return Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth() + 1, 1) - 7 * 3600000; };
+const laThangNoel = (now) => new Date(now + 7 * 3600000).getUTCMonth() === 11;
+let MAPLIST_CACHE = undefined;
+function bacRoiMap(zoneId) {
+  if (MAPLIST_CACHE === undefined) {
+    try { MAPLIST_CACHE = doc("assets/data/maplist.json"); } catch { MAPLIST_CACHE = null; }
+  }
+  const maps = MAPLIST_CACHE && MAPLIST_CACHE.maps;
+  if (!maps || typeof maps !== "object") return null;
+  const k = String(zoneId);
+  if (!Object.hasOwn(maps, k)) return null;
+  const drop = maps[k] && maps[k].drop;
+  if (typeof drop !== "string" || !drop) return null;
+  const m = /^npcdroprate(\d+)\.ini$/i.exec(path.posix.basename(drop.replace(/\\/g, "/")));
+  return m ? Number(m[1]) : null;
+}
 const THUOC = doc("assets/data/thuoc.json"), TC = CFG.thuoc || { chongToiDa: 60, muaToiDa: 60, banLai: 0.5 };
 const TD = CFG.trenDat || { giay: 133, toiDa: 100 };
 const MAPS = doc("assets/web/map/map.json"), FULL = (() => { try { return doc("assets/web/map/full/index.json"); } catch { return null; } })();
 
 const BY = new Map([...PACK.items, ...HK.items].map((x) => [x.k, x]));
+for (const [k, x] of Object.entries(doc("src/game/kham-tim-items.json"))) {
+  if (BY.has(k)) throw new Error(`duplicate item key: ${k}`);
+  BY.set(k, { ...x, k });
+}
+const WEB_RAW = [...webRawDefs()];
+for (const defs of [WEB_RAW, webOreDefs(DX.rows)]) for (const [k, x] of defs) {
+  if (BY.has(k)) throw new Error(`duplicate item key: ${k}`);
+  BY.set(k, { ...x, k });
+}
 for (const [k, x] of Object.entries(THUOC.items)) BY.set(k, { ...x, k, thuoc: 1 });
 const laThuoc = (it) => !!(it && (BY.get(it.k) || {}).thuoc);
 const HANG = new Set(Object.values(THUOC.shops).flat()); // thuốc bày bán ở cửa hàng
@@ -89,6 +114,11 @@ const laPhu = (it) => !!(it && (BY.get(it.k) || {}).phu);
 // là thuốc thường (thuoc 1), không bày ở Dược điếm.
 const KTC = (() => { try { return doc("assets/data/ky-tran-cac.json"); } catch { return { items: {}, the: [], buff: {} }; } })();
 for (const [k, x] of Object.entries(KTC.items)) BY.set(k, { ...x, k });
+const KTC_HANG_EXTRA = (() => { try { return doc("src/game/ky-tran-cac-hang.json"); } catch { return []; } })();
+for (const t of KTC.the) if (t.n === "Bảo Thạch") {
+  const extra = KTC_HANG_EXTRA.find((x) => x.n === t.n);
+  if (extra) for (const row of extra.hang) if (!t.hang.some((x) => x.k === row.k)) t.hang.push(row);
+}
 const TSK = doc("src/game/thang-su-kien.json");
 for (const [k, x] of Object.entries(TSK)) {
   if (BY.has(k)) throw new Error(`Trung khoa vat pham thang su kien: ${k}`);
@@ -114,7 +144,7 @@ const xepChong = (it) => laThuoc(it) || laPhu(it) || (laKtc(it) && !laLeBao(it) 
 // = mọi món có khóa bắt đầu như vậy), không có thì thuoc.chongToiDa
 const CHONG_RIENG = TC.chongRieng || {}, CHONG_DAU = Object.entries(CHONG_RIENG).filter(([k]) => k.endsWith("*")).map(([k, v]) => [k.slice(0, -1), +v]);
 const chongRieng = (k) => +CHONG_RIENG[k] || (CHONG_DAU.find(([d]) => String(k).startsWith(d)) || [])[1] || 0;
-const chongMax = (k) => chongRieng(k) || TC.chongToiDa;
+const chongMax = (k) => chongRieng(k) || (k === "ms:1357" || k === "ms:1358" || k === "ms:1359" ? 50 : TC.chongToiDa);
 // Khóa bảo hiểm (anh 05/11: "các item nhận thưởng từ level và online thì đều sẽ ở trong trạng thái khóa bảo hiểm vĩnh viễn, không giao dịch
 // được"): it.kbh = KBH_VV (2) — khóa bảo hiểm vĩnh viễn (client G_ITEM_BIND_STATE2, engine LOCK_STATE_FOREVER). Như engine: không giao dịch,
 // không bày bán (giá bày bán 0), không vứt ra đất (ServerThrowAwayItem); chỉ xếp chồng với món cùng trạng thái khóa (KItemList gộp chồng so
@@ -387,6 +417,30 @@ for (const B of Object.values(RDB)) {
   for (const q of Object.values(B.q || {})) q[1] = locBang(q[1]);
   if (B.ta) B.ta.bang = locBang(B.ta.bang);
 }
+const CHI_MON = { 1: "ms:206", 2: "ms:213" };
+function coRoiMon(luot, bang, k) {
+  if (!(luot > 0) || !bang || !(bang[k] > 0)) return false;
+  let tong = 0;
+  for (const [m, p] of Object.entries(bang)) {
+    if (m === k) return tong < 1;
+    if (p > 0) tong += p;
+  }
+  return false;
+}
+function baiCoChi(z, chi) {
+  const k = CHI_MON[chi];
+  if (!k || (BY.get(k) || {}).chi !== chi) return false;
+  const Z = z && typeof z === "object" ? z : z != null ? ZONES.get(z | 0) : null;
+  if (!Z || !FARM.has(Z.kind) || Z.chiThuyen) return false;
+  const ms = Array.isArray(Z.m) ? Z.m.filter((id) => !!MS.mobs[id]) : [];
+  if (!ms.length) return false;
+  const B = RDB[Z.id];
+  if (!B) return false;
+  const Q = B.q || {};
+  if (ms.some((id) => Array.isArray(Q[id]) && coRoiMon(Q[id][0], Q[id][1], k))) return true;
+  const TA = QD.tinhAnhMoi > 0 ? taBai(Z) : null;
+  return !!(TA && coRoiMon(TA.luot, TA.bang, k));
+}
 // bảng tỉ lệ MỖI CON { khóa món: tỉ lệ, biKip: tỉ lệ ra 1 cuốn bất kỳ } × heSo -> its (mỗi món bốc riêng)
 function roiMoiCon(bang, its, heSo = 1) {
   for (const [k, p] of Object.entries(bang || {})) {
@@ -399,7 +453,7 @@ function roiMoiCon(bang, its, heSo = 1) {
 const heSoBacSatThu = (cap) => 1 + RDC.satThuTangMoiBac * Math.max(0, ((cap | 0) - 20) / 10);
 // máy chủ chấp nhận khi đã giết ≥ 80 % số con (lần báo giết bị bỏ, chết đổi bãi… làm trình duyệt đếm lệch)
 const BOSS_GAP = Math.floor(QD.thuLinhMoi * 0.8), TA_GAP = Math.floor(QD.tinhAnhMoi * 0.8);
-const SLOT_OF = { 0: "Weapon", 1: "Weapon", 2: "Cloth", 3: "Ring1", 4: "Necklace", 5: "Shoes", 6: "Sash", 7: "Cap", 8: "Bangle", 9: "Pendant", 10: "Horse" };
+const SLOT_OF = { 0: "Weapon", 1: "Weapon", 2: "Cloth", 3: "Ring1", 4: "Necklace", 5: "Shoes", 6: "Sash", 7: "Cap", 8: "Bangle", 9: "Pendant", 10: "Horse", 11: "Mask" };
 const JEWEL = new Set([3, 4, 9]); // nhẫn, dây chuyền, ngọc bội: không có chỉ số gốc -> không rơi trắng
 const MAX_LEVEL = 200, BAG_W = 6, BAG_H = 10;
 const DEATH = { expPermille: 10, expCap: 500000, goldPermille: 50 };
@@ -696,7 +750,7 @@ function mayMan(h, key) {
   for (const [slot, it] of Object.entries(h.equip || {})) {
     if (it.ben === 0) continue; // độ bền 0: không còn tác dụng
     const kich = soKich(h, slot, it);
-    it.d.forEach(([k, v], i) => { if (k === "lucky_v" && coTacDung(i, kich)) n += v; });
+    if (Array.isArray(it?.d)) it.d.forEach(([k, v], i) => { if (k === "lucky_v" && coTacDung(i, kich)) n += v; });
   }
   if (key) for (const b of Object.keys(buffCon(h, key))) n += (KTC.buff[b] || {}).mayMan || 0; // Thiên Sơn Bảo Lộ +10, Quế Hoa Tửu +20
   return n;
@@ -778,7 +832,7 @@ function chuan(h) {
     const ng = NG.sach(o);
     if (!ng.g) { const t = { k: o.k, s, d }; if (ngCu) NG.cu(t); else { NG.gan(t, "?", "", h.name); khongRo(h, t, "chuẩn hóa"); } ng.g = t.g; ng.ng = t.ng; }
     else if (!ng.ng[3] && ng.ng[0] !== "cu" && h.name) ng.ng[3] = String(h.name).slice(0, 40); // người có đầu tiên (món nhặt dưới đất / chờ nhận)
-    return { u, k: o.k, s, d, m: o.m || x.lv || 1, ...ng, ...(ben != null ? { ben } : {}), ...(o.het ? { het: +o.het } : {}), ...(o.dt ? { dt: 1 } : {}), ...(o.vv && !o.het ? { vv: 1 } : {}), ...(+o.pp > 0 ? { pp: clamp(o.pp | 0, 1, 99) } : {}), ...((o.nd | 0) > d.length ? { nd: clamp(o.nd | 0, 1, 6) } : {}), ...kb, ...at };
+    return { u, k: o.k, s, d, m: o.m || x.lv || 1, ...ng, ...(ben != null ? { ben } : {}), ...(o.het ? { het: +o.het } : {}), ...(o.dt ? { dt: 1 } : {}), ...(o.vv && !o.het ? { vv: 1 } : {}), ...(+o.pp > 0 ? { pp: clamp(o.pp | 0, 1, 99) } : {}), ...((o.nd | 0) > d.length ? { nd: clamp(o.nd | 0, 1, 6) } : {}), ...(Number.isInteger(o.loKham) && o.loKham >= 1 && o.loKham <= 6 ? { loKham: o.loKham } : {}), ...kb, ...at };
   };
   const eq = {};
   for (const [s, v] of Object.entries(h.equip || {})) { const it = mon(v); if (it && !laThuoc(it)) { delete it.x; delete it.y; eq[s] = it; } }
@@ -1138,16 +1192,47 @@ function gietQuai(h, ds, ctx) {
       if (!thuyen && !sat && !va) { B.sinceBoss = boss ? 0 : B.sinceBoss + 1; B.sinceTA = ta ? 0 : (B.sinceTA ?? TA_GAP) + 1; }
     }
     const cho = { z: r[0] | 0, x: toaDo(r[5]), y: toaDo(r[6]) }; // chỗ con quái chết: tiền / món rơi ở đó
+    const capTruoc = h.lvl | 0;
+    const ptGiet = (r[7] | 0) === 1 || !!ctx.pt, khongRoi = ctx.khongRoi || (ptGiet && !sat); // ctx.pt: quái chung phân thân giết (quai-chung.js nhanThuong)
+    if (thuyen && boss && id === 725 && PLD().THUYEN.includes(cho.z) && !ctx.admin && !ctx.chung && !ctx.ph && !khongRoi && h.pld?.dl === 1 && !h.pld.thu && capTruoc >= 50 && CFG.thangSuKien?.noelVer5?.bat === true && laThangNoel(t)) {
+      const q = { mon: [{ k: "noelHop", n: 10, het: hetThang(t) }], kbh: 0, luc: t, he: 1, loi: "Giáng Sinh: Thủy Tặc Đầu Lĩnh" };
+      let tin = "Nhận 10 Hộp quà Giáng Sinh.";
+      try { taoQua(h, q); kq.tui = 1; }
+      catch { (h.quaCho ||= []).push(q); tin = "Hành trang không đủ chỗ — 10 Hộp quà Giáng Sinh đang chờ."; }
+      (kq.tin ||= []).push(tin);
+    }
     // quái Vượt Ải: không kinh nghiệm / tiền / đồ riêng (npcs.txt Exp 0, Treasure 0) — thưởng theo đám (award.lua award_batch)
     const { e, len, g: g0, its } = va ? { e: 0, len: 0, g: 0, its: [] } : motCon(h, Z, id, L, boss, se, luck, kx, ta && !thuyen && !!taBai(Z), chia && ((e0, L2, Z2) => chia(e0, L2, Z2, cho.x, cho.y)), sat, ctx.chung && !ctx.ph ? QC_THUONG : 1, hk);
     // r[7] = 1: phân thân giết (anh 05/11 — may-chu/phan-than.js): người thuê nhận đủ kinh nghiệm, không tiền, không đồ (cả món đặc biệt)
     // Boss Sát thủ phân thân hạ (anh 12/11 "phân thân đánh chết boss sát thủ, đồ rơi ra tính cho ng thuê"): rơi như người thuê tự hạ (tiền + bảng boss bên dưới)
-    const ptGiet = (r[7] | 0) === 1 || !!ctx.pt, khongRoi = ctx.khongRoi || (ptGiet && !sat); // ctx.pt: quái chung phân thân giết (quai-chung.js nhanThuong)
     const g = khongRoi ? 0 : g0;
     if (khongRoi) its.length = 0;
+    if (cho.z === 3360 && id === 674 && (r[3] | 0) === 0 && !ptGiet && !ctx.admin && !ctx.ph && !khongRoi) {
+      if (crypto.randomInt(1000000) < 15000) its.push({ k: "ms:149", n: 1 });
+      const bonus = crypto.randomInt(100);
+      if (bonus < 3) its.push({ k: "ms:147:1", n: 1 });
+      else if (bonus === 3) its.push({ k: WEB_RAW[crypto.randomInt(WEB_RAW.length)][0], n: 1 });
+    }
     if (!va && !sat && !thuyen && !ptGiet && !ctx.ph && !khongRoi && !boss && !ta && Z && FARM.has(Z.kind)) {
-      const roi = require("./thang-su-kien").drop(h, cho.z, t);
-      if (roi) { const het = hetThang(t); its.push(...roi.award.map((a) => ({ ...a, het }))); }
+      if (CFG.thangSuKien?.marchVer5?.bat === true && CFG.thangSuKien?.marchVer5?.drop?.bat === true && ctx.chung === true && (r[3] | 0) === 0) {
+        its.push(...require('./pgaming-march').roiCanhHoa({ bat: true, dropBat: true, capTruoc, zone: +cho.z, bacRoi: bacRoiMap(cho.z), now: t }));
+      }
+      if (CFG.thangSuKien?.baoLiXi?.bat === true && CFG.thangSuKien?.baoLiXi?.drop?.bat === true && ctx.chung === true && (r[3] | 0) === 0) {
+        if (require("./pgaming-bao-li-xi").roiBaoLiXi({ bat: true, now: t, cap: capTruoc, bacRoi: bacRoiMap(cho.z), map: cho.z, quaiThuong: true }, crypto.randomInt(1, 1000001))) {
+          its.push({ k: "ms:1350", n: 1, het: hetThang(t) });
+        }
+      }
+      if (CFG.thangSuKien?.noelVer5?.bat === true && laThangNoel(t)) {
+        if ((r[3] | 0) === 0 && (ctx.chung === true || (Z.lo >= 50 && !require('./quai-chung').bat(cho.z)))) {
+          const bacRoi = bacRoiMap(cho.z);
+          if (require("./pgaming-noel").roiHopNoel({ bat: true, now: t, cap: capTruoc, capBai: Z.lo, bacRoi, map: cho.z, quaiThuong: true }, crypto.randomInt(1, 1000001))) {
+            its.push({ k: "noelHop", n: 1, het: hetThang(t) });
+          }
+        }
+      } else if (CFG.thangSuKien?.bat === true && CFG.thangSuKien?.drop?.bat === true && ctx.chung === true && r[3] === 0) {
+        const roi = require("./thang-su-kien").drop({ lvl: capTruoc }, cho.z, t, Math.random, bacRoiMap(cho.z));
+        if (roi) { const het = hetThang(t); its.push(...roi.award.map((a) => ({ ...a, het }))); }
+      }
     }
     kq.kn += e; kq.len += len; kq.n++;
     if (!va && !sat && !thuyen && !ptGiet && !ctx.ph) kq.nBh++; // bang hội đợt 2: quái tính cống hiến (bỏ quái ải, boss sát thủ, thuyền PLĐ, quái phân thân, quân Phong Hỏa — có nguồn riêng)
@@ -1161,6 +1246,7 @@ function gietQuai(h, ds, ctx) {
       if (VK.kn) { h.exp += VK.kn; kq.kn += VK.kn; kq.len += lenCap(h); }
       for (const m of VK.mon) its.push({ ...m }); // Ngũ Hoa Ngọc Lộ Hoàn (hết đám) / Hộp lễ vật vượt ải (boss) — không rơi trang bị (anh 28/10)
       if (VK.tin.length) (kq.tin = kq.tin || []).push(...VK.tin);
+      if (VK.tui) kq.tui = 1;
       if (VK.loa.length) (kq.loa = kq.loa || []).push(...VK.loa); // báo cả máy chủ (api.js — như client broadcast)
       if (VK.tin.length) try { NKD().ghi("hd", ctx.ten, h.name, `Vượt Ải: ${VK.tin.join(" ")}`); } catch { /* nhật ký chung theo hoạt động (anh 18/11) */ }
     }
@@ -1432,6 +1518,7 @@ function lam(h, b, key, tk) { // tk: tài khoản (api.js /api/do) — việc đ
       let slot = own;
       if (own === "Ring1") slot = b.slot === "Ring1" || b.slot === "Ring2" ? b.slot : h.equip.Ring1 && !h.equip.Ring2 ? "Ring2" : "Ring1";
       else if (b.slot && b.slot !== own) loi(`${tenMon(it)} không mặc vào ô này được`);
+      if (slot === "Mask" && it.het != null && !(typeof it.het === "number" && Number.isFinite(it.het) && it.het > Date.now())) loi(`${tenMon(it)} đã hết hạn`);
       const why = yeuCau(h, it); if (why) loi(`${tenMon(it)}: ${why}`);
       const old = h.equip[slot];
       h.bag.splice(i, 1);
@@ -1896,7 +1983,7 @@ function donChong(h, k) { donChongL(h.bag, k); }
 // đai, giày, hộ uyển, dây chuyền, nhẫn, ngọc bội, ngựa — cùng ô: cấp đồ cao, nhiều dòng trước) · thuốc · phù · Kỳ Trân Các · món khác · món Dã
 // Tẩu cuối; trong nhóm món không khóa trước. 3) món to đặt trước (diện tích rồi chiều cao), ô trống đầu tiên trên xuống / trái sang như túi
 // client. Không vừa -> null (nơi gọi báo lỗi, lưới cũ giữ nguyên)
-const XEP_O = ["Weapon", "Cloth", "Cap", "Sash", "Shoes", "Bangle", "Necklace", "Ring1", "Pendant", "Horse"];
+const XEP_O = ["Weapon", "Cloth", "Cap", "Sash", "Shoes", "Bangle", "Necklace", "Ring1", "Pendant", "Horse", "Mask"];
 let XEP_TT = null; // khóa món -> thứ tự trong bảng món (items.json, thuốc, tạp hóa, Kỳ Trân Các)
 function xepLuoi(C, ds) {
   if (ds) uong({ bag: C }, ds);
@@ -1984,17 +2071,21 @@ function tuiThuThang(h, it, award, now, het) {
   }
   const selN = it.n === undefined ? 1 : it.n;
   if (!Number.isSafeInteger(selN) || selN < 1) loi("Không có món này trong túi");
-  if (!award || typeof award !== "object" || typeof award.k !== "string") loi("Phần thưởng không hợp lệ");
-  const x = BY.get(award.k);
-  if (!x) loi("Không có món này");
-  if (!Number.isSafeInteger(award.n) || award.n <= 0) loi("Số lượng phần thưởng không hợp lệ");
+  let x = null;
+  if (award !== null) {
+    if (!award || typeof award !== "object" || typeof award.k !== "string") loi("Phần thưởng không hợp lệ");
+    x = BY.get(award.k);
+    if (!x) loi("Không có món này");
+    if (!Number.isSafeInteger(award.n) || award.n <= 0) loi("Số lượng phần thưởng không hợp lệ");
+  }
   const draft = { bag: h.bag.map((o) => ({ ...o })), uN: h.uN | 0 };
   if (selN === 1) draft.bag.splice(idx, 1);
   else draft.bag[idx].n = selN - 1;
+  if (award === null) return draft;
   const kb = khoaCua(it);
   if (Object.hasOwn(TSK, x.k)) {
     if (!hetHopLe(het) || het <= t) loi("Hạn sử dụng phần thưởng không hợp lệ");
-    const mx = chongMax(x.k);
+    const mx = ["ms:1005", "ms:1006", "ms:1007", "ms:1008"].includes(x.k) ? 1 : chongMax(x.k);
     let con = award.n;
     while (con > 0) {
       const mon = { k: x.k, n: Math.min(con, mx), het, ...kb, u: ++draft.uN };
@@ -2004,30 +2095,51 @@ function tuiThuThang(h, it, award, now, het) {
     return draft;
   }
   if (x.chi || x.doi || !xepChong(x)) loi("Phần thưởng chưa hỗ trợ");
+  let han;
+  if (award.hetThang === true) {
+    if (!hetHopLe(het) || het <= t) loi("Hạn sử dụng phần thưởng không hợp lệ");
+    han = het;
+  }
   draft.bag = draft.bag.filter((o) => !(o && o.k === x.k && Object.hasOwn(o, "het") && o.het !== undefined && (!hetHopLe(o.het) || o.het <= t)));
-  themChong(draft, x, award.n, kb.kbh, false, kb.kbhHet);
+  themChong(draft, x, award.n, kb.kbh, false, kb.kbhHet, han);
   return draft;
 }
 // Craft/mốc Noel-Tết: caller có plan đã kiểm điều kiện; commit nguyên khối hoặc rollback.
-function thangSuKien(h, plan, now = Date.now()) {
+function thangSuKien(h, plan, now = Date.now(), chonU = null) {
   if (!plan || !plan.ok || !Array.isArray(plan.consume) || !Array.isArray(plan.award)) loi("Kế hoạch sự kiện không hợp lệ");
+  const isFebPhao = plan.kind === "feb" && /^ms:135[4-9]$/.test(plan.itemKey || "");
+  const isFebMoc = plan.kind === "feb" && plan.ver5 === true && [1, 2, 3].includes(plan.tier) && plan.consume.length === 0;
+  if (isFebMoc && oTrongTui(h) < 30) loi("Hành trang cần ít nhất 30 ô trống");
   const het = hetThang(now);
-  const old = { bag: h.bag, uN: h.uN, gold: h.gold, exp: h.exp, thangSuKien: h.thangSuKien };
+  const old = { bag: h.bag, uN: h.uN, gold: h.gold, exp: h.exp };
   try {
     h.bag = h.bag.map((it) => ({ ...it }));
     for (const need of plan.consume) {
       let con = need.n | 0;
+      const needU = isFebPhao && need.k === plan.itemKey ? (chonU != null ? chonU : (need.u != null ? need.u : null)) : null;
       for (let i = h.bag.length - 1; i >= 0 && con > 0; i--) {
         const it = h.bag[i];
-        if (it.k !== need.k || (it.het != null && (!(+it.het > 0) || +it.het <= now))) continue;
+        if (it.k !== need.k || (needU != null && it.u !== needU) || (it.het != null && (typeof it.het === "boolean" || (typeof it.het === "string" && it.het.trim() === "") || (typeof it.het !== "number" && typeof it.het !== "string" && !(it.het instanceof Date)) || !Number.isFinite(+it.het) || !(+it.het > 0) || +it.het <= now))) continue;
         const lay = Math.min(con, it.n || 1); it.n = (it.n || 1) - lay; con -= lay;
         if (it.n <= 0) h.bag.splice(i, 1);
       }
       if (con) loi("Nguyên liệu đã thay đổi, hãy thử lại");
     }
     for (const award of plan.award) {
+      if (!award || typeof award !== "object") loi("Phần thưởng không hợp lệ");
       const x = BY.get(award.k); if (!x || !(award.n > 0)) loi("Phần thưởng không hợp lệ");
-      for (let i = 0; i < award.n; i++) if (!vaoO(h.bag, { k: award.k, n: 1, ...(Object.hasOwn(TSK, award.k) ? { het } : {}), u: ++h.uN })) loi("Hành trang không đủ chỗ");
+      const isVer5Award = isFebMoc || (plan.ver5 === true && plan.kind === "noel") ||
+        ((plan.kind === "tet" || plan.kind === "march") && [1, 2, 3].includes(plan.tier) && plan.consume.length === 0);
+      const hasExp = Object.hasOwn(award, "nExpiredTime") && award.nExpiredTime !== undefined;
+      if (hasExp && (!isVer5Award || (award.k !== "ms:71" && award.k !== "ms:1181") || award.nExpiredTime !== 43200)) loi("Phần thưởng không hợp lệ");
+      const isVer5Horse = isVer5Award && /^horse:5[1-5]$/.test(award.k);
+      const hetAward = hasExp ? now + 43200 * 60000 : (isFebPhao ? (award.hetThang === true ? het : undefined) : ((plan.kind === "feb" && !isFebMoc) || Object.hasOwn(TSK, award.k) ? het : undefined));
+      for (let i = 0; i < award.n; i++) {
+        const mon = isVer5Horse
+          ? { k: award.k, d: [], m: 1, vv: 1, u: ++h.uN }
+          : { k: award.k, n: 1, ...(hetAward !== undefined ? { het: hetAward } : {}), u: ++h.uN };
+        if (!vaoO(h.bag, mon)) loi("Hành trang không đủ chỗ");
+      }
     }
     h.gold = (h.gold || 0) + (plan.goldDelta || 0);
     if (h.gold < 0) loi("Ngân lượng đã thay đổi, hãy thử lại");
@@ -2076,6 +2188,43 @@ function dungVat(h, it, b, key, qt = false) {
     if (tkv.loai === "doi") { TK.choDoi(key, tkv.k, tkv.giay); return { msg: `Dùng ${x.n.trim()}: tướng sĩ phe ta quanh đây được tăng sức trong ${gioPhutS(tkv.giay)}`, tkDoi: { k: tkv.k, giay: tkv.giay } }; }
     return { msg: `Dùng ${x.n.trim()}: hồi ${tkv.v.toLocaleString("vi-VN")} sinh lực và nội lực mỗi nửa giây trong ${tkv.giay} giây`, tkHoi: { v: tkv.v, giay: tkv.giay } };
   }
+  if (it.k === "ms:1350") {
+    if (CFG.thangSuKien?.baoLiXi?.bat !== true) loi(`${x.n.trim()}: hiện chưa dùng được (game chưa có chức năng này)`);
+    const now = Date.now();
+    if (new Date(now + 7 * 3600000).getUTCMonth() !== 1) loi(`${x.n.trim()}: chỉ dùng được trong tháng 2 (giờ Việt Nam)`);
+    if (LDA().chan(tkCuaKhoa(key), BAI_NAY.get(key), oCuaKhoa(key))) loi("Trong sân Công Bình Tử không dùng được vật phẩm này — rời sân rồi dùng");
+    if (oTrongTui(h) < 6) loi(`Hành trang cần ít nhất 6 ô trống mới mở được ${x.n.trim()}`);
+    const k = `ms:${require("./pgaming-bao-li-xi")(require("node:crypto").randomInt(1, 101))}`;
+    const draft = tuiThuThang(h, it, { k, n: 1 }, now, hetThang(now));
+    h.bag = draft.bag;
+    h.uN = draft.uN;
+    const tenQua = String((BY.get(k) || {}).n || tenMon({ k })).trim();
+    return { msg: `Mở ${x.n.trim()}: nhận được ${tenQua}` };
+  }
+  if (/^ms:135[4-9]$/.test(it.k)) {
+    const now = Date.now();
+    if (it.het != null && (typeof it.het === "boolean" || (typeof it.het === "string" && it.het.trim() === "") || (typeof it.het !== "number" && typeof it.het !== "string" && !(it.het instanceof Date)) || !Number.isFinite(+it.het) || !(+it.het > 0) || +it.het <= now)) {
+      loi("Vật phẩm đã hết hạn sử dụng");
+    }
+    if (LDA().chan(tkCuaKhoa(key), BAI_NAY.get(key), oCuaKhoa(key))) loi("Trong sân Công Bình Tử không dùng được vật phẩm này — rời sân rồi dùng");
+    const plan = require("./thang-su-kien").dungPhao(
+      { ...h, oTrong: oTrongTui(h), duCho: () => true },
+      it.k,
+      now,
+      require("node:crypto").randomInt(1, 10000001),
+    );
+    if (!plan.ok) loi(plan.msg);
+    thangSuKien(h, plan, now, it.u);
+    const ten = String((x && x.n) || tenMon(it)).trim();
+    const qua = plan.award.map((a) => {
+      const tq = String((BY.get(a.k) || {}).n || tenMon({ k: a.k })).trim();
+      return a.n > 1 ? `${a.n} ${tq}` : tq;
+    });
+    const phan = [];
+    if (plan.expDelta > 0) phan.push(`+${plan.expDelta.toLocaleString("vi-VN")} kinh nghiệm`);
+    if (qua.length) phan.push(`nhận được ${qua.join(", ")}`);
+    return { msg: `Dùng ${ten}: ${phan.join(", ")}` };
+  }
   if (!D) loi(`${x.n.trim()}: hiện chưa dùng được (game chưa có chức năng này)`);
   const bot = () => { it.n = (it.n || 1) - 1; if (it.n <= 0) h.bag.splice(h.bag.indexOf(it), 1); };
   // món mới vào túi (ngựa 2 × 3, Nhạc Vương Kiếm): chỗ trống tính cả ô của món đang dùng nếu đây là món cuối của chồng. Món mở ra từ món khóa
@@ -2092,7 +2241,7 @@ function dungVat(h, it, b, key, qt = false) {
     case "thangSuKien": { // Mở hộp hoặc dùng thành phẩm Noel / Tết (may-chu/thang-su-kien.js)
       if (LDA().chan(tkCuaKhoa(key), BAI_NAY.get(key), oCuaKhoa(key))) loi("Trong sân Công Bình Tử không dùng được vật phẩm này — rời sân rồi dùng");
       const laHop = D.hop === "noel" || D.hop === "tet";
-      if (oTrongTui(h) < (laHop ? 6 : 10)) loi(`Hành trang cần ít nhất ${laHop ? 6 : 10} ô trống mới ${laHop ? "mở" : "dùng"} được ${x.n.trim()}`);
+      const minO = laHop ? 6 : 10;
       const now = Date.now();
       const het = hetThang(now);
       let draft = null;
@@ -2101,20 +2250,33 @@ function dungVat(h, it, b, key, qt = false) {
         thangSuKien: h.thangSuKien,
         demMon: (k) => (k === it.k ? (it.n ?? 1) : 0),
         duCho: (add) => {
-          draft = tuiThuThang(h, it, add[0], now, het);
+          if (oTrongTui(h) < minO) loi(`Hành trang cần ít nhất ${minO} ô trống mới ${laHop ? "mở" : "dùng"} được ${x.n.trim()}`);
+          draft = tuiThuThang(h, it, add[0] ?? null, now, het);
           return true;
         },
       };
       const SK = require("./thang-su-kien.js");
       const plan = laHop ? SK.moHop(view, D.hop, now) : SK.dung(view, it.k, now);
       if (!plan.ok) loi(plan.msg);
+      const laVer5Thuong = !laHop && plan.ver5 === true && plan.special !== true;
+      if (!laVer5Thuong && oTrongTui(h) < minO) loi(`Hành trang cần ít nhất ${minO} ô trống mới ${laHop ? "mở" : "dùng"} được ${x.n.trim()}`);
+      if (!draft) draft = tuiThuThang(h, it, plan.award[0] ?? null, now, het);
+      const ticks = laVer5Thuong ? Math.max(0, Math.floor(+plan.buff440Ticks || 0)) : 0;
+      if (ticks > 0) buffDem(h, key, true);
       h.bag = draft.bag;
       h.uN = draft.uN;
       if (plan.nextEventState) h.thangSuKien = plan.nextEventState;
       const e = Math.max(0, Math.floor(+plan.expDelta || 0));
       if (e > 0) { h.exp = (h.exp || 0) + e; lenCap(h); }
-      const tenQua = String((BY.get(plan.award[0].k) || {}).n || tenMon(plan.award[0])).trim();
+      if (ticks > 0) {
+        h.buff = h.buff || {};
+        h.buff.x2 = ticks / 18;
+      }
+      const monQua = plan.award && plan.award[0];
+      const tenQua = monQua ? String((BY.get(monQua.k) || {}).n || tenMon(monQua)).trim() : "";
       if (laHop) return { msg: `Mở ${x.n.trim()}: nhận được ${tenQua}` };
+      if (ticks > 0 && !tenQua) return { msg: `Sử dụng ${x.n.trim()}: nhận được hiệu quả nhân đôi kinh nghiệm trong ${gioPhutS(ticks / 18)}${e > 0 ? ` và ${e.toLocaleString("vi-VN")} điểm kinh nghiệm` : ""}` };
+      if (!tenQua) return { msg: `Sử dụng ${x.n.trim()}${e > 0 ? `: nhận được ${e.toLocaleString("vi-VN")} điểm kinh nghiệm` : ""}` };
       return { msg: `Sử dụng ${x.n.trim()}: nhận được ${tenQua}${e > 0 ? ` và ${e.toLocaleString("vi-VN")} điểm kinh nghiệm` : ""}` };
     }
     case "ngua": { // mã bài (market_pack.lua): 1 con ngựa — hạn D.ngay ngày từ lúc dùng (anh 27/10), hết hạn thì biến mất (chuan)
@@ -2522,7 +2684,12 @@ function taoQua(h, q) {
         }
       } else if (loai === "chong") {
         const n = clamp(m.n | 0 || 1, 1, 999);
-        themChong(h, x, n, KHONG_KHOA.has(x.k) ? 0 : kb0.kbh | 0, false, kb0.kbhHet); donChong(h, x.k);
+        let han;
+        if ((x.k === "noelHop" || x.k === "tetHop" || x.k === "ms:1350") && Object.hasOwn(m, "het") && m.het !== undefined) {
+          han = typeof m.het === "number" && Number.isFinite(m.het) ? Math.floor(m.het) : NaN;
+          if (!(han > 0) || han <= Date.now()) { ds.push(`${n} ${ten} (${han > 0 ? "đã hết hạn" : "hạn sử dụng không hợp lệ"})`); continue; }
+        }
+        themChong(h, x, n, KHONG_KHOA.has(x.k) ? 0 : kb0.kbh | 0, false, kb0.kbhHet, han); donChong(h, x.k);
         ds.push(`${n} ${ten}`);
       } else {
         const n = clamp(m.n | 0 || 1, 1, 20);
@@ -2540,5 +2707,5 @@ function taoQua(h, q) {
 }
 
 // NOI: phần dùng chung cho may-chu/da-tau.js (Dã Tẩu)
-const NOI = { oTrong: oTrongTui, laTB, campPhai: (fac) => (fac == null ? 0 : PHAI_CAMP.get(+fac) || 0), CFG, BY, ZONES, FARM, THANH, BAI_NAY, capVao, need, MAX_LEVEL, lenCap, loi, ngayVN, tien, themChong, coMon, mayMan, vaoTui, mang: MANG, soThuoc, laThuoc, xepChong, donChong, TIEN_MAX, ROWS, CHIA_XA, KBH_VV, KBH_TAM, CAU_KBH, KHONG_KHOA, CAU_TK, MAPS, FULL }; // chợ trời (may-chu/cho-troi.js): thuốc mang tối đa, gộp chồng, tiền tối đa; ROWS: sạp Hệ thống của Dã Tẩu dựng món; MAPS / FULL: bảng bản đồ đã nạp (region, scale — may-chu/npc-gan.js đổi tọa độ NPC, anh 13/11)
+const NOI = { oTrong: oTrongTui, laTB, campPhai: (fac) => (fac == null ? 0 : PHAI_CAMP.get(+fac) || 0), CFG, BY, DX, ZONES, FARM, THANH, BAI_NAY, capVao, baiCoChi, need, MAX_LEVEL, lenCap, loi, ngayVN, tien, themChong, coMon, mayMan, vaoTui, mang: MANG, soThuoc, laThuoc, xepChong, donChong, TIEN_MAX, ROWS, CHIA_XA, KBH_VV, KBH_TAM, CAU_KBH, KHONG_KHOA, CAU_TK, MAPS, FULL }; // chợ trời (may-chu/cho-troi.js): thuốc mang tối đa, gộp chồng, tiền tối đa; ROWS: sạp Hệ thống của Dã Tẩu dựng món; MAPS / FULL: bảng bản đồ đã nạp (region, scale — may-chu/npc-gan.js đổi tọa độ NPC, anh 13/11)
 module.exports = { muaLaiGui, MUA_LAI, NOI, thangSuKien, mobStats: MS, quaiCap: (lv) => (QUAI_CAP ? QUAI_CAP(lv) : null), knBai, baiNay, chuan, hamChieu, laLuyen, sachPhai, luyenDon, luyenCua, diemDaDung, dangNhapDem, thuongDN, dnCho, mauSat, gietQuai, roiMon, luyenKn, nhanChia, nhat, datBai, datChung, doiDo, banMon, coMon, tien, chet, lam, uong, hao, uyThacVe, uyThacDo, buffDem, buffCon, laHoan, CHIEU_SACH, thuUyThac, ghiDev, tenMon, giaBan, SLOT_OF, timMon, taoQua, monTin, tenBai, MAX_LEVEL, RXC, monRuongXanh, choRuongXanh, nhanRuongCho, BUA_MON, LUAT: { muaLai: { phut: MUA_LAI.phut, heSo: MUA_LAI.heSo }, sua: SUA, haoMon: +DB.haoMon || 0, vuKhi: VK, uyThac: { gioNgay: UT.gioNgay, tiLe: UT.tiLe, vangGiay: UT.vangGiay }, get dangNhap() { return { xu: DN.xu, phiTiep: DN.phiTiep }; }, ruongChuy: ((CFG.daTau || {}).ruong || {}).chuy ?? 6, ruongXanh: { soDong: RXC.soDong, oTrong: RXC.oTrong }, ruong: { moRong: RG.moRong }, tienTrang: { luongMotXu: TT.luongMotXu, luongBanXu: TT.luongBanXu, banXuNgay: TT.banXuNgay }, doiPhai: { cap: +((CFG.doiPhai || {}).cap) || 120, ngay: +((CFG.doiPhai || {}).ngay) || 7 }, kyNangPhai: CFG.kyNangPhai || null, choTroi: ((C) => { const t = C.thue ?? 20, b = Number.isFinite(+C.thueBan) ? +C.thueBan : t / 2; return { thue: t, thueBan: b, thueMua: Number.isFinite(+C.thueMua) ? +C.thueMua : t - b, cap: C.cap ?? 10 }; })(CFG.choTroi || {}), get thuongCap() { return ((CFG.thuongCap || {}).moc || []).map((m) => m.cap).filter((c) => c > 0).sort((a, b) => a - b); }, tanThu: CFG.tanThu || null, tangIchDoi: CFG.tangIchDoi || null, quaiChung: CFG.quaiChung ? { bai: (CFG.quaiChung.bai || []).map(Number), thuong: QC_THUONG, manh: CFG.quaiChung.manh || null } : null, satThu: { mau: (CFG.satThu && CFG.satThu.mau) || {}, dat: SAT_DAT }, chong: TC.chongToiDa, mua: TC.muaToiDa, mang: TC.mangToiDa || 60, banLai: TC.banLai, giaBan: CFG.giaBan, thieuCap: VB.thieuCap | 0, noiCong: +((CFG.noiCong || {}).phanTram) || 0, quaiVoCong: { ...(CFG.quaiVoCong || {}), bat: process.env.VL_QUAI_VO_CONG === "1" || !!(CFG.quaiVoCong || {}).bat }, voCong: (CFG.voCong && CFG.voCong.moPhai) || ["shaolin", "emei"], canBang: { trum: CAN_BANG.trum || null, soQuai: CAN_BANG.soQuai || null, tinhAnhMoi: QD.tinhAnhMoi, thuLinhMoi: QD.thuLinhMoi, ta: Object.fromEntries(Object.entries(RDB).map(([z, b]) => [z, { ten: b.ta.ten, mau: b.ta.mau, st: b.ta.st, ar: b.ta.ar, def: b.ta.def }])), bai: Object.fromEntries(Object.entries(CAN_BANG.bai || {}).map(([z, b]) => [z, { mau: b.mau, satThuong: b.satThuong, ...(b.chiSo ? { chiSo: b.chiSo } : {}), ...(b.soQuai ? { soQuai: b.soQuai } : {}), ...Object.fromEntries(["chinhXac", "neTranh", "capQuai", "mauThuLinh", "mauTinhAnh"].filter((k) => b[k] != null).map((k) => [k, b[k]])) }])) } } };
