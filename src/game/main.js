@@ -2362,7 +2362,11 @@ async function cheTaoMo() {
     const reviewSource = (u) => {
       const it = bag.find((item) => item.u === u);
       if (!it || !P.skillTip || !cungNv()) return null;
-      return { html: itemTipHtml(P.skillTip, it, hero, { factions: P.factions }), hasLines: Array.isArray(it.d) && it.d.some((line) => line != null) };
+      const hasLines = Array.isArray(it.d) && it.d.some((line) => line != null);
+      const d = hasLines ? it.d.slice() : [];
+      d.forEach((line, i) => { if (line == null) delete d[i]; }); // Preserve visible/hidden line positions.
+      try { return { html: itemTipHtml(P.skillTip, { ...it, d }, hero, { factions: P.factions }), hasLines }; }
+      catch (err) { console.error('Không thể hiển thị chi tiết trang bị nguồn', err); return null; }
     };
     const crystal = (it) => /^ms:147:(10|[1-9])$/.test(it.k);
     const weapon = (it) => def(it).gr === "xanh" && /^(meleeweapon|rangeweapon):[1-9]\d*$/.test(it.k);
