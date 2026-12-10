@@ -66,6 +66,15 @@ export function cauNguon(ng) {
 }
 export const gioNguon = (t) => { const d = new Date(+t + 7 * 3600e3), p = (n) => String(n).padStart(2, "0"); return `${p(d.getUTCHours())}:${p(d.getUTCMinutes())} ${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}`; }; // giờ Việt Nam
 
+export function foundryMaterial(x, key) {
+  if (!x) return null;
+  const rawLine = Number.isSafeInteger(x.htRaw) ? x.htRaw : key === "ms:149" ? 1 : 0;
+  if (rawLine) return { type: "raw", rawLine };
+  if (Number.isSafeInteger(x.htSlot)) return { type: "stone" };
+  if (x.ptc === 200 && x.kc === 1 && [115, 136, 137].includes(x.magic)) return { type: "legacy" };
+  return null;
+}
+
 export function itemTipHtml(T, it, hero, opt = {}) {
   const x = ItemDB.item(it.k); if (!x) return "";
   const g = ItemDB.base(it.k), d = it.d || [], out = [];
@@ -102,16 +111,16 @@ export function itemTipHtml(T, it, hero, opt = {}) {
   if (x.ktc) { // món Kỳ Trân Các (27/10 — cong-cu/dung-ky-tran-cac.js): tên · câu mô tả client (<enter> xuống dòng) · giá Xu
     line(span(x.n.trim(), "White"));
     khoa();
-    const rawLine = Number.isSafeInteger(x.htRaw) ? x.htRaw : it.k === "ms:149" ? 1 : 0;
-    if (rawLine) {
-      const hidden = rawLine % 2 === 0, series = x.htSeries;
+    const ore = foundryMaterial(x, it.k);
+    if (ore?.type === "raw") {
+      const { rawLine } = ore, hidden = rawLine % 2 === 0, series = x.htSeries;
       line(span(`Lấy dòng ${rawLine} (${hidden ? "ẩn" : "hiện"} ${Math.ceil(rawLine / 2)}) trên trang bị xanh.`, "White"));
       line(span(hidden ? `Trang bị phải cùng hệ ${SERIES[series] ?? ""}.` : "Nguyên liệu dùng cho mọi hệ.", "White"));
-    } else if (x.intro && !x.htSlot) for (const p of String(x.intro).replace(/<\/?color(?:=[^>]*)?>/gi, "").split(/<enter>|\n/i)) for (const l of splitDesc(p.trim())) line(span(l, "White"));
-    if (x.htSlot) {
+    } else if (ore?.type === "stone") {
       line(span(`Khảm vào lỗ ${x.htSlot}.`, "White"));
       line(span(x.htSeries == null ? "Đá không giới hạn hệ." : `Trang bị phải cùng hệ ${SERIES[x.htSeries] ?? ""}.`, "White"));
-    }
+    } else if (ore?.type === "legacy") line(span("Dùng để khảm lỗ đầu vũ khí xanh đã đúc.", "White"));
+    else if (x.intro) for (const p of String(x.intro).replace(/<\/?color(?:=[^>]*)?>/gi, "").split(/<enter>|\n/i)) for (const l of splitDesc(p.trim())) line(span(l, "White"));
     if (x.htStat) {
       const tpl = T.magic[x.htStat];
       line(span(tpl ? tpl.replace(/#([dsxm])1([+\-~]?)/g, "").replace(/#[a-zA-Z]\d[+\-~]?/g, "").replace(/<\/?color(?:=[^>]*)?>/gi, "") : x.htStat, "White"));

@@ -1,5 +1,6 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { ItemDB } from "../src/game/itemdb.js";
 import { itemTipHtml } from "../src/game/itemtip.js";
 import { GameWindows } from "../src/game/windows.js";
@@ -11,6 +12,8 @@ const add = (k, x) => catalog.set(k, { n: k, ktc: 1, dung: null, ...x });
 for (const slot of [1, 3, 5]) add(`raw:${slot}`, { htRaw: slot, htSeries: null, intro: "generic" });
 add("ms:149", { htSeries: null, intro: "generic" });
 for (const [slot, series] of [[2, 0], [4, 2], [6, 4]]) add(`raw:${slot}`, { htRaw: slot, htSeries: series, intro: "generic" });
+const legacy = JSON.parse(readFileSync(new URL("../src/game/kham-tim-items.json", import.meta.url), "utf8"));
+for (const [k, x] of Object.entries(legacy)) if (x.ptc === 200 && x.kc === 1) add(k, x);
 add("stone", { htSlot: 4, htSeries: null, htStat: "bcold", intro: "stone intro" });
 add("bound-stone", { htSlot: 2, htSeries: 3, htStat: "bcold", intro: "stone intro" });
 add("other", { intro: "unrelated intro" });
@@ -38,6 +41,19 @@ it("shows stone placement without broadening series limits", () => {
   const bound = tip("bound-stone");
   assert.match(bound, /Khảm vào lỗ 2\./);
   assert.match(bound, /Trang bị phải cùng hệ Hỏa\./);
+});
+
+it("recognizes all legacy Huyền Thiết Khoáng definitions and uses khảm lỗ đầu guidance", () => {
+  const entries = Object.entries(legacy).filter(([, x]) => x.ptc === 200 && x.kc === 1);
+  assert.equal(entries.length, 30);
+  for (const [k] of entries) {
+    const rendered = tip(k);
+    assert.match(rendered, /Dùng để khảm lỗ đầu vũ khí xanh đã đúc\./);
+    assert.doesNotMatch(rendered, /Khảm lỗ/);
+    const hint = GameWindows.prototype._ktcHint.call({ api: { hero: () => ({}) } }, { k, n: 1 }, ItemDB.item(k));
+    assert.doesNotMatch(hint.join(" "), /Chưa dùng được/);
+  }
+  assert.match(tip("ms:200:115:5"), /Dùng để khảm lỗ đầu vũ khí xanh đã đúc\./);
 });
 
 it("does not dereference missing dung for raw and stone hints", () => {

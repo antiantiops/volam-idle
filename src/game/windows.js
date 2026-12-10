@@ -42,7 +42,7 @@ const CC_KIEU = "goc", CC_MAU = "rgb(120,160,255)";
 // (bản trắng viền tím trước "lên hình xấu")
 const CC_GOC = { color: "rgb(188,64,255)", fontWeight: "bold", textShadow: "1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 0 0 2px #000" };
 import { fmtMoney } from "./money.js";
-import { itemTipHtml, gioMoKhoa } from "./itemtip.js";
+import { itemTipHtml, gioMoKhoa, foundryMaterial } from "./itemtip.js";
 import { richText, ganCuon, chiaTrang, chuMau } from "./npcdlg.js";
 import { shadow } from "./uiwin.js";
 import { popup } from "./hud.js"; // menu thả xuống kiểu .jx-menu (Bang phái: sắp xếp thành viên, khuynh hướng / hoạt động chiêu mộ — anh 14/11)
@@ -508,7 +508,7 @@ export class GameWindows {
         q.box.innerHTML = x.ic ? `<img src="assets/web/icon/${esc(x.ic)}" alt="" style="max-width:${IB.w + 6}px;max-height:${IB.h + 6}px;image-rendering:pixelated">` : "";
         // món mua bằng Xu khóa bảo hiểm vĩnh viễn (anh 12/11 — may-chu/do.js muaKtc): ô xem hiện sẵn dòng khóa + cách hủy như món sẽ nhận
         const it = { k: h.k, kbh: 2 }, KHOA_XU = "Không giao dịch, bày bán, vứt, bán — hủy ở Lễ quan (Ba Lăng)";
-        const isKhamOre = Number.isSafeInteger(x.htRaw) || h.k === "ms:149" || Number.isSafeInteger(x.htSlot);
+        const isKhamOre = !!foundryMaterial(x, h.k);
         q.box.onmousemove = (e) => this._showTip(it, e, x.dung || isKhamOre ? [KHOA_XU, "Bấm Mua để mua"] : [x.goiY || "Chưa dùng được (game chưa có chức năng này)", KHOA_XU, "Bấm Mua để mua"], null, h.gia);
         q.box.onmouseleave = () => this._hideTip();
         q.bi.fn = () => { this._hideTip(); api.P.audio.ui("click"); this._ktcMua(h, x); };
@@ -868,7 +868,7 @@ export class GameWindows {
     const D = x.dung, h = this.api.hero(), L = [];
     if (b.n > 1) L.push(`Có ${b.n} món`);
     if (!D) {
-      if (!(Number.isSafeInteger(x.htRaw) || Number.isSafeInteger(x.htSlot) || b.k === "ms:149")) L.push(x.goiY || "Chưa dùng được (game chưa có chức năng này)"); // goiY: cách dùng của S1 (Tinh Hồng / Thủy Tinh — đảo Tẩy Tủy; Nhạc Vương Kiếm)
+      if (!foundryMaterial(x, b.k)) L.push(x.goiY || "Chưa dùng được (game chưa có chức năng này)"); // goiY: cách dùng của S1 (Tinh Hồng / Thủy Tinh — đảo Tẩy Tủy; Nhạc Vương Kiếm)
     }
     else if (D.loai === "leBao") L.push(`Trong bao còn ${b.con ?? D.so} viên`, "Chuột phải: rút thuốc");
     else if (D.loai === "kimTe") L.push(`Độ bền còn ${b.con ?? D.ben} / ${D.ben}${b.n > 1 ? " (viên đang dùng)" : ""}`, "Chuột phải: sửa đồ");
