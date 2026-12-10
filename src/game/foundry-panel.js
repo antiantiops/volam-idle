@@ -86,13 +86,13 @@ export function chonCheTao(tabs, onForge) {
       :is([data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-tabs>button:focus-visible{outline:2px solid #efdf8b;outline-offset:1px}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-content{position:absolute;inset:14% 4.2% 8%;display:block;padding:0;min-height:0;background:var(--foundry-page) center/100% 100% no-repeat}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-content .foundry-chamber,:is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-fields,:is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-actions{position:absolute;inset:0;display:block;padding:0;margin:0;border:0;background:none;pointer-events:none}
-      :is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-fields legend,:is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-slot>span:last-child,:is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-slotbox>span:not(.foundry-count):not(.foundry-empty){display:none}
+      :is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-fields legend,:is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-slot>span:nth-child(2),:is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-slotbox>span:not(.foundry-count):not(.foundry-empty){display:none}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-fields .foundry-slot{position:absolute;display:block;max-width:none;min-height:0;pointer-events:auto}
       [data-foundry-tab=duc] .foundry-fields fieldset:first-of-type .foundry-slot{left:20.8%;top:20%;width:14.5%;height:49%}
       [data-foundry-tab=duc] .foundry-fields fieldset:nth-of-type(2) .foundry-slot{left:45.8%;top:3.4%;width:7%;height:12%}
       [data-foundry-tab=kham] .foundry-fields fieldset:first-of-type .foundry-slot{left:7.36%;top:18.8%;width:13.71%;height:47.01%}
-      [data-foundry-tab=kham] .foundry-fields fieldset:nth-of-type(2) .foundry-slot{left:26.14%;top:28.21%;width:6.60%;height:11.11%}
-      [data-foundry-tab=kham] .foundry-fields fieldset:nth-of-type(3) .foundry-slot{left:26.14%;top:45.73%;width:6.60%;height:11.11%}
+      [data-foundry-tab=kham] .foundry-fields fieldset:nth-of-type(2) .foundry-slot{left:26.14%;top:45.73%;width:6.60%;height:11.11%}
+      [data-foundry-tab=kham] .foundry-fields fieldset:nth-of-type(3) .foundry-slot{left:26.14%;top:28.21%;width:6.60%;height:11.11%}
       [data-foundry-tab=kham] .foundry-fields fieldset:nth-of-type(4) .foundry-slot{left:37.82%;top:55.13%;width:6.60%;height:11.11%}
       [data-foundry-tab=kham] .foundry-fields fieldset:nth-of-type(5) .foundry-slot{left:44.92%;top:55.13%;width:6.60%;height:11.11%}
       [data-foundry-tab=kham] .foundry-fields fieldset:nth-of-type(4)[data-multiple="true"] .foundry-slot{left:37.82%;top:19.23%;width:6.60%;height:11.11%}
