@@ -44,11 +44,18 @@ Sau khi máy chủ chạy, mở trình duyệt tại:
 
 Cổng mặc định chỉ bind vào `127.0.0.1:8101` trên máy host.
 
-## Tạo tài khoản đầu tiên
+## Tạo tài khoản quản trị đầu tiên
 
-Tài khoản đầu tiên được tạo sẽ tự động có quyền quản trị (`admin`). Tên tài khoản hợp lệ gồm 3–20 ký tự `[a-z0-9_]`.
+Với Compose standalone mặc định, bootstrap tài khoản quản trị qua portal:
 
-Chạy trong Bash để tạo tài khoản `admin` mà không lưu mật khẩu vào lịch sử lệnh:
+1. Mở `http://localhost:8101/admin/tao-tai-khoan`.
+2. Lấy mã dùng một lần từ log dịch vụ `game` bằng `docker compose logs game`; giữ mã riêng tư và không chia sẻ.
+3. Nhập mã, chọn tên đăng nhập và mật khẩu. Tài khoản đầu tiên tự có quyền `admin`.
+4. Đăng nhập game trên cùng origin `http://localhost:8101`, rồi mở lại portal để quản lý tài khoản.
+
+Portal chỉ mở form thiết lập trên bộ cài mới chưa có dữ liệu người chơi. Nếu đã có admin, dùng tài khoản hiện có. Dữ liệu cũ hoặc không đọc được không tự mở lại form.
+
+CLI vẫn có thể dùng như phương án khôi phục thủ công. Lệnh dưới đây tạo `admin` mà không lưu mật khẩu vào lịch sử lệnh:
 
 ```bash
 (
@@ -73,11 +80,12 @@ Lệnh này dừng và gỡ container nhưng giữ nguyên dữ liệu trong nam
 
 ## Cổng quản trị ngoài (tùy chọn)
 
-Route `/admin/tao-tai-khoan` mặc định **bị tắt** (fail-closed, trả về HTTP `403`) nếu thiếu cấu hình runtime. Chỉ bật khi chạy sau reverse proxy đã xác thực OAuth/OIDC và gắn secret nội bộ:
+Với Kong, đặt `VL_ADMIN_MODE=kong` và giới hạn email trên route quản trị ở Kong cho cả GET lẫn POST. App kiểm tra phiên admin của game, không đọc email từ proxy, và không cho thiết lập admin lần đầu qua route public. Route trả `403` nếu thiếu cấu hình bảo vệ:
 
-- `VL_ADMIN_EMAIL` — email quản trị khớp với trường `email` (`email_verified: true`) trong header `x-userinfo`.
 - `VL_ADMIN_ORIGIN` — origin `https://...` chính xác (không có đường dẫn hay dấu `/` cuối), dùng để kiểm tra header `Origin` ở các yêu cầu `POST`.
 - Secret file `/run/secrets/volam-admin-proxy` — mount qua Docker secret hoặc bind chỉ đọc chứa chuỗi khớp với header `x-volam-admin-proxy`.
+
+Kong phải loại bỏ header `x-volam-admin-proxy` do client gửi và tự gắn giá trị nội bộ trên route quản trị. Chế độ `legacy` giữ cơ chế cũ, yêu cầu thêm `VL_ADMIN_EMAIL` và `x-userinfo` đã xác thực, chỉ dùng cho hệ thống đang migrate.
 
 `compose.yaml` truyền sẵn hai biến môi trường với mặc định rỗng để chạy cục bộ luôn an toàn. Có thể đặt cấu hình qua `.env` cục bộ hoặc Docker secret mount; tệp `.env` đã nằm trong `.gitignore` — **không bao giờ** commit cấu hình thật hay secret vào repository.
 

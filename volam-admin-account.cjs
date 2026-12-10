@@ -10,12 +10,12 @@ const assert = require('node:assert/strict');
 const ROUTE_PATH = '/admin/tao-tai-khoan';
 const DEFAULT_SECRET_PATH = '/run/secrets/volam-admin-proxy';
 
-function parseAdminConfig(config = {}) {
+function parseAdminConfig(config = {}, kong = false) {
   const emailRaw = config.allowedEmail !== undefined ? config.allowedEmail : process.env.VL_ADMIN_EMAIL;
   const originRaw = config.allowedOrigin !== undefined ? config.allowedOrigin : process.env.VL_ADMIN_ORIGIN;
   const email = typeof emailRaw === 'string' ? emailRaw.trim() : '';
   const originInput = typeof originRaw === 'string' ? originRaw.trim() : '';
-  if (!email || !originInput) return null;
+  if ((!kong && !email) || !originInput) return null;
   let originUrl;
   try {
     originUrl = new URL(originInput);
@@ -1534,6 +1534,47 @@ function createHandler(deps) {
     : undefined;
   let cachedDeps = null;
   const xuTokens = new Map();
+  let setupCode;
+
+  async function standaloneGate(req, res, D, gameAdmin) {
+    const host = req.headers.host;
+    const localOrigin = typeof host === 'string' && /^(localhost|127\.0\.0\.1|\[::1\])(?::[1-9]\d{0,4})?$/.test(host)
+      && Number(host.match(/:(\d+)$/)?.[1] || 80) <= 65535 ? new URL(`http://${host}`).origin : null;
+    if (!localOrigin || Object.keys(req.headers).some((key) => key === 'forwarded' || key.startsWith('x-forwarded-'))) {
+      sendHtml(res, 403, 'Truy cập bị từ chối', '<p>Portal standalone chỉ dùng qua localhost.</p>');
+      return null;
+    }
+    if (gameAdmin) return { allowedOrigin: localOrigin, actor: gameAdmin };
+    const B = require('./may-chu/admin-bootstrap.cjs');
+    if (!B.canBootstrap(D)) {
+      sendHtml(res, 403, 'Cần đăng nhập quản trị', '<p><a href="/">Đăng nhập game</a> bằng tài khoản quản trị rồi mở lại portal.</p>');
+      return null;
+    }
+    const render = ({ statusText } = {}) => `${statusText ? `<p>${escapeHtml(statusText)}</p>` : ''}<h1>Tạo quản trị viên đầu tiên</h1><p>Lấy mã thiết lập một lần trong log máy chủ.</p><form method="post" action="${ROUTE_PATH}"><label>Tài khoản <input name="ten" autocomplete="username" required pattern="[a-z0-9_]{3,20}"></label><label>Mật khẩu <input type="password" name="mk" autocomplete="new-password" required minlength="12" maxlength="128"></label><label>Mã thiết lập <input name="code" type="password" required autocomplete="off"></label><button>Tạo quản trị viên</button></form>`;
+    if (req.method === 'GET') {
+      if (!setupCode) {
+        setupCode = crypto.randomBytes(32).toString('base64url');
+        console.log(`Mã thiết lập quản trị Võ Lâm (dùng một lần): ${setupCode}`);
+      }
+      sendHtml(res, 200, 'Thiết lập quản trị', render());
+      return null;
+    }
+    const params = await parsePostParams(req, res, render, localOrigin);
+    if (!params) return null;
+    if (!setupCode || !constantTimeEqual(params.get('code'), setupCode) || params.size !== 3 || !params.has('ten') || !params.has('mk')) {
+      sendHtml(res, 403, 'Thiết lập bị từ chối', render({ statusText: 'Mã hoặc biểu mẫu không hợp lệ.' }));
+      return null;
+    }
+    try {
+      B.bootstrap(D, params.get('ten'), params.get('mk'));
+      setupCode = undefined;
+      res.writeHead(303, { Location: ROUTE_PATH, 'Cache-Control': 'no-store' });
+      res.end();
+    } catch (err) {
+      sendHtml(res, err.status || 500, 'Không thể thiết lập', render({ statusText: 'Tài khoản cần 3–20 ký tự hợp lệ, mật khẩu 12–128 ký tự và dữ liệu phải còn trống.' }));
+    }
+    return null;
+  }
 
   function pruneExpiredXuTokens(now) {
     for (const [k, v] of xuTokens) {
@@ -1607,8 +1648,10 @@ function createHandler(deps) {
       return sendHtml(res, 404, 'Không tìm thấy', '<h1>404 - Không tìm thấy trang</h1>');
     }
 
-    const adminConfig = parseAdminConfig(explicitConfig);
-    if (!adminConfig) {
+    const standalone = !deps && process.env.VL_ADMIN_MODE === 'standalone';
+    const kong = !deps && process.env.VL_ADMIN_MODE === 'kong';
+    let adminConfig = standalone ? null : parseAdminConfig(explicitConfig, kong);
+    if (!standalone && !adminConfig) {
       return sendHtml(res, 403, 'Truy cập bị từ chối', '<h1>403 - Truy cập bị từ chối</h1>');
     }
 
@@ -1626,15 +1669,27 @@ function createHandler(deps) {
 
     const { D, QT, API, BM, loadHoangKim, loadItemData, secretPath, monTin } = getDeps();
 
-    const expectedSecret = readExpectedSecret(secretPath);
-    const providedSecret = req.headers['x-volam-admin-proxy'];
-    if (!expectedSecret || !constantTimeEqual(providedSecret, expectedSecret)) {
-      return sendHtml(res, 403, 'Truy cập bị từ chối', '<h1>403 - Truy cập bị từ chối</h1>');
-    }
-
-    const verifiedEmail = parseVerifiedUserInfo(req.headers['x-userinfo'], adminConfig.allowedEmail);
-    if (!verifiedEmail) {
-      return sendHtml(res, 403, 'Truy cập bị từ chối', '<h1>403 - Danh tính chưa được xác thực hợp lệ</h1>');
+    let actor;
+    if (standalone) {
+      adminConfig = await standaloneGate(req, res, D, getGameAdmin(API, req));
+      if (!adminConfig) return;
+      actor = adminConfig.actor;
+    } else {
+      const expectedSecret = readExpectedSecret(secretPath);
+      const providedSecret = req.headers['x-volam-admin-proxy'];
+      if (!expectedSecret || !constantTimeEqual(providedSecret, expectedSecret)) {
+        return sendHtml(res, 403, 'Truy cập bị từ chối', '<h1>403 - Truy cập bị từ chối</h1>');
+      }
+      if (kong) {
+        actor = getGameAdmin(API, req);
+        if (!actor) return sendHtml(res, 403, 'Cần đăng nhập quản trị', '<p><a href="/">Đăng nhập game</a> bằng tài khoản quản trị rồi mở lại portal.</p>');
+      } else {
+        const verifiedEmail = parseVerifiedUserInfo(req.headers['x-userinfo'], adminConfig.allowedEmail);
+        if (!verifiedEmail) {
+          return sendHtml(res, 403, 'Truy cập bị từ chối', '<h1>403 - Danh tính chưa được xác thực hợp lệ</h1>');
+        }
+        actor = { ten: verifiedEmail };
+      }
     }
 
     if (queryMuc === 'nguoi-choi' && req.method === 'POST') return sendHtml(res, 405, 'Phương thức không được phép', '<h1>405 - Chỉ hỗ trợ GET</h1>', { Allow: 'GET' });
@@ -1800,7 +1855,7 @@ function createHandler(deps) {
 
       result = QT.lam(
         'xu-ly',
-        { ten: verifiedEmail },
+        actor,
         { viec: 'tao', ten: parsed.ten, mk: parsed.mk, chu: parsed.chu },
         {}
       );
