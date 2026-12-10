@@ -2,7 +2,11 @@
 
 const { ORE_VALUES, sortedValueOdds } = require("./duc-do-tim");
 
-const SOCKET_VALUE = [0, 50000, 200000, 300000, 500000, 1000000];
+const SOCKET_VALUE = [0, 50000, 200000, 300000, 500000, 1000000, 3000000];
+// 1ClickFull compound_header.lua:255–266. Slopes apply to value bands, not item positions.
+function weightedExtras(base, total) {
+  return total - .1 * [0.5, 1, 1.5, 2].reduce((sum, band) => sum + Math.max(0, total - base * band), 0);
+}
 const GRADE = [70, 71, 72, 73, 74, 75, 77, 80, 90, 100];
 const SERIES = { 115: [100, 65, 100, 40, 40], 136: [60, 60, 100, 50, 50], 137: [80, 80, 100, 50, 50] };
 const TABLES = {
@@ -11,13 +15,16 @@ const TABLES = {
   137: [[8,5,.6,.8], [18,10,1,1.8], [40,15,1.5,4], [90,24,2.2,9], [150,35,2.8,15], [180,40,3.6,18], [200,45,4.8,20], [220,50,6,22], [240,55,8,24], [500,100,12,50]],
 };
 
-function enchaseOdds({ sockets, level, detail, particular, series, magic, oreValue } = {}) {
+function enchaseOdds({ sockets, level, detail, particular, series, magic, oreValue, crystalValue, extraValue } = {}) {
   if (![sockets, level, detail, particular, series, magic, oreValue].every(Number.isSafeInteger) || sockets < 1 || sockets > 6 || level < 1 || level > 10 || detail < 0 || detail > 1 || particular < 0 || series < 0 || series > 4 || ![115, 136, 137].includes(magic) || oreValue <= 0) return null;
   if (particular >= (detail === 0 ? 6 : 3)) particular = 0;
   const t = particular + (detail === 1 ? 6 : 0);
-  const pricedSockets = Math.min(sockets, 5);
+  const refined = crystalValue !== undefined || extraValue !== undefined;
+  if (refined && (!Number.isSafeInteger(crystalValue) || crystalValue <= 0 || (!Number.isSafeInteger(extraValue ?? 0) || (extraValue ?? 0) < 0))) return null;
+  const pricedSockets = refined ? sockets : Math.min(sockets, 5);
   const base = SOCKET_VALUE[pricedSockets - 1];
   const old = SOCKET_VALUE[pricedSockets];
+  const inputValue = refined ? old + oreValue + crystalValue + weightedExtras(oreValue + crystalValue, extraValue ?? 0) : oreValue;
   const column = magic === 115 ? t : magic === 136 ? [0,0,0,1,1,2,3,3,3][t] : [0,0,0,1,2,2,3,3,3][t];
   const rows = magic === 115 ? [0,0,0,1,1,1,2,2,2,2] : Array.from({length: 10}, (_, i) => i);
   const bonusRows = magic === 115 ? [10,20,30] : null;
@@ -30,7 +37,7 @@ function enchaseOdds({ sockets, level, detail, particular, series, magic, oreVal
   });
   if (candidates.some((x) => x.value > old)) candidates.push({ value: old, bonusValue: null, failure: true });
   candidates.sort((a, b) => a.value - b.value);
-  const odds = sortedValueOdds(oreValue, candidates.map((x) => x.value));
+  const odds = sortedValueOdds(inputValue, candidates.map((x) => x.value));
   const outcomes = [];
   candidates.forEach((candidate, i) => {
     if (!odds[i]) return;
@@ -40,7 +47,7 @@ function enchaseOdds({ sockets, level, detail, particular, series, magic, oreVal
     else outcomes.push({ value, odds: odds[i] });
   });
   const residual = Math.max(0, 1 - outcomes.reduce((sum, x) => sum + x.odds, 0));
-  if (residual) {
+  if (residual > (refined ? 1e-12 : 0)) {
     const failure = outcomes.find((x) => x.value === null);
     if (failure) failure.odds += residual;
     else outcomes.push({ value: null, odds: residual });
@@ -75,4 +82,4 @@ function enchase(h, body, catalog, gearLevel, rng = Math.random, preview = false
   return { ok: outcome === null ? 0 : 1, msg: outcome === null ? "Khảm thất bại — mất khoáng và phí" : "Khảm thành công", value: outcome };
 }
 
-module.exports = { enchaseOdds, enchase };
+module.exports = { enchaseOdds, enchase, weightedExtras };

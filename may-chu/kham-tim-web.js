@@ -60,16 +60,17 @@ function extractQuote(rows, { type, series, slot, key, value, crystal, additive,
   return { fee: 5000, odds, tier: row.lv, series: slot % 2 ? null : series };
 }
 
-function socketQuote(rows, { type, series, gearLevel, slot, key, tier, crystal, additive } = {}) {
+function socketQuote(rows, { type, series, gearLevel, slot, key, tier, crystal, additive, materialBonus } = {}) {
   if (!TYPES.has(type) || !int(series, 0, 4) || !int(gearLevel, 1, 10) || !int(slot, 1, 6) ||
-      !int(tier, 1, 10) || !int(crystal, 1, 10) || !int(additive, 0, 8 * 15)) return null;
+      !int(tier, 1, 10) || !int(crystal, 1, 10) || !int(additive, 0, 8 * 15) || (materialBonus !== undefined && (!Number.isFinite(materialBonus) || materialBonus < 0))) return null;
   const row = eligible(rows, type, series, slot, key).filter(r => r.lv <= Math.min(tier, gearLevel))
     .sort((a, b) => b.lv - a.lv)[0];
   if (!row) return null;
-  const success = Math.min(95, Math.max(15, 65 + tier * 3 + crystal * 3 + Math.min(30, additive) - (slot - 1) * 10)) / 100;
+  const success = Math.min(95, Math.max(15, 65 + tier * 3 + crystal * 3 + Math.min(30, materialBonus === undefined ? additive : materialBonus) - (slot - 1) * 10)) / 100;
   const base = 55 + crystal * 3;
   // ponytail: Web balance within the existing stat range, not native item valuation.
-  const percent = base + (100 - base) * additive / (additive + 30);
+  const bonus = materialBonus ?? additive;
+  const percent = base + (100 - base) * bonus / (bonus + 30);
   const value = row.p[0][0] + Math.floor((row.p[0][1] - row.p[0][0]) * percent / 100);
   return { fee: 10000, outcomes: [{ value, odds: success }, { value: null, odds: 1 - success }], series };
 }

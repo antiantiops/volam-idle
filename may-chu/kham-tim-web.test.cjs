@@ -114,6 +114,35 @@ const { act } = require("./kham-tim-web-action.js");
   const retryBefore = structuredClone(retry);
   assert.throws(() => act(retry, { ...request, extras: [43, 43] }, catalog, wideRows, 10, noRoll), { code: 400 });
   assert.deepEqual(retry, retryBefore);
+  const refinedKey = "ms:200:115:1";
+  catalog.set("meleeweapon:1", { ...catalog.get("meleeweapon:1"), p: 0 });
+  catalog.set(refinedKey, { ptc: 200, magic: 115, cap: 1, kc: 1, ktc: 1 });
+  catalog.set("ms:122", { ktc: 1 });
+  const refined = { gold: 20000, uN: 50, bag: [
+    { k: "meleeweapon:1", u: 1, s: 2, loKham: 6, d: [] }, { k: refinedKey, u: 2, n: 1 },
+    { k: "ms:147:1", u: 3, n: 2 }, { k: "ms:122", u: 4, n: 3 }, { k: "ms:147:4", u: 5, n: 1 },
+  ] };
+  const noExtras = { viec: "khamTim", u: 1, ore: 2, slot: 1, crystal: 3 };
+  const withExtras = { ...noExtras, extras: [4, 4] }, refinedBefore = structuredClone(refined);
+  const price = body => act(refined, body, catalog, rows, 10, noRoll, true).outcomes;
+  const priced = price(withExtras);
+  assert.notDeepEqual(priced, price(noExtras));
+  assert.notDeepEqual(price(noExtras), price({ ...noExtras, crystal: 5 }));
+  for (const bad of [{ crystal: undefined }, { extras: [2] }, { extras: [4, 4, 4, 4] }, { slot: 2 }]) {
+    assert.throws(() => act(refined, { ...noExtras, ...bad }, catalog, rows, 10, noRoll), { code: 400 });
+  }
+  assert.deepEqual(refined, refinedBefore);
+  assert.ok(priced.some(x => x.value === null) && priced.some(x => x.value !== null));
+  let cumulative = 0;
+  for (const { value, odds } of priced) {
+    const trial = structuredClone(refined), roll = cumulative + odds / 2;
+    cumulative += odds;
+    assert.equal(act(trial, withExtras, catalog, rows, 10, () => roll).value, value);
+    assert.equal(trial.gold, 10000);
+    assert.deepEqual(trial.bag[0].d, value === null ? [] : [["attackspeed_v", value]]);
+    assert.deepEqual(trial.bag.map(it => [it.u, it.n]), [[1, undefined], [3, 1], [4, 1], [5, 1]]);
+  }
+  assert.ok(Math.abs(cumulative - 1) < 1e-12);
   const sixthGearRows = Array.from({ length: 5 }, (_, i) => [`stat${i}`, 1]);
   const sixthCatalog = new Map(catalog);
   const sixthStoneKey = [...sixthCatalog.keys()].find(k => sixthCatalog.get(k)?.htSlot === 6 && sixthCatalog.get(k)?.htStat === "bcold");

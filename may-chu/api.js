@@ -847,7 +847,7 @@ async function xuLyApi(req, res, p) {
         const xem = body.viec.endsWith("Xem");
         let r;
         if (body.viec === "duc" || body.viec === "ducXem") r = require("./duc-do-tim").forge(h, body, DO.NOI.BY, undefined, xem);
-        else if (["slot", "crystal", "additive"].some((k) => Object.hasOwn(body, k))) {
+        else if (["slot", "crystal", "additive", "extras", "fortune"].some((k) => Object.hasOwn(body, k))) {
           const gear = h.bag.find((it) => it && it.u === body.u);
           const gearLevel = Number(require("../assets/data/do-goc.json").items[gear?.k]?.cl);
           r = require("./kham-tim-web-action").act(h, { ...body, viec: xem ? body.viec.slice(0, -3) : body.viec }, DO.NOI.BY, DO.NOI.DX.rows, gearLevel, undefined, xem);
