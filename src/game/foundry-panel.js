@@ -227,7 +227,7 @@ export function chonCheTao(tabs, onForge) {
       for (const [i, field] of mode.fields.entries()) {
         const values = selectors[i].filter(button => button.dataset.uid).map(button => Number(button.dataset.uid));
         if ((!field.optional && !values.length) || values.length > (field.multiple ? 8 : 1)) return null;
-        const repeatable = field.multiple && mode.id === 'tachDong' && tabs[tabIndex]?.id === 'lay';
+        const repeatable = field.multiple && ((mode.id === 'tachDong' && tabs[tabIndex]?.id === 'lay') || (mode.id === 'khamTim' && tabs[tabIndex]?.id === 'kham'));
         if (field.quantity && selectors[i].some((button) => button.dataset.uid && (!Number.isInteger(Number(button.dataset.quantity)) || Number(button.dataset.quantity) < 1 || Number(button.dataset.quantity) > Number(field.options.find((item) => String(item.u) === button.dataset.uid)?.count ?? 1)))) return null;
         const counts = new Map();
         for (const uid of values) {
@@ -269,7 +269,7 @@ export function chonCheTao(tabs, onForge) {
           img.onerror = () => img.remove();
           box.prepend(img);
         }
-        const singleUnit = tabs[tabIndex]?.id === 'lay' && getMode(tabs[tabIndex]).id === 'tachDong';
+        const singleUnit = (tabs[tabIndex]?.id === 'lay' && getMode(tabs[tabIndex]).id === 'tachDong') || (tabs[tabIndex]?.id === 'kham' && getMode(tabs[tabIndex]).id === 'khamTim');
         const repeatable = field.multiple && singleUnit;
         if (option?.count != null || field.quantity || repeatable) {
           const count = document.createElement('span');
@@ -302,7 +302,7 @@ export function chonCheTao(tabs, onForge) {
       }
       pickerTitle.textContent = `Túi đồ — ${field.label}`;
       const selected = new Set(selectors[activeField].filter((_, index) => index !== activeSlot).map((slot) => Number(slot.dataset.uid)).filter((uid) => Number.isSafeInteger(uid)));
-      const repeatable = field.multiple && mode.id === 'tachDong' && tabs[tabIndex]?.id === 'lay';
+      const repeatable = field.multiple && ((mode.id === 'tachDong' && tabs[tabIndex]?.id === 'lay') || (mode.id === 'khamTim' && tabs[tabIndex]?.id === 'kham'));
       field.options.forEach((option) => {
         const uid = Number(option.u);
         const reserved = repeatable ? selectors[activeField].filter((slot, i) => i !== activeSlot && Number(slot.dataset.uid) === uid).length : 0;
@@ -468,7 +468,7 @@ export function chonCheTao(tabs, onForge) {
       const result = { id: getMode(tabs[tabIndex]).id, uids };
       const fieldIndex = getMode(tabs[tabIndex]).fields.findIndex((field) => field.quantity);
       if (fieldIndex >= 0) result.quantity = Number(selectors[fieldIndex].find((button) => button.dataset.uid)?.dataset.quantity || 1);
-      if (!['duc', 'tach', 'tachDong'].includes(result.id) || typeof onForge !== 'function') { finish(result); return; }
+      if (!['duc', 'tach', 'tachDong', 'khamTim'].includes(result.id) || typeof onForge !== 'function') { finish(result); return; }
       const target = result.id === 'duc' ? selectors[0]?.[0] : selectors.slice(0, 3).flat().filter(button => button.dataset.uid);
       const auxiliary = selectors[3];
       if (result.id !== 'duc' && auxiliary?.some(button => button.dataset.uid)) target.push(auxiliary);

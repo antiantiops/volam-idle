@@ -2468,7 +2468,7 @@ async function cheTaoMo() {
         { id: "duc", fields: [field("Trang bị trắng hoặc xanh", (it) => forgeGear(it) && it.loKham == null), field("Đá Huyền Tinh", crystal, { quantity: true })] },
       ] },
       { id: "kham", label: "Khảm nạm", action: "Khảm nạm", help: "Thất bại giữ phôi và dòng cũ, mất vật liệu và phí.", modes: [
-        { id: "khamTim", label: "Khảm đá ma thuật", help: "Lưới 8 ô: Thủy Tinh, Phúc Duyên Lộ (Đại). Tối đa +30 điểm phụ liệu; mọi món chọn đều bị tiêu hao.", describe: target(false), fields: [field("Trang bị Huyền Tinh", (it) => gear(it) && sockets(it) && (it.d || []).length < it.loKham), crystalField, field("Đá ma thuật", (it) => Number.isInteger(def(it).htSlot)), field("Phụ liệu", (it) => /^(qk:23[89]|qk:240|ms:124)$/.test(it.k), { optional: true, multiple: true })] },
+        { id: "khamTim", label: "Khảm đá ma thuật", help: "Phí 10.000. Khảm lỗ trống đầu tiên, đá cùng hệ trang bị. Thủy Tinh và Phúc Duyên Lộ (Đại) tăng ma lực, có làm tròn.", describe: target(false), fields: [field("Trang bị Huyền Tinh", (it) => gear(it) && sockets(it) && (it.d || []).length < it.loKham), crystalField, field("Đá ma thuật", (it) => Number.isInteger(def(it).htSlot) && Number.isInteger(def(it).htSeries)), field("Phụ liệu", (it) => /^(qk:23[89]|qk:240|ms:124)$/.test(it.k), { optional: true, multiple: true })] },
         { id: "kham", label: "Khảm lỗ đầu", help: "Đích: lỗ 1 của vũ khí xanh chưa khảm đá.", fields: [field("Vũ khí đã đúc", (it) => weapon(it) && sockets(it) && Array.isArray(it.d) && !it.d.length), field("Huyền Thiết Khoáng tinh luyện", (it) => /^ms:200:(115|136|137):(10|[1-9])$/.test(it.k))] },
       ] },
     ], async ({ id, uids, quantity }, ui) => {
@@ -2480,7 +2480,6 @@ async function cheTaoMo() {
     if (!picked || !cungNv()) return;
     const { id, uids } = picked;
     if (id === "kham") await tachKhamTimMo(id, uids, slot, cungNv);
-    else if (id === "khamTim") await tachDongKhamNhieuMo(id, uids, slot, cungNv);
   } catch (e) { P.hud.canh(String((e && e.message) || e)); }
   finally { ducDangChay = false; }
 }
@@ -2555,7 +2554,7 @@ async function tachDongKhamNhieuMo(viec, ds, slot, cungNv, ui) {
   const tach = viec === "tachDong";
   if (!ds || !cungNv()) return;
   const bag = hero.bag || [];
-  if (!Array.isArray(ds) || (tach ? ds.length < 2 || ds.length > 11 : (ds.length < 3 || ds.length > (viec === "khamTim" ? 11 : 5))) || (!tach && new Set(ds).size !== ds.length) || ds.some((u) => !Number.isSafeInteger(u) || u <= 0)) return P.hud.canh("Chọn đúng vật phẩm, không trùng");
+  if (!Array.isArray(ds) || (tach ? ds.length < 2 || ds.length > 11 : (ds.length < 3 || ds.length > (viec === "khamTim" ? 11 : 5))) || (!tach && viec !== "khamTim" && new Set(ds).size !== ds.length) || ds.some((u) => !Number.isSafeInteger(u) || u <= 0)) return P.hud.canh("Chọn đúng vật phẩm, không trùng");
   const chosen = ds.map((u) => bag.find((it) => it.u === u));
   if (chosen.some((it) => !it)) return P.hud.canh("Vật phẩm không còn trong hành trang");
   const gear = chosen.find((it) => { const d = ItemDB.item(it.k) || {}; return d.gr === "xanh" && [0,1,2,5,6,7,8].includes(d.t); });
@@ -2567,7 +2566,7 @@ async function tachDongKhamNhieuMo(viec, ds, slot, cungNv, ui) {
   const fortune = chosen.find((it) => it.k === "ms:124");
   const additive = khamTim || tach ? null : additives[0];
   const primaries = chosen.filter((it) => tach ? (it.k === "ms:149" || Number.isSafeInteger((ItemDB.item(it.k) || {}).htRaw)) : Number.isSafeInteger((ItemDB.item(it.k) || {}).htSlot));
-  if (!gear || (tach ? crystals.length > 1 || additives.length !== ds.length - 2 - crystals.length : !crystal || crystals.length !== 1 || !khamTim && additives.length > 1) || primaries.length !== 1 || chosen.some((it) => it !== gear && !crystals.includes(it) && it !== primaries[0] && (khamTim ? !extras.includes(it) : tach ? !additives.includes(it) : it !== fortune && !additives.includes(it))) || (khamTim && (ds.length < 3 || ds.length > 11 || extras.length !== ds.length - 3))) return P.hud.canh("Vật phẩm không đúng loại hoặc trùng vai trò");
+  if (!gear || (tach ? crystals.length > 1 || additives.length !== ds.length - 2 - crystals.length : !crystal || crystals.length !== 1 || !khamTim && additives.length > 1) || primaries.length !== 1 || chosen.some((it) => it !== gear && !crystals.includes(it) && it !== primaries[0] && (khamTim ? !extras.includes(it) : tach ? !additives.includes(it) : it !== fortune && !additives.includes(it))) || (khamTim && (ds.length < 3 || ds.length > 11 || extras.length !== ds.length - 3 || [...new Set(extras)].some((it) => extras.filter((extra) => extra.u === it.u).length > (Number.isSafeInteger(it.n) ? it.n : 1))))) return P.hud.canh("Vật phẩm không đúng loại hoặc trùng vai trò");
   const primary = primaries[0];
   if (!primary || gear.u === primary.u || crystals.some((it) => it.u === gear.u || it.u === primary.u)) return P.hud.canh("Chọn trang bị và vật liệu khác nhau");
   const def = ItemDB.item(gear.k) || {};
@@ -2577,7 +2576,7 @@ async function tachDongKhamNhieuMo(viec, ds, slot, cungNv, ui) {
   if (tach && (!Array.isArray(gear.d) || gear.d[line - 1] == null)) return P.hud.canh(`Trang bị không có thuộc tính ở dòng ${line}`);
   if (tach && line % 2 === 0 && meta.htSeries !== gear.s) return P.hud.canh(`Nguyên thạch sai hệ; dòng ${line} cần hệ ${["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"][gear.s]}`);
   if (!tach && (!Number.isInteger(line) || line < 1 || line !== (gear.d || []).length + 1 || line > gear.loKham)) return P.hud.canh("Dòng hoặc lỗ không hợp lệ");
-  if (!tach && !(meta.htSeries === gear.s || (line % 2 === 1 && meta.htSeries === null))) return P.hud.canh("Đá ma thuật không đúng hệ trang bị");
+  if (!tach && meta.htSeries !== gear.s) return P.hud.canh(`Đá ma thuật sai hệ; cần hệ ${["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"][gear.s]}`);
   if (!Number.isSafeInteger(primary.u) || (crystal && !Number.isSafeInteger(crystal.u))) return P.hud.canh("Vật liệu không hợp lệ");
   const body = { u: gear.u, slot: line, ...(tach ? { raw: primary.u, extras: additives.map((it) => it.u) } : { ore: primary.u }), ...(crystal ? { crystal: crystal.u } : {}), ...(additive ? { additive: additive.u } : {}), ...(!tach && fortune && !khamTim ? { fortune: fortune.u } : {}), ...(khamTim && extras.length ? { extras: extras.map((it) => it.u) } : {}) };
   const preview = await Net.khamNam(slot, { ...body, viec: tach ? "tachXem" : "khamTimXem" });
@@ -2600,11 +2599,13 @@ async function tachDongKhamNhieuMo(viec, ds, slot, cungNv, ui) {
   const binding = chosen.some((it) => it.kbh === 2) ? " Vật phẩm khóa không thể giao dịch." : "";
   const tiers = tach ? preview.odds.map((p, i) => p > 0 ? `Bậc ${i + 1}: ${(p * 100).toFixed(2)}%` : null).filter(Boolean).join(", ") : "";
   const loss = tach ? " Thất bại: trang bị nguồn, từng vật liệu và phí đều mất." : "";
-  const ok = await (tach ? ui.confirm : GW.hoi.bind(GW))(`${tach ? "Tách dòng" : "Khảm lỗ"} ${line}. ${names}. Thành công ${success}, thất bại ${failure}.${tiers ? ` ${tiers}.` : ""} Phí ${fmtMoney(preview.fee)}. ${tach ? `Thành công nhận khoáng tinh luyện.${loss}` : "Thất bại giữ phôi và dòng cũ."} Mỗi vật liệu bị tiêu hao đúng 1.${binding} Tiếp tục?`, "Xác nhận", "Thôi");
+  const resultLines = khamTim ? preview.outcomes.filter((x) => x.value != null && x.odds > 0).map((x) => `Ma lực ${x.value}`).join(", ") : "";
+  const ok = await (tach || khamTim ? ui.confirm : GW.hoi.bind(GW))(`${tach ? "Tách dòng" : "Khảm lỗ"} ${line}. ${names}. Thành công ${success}, thất bại ${failure}.${resultLines ? ` ${resultLines}.` : tiers ? ` ${tiers}.` : ""} Phí ${fmtMoney(preview.fee)}. ${tach ? `Thành công nhận khoáng tinh luyện.${loss}` : "Thất bại giữ trang bị và dòng cũ."} ${khamTim ? "Cả hai kết quả đều mất phí và 1 đơn vị cho mỗi ô vật liệu đã chọn." : "Mỗi vật liệu bị tiêu hao đúng 1."}${binding} Tiếp tục?`, "Xác nhận", "Thôi");
   if (!ok || !cungNv()) return;
   const result = await Net.khamNam(slot, { ...body, viec: tach ? "tach" : "khamTim" });
   if (tach) return ketQuaLay(result, ui, cungNv);
   if (cungNv()) { khamApply(result); hieuUngCheTao("kham"); }
+  return true;
 }
 async function ketQuaLay(result, ui, cungNv) {
   if (!cungNv()) return false;

@@ -19,7 +19,7 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
   if (!h || !Array.isArray(h.bag) || !safe(h.gold) || !safe(h.uN, 0, 2147483647) ||
         !body || typeof body !== 'object' || Array.isArray(body) || !(catalog instanceof Map) || !Array.isArray(rows) ||
       typeof rng !== 'function' || !['tach', 'khamTim'].includes(body.viec) || !safe(body.u, 1) || !safe(body.slot, 1, 6) ||
-      (own(body, 'crystal') && !safe(body.crystal, 1)) || (body.viec === 'khamTim' && !own(body, 'crystal')) || (own(body, 'additive') && !safe(body.additive, 1)) || (own(body, 'fortune') && (!safe(body.fortune, 1) || body.viec !== 'khamTim')) || (own(body, 'extras') && (!Array.isArray(body.extras) || body.extras.length > 8 || own(body, 'additive') || own(body, 'fortune') || Array.from(body.extras).some(uid => !safe(uid, 1)) || (body.viec !== 'tach' && new Set(body.extras).size !== body.extras.length))) ||
+      (own(body, 'crystal') && !safe(body.crystal, 1)) || (body.viec === 'khamTim' && !own(body, 'crystal')) || (own(body, 'additive') && !safe(body.additive, 1)) || (own(body, 'fortune') && (!safe(body.fortune, 1) || body.viec !== 'khamTim')) || (own(body, 'extras') && (!Array.isArray(body.extras) || body.extras.length > 8 || own(body, 'additive') || own(body, 'fortune') || Array.from(body.extras).some(uid => !safe(uid, 1)))) ||
         (body.viec === 'tach' ? (!safe(body.raw, 1) || own(body, 'ore') || own(body, 'fortune')) : (!safe(body.ore, 1) || own(body, 'raw')))) invalid();
   const bag = h.bag, equipped = Object.values(h.equip || {}).filter(Boolean);
   const unique = uid => { const found = bag.filter(it => it && it.u === uid); return found.length === 1 ? found[0] : null; };
@@ -57,9 +57,9 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
       if (!extra || !unlocked(extra) || !Number.isInteger(points) || !points || (extra.kbh && extra.kbh !== 2) || catalog.get(extra.k)?.ktc !== 1) invalid();
       extraPoints += points;
     }
-    addPoints += Math.min(30, extraPoints);
+    addPoints += extraPoints;
   }
-  const tier = crystalTierMatch ? Number(crystalTierMatch[1]) : 0, slot = body.slot, series = slot % 2 ? null : gear.s, stoneSeries = slot % 2 ? gear.s : series;
+  const tier = crystalTierMatch ? Number(crystalTierMatch[1]) : 0, slot = body.slot, series = slot % 2 ? null : gear.s, stoneSeries = gear.s;
   let quote, stat, resultKey, magic;
   if (body.viec === 'tach') {
     if (gear.kbh || gear.loKham != null || slot > gear.d.length) invalid();
@@ -97,7 +97,7 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
   } else {
     if (!safe(gear.loKham, 1, 6) || slot !== gear.d.length + 1 || slot > gear.loKham || (material.kbh && material.kbh !== 2)) invalid();
     const def = catalog.get(material.k);
-    if (!def || def.htSlot !== slot || (slot % 2 ? def.htSeries !== null && def.htSeries !== gear.s : def.htSeries !== series) || (slot % 2 && def.htSeries === null && material.k !== magicKey(slot, null, def.htStat, def.cap)) || def.visible != null || def.ktc !== 1 ||
+    if (!def || def.htSlot !== slot || def.htSeries !== gear.s || def.visible != null || def.ktc !== 1 ||
         material.k !== magicKey(slot, def.htSeries, def.htStat, def.cap) || !safe(def.cap, 1, 10)) invalid();
     stat = def.htStat;
     const existing = new Set(gear.d.map(line => line[0]));

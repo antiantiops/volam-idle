@@ -35,7 +35,7 @@ it("shows stone placement without broadening series limits", () => {
   const html = tip("stone");
   assert.match(html, /Khảm vào lỗ 4\./);
   assert.match(html, /Sinh lực:/);
-  assert.match(html, /Đá không giới hạn hệ\./);
+  assert.match(html, /Đá cũ không có hệ; không dùng cho Khảm nạm\./);
   assert.doesNotMatch(html, /stone intro/);
   assert.doesNotMatch(html, /mọi hệ/);
   const bound = tip("bound-stone");

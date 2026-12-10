@@ -118,7 +118,7 @@ export function itemTipHtml(T, it, hero, opt = {}) {
       line(span(hidden ? `Trang bị phải cùng hệ ${SERIES[series] ?? ""}.` : "Nguyên liệu dùng cho mọi hệ.", "White"));
     } else if (ore?.type === "stone") {
       line(span(`Khảm vào lỗ ${x.htSlot}.`, "White"));
-      line(span(x.htSeries == null ? "Đá không giới hạn hệ." : `Trang bị phải cùng hệ ${SERIES[x.htSeries] ?? ""}.`, "White"));
+      line(span(x.htSeries == null ? "Đá cũ không có hệ; không dùng cho Khảm nạm." : `Trang bị phải cùng hệ ${SERIES[x.htSeries] ?? ""}.`, "White"));
     } else if (ore?.type === "legacy") line(span("Dùng để khảm lỗ đầu vũ khí xanh đã đúc.", "White"));
     else if (x.intro) for (const p of String(x.intro).replace(/<\/?color(?:=[^>]*)?>/gi, "").split(/<enter>|\n/i)) for (const l of splitDesc(p.trim())) line(span(l, "White"));
     if (x.htStat) {
