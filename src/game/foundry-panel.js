@@ -105,6 +105,9 @@ export function chonCheTao(tabs, onForge) {
       [data-foundry-tab=duc] .foundry-fields .foundry-slotbox{box-sizing:border-box;background:rgba(32,65,42,.6)}
       [data-foundry-tab=duc] .foundry-fields .foundry-slotbox{box-sizing:border-box;background:rgba(32,65,42,.6)}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-fields .foundry-slotbox img{width:100%;height:100%;object-fit:contain}
+      [data-foundry-tab=kham] .foundry-fields .foundry-slotbox{position:relative}
+      [data-foundry-tab=kham] .foundry-fields .foundry-slotbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:scale-down}
+      [data-foundry-tab=kham]>.foundry-picker .foundry-item img{object-fit:scale-down}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-empty,:is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-count{font-size:3cqw;color:#e2d391}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-help{position:absolute;inset:2% 2.5% 15% 60%;min-height:0;padding:0;border:0;overflow:auto;background:none;color:#c4ee9e;font:700 3.45cqw/1.05 Georgia,serif;scrollbar-width:thin;text-shadow:1px 1px #000}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham]) .foundry-help p{margin:0;overflow-wrap:anywhere}
