@@ -2550,8 +2550,11 @@ async function tachKhamTimMo(viec, ds, slot, cungNv, ui) {
   if (!ok || !cungNv()) return;
   const result = await Net.khamNam(slot, { ...body, viec: tach ? "tach" : "khamTim" });
   if (tach) return ketQuaLay(result, ui, cungNv);
-  if (cungNv()) { khamApply(result); hieuUngCheTao("kham"); }
-  return true;
+  if (!cungNv()) return false;
+  const effect = hieuUngCheTao("kham", ui.target);
+  khamApply(result, effect, cungNv);
+  await effect;
+  return cungNv();
 }
 async function tachDongKhamNhieuMo(viec, ds, slot, cungNv, ui) {
   const tach = viec === "tachDong";
@@ -2609,8 +2612,11 @@ async function tachDongKhamNhieuMo(viec, ds, slot, cungNv, ui) {
   if (!ok || !cungNv()) return;
   const result = await Net.khamNam(slot, { ...body, viec: tach ? "tach" : "khamTim" });
   if (tach) return ketQuaLay(result, ui, cungNv);
-  if (cungNv()) { khamApply(result); hieuUngCheTao("kham"); }
-  return true;
+  if (!cungNv()) return false;
+  const effect = hieuUngCheTao("kham", ui.target);
+  khamApply(result, effect, cungNv);
+  await effect;
+  return cungNv();
 }
 async function ketQuaLay(result, ui, cungNv) {
   if (!cungNv()) return false;

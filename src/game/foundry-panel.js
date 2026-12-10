@@ -492,7 +492,7 @@ export function chonCheTao(tabs, onForge) {
       const fieldIndex = getMode(tabs[tabIndex]).fields.findIndex((field) => field.quantity);
       if (fieldIndex >= 0) result.quantity = Number(selectors[fieldIndex].find((button) => button.dataset.uid)?.dataset.quantity || 1);
       if (!['duc', 'tach', 'tachDong', 'khamTim'].includes(result.id) || typeof onForge !== 'function') { finish(result); return; }
-      const target = result.id === 'duc' ? selectors[0]?.[0] : selectors.slice(0, 3).flat().filter(button => button.dataset.uid);
+      const target = result.id === 'duc' ? selectors[0]?.[0] : selectors.slice(result.id === 'khamTim' ? 2 : 0, 3).flat().filter(button => button.dataset.uid);
       const auxiliary = selectors[3];
       if (result.id !== 'duc' && auxiliary?.some(button => button.dataset.uid)) target.push(auxiliary);
       busy = true; dialog.dataset.busy = 'true';
@@ -516,7 +516,7 @@ export function chonCheTao(tabs, onForge) {
 }
 
 export function hieuUngCheTao(tabId, target) {
-  if (tabId === 'lay' && Array.isArray(target)) return Promise.all(target.map(slot => Array.isArray(slot) ? foundryEffect(tabId, slot, 'group') : foundryEffect(tabId, slot, true)));
+  if (tabId === 'kham' || (tabId === 'lay' && Array.isArray(target))) return Promise.all((target || []).map(slot => Array.isArray(slot) ? foundryEffect(tabId, slot, 'group') : foundryEffect(tabId, slot, true)));
   return foundryEffect(tabId, target);
 }
 
