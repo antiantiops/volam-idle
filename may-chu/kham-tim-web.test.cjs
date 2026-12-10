@@ -143,6 +143,26 @@ const { act } = require("./kham-tim-web-action.js");
     assert.deepEqual(trial.bag.map(it => [it.u, it.n]), [[1, undefined], [3, 1], [4, 1], [5, 1]]);
   }
   assert.ok(Math.abs(cumulative - 1) < 1e-12);
+
+  const insured = structuredClone(refined);
+  insured.bag[1].kbh = 2;
+  const insuredBefore = structuredClone(insured);
+  assert.deepEqual(act(insured, withExtras, catalog, rows, 10, noRoll, true).outcomes, priced);
+  assert.deepEqual(insured, insuredBefore);
+  let insuredCumulative = 0;
+  for (const { value, odds } of priced) {
+    const trial = structuredClone(insured), roll = insuredCumulative + odds / 2;
+    insuredCumulative += odds;
+    assert.equal(act(trial, withExtras, catalog, rows, 10, () => roll).value, value);
+    assert.equal(trial.bag[0].kbh, value === null ? undefined : 2);
+    assert.equal(trial.bag[0].loKham, 6);
+    assert.deepEqual(trial.bag[0].d, value === null ? [] : [["attackspeed_v", value]]);
+    assert.equal(trial.bag.some(it => it.u === 2), false);
+    assert.equal(trial.gold, 10000);
+  }
+  insured.bag[1].kbh = 1;
+  assert.throws(() => act(insured, withExtras, catalog, rows, 10, noRoll, true), { code: 400 });
+
   const sixthGearRows = Array.from({ length: 5 }, (_, i) => [`stat${i}`, 1]);
   const sixthCatalog = new Map(catalog);
   const sixthStoneKey = [...sixthCatalog.keys()].find(k => sixthCatalog.get(k)?.htSlot === 6 && sixthCatalog.get(k)?.htStat === "bcold");

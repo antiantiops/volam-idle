@@ -94,7 +94,7 @@ function act(h, body, catalog, rows, gearLevel, rng = Math.random, preview = fal
     if (refined) {
       const [, id, grade] = refined, oreLevel = Number(grade);
       magic = Number(id);
-      if (slot !== 1 || gearDef.t > 1 || !safe(gearDef.p) || material.n !== 1 || material.kbh || additive || fortune ||
+      if (slot !== 1 || gearDef.t > 1 || !safe(gearDef.p) || material.n !== 1 || additive || fortune ||
           def?.ptc !== 200 || def.magic !== magic || def.cap !== oreLevel || def.ktc !== 1 || def.kc !== 1) invalid();
       stat = Object.keys(BALANCED_MAGIC).find(key => BALANCED_MAGIC[key] === magic);
       quote = enchaseOdds({ sockets: gear.loKham, level: gearLevel, detail: gearDef.t, particular: gearDef.p,
