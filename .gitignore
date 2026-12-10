@@ -16,9 +16,11 @@ sao-luu/
 *.7z
 *.rar
 
-# User-supplied assets & archives
-assets/
+# Local archives
 *.zip
+
+# Runtime deployment lock
+/assets/.c144-gate49-deploy.lock
 
 # Logs & OS files
 *.log
