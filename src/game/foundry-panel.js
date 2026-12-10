@@ -225,11 +225,14 @@ export function chonCheTao(tabs, onForge) {
       if (parts.some((part) => !part || part === '.' || part === '..')) return '';
       return `assets/web/icon/${parts.map(encodeURIComponent).join('/')}`;
     };
+    const selectionBefore = (fieldIndex) => selectors.slice(0, fieldIndex).map((group) => Number(group.find((button) => button.dataset.uid)?.dataset.uid) || null);
     const collect = () => {
       const mode = getMode(tabs[tabIndex]), uids = [], seen = new Set();
       for (const [i, field] of mode.fields.entries()) {
-        const values = selectors[i].filter(button => button.dataset.uid).map(button => Number(button.dataset.uid));
+        if (field.when && !field.when(uids)) continue;
+        const values = (selectors[i] || []).filter(button => button.dataset.uid).map(button => Number(button.dataset.uid));
         if ((!field.optional && !values.length) || values.length > (field.multiple ? 8 : 1)) return null;
+        if (values.some((uid) => field.accepts && !field.accepts(uid, uids))) return null;
         const repeatable = field.multiple && ((mode.id === 'tachDong' && tabs[tabIndex]?.id === 'lay') || (mode.id === 'khamTim' && tabs[tabIndex]?.id === 'kham'));
         if (field.quantity && selectors[i].some((button) => button.dataset.uid && (!Number.isInteger(Number(button.dataset.quantity)) || Number(button.dataset.quantity) < 1 || Number(button.dataset.quantity) > Number(field.options.find((item) => String(item.u) === button.dataset.uid)?.count ?? 1)))) return null;
         const counts = new Map();
@@ -245,6 +248,21 @@ export function chonCheTao(tabs, onForge) {
       return uids;
     };
     const update = () => {
+      const mode = getMode(tabs[tabIndex]);
+      const before = [];
+      const fieldsets = left.querySelectorAll?.('.foundry-fields fieldset') || [];
+      mode.fields.forEach((field, i) => {
+        const slots = selectors[i] || [];
+        const active = !field.when || field.when(before);
+        slots.forEach((button) => {
+          const uid = Number(button.dataset.uid);
+          if (!active || (button.dataset.uid && field.accepts && !field.accepts(uid, before))) { delete button.dataset.uid; delete button.dataset.name; delete button.dataset.icon; delete button.dataset.quantity; }
+        });
+        const value = Number(slots.find((button) => button.dataset.uid)?.dataset.uid);
+        before.push(Number.isSafeInteger(value) && value > 0 ? value : null);
+        const fieldset = fieldsets[i];
+        if (fieldset && field.when) fieldset.style.display = active ? '' : 'none';
+      });
       const uids = collect();
       submit.disabled = !uids;
       const description = right.querySelector('.foundry-description');
@@ -296,17 +314,19 @@ export function chonCheTao(tabs, onForge) {
       quantityStep.hidden = true;
       quantityConfirm.onclick = null;
       grid.replaceChildren();
-      if (!field || !field.options.length) {
+      const before = selectionBefore(activeField);
+      const options = field?.options.filter(option => !field.accepts || field.accepts(option.u, before));
+      if (field) pickerTitle.textContent = `Túi đồ — ${field.label}`;
+      if (!options?.length) {
         const empty = document.createElement('p');
         empty.className = 'foundry-emptybag';
-        empty.textContent = field ? 'Không có vật phẩm phù hợp trong túi.' : 'Không có ô vật phẩm.';
+        empty.textContent = field ? (field.accepts && !before[0] ? 'Chọn trang bị trước.' : 'Không có vật phẩm phù hợp trong túi.') : 'Không có ô vật phẩm.';
         grid.append(empty);
         return;
       }
-      pickerTitle.textContent = `Túi đồ — ${field.label}`;
       const selected = new Set(selectors[activeField].filter((_, index) => index !== activeSlot).map((slot) => Number(slot.dataset.uid)).filter((uid) => Number.isSafeInteger(uid)));
       const repeatable = field.multiple && ((mode.id === 'tachDong' && tabs[tabIndex]?.id === 'lay') || (mode.id === 'khamTim' && tabs[tabIndex]?.id === 'kham'));
-      field.options.forEach((option) => {
+      options.forEach((option) => {
         const uid = Number(option.u);
         const reserved = repeatable ? selectors[activeField].filter((slot, i) => i !== activeSlot && Number(slot.dataset.uid) === uid).length : 0;
         const remaining = Number(option.count ?? 1) - reserved;

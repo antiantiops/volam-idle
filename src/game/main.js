@@ -2447,10 +2447,12 @@ async function cheTaoMo() {
     const gear = (it) => def(it).gr === "xanh" && [0, 1, 2, 5, 6, 7, 8].includes(def(it).t);
     const forgeGear = (it) => def(it).gr === "xanh" && /^(meleeweapon|rangeweapon|armor|helm|belt|boot|cuff):[1-9]\d*$/.test(it.k);
     const sockets = (it) => Number.isInteger(it.loKham) && it.loKham >= 1 && it.loKham <= 6;
+    const refinedOre = (it) => /^ms:200:(115|136|137):(10|[1-9])$/.test(it?.k || "");
+    const needsCrystal = ([, oreUid]) => !!oreUid && !refinedOre(bag.find((it) => it.u === oreUid));
     const rawLine = (it) => it.k === "ms:149" ? 1 : def(it).htRaw;
-    const target = (tach) => ([u, v, w]) => {
-      const item = bag.find((it) => it.u === u), stone = bag.find((it) => it.u === (tach ? v : w));
-      if (!tach) return `Đá dành cho lỗ ${def(stone).htSlot}. Lỗ trống tiếp theo: ${(item.d || []).length + 1} / ${item.loKham}.`;
+    const target = (tach) => ([u, v]) => {
+      const item = bag.find((it) => it.u === u), stone = bag.find((it) => it.u === v);
+      if (!tach) return refinedOre(stone) ? `Khảm lỗ ${(item.d || []).length + 1} / ${item.loKham} bằng Huyền Thiết Khoáng tinh luyện.` : `Đá dành cho lỗ ${def(stone).htSlot}. Lỗ trống tiếp theo: ${(item.d || []).length + 1} / ${item.loKham}.`;
       const line = rawLine(stone), present = Array.isArray(item.d) && item.d[line - 1] != null;
       if (!present) return `Trang bị không có thuộc tính ở dòng ${line}.`;
       if (line % 2 === 0 && def(stone).htSeries !== item.s) return `Dòng ${line} (ẩn): nguyên thạch sai hệ; cần hệ ${["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"][item.s]}.`;
@@ -2460,7 +2462,7 @@ async function cheTaoMo() {
     const crystalFieldOptional = field("Đá Huyền Tinh", crystal, { optional: true });
     const quote = "Xem báo giá";
     let forged = false;
-    const picked = await chonCheTao([
+    await chonCheTao([
       { id: "lay", label: "Lấy", action: "Nâng cấp", help: "Có thể thêm Thủy Tinh, Phúc Duyên Lộ và Đá Huyền Tinh. Cả hai kết quả đều mất trang bị nguồn, vật liệu và phí.", modes: [
         { id: "tachDong", help: "Dòng 1/3/5 (hiện): nguyên khoáng. Dòng 2/4/6 (ẩn): nguyên thạch đúng hệ.", describe: target(true), fields: [field("Trang bị nguồn", (it) => gear(it) && it.loKham == null, { review: reviewSource }), field("Khoáng thô", (it) => Number.isInteger(rawLine(it))), crystalFieldOptional, field("Phụ liệu", (it) => /^(qk:23[89]|qk:240|ms:12[234])$/.test(it.k), { optional: true, multiple: true })] },
       ] },
@@ -2468,18 +2470,21 @@ async function cheTaoMo() {
         { id: "duc", fields: [field("Trang bị trắng hoặc xanh", (it) => forgeGear(it) && it.loKham == null), field("Đá Huyền Tinh", crystal, { quantity: true })] },
       ] },
       { id: "kham", label: "Khảm nạm", action: "Khảm nạm", help: "Thất bại giữ phôi và dòng cũ, mất vật liệu và phí.", modes: [
-        { id: "khamTim", label: "Khảm đá ma thuật", help: "Phí 10.000. Khảm lỗ trống đầu tiên, đá cùng hệ trang bị. Thủy Tinh và Phúc Duyên Lộ (Đại) tăng ma lực, có làm tròn.", describe: target(false), fields: [field("Trang bị Huyền Tinh", (it) => gear(it) && sockets(it) && (it.d || []).length < it.loKham), crystalField, field("Đá ma thuật", (it) => Number.isInteger(def(it).htSlot) && Number.isInteger(def(it).htSeries)), field("Phụ liệu", (it) => /^(qk:23[89]|qk:240|ms:124)$/.test(it.k), { optional: true, multiple: true })] },
-        { id: "kham", label: "Khảm lỗ đầu", help: "Đích: lỗ 1 của vũ khí xanh chưa khảm đá.", fields: [field("Vũ khí đã đúc", (it) => weapon(it) && sockets(it) && Array.isArray(it.d) && !it.d.length), field("Huyền Thiết Khoáng tinh luyện", (it) => /^ms:200:(115|136|137):(10|[1-9])$/.test(it.k))] },
+        { id: "khamTim", help: "Phí theo báo giá. Khảm lỗ trống kế tiếp bằng đá ma thuật cùng hệ hoặc vũ khí xanh đã đúc bằng Huyền Thiết Khoáng tinh luyện.", describe: target(false), fields: [field("Trang bị", (it) => (gear(it) && sockets(it) && (it.d || []).length < it.loKham) || (weapon(it) && sockets(it) && Array.isArray(it.d) && !it.d.length)), field("Khoáng khảm", (it) => Number.isInteger(def(it).htSlot) && Number.isInteger(def(it).htSeries) || refinedOre(it), { accepts: (uid, [gearUid]) => { const g = bag.find((item) => item.u === gearUid), ore = bag.find((item) => item.u === uid); if (!g || !ore) return false; if (refinedOre(ore)) return weapon(g) && sockets(g) && Array.isArray(g.d) && !g.d.length && ore.n === 1; return Number.isInteger(def(ore).htSlot) && Number.isInteger(def(ore).htSeries) && def(ore).htSlot === (g.d || []).length + 1 && def(ore).htSeries === g.s; } }), { ...crystalField, when: needsCrystal }, field("Phụ liệu", (it) => /^(qk:23[89]|qk:240|ms:124)$/.test(it.k), { optional: true, multiple: true, when: needsCrystal })] },
       ] },
     ], async ({ id, uids, quantity }, ui) => {
+      if (id === "khamTim") {
+        const material = bag.find((it) => it.u === uids[1]);
+        const refined = refinedOre(material);
+        const active = refined ? uids.slice(0, 2) : uids;
+        forged = await (refined ? tachKhamTimMo("kham", active, slot, cungNv, ui) : tachDongKhamNhieuMo("khamTim", active, slot, cungNv, ui));
+        return forged || !cungNv();
+      }
       forged = await (id === "duc" ? ducMo(uids, quantity, slot, cungNv, ui) :
         id === "tach" ? tachKhamTimMo(id, uids, slot, cungNv, ui) : tachDongKhamNhieuMo(id, uids, slot, cungNv, ui));
       return forged || !cungNv();
     });
     if (forged && cungNv() && !GW.W.get("items")?.visible) GW.toggle("Items");
-    if (!picked || !cungNv()) return;
-    const { id, uids } = picked;
-    if (id === "kham") await tachKhamTimMo(id, uids, slot, cungNv);
   } catch (e) { P.hud.canh(String((e && e.message) || e)); }
   finally { ducDangChay = false; }
 }
@@ -2544,11 +2549,12 @@ async function tachKhamTimMo(viec, ds, slot, cungNv, ui) {
     const failure = (preview.outcomes.filter((x) => x.value === null).reduce((a, x) => a + x.odds, 0) * 100).toFixed(2);
     detail = `Thành công: ${positive}. Thất bại: ${failure}%. Thất bại giữ vũ khí, mất khoáng và phí.`;
   }
-  const ok = await (tach ? ui.confirm : GW.hoi.bind(GW))(`${tach ? "Tách dòng 1" : "Khảm lỗ 1"}. Phí ${fmtMoney(preview.fee)}. ${detail}<enter>Tiếp tục?`, tach ? "Xác nhận tách" : "Xác nhận khảm", "Thôi");
+  const ok = await ui.confirm(`${tach ? "Tách dòng 1" : "Khảm lỗ 1"}. Phí ${fmtMoney(preview.fee)}. ${detail}<enter>Tiếp tục?`, tach ? "Xác nhận tách" : "Xác nhận khảm", "Thôi");
   if (!ok || !cungNv()) return;
   const result = await Net.khamNam(slot, { ...body, viec: tach ? "tach" : "khamTim" });
   if (tach) return ketQuaLay(result, ui, cungNv);
   if (cungNv()) { khamApply(result); hieuUngCheTao("kham"); }
+  return true;
 }
 async function tachDongKhamNhieuMo(viec, ds, slot, cungNv, ui) {
   const tach = viec === "tachDong";
