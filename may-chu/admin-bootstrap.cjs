@@ -28,6 +28,17 @@ function inspect(root, allowedMarker = false) {
       if (!key.isFile() || key.size !== 64 || !/^[0-9a-f]{64}$/.test(fs.readFileSync(full, "utf8"))) return false;
       continue;
     }
+    if (name === "phong-giu.json") {
+      const state = fs.lstatSync(full);
+      if (!state.isFile() || state.isSymbolicLink() || state.size > 256) return false;
+      let value;
+      try { value = JSON.parse(fs.readFileSync(full, "utf8")); } catch { return false; }
+      if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+      const keys = Object.keys(value);
+      if (keys.length !== 2 || !Object.hasOwn(value, "luc") || !Object.hasOwn(value, "va") ||
+          !Number.isSafeInteger(value.luc) || value.luc <= 0 || !Array.isArray(value.va) || value.va.length !== 0) return false;
+      continue;
+    }
     if (allowedMarker && name === MARKER) {
       const ms = fs.lstatSync(full);
       if (!ms.isFile() || ms.isSymbolicLink()) return false;
