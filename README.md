@@ -5,15 +5,15 @@ Gói chạy cục bộ bằng Docker cho máy chủ và giao diện Võ Lâm Idl
 ## Yêu cầu chuẩn bị
 
 - Docker và Docker Compose v2 (`docker compose`).
-- Thư mục `assets/` do bạn tự chuẩn bị từ gói tài nguyên gốc hợp lệ mà bạn được quyền sử dụng. Mã nguồn và Docker image không kèm sẵn tài nguyên này.
+- Thư mục `assets/` được lấy cùng mã nguồn khi checkout repository. Docker image riêng lẻ không chứa tài nguyên này.
 
 ## Cấu trúc thư mục `assets`
 
-Đặt thư mục `assets/` ngay cạnh `compose.yaml` trước khi khởi động:
+Sau khi checkout repository, thư mục `assets/` đã nằm cạnh `compose.yaml`. Nếu bạn chỉ có Docker image, hãy lấy thư mục `assets/` từ một checkout hợp lệ và đặt cạnh `compose.yaml` trước khi khởi động:
 
 ```text
 .
-├── assets/          # Người dùng tự cung cấp từ gói tài nguyên gốc hợp lệ
+├── assets/          # Tài nguyên đi kèm checkout; không nằm trong Docker image
 ├── cau-hinh.json
 ├── chay-game.js
 ├── compose.yaml
@@ -24,7 +24,7 @@ Gói chạy cục bộ bằng Docker cho máy chủ và giao diện Võ Lâm Idl
 └── src/
 ```
 
-`compose.yaml` mount `./assets` vào `/game/assets` ở chế độ chỉ đọc (`read_only: true`) với `create_host_path: false`, vì vậy `./assets` phải tồn tại sẵn trên máy host trước khi chạy.
+`compose.yaml` mount `./assets` vào `/game/assets` ở chế độ chỉ đọc (`read_only: true`) với `create_host_path: false`, vì vậy checkout phải có `./assets` trên máy host trước khi chạy.
 
 ## Khởi động
 

@@ -1,0 +1,4983 @@
+{
+  "atlas": {
+    "width": 7168,
+    "height": 4096,
+    "tileSize": 768,
+    "edgeSize": 256,
+    "nx": 10,
+    "ny": 6,
+    "totalTiles": 60,
+    "jpegQuality": 98
+  },
+  "inputs": {
+    "torchFixed": {
+      "path": "torch-fixed.png",
+      "sha256": "5ce03a2e94ab2ce9ad59d225461bbd5af87f28edbb313857d2f53e1a45260c60",
+      "width": 7168,
+      "height": 4096
+    },
+    "nativeOriginal": {
+      "path": "../native144.png",
+      "sha256": "e8cf0413dde273b6b894343161b1b507f5e30a68e4972bcf5f724b9547254978",
+      "width": 7168,
+      "height": 4096
+    },
+    "nativeRepaired": {
+      "path": "../repair144-isolated/native144-repaired.png",
+      "sha256": "02921100de5dde0cd5b3bfa0f4cc450b9e22f94db851cb72e6675278b100d1f8",
+      "width": 7168,
+      "height": 4096
+    },
+    "overlayReport": {
+      "path": "overlay-export-report.json",
+      "sha256": "b00c7c4e6c08b2703afc778f9c378d185aa3913233baf49b500994ddd47d20b1"
+    },
+    "sourceObjectsJson": {
+      "path": "objects.json",
+      "sha256": "78eb8dc10c6edb4ccc3d5c8c80f9000cc994d93d8b9802dda84510e611527fc7"
+    }
+  },
+  "floorRepair": {
+    "restoredPixelCount": 44,
+    "coords": [
+      [
+        1723,
+        3555
+      ],
+      [
+        1721,
+        3556
+      ],
+      [
+        1722,
+        3556
+      ],
+      [
+        1723,
+        3556
+      ],
+      [
+        1715,
+        3559
+      ],
+      [
+        1716,
+        3559
+      ],
+      [
+        1712,
+        3560
+      ],
+      [
+        1713,
+        3560
+      ],
+      [
+        1714,
+        3560
+      ],
+      [
+        1715,
+        3560
+      ],
+      [
+        1716,
+        3560
+      ],
+      [
+        1710,
+        3561
+      ],
+      [
+        1711,
+        3561
+      ],
+      [
+        1712,
+        3561
+      ],
+      [
+        1713,
+        3561
+      ],
+      [
+        1714,
+        3561
+      ],
+      [
+        1715,
+        3561
+      ],
+      [
+        1716,
+        3561
+      ],
+      [
+        1708,
+        3562
+      ],
+      [
+        1710,
+        3562
+      ],
+      [
+        1711,
+        3562
+      ],
+      [
+        1712,
+        3562
+      ],
+      [
+        1713,
+        3562
+      ],
+      [
+        1714,
+        3562
+      ],
+      [
+        1715,
+        3562
+      ],
+      [
+        1716,
+        3562
+      ],
+      [
+        1709,
+        3563
+      ],
+      [
+        1710,
+        3563
+      ],
+      [
+        1711,
+        3563
+      ],
+      [
+        1712,
+        3563
+      ],
+      [
+        1713,
+        3563
+      ],
+      [
+        1714,
+        3563
+      ],
+      [
+        1715,
+        3563
+      ],
+      [
+        1716,
+        3563
+      ],
+      [
+        1711,
+        3564
+      ],
+      [
+        1712,
+        3564
+      ],
+      [
+        1713,
+        3564
+      ],
+      [
+        1714,
+        3564
+      ],
+      [
+        1715,
+        3564
+      ],
+      [
+        1716,
+        3564
+      ],
+      [
+        1714,
+        3565
+      ],
+      [
+        1715,
+        3565
+      ],
+      [
+        1716,
+        3565
+      ],
+      [
+        1717,
+        3565
+      ]
+    ]
+  },
+  "gates": {
+    "headU32": "0x00000207",
+    "count": 136,
+    "totalOpaquePixels": 343547,
+    "minOpaquePixels": 831,
+    "maxOpaquePixels": 3054,
+    "assertions": {
+      "allNonEmpty": true,
+      "noMaskOutsideSourceAlpha128": true,
+      "pixelIdenticalToDecodedJpeg": true
+    },
+    "items": [
+      {
+        "gateIndex": 0,
+        "file": "gates/gate_000.png",
+        "key": [
+          105,
+          94,
+          35
+        ],
+        "drawSeq": 7,
+        "sourceImgIdx": 1,
+        "bounds": [
+          4025,
+          492,
+          4079,
+          608
+        ],
+        "baseline": [
+          4025,
+          607,
+          4079,
+          608
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "a2b75db52867caf70cad73dcddf209f813caebf873d91c50cd03bf9a5bc004da"
+      },
+      {
+        "gateIndex": 1,
+        "file": "gates/gate_001.png",
+        "key": [
+          106,
+          94,
+          17
+        ],
+        "drawSeq": 18,
+        "sourceImgIdx": 6,
+        "bounds": [
+          4079,
+          501,
+          4121,
+          653
+        ],
+        "baseline": [
+          4079,
+          653,
+          4121,
+          653
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2250,
+        "exactRgbMatchPixels": 2216,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 0,
+        "sha256": "9afe692ccb5aeec1f98a10cc42c0631e8e48bbd52a531d98f4ddd7068f88d5e8"
+      },
+      {
+        "gateIndex": 2,
+        "file": "gates/gate_002.png",
+        "key": [
+          106,
+          94,
+          16
+        ],
+        "drawSeq": 21,
+        "sourceImgIdx": 1,
+        "bounds": [
+          4118,
+          540,
+          4172,
+          656
+        ],
+        "baseline": [
+          4118,
+          655,
+          4172,
+          656
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "e06713d9b8f879de3623953a4615c08314f703fc1517aea510aa5643dd9344a9"
+      },
+      {
+        "gateIndex": 3,
+        "file": "gates/gate_003.png",
+        "key": [
+          106,
+          94,
+          15
+        ],
+        "drawSeq": 31,
+        "sourceImgIdx": 6,
+        "bounds": [
+          4172,
+          549,
+          4214,
+          701
+        ],
+        "baseline": [
+          4172,
+          701,
+          4214,
+          701
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 1443,
+        "exactRgbMatchPixels": 1410,
+        "semiBlendMatchPixels": 33,
+        "skippedCoveredPixels": 1088,
+        "sha256": "4cde1163a4557e0f95c9ca6f43ecb707c5440c9553b7485ac8f3685bb787dbea"
+      },
+      {
+        "gateIndex": 4,
+        "file": "gates/gate_004.png",
+        "key": [
+          105,
+          94,
+          30
+        ],
+        "drawSeq": 59,
+        "sourceImgIdx": 1,
+        "bounds": [
+          3712,
+          656,
+          3766,
+          772
+        ],
+        "baseline": [
+          3712,
+          771,
+          3766,
+          772
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "3256407bfb2abb12facfde280deac58f530cdaa6b10d6f2fc8684a915abaac75"
+      },
+      {
+        "gateIndex": 5,
+        "file": "gates/gate_005.png",
+        "key": [
+          105,
+          94,
+          29
+        ],
+        "drawSeq": 75,
+        "sourceImgIdx": 6,
+        "bounds": [
+          3766,
+          665,
+          3808,
+          817
+        ],
+        "baseline": [
+          3766,
+          817,
+          3808,
+          817
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2136,
+        "exactRgbMatchPixels": 2102,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 0,
+        "sha256": "ba7bae4d92abc443e4a465faadd6537023b90b46f4ff609c5d36cb6a8e77928b"
+      },
+      {
+        "gateIndex": 6,
+        "file": "gates/gate_006.png",
+        "key": [
+          105,
+          94,
+          28
+        ],
+        "drawSeq": 87,
+        "sourceImgIdx": 1,
+        "bounds": [
+          3805,
+          704,
+          3859,
+          820
+        ],
+        "baseline": [
+          3805,
+          819,
+          3859,
+          820
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3028,
+        "exactRgbMatchPixels": 2963,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "e06ae2ad090daf68255c720f0636032f8f4d3a86c294e982d6e7ee3546389e52"
+      },
+      {
+        "gateIndex": 7,
+        "file": "gates/gate_007.png",
+        "key": [
+          105,
+          94,
+          27
+        ],
+        "drawSeq": 102,
+        "sourceImgIdx": 6,
+        "bounds": [
+          3859,
+          713,
+          3901,
+          865
+        ],
+        "baseline": [
+          3859,
+          865,
+          3901,
+          865
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 1828,
+        "exactRgbMatchPixels": 1794,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 720,
+        "sha256": "4438d45e02e4bde47effc9bf77e4e827d006cc81b29c2dc07a218abe7e99ebae"
+      },
+      {
+        "gateIndex": 8,
+        "file": "gates/gate_008.png",
+        "key": [
+          103,
+          94,
+          20
+        ],
+        "drawSeq": 139,
+        "sourceImgIdx": 1,
+        "bounds": [
+          2721,
+          803,
+          2775,
+          919
+        ],
+        "baseline": [
+          2721,
+          918,
+          2775,
+          919
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "69812bba80b6102158771a08d29059e0960cd1b49edcd35589168a63872bc06a"
+      },
+      {
+        "gateIndex": 9,
+        "file": "gates/gate_009.png",
+        "key": [
+          103,
+          94,
+          19
+        ],
+        "drawSeq": 151,
+        "sourceImgIdx": 6,
+        "bounds": [
+          2775,
+          812,
+          2817,
+          964
+        ],
+        "baseline": [
+          2775,
+          964,
+          2817,
+          964
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 1915,
+        "exactRgbMatchPixels": 1882,
+        "semiBlendMatchPixels": 33,
+        "skippedCoveredPixels": 0,
+        "sha256": "6b2efa08e7939337dfa5363513fa70b83f52c30372a473a0d3ef3d99a5c541c9"
+      },
+      {
+        "gateIndex": 10,
+        "file": "gates/gate_010.png",
+        "key": [
+          108,
+          94,
+          10
+        ],
+        "drawSeq": 159,
+        "sourceImgIdx": 9,
+        "bounds": [
+          5101,
+          822,
+          5152,
+          938
+        ],
+        "baseline": [
+          5101,
+          938,
+          5152,
+          937
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "f7765f5f2ca3099d6eafa24205bc05c923eb934bdeff952b20d48e5f2d603c0c"
+      },
+      {
+        "gateIndex": 11,
+        "file": "gates/gate_011.png",
+        "key": [
+          103,
+          94,
+          18
+        ],
+        "drawSeq": 163,
+        "sourceImgIdx": 1,
+        "bounds": [
+          2815,
+          850,
+          2869,
+          966
+        ],
+        "baseline": [
+          2815,
+          965,
+          2869,
+          966
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 2940,
+        "exactRgbMatchPixels": 2876,
+        "semiBlendMatchPixels": 64,
+        "skippedCoveredPixels": 0,
+        "sha256": "4b59f5cc9da20572d4ac5e43e345009cb1ab3c35ea1e48c9c0aec88d5c3a4982"
+      },
+      {
+        "gateIndex": 12,
+        "file": "gates/gate_012.png",
+        "key": [
+          107,
+          94,
+          21
+        ],
+        "drawSeq": 167,
+        "sourceImgIdx": 10,
+        "bounds": [
+          5058,
+          831,
+          5103,
+          983
+        ],
+        "baseline": [
+          5058,
+          983,
+          5103,
+          982
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2371,
+        "exactRgbMatchPixels": 2345,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "ed6d559ec6118a1fd3029b96d9ad82faa989f9ca47d6b4cc5137171154e78165"
+      },
+      {
+        "gateIndex": 13,
+        "file": "gates/gate_013.png",
+        "key": [
+          103,
+          94,
+          17
+        ],
+        "drawSeq": 171,
+        "sourceImgIdx": 6,
+        "bounds": [
+          2869,
+          859,
+          2911,
+          1011
+        ],
+        "baseline": [
+          2869,
+          1011,
+          2911,
+          1011
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2359,
+        "exactRgbMatchPixels": 2325,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 0,
+        "sha256": "4c14df33b9a4621262dc2f1e865a5e919dc215c54f28c9e9c138ceb7cba75a26"
+      },
+      {
+        "gateIndex": 14,
+        "file": "gates/gate_014.png",
+        "key": [
+          107,
+          94,
+          22
+        ],
+        "drawSeq": 188,
+        "sourceImgIdx": 9,
+        "bounds": [
+          5008,
+          873,
+          5059,
+          989
+        ],
+        "baseline": [
+          5008,
+          989,
+          5059,
+          989
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "472a4e03b0f6296f77c837938ce0d64612d16b8a0ef9ebb2e2930cad6852b458"
+      },
+      {
+        "gateIndex": 15,
+        "file": "gates/gate_015.png",
+        "key": [
+          103,
+          94,
+          23
+        ],
+        "drawSeq": 191,
+        "sourceImgIdx": 1,
+        "bounds": [
+          2909,
+          901,
+          2963,
+          1017
+        ],
+        "baseline": [
+          2909,
+          1016,
+          2963,
+          1017
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "d6daef718f23b406cacbb76f8e22e541bb831f7f83b78bfddcedfc128881bf60"
+      },
+      {
+        "gateIndex": 16,
+        "file": "gates/gate_016.png",
+        "key": [
+          107,
+          94,
+          23
+        ],
+        "drawSeq": 200,
+        "sourceImgIdx": 10,
+        "bounds": [
+          4965,
+          882,
+          5010,
+          1034
+        ],
+        "baseline": [
+          4965,
+          1034,
+          5010,
+          1034
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 1914,
+        "exactRgbMatchPixels": 1888,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 614,
+        "sha256": "59f265b2797ceb5f30702bf9e6b7d9c73f9bef9467c817e777fff3adb4debf5d"
+      },
+      {
+        "gateIndex": 17,
+        "file": "gates/gate_017.png",
+        "key": [
+          103,
+          94,
+          22
+        ],
+        "drawSeq": 203,
+        "sourceImgIdx": 6,
+        "bounds": [
+          2963,
+          910,
+          3005,
+          1062
+        ],
+        "baseline": [
+          2963,
+          1062,
+          3005,
+          1062
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2250,
+        "exactRgbMatchPixels": 2216,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 0,
+        "sha256": "0eea7da36ea5f7308776c674021800504b3adb3c07350fd52f6da9b6da82caec"
+      },
+      {
+        "gateIndex": 18,
+        "file": "gates/gate_018.png",
+        "key": [
+          103,
+          94,
+          21
+        ],
+        "drawSeq": 217,
+        "sourceImgIdx": 1,
+        "bounds": [
+          3002,
+          949,
+          3056,
+          1065
+        ],
+        "baseline": [
+          3002,
+          1064,
+          3056,
+          1065
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "e9ff4090a249a8fb9e310430e9b8f23c0e76d0df53726284b15802e2621d3447"
+      },
+      {
+        "gateIndex": 19,
+        "file": "gates/gate_019.png",
+        "key": [
+          104,
+          95,
+          17
+        ],
+        "drawSeq": 233,
+        "sourceImgIdx": 6,
+        "bounds": [
+          3056,
+          958,
+          3098,
+          1110
+        ],
+        "baseline": [
+          3056,
+          1110,
+          3098,
+          1110
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 1702,
+        "exactRgbMatchPixels": 1668,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 0,
+        "sha256": "a162f5ade9713ed490a43093ae26d1f81973cf1894ee817d09f174bd04d8b228"
+      },
+      {
+        "gateIndex": 20,
+        "file": "gates/gate_020.png",
+        "key": [
+          106,
+          95,
+          20
+        ],
+        "drawSeq": 237,
+        "sourceImgIdx": 1,
+        "bounds": [
+          4338,
+          985,
+          4392,
+          1101
+        ],
+        "baseline": [
+          4338,
+          1100,
+          4392,
+          1101
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "babf15d33ffafb0f88368678accd08bf44c2d4a1a84db6e319ba26fdf959178f"
+      },
+      {
+        "gateIndex": 21,
+        "file": "gates/gate_021.png",
+        "key": [
+          104,
+          95,
+          20
+        ],
+        "drawSeq": 249,
+        "sourceImgIdx": 1,
+        "bounds": [
+          3094,
+          999,
+          3148,
+          1115
+        ],
+        "baseline": [
+          3094,
+          1114,
+          3148,
+          1115
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 2895,
+        "exactRgbMatchPixels": 2831,
+        "semiBlendMatchPixels": 64,
+        "skippedCoveredPixels": 0,
+        "sha256": "14eeb1d44a83ac32143ce3ddd3a7433df44df2de3c438d48842b32fe438878b6"
+      },
+      {
+        "gateIndex": 22,
+        "file": "gates/gate_022.png",
+        "key": [
+          106,
+          95,
+          19
+        ],
+        "drawSeq": 256,
+        "sourceImgIdx": 6,
+        "bounds": [
+          4392,
+          994,
+          4434,
+          1146
+        ],
+        "baseline": [
+          4392,
+          1146,
+          4434,
+          1146
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2211,
+        "exactRgbMatchPixels": 2177,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 0,
+        "sha256": "9887e0986761c0db650501a5c757de40740eaa12e11b6c0d260771e41816ee2a"
+      },
+      {
+        "gateIndex": 23,
+        "file": "gates/gate_023.png",
+        "key": [
+          104,
+          95,
+          19
+        ],
+        "drawSeq": 262,
+        "sourceImgIdx": 6,
+        "bounds": [
+          3148,
+          1008,
+          3190,
+          1160
+        ],
+        "baseline": [
+          3148,
+          1160,
+          3190,
+          1160
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2210,
+        "exactRgbMatchPixels": 2176,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 0,
+        "sha256": "252ff04af3276319ef93a4da6ab6b0696b573a57bcd64d21c453dbfe6f333967"
+      },
+      {
+        "gateIndex": 24,
+        "file": "gates/gate_024.png",
+        "key": [
+          106,
+          95,
+          18
+        ],
+        "drawSeq": 266,
+        "sourceImgIdx": 1,
+        "bounds": [
+          4431,
+          1033,
+          4485,
+          1149
+        ],
+        "baseline": [
+          4431,
+          1148,
+          4485,
+          1149
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3048,
+        "exactRgbMatchPixels": 2985,
+        "semiBlendMatchPixels": 63,
+        "skippedCoveredPixels": 0,
+        "sha256": "74bead8b0c882167fe3a2cae377ca4a1e0a8d2b918d2eb00b9e252a2acdc67cc"
+      },
+      {
+        "gateIndex": 25,
+        "file": "gates/gate_025.png",
+        "key": [
+          104,
+          95,
+          22
+        ],
+        "drawSeq": 280,
+        "sourceImgIdx": 1,
+        "bounds": [
+          3187,
+          1047,
+          3241,
+          1163
+        ],
+        "baseline": [
+          3187,
+          1162,
+          3241,
+          1163
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "8693a8debe0c409f57cc3a46eae3cfa107b5dd372bc2f1f362a8bfa49d38e230"
+      },
+      {
+        "gateIndex": 26,
+        "file": "gates/gate_026.png",
+        "key": [
+          106,
+          95,
+          17
+        ],
+        "drawSeq": 286,
+        "sourceImgIdx": 6,
+        "bounds": [
+          4485,
+          1042,
+          4527,
+          1194
+        ],
+        "baseline": [
+          4485,
+          1194,
+          4527,
+          1194
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2227,
+        "exactRgbMatchPixels": 2193,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 324,
+        "sha256": "5e7bd66437713f235db5b881049bfd2c3f130d62cafdc6a5043be3ac62773f53"
+      },
+      {
+        "gateIndex": 27,
+        "file": "gates/gate_027.png",
+        "key": [
+          104,
+          95,
+          18
+        ],
+        "drawSeq": 296,
+        "sourceImgIdx": 6,
+        "bounds": [
+          3241,
+          1056,
+          3283,
+          1208
+        ],
+        "baseline": [
+          3241,
+          1208,
+          3283,
+          1208
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 1089,
+        "exactRgbMatchPixels": 1056,
+        "semiBlendMatchPixels": 33,
+        "skippedCoveredPixels": 1457,
+        "sha256": "1f034f429d4be11ca2de60538c6ac7b21f2e65db4bffa8ccaf2cc20a1cc417b4"
+      },
+      {
+        "gateIndex": 28,
+        "file": "gates/gate_028.png",
+        "key": [
+          109,
+          95,
+          18
+        ],
+        "drawSeq": 348,
+        "sourceImgIdx": 9,
+        "bounds": [
+          5740,
+          1143,
+          5791,
+          1259
+        ],
+        "baseline": [
+          5740,
+          1259,
+          5791,
+          1259
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2999,
+        "exactRgbMatchPixels": 2938,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "48d895bd0f4f6e8f80bb997ed56f7fb58231c1334ab03b6a1a6f6d5eba2b5d22"
+      },
+      {
+        "gateIndex": 29,
+        "file": "gates/gate_029.png",
+        "key": [
+          109,
+          95,
+          19
+        ],
+        "drawSeq": 355,
+        "sourceImgIdx": 10,
+        "bounds": [
+          5697,
+          1153,
+          5742,
+          1305
+        ],
+        "baseline": [
+          5697,
+          1305,
+          5742,
+          1304
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2322,
+        "exactRgbMatchPixels": 2296,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "16fd2c312591ab6a75395843f27d8cce177a71403327363e475a694cee5cd78e"
+      },
+      {
+        "gateIndex": 30,
+        "file": "gates/gate_030.png",
+        "key": [
+          109,
+          95,
+          20
+        ],
+        "drawSeq": 372,
+        "sourceImgIdx": 9,
+        "bounds": [
+          5647,
+          1195,
+          5698,
+          1311
+        ],
+        "baseline": [
+          5647,
+          1311,
+          5698,
+          1310
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "21247a14606d9dc1a4f5f7dbd054b2dbc21b22a52bb40c3c401c5084e5a7e569"
+      },
+      {
+        "gateIndex": 31,
+        "file": "gates/gate_031.png",
+        "key": [
+          108,
+          95,
+          27
+        ],
+        "drawSeq": 385,
+        "sourceImgIdx": 10,
+        "bounds": [
+          5604,
+          1204,
+          5649,
+          1356
+        ],
+        "baseline": [
+          5604,
+          1356,
+          5649,
+          1355
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2320,
+        "exactRgbMatchPixels": 2294,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 214,
+        "sha256": "038849af0361dbf76860b372f7870a6859db5d1b90b3eb280ffe482113e734bd"
+      },
+      {
+        "gateIndex": 32,
+        "file": "gates/gate_032.png",
+        "key": [
+          108,
+          95,
+          26
+        ],
+        "drawSeq": 513,
+        "sourceImgIdx": 1,
+        "bounds": [
+          5284,
+          1464,
+          5338,
+          1580
+        ],
+        "baseline": [
+          5284,
+          1579,
+          5338,
+          1580
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "93b0ddc5bb29c4645a4daf6131fed6fa320bf6f92e9db56e3976b6a868a69f18"
+      },
+      {
+        "gateIndex": 33,
+        "file": "gates/gate_033.png",
+        "key": [
+          108,
+          96,
+          25
+        ],
+        "drawSeq": 535,
+        "sourceImgIdx": 6,
+        "bounds": [
+          5338,
+          1473,
+          5380,
+          1625
+        ],
+        "baseline": [
+          5338,
+          1625,
+          5380,
+          1625
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 1993,
+        "exactRgbMatchPixels": 1959,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 0,
+        "sha256": "92a283faa893cfe9eb52640cffe35e42143c5725e0d05b58f42f8a76917e3a62"
+      },
+      {
+        "gateIndex": 34,
+        "file": "gates/gate_034.png",
+        "key": [
+          108,
+          96,
+          24
+        ],
+        "drawSeq": 543,
+        "sourceImgIdx": 1,
+        "bounds": [
+          5377,
+          1512,
+          5431,
+          1628
+        ],
+        "baseline": [
+          5377,
+          1627,
+          5431,
+          1628
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 2983,
+        "exactRgbMatchPixels": 2918,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "f714fd9c295481254f38faeac14e495d149462aeed2cb89f40f834c839e1a864"
+      },
+      {
+        "gateIndex": 35,
+        "file": "gates/gate_035.png",
+        "key": [
+          108,
+          96,
+          23
+        ],
+        "drawSeq": 569,
+        "sourceImgIdx": 6,
+        "bounds": [
+          5431,
+          1521,
+          5473,
+          1673
+        ],
+        "baseline": [
+          5431,
+          1673,
+          5473,
+          1673
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 1756,
+        "exactRgbMatchPixels": 1722,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 790,
+        "sha256": "d9527ad92adc680498995581ba4b993edcc9695602976b379e4e8ecab733c85b"
+      },
+      {
+        "gateIndex": 36,
+        "file": "gates/gate_036.png",
+        "key": [
+          110,
+          96,
+          20
+        ],
+        "drawSeq": 737,
+        "sourceImgIdx": 9,
+        "bounds": [
+          6400,
+          1778,
+          6451,
+          1894
+        ],
+        "baseline": [
+          6400,
+          1894,
+          6451,
+          1894
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "53ff40d412492a506c990bc9a11480f75825320d74d01287b83a47d12a9dd345"
+      },
+      {
+        "gateIndex": 37,
+        "file": "gates/gate_037.png",
+        "key": [
+          101,
+          96,
+          12
+        ],
+        "drawSeq": 738,
+        "sourceImgIdx": 9,
+        "bounds": [
+          1942,
+          1779,
+          1993,
+          1895
+        ],
+        "baseline": [
+          1942,
+          1895,
+          1993,
+          1895
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "d491aad43388d830c01c9f606071353240b8eebf4e79b1a45defdfc9dd71bcf8"
+      },
+      {
+        "gateIndex": 38,
+        "file": "gates/gate_038.png",
+        "key": [
+          110,
+          96,
+          21
+        ],
+        "drawSeq": 756,
+        "sourceImgIdx": 10,
+        "bounds": [
+          6357,
+          1787,
+          6402,
+          1939
+        ],
+        "baseline": [
+          6357,
+          1939,
+          6402,
+          1939
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2432,
+        "exactRgbMatchPixels": 2406,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "d997927bd34cb92e17f88309efe2b91873292f686dc992e35f4b903156f5960a"
+      },
+      {
+        "gateIndex": 39,
+        "file": "gates/gate_039.png",
+        "key": [
+          101,
+          96,
+          13
+        ],
+        "drawSeq": 758,
+        "sourceImgIdx": 10,
+        "bounds": [
+          1899,
+          1788,
+          1944,
+          1940
+        ],
+        "baseline": [
+          1899,
+          1940,
+          1944,
+          1940
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2434,
+        "exactRgbMatchPixels": 2408,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "c55ae052be2a11357ee608c13d9bf4a8bd9332065f37217a295b8228cea115ee"
+      },
+      {
+        "gateIndex": 40,
+        "file": "gates/gate_040.png",
+        "key": [
+          99,
+          96,
+          21
+        ],
+        "drawSeq": 775,
+        "sourceImgIdx": 9,
+        "bounds": [
+          557,
+          1820,
+          608,
+          1936
+        ],
+        "baseline": [
+          557,
+          1936,
+          608,
+          1935
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 3018,
+        "exactRgbMatchPixels": 2957,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "15e4dd873f5140c7b09436a6c2ca678d615914e479efff443b9d4b537260147c"
+      },
+      {
+        "gateIndex": 41,
+        "file": "gates/gate_041.png",
+        "key": [
+          101,
+          96,
+          14
+        ],
+        "drawSeq": 781,
+        "sourceImgIdx": 9,
+        "bounds": [
+          1849,
+          1830,
+          1900,
+          1946
+        ],
+        "baseline": [
+          1849,
+          1946,
+          1900,
+          1946
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 3019,
+        "exactRgbMatchPixels": 2958,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "a43ae3428dbf94070aee5ec0afafc3743c10445d2f009caab8be1e70f43e655e"
+      },
+      {
+        "gateIndex": 42,
+        "file": "gates/gate_042.png",
+        "key": [
+          110,
+          96,
+          22
+        ],
+        "drawSeq": 784,
+        "sourceImgIdx": 9,
+        "bounds": [
+          6307,
+          1830,
+          6358,
+          1946
+        ],
+        "baseline": [
+          6307,
+          1946,
+          6358,
+          1945
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "a393002e2b2cd63c7bbec964534d17b5395edf34e8d7c5e98a1ba5b1c9f47fb8"
+      },
+      {
+        "gateIndex": 43,
+        "file": "gates/gate_043.png",
+        "key": [
+          99,
+          96,
+          22
+        ],
+        "drawSeq": 797,
+        "sourceImgIdx": 10,
+        "bounds": [
+          513,
+          1829,
+          558,
+          1981
+        ],
+        "baseline": [
+          513,
+          1981,
+          558,
+          1980
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2434,
+        "exactRgbMatchPixels": 2408,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "c446fe7bcc8d720daf680833f42102cfc149427352264a5c191e32d88f673d31"
+      },
+      {
+        "gateIndex": 44,
+        "file": "gates/gate_044.png",
+        "key": [
+          110,
+          96,
+          23
+        ],
+        "drawSeq": 806,
+        "sourceImgIdx": 10,
+        "bounds": [
+          6264,
+          1839,
+          6309,
+          1991
+        ],
+        "baseline": [
+          6264,
+          1991,
+          6309,
+          1990
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2228,
+        "exactRgbMatchPixels": 2202,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 301,
+        "sha256": "85510ac1f3cd7dea7a5beb4d1dacd46d7e29cb7a50d320b41bc32b097bae8f87"
+      },
+      {
+        "gateIndex": 45,
+        "file": "gates/gate_045.png",
+        "key": [
+          101,
+          96,
+          15
+        ],
+        "drawSeq": 807,
+        "sourceImgIdx": 10,
+        "bounds": [
+          1805,
+          1840,
+          1850,
+          1992
+        ],
+        "baseline": [
+          1805,
+          1992,
+          1850,
+          1991
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 1736,
+        "exactRgbMatchPixels": 1710,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 792,
+        "sha256": "9c57646cd23fb9e0f3778e18ff6a748efb73b64bfb6cb197fe4a24b7a643d060"
+      },
+      {
+        "gateIndex": 46,
+        "file": "gates/gate_046.png",
+        "key": [
+          98,
+          96,
+          6
+        ],
+        "drawSeq": 820,
+        "sourceImgIdx": 9,
+        "bounds": [
+          463,
+          1871,
+          514,
+          1987
+        ],
+        "baseline": [
+          463,
+          1987,
+          514,
+          1987
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2565,
+        "exactRgbMatchPixels": 2523,
+        "semiBlendMatchPixels": 42,
+        "skippedCoveredPixels": 0,
+        "sha256": "9b5e9ca688deaf9a33979d2f2cdebecb087f4224abb8f8b165312fb64c53af60"
+      },
+      {
+        "gateIndex": 47,
+        "file": "gates/gate_047.png",
+        "key": [
+          98,
+          96,
+          7
+        ],
+        "drawSeq": 837,
+        "sourceImgIdx": 10,
+        "bounds": [
+          420,
+          1880,
+          465,
+          2032
+        ],
+        "baseline": [
+          420,
+          2032,
+          465,
+          2032
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 1167,
+        "exactRgbMatchPixels": 1143,
+        "semiBlendMatchPixels": 24,
+        "skippedCoveredPixels": 1360,
+        "sha256": "dc32a7942afaafd76d0918fb56d8422f955c3a9a49d989dd850506ed52bff0d1"
+      },
+      {
+        "gateIndex": 48,
+        "file": "gates/gate_048.png",
+        "key": [
+          106,
+          96,
+          27
+        ],
+        "drawSeq": 858,
+        "sourceImgIdx": 9,
+        "bounds": [
+          4177,
+          1908,
+          4228,
+          2024
+        ],
+        "baseline": [
+          4177,
+          2024,
+          4228,
+          2023
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "628ba749852016a3271bbfe26a717030bf7cf5f3f3ae2afd2545dfd409c16263"
+      },
+      {
+        "gateIndex": 49,
+        "file": "gates/gate_049.png",
+        "key": [
+          102,
+          96,
+          30
+        ],
+        "drawSeq": 872,
+        "sourceImgIdx": 9,
+        "bounds": [
+          2264,
+          1926,
+          2315,
+          2042
+        ],
+        "baseline": [
+          2264,
+          2042,
+          2315,
+          2041
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "b3303f3c1555d496fdf8acc8c558f4e23b2df2ce9bd8f0c7348526dfad4a1eb0"
+      },
+      {
+        "gateIndex": 50,
+        "file": "gates/gate_050.png",
+        "key": [
+          106,
+          96,
+          26
+        ],
+        "drawSeq": 873,
+        "sourceImgIdx": 1,
+        "bounds": [
+          4340,
+          1951,
+          4394,
+          2067
+        ],
+        "baseline": [
+          4340,
+          2066,
+          4394,
+          2067
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "ba9fbef79ad9cda55a5c23a2e45bf53fef4ecc57e06a93ba693fba3d4b6557d6"
+      },
+      {
+        "gateIndex": 51,
+        "file": "gates/gate_051.png",
+        "key": [
+          106,
+          96,
+          28
+        ],
+        "drawSeq": 884,
+        "sourceImgIdx": 10,
+        "bounds": [
+          4134,
+          1917,
+          4179,
+          2069
+        ],
+        "baseline": [
+          4134,
+          2069,
+          4179,
+          2068
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2275,
+        "exactRgbMatchPixels": 2249,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "608cd8d0b7df791dafbf8206673cf810c6096fba1b9bf0ace9e329544c33293f"
+      },
+      {
+        "gateIndex": 52,
+        "file": "gates/gate_052.png",
+        "key": [
+          102,
+          96,
+          31
+        ],
+        "drawSeq": 896,
+        "sourceImgIdx": 10,
+        "bounds": [
+          2221,
+          1935,
+          2266,
+          2087
+        ],
+        "baseline": [
+          2221,
+          2087,
+          2266,
+          2086
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2195,
+        "exactRgbMatchPixels": 2169,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "4d7e409c7c8d72e90aebbb85eec22000c6aa4a71fa890597c5ab2a82ea459175"
+      },
+      {
+        "gateIndex": 53,
+        "file": "gates/gate_053.png",
+        "key": [
+          111,
+          96,
+          19
+        ],
+        "drawSeq": 897,
+        "sourceImgIdx": 9,
+        "bounds": [
+          6702,
+          1950,
+          6753,
+          2066
+        ],
+        "baseline": [
+          6702,
+          2066,
+          6753,
+          2066
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "203cd50746b98d4c6d2a35ba775f3823cd4e70686c3fb8b8814252efcb63a4ce"
+      },
+      {
+        "gateIndex": 54,
+        "file": "gates/gate_054.png",
+        "key": [
+          106,
+          96,
+          25
+        ],
+        "drawSeq": 898,
+        "sourceImgIdx": 6,
+        "bounds": [
+          4394,
+          1960,
+          4436,
+          2112
+        ],
+        "baseline": [
+          4394,
+          2112,
+          4436,
+          2112
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2011,
+        "exactRgbMatchPixels": 1978,
+        "semiBlendMatchPixels": 33,
+        "skippedCoveredPixels": 0,
+        "sha256": "1a42fb17b0998a650baa04c1f7f09ea577486c512e4887a38e254c3034f35298"
+      },
+      {
+        "gateIndex": 55,
+        "file": "gates/gate_055.png",
+        "key": [
+          106,
+          96,
+          29
+        ],
+        "drawSeq": 904,
+        "sourceImgIdx": 9,
+        "bounds": [
+          4083,
+          1959,
+          4134,
+          2075
+        ],
+        "baseline": [
+          4083,
+          2075,
+          4134,
+          2074
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "d7ab491f0d9fce2317e0ce55be6dcbd836bce0b95ed6472ac5e5becc361ae027"
+      },
+      {
+        "gateIndex": 56,
+        "file": "gates/gate_056.png",
+        "key": [
+          106,
+          97,
+          7
+        ],
+        "drawSeq": 910,
+        "sourceImgIdx": 1,
+        "bounds": [
+          4433,
+          1998,
+          4487,
+          2114
+        ],
+        "baseline": [
+          4433,
+          2113,
+          4487,
+          2114
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 2981,
+        "exactRgbMatchPixels": 2919,
+        "semiBlendMatchPixels": 62,
+        "skippedCoveredPixels": 0,
+        "sha256": "5b14b68bdf351376f14295f15b2b6fed4c72e79cea2703465f0e53ee07fde5db"
+      },
+      {
+        "gateIndex": 57,
+        "file": "gates/gate_057.png",
+        "key": [
+          111,
+          96,
+          20
+        ],
+        "drawSeq": 911,
+        "sourceImgIdx": 10,
+        "bounds": [
+          6659,
+          1959,
+          6704,
+          2111
+        ],
+        "baseline": [
+          6659,
+          2111,
+          6704,
+          2111
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2432,
+        "exactRgbMatchPixels": 2406,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "235c0dd8130d62b2bf982b3d7d27b2098736d947d217d93ede3e3dc85b693b2f"
+      },
+      {
+        "gateIndex": 58,
+        "file": "gates/gate_058.png",
+        "key": [
+          99,
+          96,
+          18
+        ],
+        "drawSeq": 915,
+        "sourceImgIdx": 9,
+        "bounds": [
+          876,
+          1975,
+          927,
+          2091
+        ],
+        "baseline": [
+          876,
+          2091,
+          927,
+          2091
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "ee91bfce5ae45437dab2e84299c2a1a54b2adb25084c017ba06a341217e18d87"
+      },
+      {
+        "gateIndex": 59,
+        "file": "gates/gate_059.png",
+        "key": [
+          102,
+          96,
+          32
+        ],
+        "drawSeq": 922,
+        "sourceImgIdx": 9,
+        "bounds": [
+          2170,
+          1977,
+          2221,
+          2093
+        ],
+        "baseline": [
+          2170,
+          2093,
+          2221,
+          2093
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "c5f90c76ffb44939590526472875b73335928752532e0872d38fc241d47bfdbd"
+      },
+      {
+        "gateIndex": 60,
+        "file": "gates/gate_060.png",
+        "key": [
+          105,
+          96,
+          21
+        ],
+        "drawSeq": 928,
+        "sourceImgIdx": 10,
+        "bounds": [
+          4040,
+          1968,
+          4085,
+          2120
+        ],
+        "baseline": [
+          4040,
+          2120,
+          4085,
+          2120
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2335,
+        "exactRgbMatchPixels": 2309,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "97a8171f5a4e7227f20cb093457912b56db1a9d52c00ae0074368f08aa7e3b50"
+      },
+      {
+        "gateIndex": 61,
+        "file": "gates/gate_061.png",
+        "key": [
+          99,
+          97,
+          29
+        ],
+        "drawSeq": 941,
+        "sourceImgIdx": 10,
+        "bounds": [
+          833,
+          1984,
+          878,
+          2136
+        ],
+        "baseline": [
+          833,
+          2136,
+          878,
+          2136
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2385,
+        "exactRgbMatchPixels": 2359,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "23e2f8699ddc5962933e242e26fc525dc5c0efeb5029275b6c1f1c6e607be55c"
+      },
+      {
+        "gateIndex": 62,
+        "file": "gates/gate_062.png",
+        "key": [
+          102,
+          97,
+          16
+        ],
+        "drawSeq": 942,
+        "sourceImgIdx": 10,
+        "bounds": [
+          2127,
+          1986,
+          2172,
+          2138
+        ],
+        "baseline": [
+          2127,
+          2138,
+          2172,
+          2138
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 1802,
+        "exactRgbMatchPixels": 1776,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 726,
+        "sha256": "16010acf21d80a74b3524d0ae0f5b143cc73cf90558ca959593fabd9382db8b8"
+      },
+      {
+        "gateIndex": 63,
+        "file": "gates/gate_063.png",
+        "key": [
+          106,
+          97,
+          6
+        ],
+        "drawSeq": 943,
+        "sourceImgIdx": 6,
+        "bounds": [
+          4487,
+          2007,
+          4529,
+          2159
+        ],
+        "baseline": [
+          4487,
+          2159,
+          4529,
+          2159
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2091,
+        "exactRgbMatchPixels": 2057,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 315,
+        "sha256": "c52b266475bd0cf280f7cdd6899b510272c43d71bda2666b9ffb69dde5e6a8d7"
+      },
+      {
+        "gateIndex": 64,
+        "file": "gates/gate_064.png",
+        "key": [
+          110,
+          97,
+          20
+        ],
+        "drawSeq": 945,
+        "sourceImgIdx": 9,
+        "bounds": [
+          6609,
+          2002,
+          6660,
+          2118
+        ],
+        "baseline": [
+          6609,
+          2118,
+          6660,
+          2117
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "74ffe2378d88a39020b60ef910e4fa58d367ae502a8df622421be44311690a96"
+      },
+      {
+        "gateIndex": 65,
+        "file": "gates/gate_065.png",
+        "key": [
+          105,
+          97,
+          27
+        ],
+        "drawSeq": 956,
+        "sourceImgIdx": 9,
+        "bounds": [
+          3991,
+          2010,
+          4042,
+          2126
+        ],
+        "baseline": [
+          3991,
+          2126,
+          4042,
+          2125
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 3018,
+        "exactRgbMatchPixels": 2957,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "722943be49d4d81fd99594f8edcdf1fe0fa9b78fa3c52106ce92ae9f0acce7e8"
+      },
+      {
+        "gateIndex": 66,
+        "file": "gates/gate_066.png",
+        "key": [
+          110,
+          97,
+          21
+        ],
+        "drawSeq": 968,
+        "sourceImgIdx": 10,
+        "bounds": [
+          6566,
+          2011,
+          6611,
+          2163
+        ],
+        "baseline": [
+          6566,
+          2163,
+          6611,
+          2162
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 1339,
+        "exactRgbMatchPixels": 1315,
+        "semiBlendMatchPixels": 24,
+        "skippedCoveredPixels": 1189,
+        "sha256": "5a5eb41e26fb0e5611c3bfdc291c1bf83ca8c8cfab1c403918c423a0f55e2fab"
+      },
+      {
+        "gateIndex": 67,
+        "file": "gates/gate_067.png",
+        "key": [
+          99,
+          97,
+          30
+        ],
+        "drawSeq": 972,
+        "sourceImgIdx": 9,
+        "bounds": [
+          783,
+          2027,
+          834,
+          2143
+        ],
+        "baseline": [
+          783,
+          2143,
+          834,
+          2142
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "6669cb648dffe1c09243862af44d81e92c3eeebfedaa744d52170cec04d476a0"
+      },
+      {
+        "gateIndex": 68,
+        "file": "gates/gate_068.png",
+        "key": [
+          105,
+          97,
+          28
+        ],
+        "drawSeq": 973,
+        "sourceImgIdx": 10,
+        "bounds": [
+          3947,
+          2019,
+          3992,
+          2171
+        ],
+        "baseline": [
+          3947,
+          2171,
+          3992,
+          2170
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2434,
+        "exactRgbMatchPixels": 2408,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "dd412bc293cf49e3e88adc1ba9d82c07af76b7c668d63d0a74fc44ab19dfc096"
+      },
+      {
+        "gateIndex": 69,
+        "file": "gates/gate_069.png",
+        "key": [
+          99,
+          97,
+          31
+        ],
+        "drawSeq": 998,
+        "sourceImgIdx": 10,
+        "bounds": [
+          740,
+          2036,
+          785,
+          2188
+        ],
+        "baseline": [
+          740,
+          2188,
+          785,
+          2187
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2207,
+        "exactRgbMatchPixels": 2181,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 326,
+        "sha256": "8ed34f5fb9552876634e76dfd92a78f693b3570cf48944d79ee1d446f8f58d20"
+      },
+      {
+        "gateIndex": 70,
+        "file": "gates/gate_070.png",
+        "key": [
+          105,
+          97,
+          29
+        ],
+        "drawSeq": 1012,
+        "sourceImgIdx": 9,
+        "bounds": [
+          3897,
+          2061,
+          3948,
+          2177
+        ],
+        "baseline": [
+          3897,
+          2177,
+          3948,
+          2177
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "ead30d3bb0159ad4db3e8db0047e245022c0cbadc76660d9812f748aaccbe555"
+      },
+      {
+        "gateIndex": 71,
+        "file": "gates/gate_071.png",
+        "key": [
+          110,
+          97,
+          24
+        ],
+        "drawSeq": 1017,
+        "sourceImgIdx": 1,
+        "bounds": [
+          6521,
+          2097,
+          6575,
+          2213
+        ],
+        "baseline": [
+          6521,
+          2212,
+          6575,
+          2213
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "7b1ce4a7968eae13b0fd411e61f071c2782868898a8a7b8a998a7e7ddd6a8554"
+      },
+      {
+        "gateIndex": 72,
+        "file": "gates/gate_072.png",
+        "key": [
+          105,
+          97,
+          30
+        ],
+        "drawSeq": 1022,
+        "sourceImgIdx": 10,
+        "bounds": [
+          3854,
+          2070,
+          3899,
+          2222
+        ],
+        "baseline": [
+          3854,
+          2222,
+          3899,
+          2222
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2163,
+        "exactRgbMatchPixels": 2137,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "d402f0e341830019a74159adfd83e5ced632438c04e3fc3059561b5ef6a5ad58"
+      },
+      {
+        "gateIndex": 73,
+        "file": "gates/gate_073.png",
+        "key": [
+          110,
+          97,
+          23
+        ],
+        "drawSeq": 1038,
+        "sourceImgIdx": 6,
+        "bounds": [
+          6575,
+          2106,
+          6617,
+          2258
+        ],
+        "baseline": [
+          6575,
+          2258,
+          6617,
+          2258
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2249,
+        "exactRgbMatchPixels": 2216,
+        "semiBlendMatchPixels": 33,
+        "skippedCoveredPixels": 0,
+        "sha256": "f1cd14308ba3353523e0c7237fc596e801afeeaa0002da31bd9ad16a24041f4d"
+      },
+      {
+        "gateIndex": 74,
+        "file": "gates/gate_074.png",
+        "key": [
+          105,
+          97,
+          23
+        ],
+        "drawSeq": 1048,
+        "sourceImgIdx": 9,
+        "bounds": [
+          3806,
+          2111,
+          3857,
+          2227
+        ],
+        "baseline": [
+          3806,
+          2227,
+          3857,
+          2227
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "297acb9cda190bdc58b81681ef99452ffb5c1abfd9df96ef5365407553691294"
+      },
+      {
+        "gateIndex": 75,
+        "file": "gates/gate_075.png",
+        "key": [
+          110,
+          97,
+          22
+        ],
+        "drawSeq": 1057,
+        "sourceImgIdx": 1,
+        "bounds": [
+          6614,
+          2144,
+          6668,
+          2260
+        ],
+        "baseline": [
+          6614,
+          2259,
+          6668,
+          2260
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "4c5d557eeefdff80bc1773f8d25debb2a0bb6dca64dfc73bd3bdfb312012e917"
+      },
+      {
+        "gateIndex": 76,
+        "file": "gates/gate_076.png",
+        "key": [
+          105,
+          97,
+          24
+        ],
+        "drawSeq": 1070,
+        "sourceImgIdx": 10,
+        "bounds": [
+          3763,
+          2120,
+          3808,
+          2272
+        ],
+        "baseline": [
+          3763,
+          2272,
+          3808,
+          2272
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2534,
+        "exactRgbMatchPixels": 2508,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "73231db16efe2a9e3beef3bc899d8f26393487b197a10f9b0386b37643a83567"
+      },
+      {
+        "gateIndex": 77,
+        "file": "gates/gate_077.png",
+        "key": [
+          111,
+          97,
+          34
+        ],
+        "drawSeq": 1087,
+        "sourceImgIdx": 6,
+        "bounds": [
+          6668,
+          2153,
+          6710,
+          2305
+        ],
+        "baseline": [
+          6668,
+          2305,
+          6710,
+          2305
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2061,
+        "exactRgbMatchPixels": 2027,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 0,
+        "sha256": "84b7c32b0e9f62e5ae7b3d84ed25fd4b7d934ce3a64dcd1faa07bf280df58a39"
+      },
+      {
+        "gateIndex": 78,
+        "file": "gates/gate_078.png",
+        "key": [
+          105,
+          97,
+          25
+        ],
+        "drawSeq": 1096,
+        "sourceImgIdx": 9,
+        "bounds": [
+          3712,
+          2163,
+          3763,
+          2279
+        ],
+        "baseline": [
+          3712,
+          2279,
+          3763,
+          2278
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "a115589a5304615670d6c623cb25fc4757cd32e1e9d29aa986ed458564602cf0"
+      },
+      {
+        "gateIndex": 79,
+        "file": "gates/gate_079.png",
+        "key": [
+          111,
+          97,
+          36
+        ],
+        "drawSeq": 1109,
+        "sourceImgIdx": 1,
+        "bounds": [
+          6705,
+          2193,
+          6759,
+          2309
+        ],
+        "baseline": [
+          6705,
+          2308,
+          6759,
+          2309
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "0a28ff3e6ac85ab04121417ac63be91a12ecf53378794bbd11f65a418fbb0210"
+      },
+      {
+        "gateIndex": 80,
+        "file": "gates/gate_080.png",
+        "key": [
+          105,
+          97,
+          26
+        ],
+        "drawSeq": 1127,
+        "sourceImgIdx": 10,
+        "bounds": [
+          3669,
+          2172,
+          3714,
+          2324
+        ],
+        "baseline": [
+          3669,
+          2324,
+          3714,
+          2323
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 1792,
+        "exactRgbMatchPixels": 1766,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 737,
+        "sha256": "3e576ced7ac93b2da0d5c8dc576846600ec50d7bb53f30c7d8d084a81e955a2b"
+      },
+      {
+        "gateIndex": 81,
+        "file": "gates/gate_081.png",
+        "key": [
+          111,
+          97,
+          35
+        ],
+        "drawSeq": 1133,
+        "sourceImgIdx": 6,
+        "bounds": [
+          6759,
+          2202,
+          6801,
+          2354
+        ],
+        "baseline": [
+          6759,
+          2354,
+          6801,
+          2354
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 947,
+        "exactRgbMatchPixels": 916,
+        "semiBlendMatchPixels": 31,
+        "skippedCoveredPixels": 1596,
+        "sha256": "455cf0350f189c5117f1be2c3516ab88904246689ae5abd9dce22d0a1830e49d"
+      },
+      {
+        "gateIndex": 82,
+        "file": "gates/gate_082.png",
+        "key": [
+          109,
+          97,
+          38
+        ],
+        "drawSeq": 1192,
+        "sourceImgIdx": 9,
+        "bounds": [
+          6072,
+          2263,
+          6123,
+          2379
+        ],
+        "baseline": [
+          6072,
+          2379,
+          6123,
+          2378
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "2f3493c27e50e3f6ccdcd9bc9e5888f6aa24b67e33c42b755bc5c5facd86cdb6"
+      },
+      {
+        "gateIndex": 83,
+        "file": "gates/gate_083.png",
+        "key": [
+          109,
+          97,
+          39
+        ],
+        "drawSeq": 1208,
+        "sourceImgIdx": 10,
+        "bounds": [
+          6029,
+          2272,
+          6074,
+          2424
+        ],
+        "baseline": [
+          6029,
+          2424,
+          6074,
+          2423
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2394,
+        "exactRgbMatchPixels": 2368,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "523711b2b2b8c252f181858ab0a44f7da8535dcdf7166bcd572ad9ef516d86a7"
+      },
+      {
+        "gateIndex": 84,
+        "file": "gates/gate_084.png",
+        "key": [
+          109,
+          97,
+          40
+        ],
+        "drawSeq": 1233,
+        "sourceImgIdx": 9,
+        "bounds": [
+          5979,
+          2314,
+          6030,
+          2430
+        ],
+        "baseline": [
+          5979,
+          2430,
+          6030,
+          2430
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "d5c54294f4b5b578292f25323fc17fe4a1f5554d5b1791b05662cd0ba03afa8d"
+      },
+      {
+        "gateIndex": 85,
+        "file": "gates/gate_085.png",
+        "key": [
+          109,
+          97,
+          41
+        ],
+        "drawSeq": 1251,
+        "sourceImgIdx": 10,
+        "bounds": [
+          5936,
+          2323,
+          5981,
+          2475
+        ],
+        "baseline": [
+          5936,
+          2475,
+          5981,
+          2475
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2039,
+        "exactRgbMatchPixels": 2013,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 487,
+        "sha256": "25c76e2bff43ce9783788958e44efff6da166c4ccb807238ad9329bbf96806b9"
+      },
+      {
+        "gateIndex": 86,
+        "file": "gates/gate_086.png",
+        "key": [
+          103,
+          97,
+          25
+        ],
+        "drawSeq": 1292,
+        "sourceImgIdx": 1,
+        "bounds": [
+          2746,
+          2417,
+          2800,
+          2533
+        ],
+        "baseline": [
+          2746,
+          2532,
+          2800,
+          2533
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "23b41d16f41447bd1699753755c57ff8cd05ad5840fe661abf3745a060336f9e"
+      },
+      {
+        "gateIndex": 87,
+        "file": "gates/gate_087.png",
+        "key": [
+          105,
+          97,
+          22
+        ],
+        "drawSeq": 1303,
+        "sourceImgIdx": 1,
+        "bounds": [
+          3995,
+          2431,
+          4049,
+          2547
+        ],
+        "baseline": [
+          3995,
+          2546,
+          4049,
+          2547
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "92d4d065cf91ef9f0ff136b950f0fe991ad22d2439e5cb9a2257f5ea1cc629f2"
+      },
+      {
+        "gateIndex": 88,
+        "file": "gates/gate_088.png",
+        "key": [
+          103,
+          97,
+          24
+        ],
+        "drawSeq": 1318,
+        "sourceImgIdx": 6,
+        "bounds": [
+          2800,
+          2426,
+          2842,
+          2578
+        ],
+        "baseline": [
+          2800,
+          2578,
+          2842,
+          2578
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2021,
+        "exactRgbMatchPixels": 1988,
+        "semiBlendMatchPixels": 33,
+        "skippedCoveredPixels": 0,
+        "sha256": "a454b4dfcc99c219b068d98168af1038b1e87fc08b9efbe567662360590dc6ec"
+      },
+      {
+        "gateIndex": 89,
+        "file": "gates/gate_089.png",
+        "key": [
+          105,
+          97,
+          21
+        ],
+        "drawSeq": 1328,
+        "sourceImgIdx": 6,
+        "bounds": [
+          4049,
+          2440,
+          4091,
+          2592
+        ],
+        "baseline": [
+          4049,
+          2592,
+          4091,
+          2592
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2077,
+        "exactRgbMatchPixels": 2043,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 0,
+        "sha256": "40fa58966d9c2433abbee80c2d11061afa2c2cda3851e5b7b7aaf372f859a87c"
+      },
+      {
+        "gateIndex": 90,
+        "file": "gates/gate_090.png",
+        "key": [
+          103,
+          97,
+          23
+        ],
+        "drawSeq": 1333,
+        "sourceImgIdx": 1,
+        "bounds": [
+          2839,
+          2464,
+          2893,
+          2580
+        ],
+        "baseline": [
+          2839,
+          2579,
+          2893,
+          2580
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 2963,
+        "exactRgbMatchPixels": 2900,
+        "semiBlendMatchPixels": 63,
+        "skippedCoveredPixels": 0,
+        "sha256": "3b04613be4f4effbaf04d00c3f3a4e5d1605b17cb54aa387a204fbc1acd48a71"
+      },
+      {
+        "gateIndex": 91,
+        "file": "gates/gate_091.png",
+        "key": [
+          106,
+          97,
+          5
+        ],
+        "drawSeq": 1346,
+        "sourceImgIdx": 1,
+        "bounds": [
+          4088,
+          2479,
+          4142,
+          2595
+        ],
+        "baseline": [
+          4088,
+          2594,
+          4142,
+          2595
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3007,
+        "exactRgbMatchPixels": 2942,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "3c4cfbb9ae854a97318cb22164bc2f9ae3739a3022dcf82caa802e0bac9c289a"
+      },
+      {
+        "gateIndex": 92,
+        "file": "gates/gate_092.png",
+        "key": [
+          103,
+          97,
+          22
+        ],
+        "drawSeq": 1355,
+        "sourceImgIdx": 6,
+        "bounds": [
+          2893,
+          2473,
+          2935,
+          2625
+        ],
+        "baseline": [
+          2893,
+          2625,
+          2935,
+          2625
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2077,
+        "exactRgbMatchPixels": 2043,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 470,
+        "sha256": "4c8ed474394ca2f1e2f8c4976999e99b1b187b7fbd8ffb5789f2594b6bb82add"
+      },
+      {
+        "gateIndex": 93,
+        "file": "gates/gate_093.png",
+        "key": [
+          106,
+          98,
+          13
+        ],
+        "drawSeq": 1371,
+        "sourceImgIdx": 6,
+        "bounds": [
+          4142,
+          2488,
+          4184,
+          2640
+        ],
+        "baseline": [
+          4142,
+          2640,
+          4184,
+          2640
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2043,
+        "exactRgbMatchPixels": 2009,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 502,
+        "sha256": "141220c32ef171e9e38d02162d47790507ca38825629d00b0a2dc62d66bec23e"
+      },
+      {
+        "gateIndex": 94,
+        "file": "gates/gate_094.png",
+        "key": [
+          100,
+          98,
+          26
+        ],
+        "drawSeq": 1457,
+        "sourceImgIdx": 1,
+        "bounds": [
+          1059,
+          2614,
+          1113,
+          2730
+        ],
+        "baseline": [
+          1059,
+          2729,
+          1113,
+          2730
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "018a0708db6aa2efb0db4190718371a443c9f334a18c6b7e424dba4c1708260c"
+      },
+      {
+        "gateIndex": 95,
+        "file": "gates/gate_095.png",
+        "key": [
+          100,
+          98,
+          25
+        ],
+        "drawSeq": 1477,
+        "sourceImgIdx": 6,
+        "bounds": [
+          1113,
+          2623,
+          1155,
+          2775
+        ],
+        "baseline": [
+          1113,
+          2775,
+          1155,
+          2775
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2249,
+        "exactRgbMatchPixels": 2216,
+        "semiBlendMatchPixels": 33,
+        "skippedCoveredPixels": 0,
+        "sha256": "2dad1aef479ba29edfd0bf3a2aa99033c2520453b5e8298fedacb39053a6044e"
+      },
+      {
+        "gateIndex": 96,
+        "file": "gates/gate_096.png",
+        "key": [
+          100,
+          98,
+          24
+        ],
+        "drawSeq": 1494,
+        "sourceImgIdx": 1,
+        "bounds": [
+          1152,
+          2661,
+          1206,
+          2777
+        ],
+        "baseline": [
+          1152,
+          2776,
+          1206,
+          2777
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "07e9b456c8172a615f0187bece8bbf1913c58b621857d037d5bca77091b88ef0"
+      },
+      {
+        "gateIndex": 97,
+        "file": "gates/gate_097.png",
+        "key": [
+          100,
+          98,
+          23
+        ],
+        "drawSeq": 1510,
+        "sourceImgIdx": 6,
+        "bounds": [
+          1206,
+          2670,
+          1248,
+          2822
+        ],
+        "baseline": [
+          1206,
+          2822,
+          1248,
+          2822
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 1771,
+        "exactRgbMatchPixels": 1737,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 213,
+        "sha256": "519bca35b4225b9e83f22dc7336bb0f1cc735078151703bb6ce00cbcf23ce2ae"
+      },
+      {
+        "gateIndex": 98,
+        "file": "gates/gate_098.png",
+        "key": [
+          101,
+          98,
+          26
+        ],
+        "drawSeq": 1653,
+        "sourceImgIdx": 1,
+        "bounds": [
+          1697,
+          2945,
+          1751,
+          3061
+        ],
+        "baseline": [
+          1697,
+          3060,
+          1751,
+          3061
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "a7220255aaaac74f58933841522e60e68d5a1708b1477c9eb9ef885581df0ce9"
+      },
+      {
+        "gateIndex": 99,
+        "file": "gates/gate_099.png",
+        "key": [
+          101,
+          98,
+          25
+        ],
+        "drawSeq": 1664,
+        "sourceImgIdx": 6,
+        "bounds": [
+          1751,
+          2954,
+          1793,
+          3106
+        ],
+        "baseline": [
+          1751,
+          3106,
+          1793,
+          3106
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2218,
+        "exactRgbMatchPixels": 2185,
+        "semiBlendMatchPixels": 33,
+        "skippedCoveredPixels": 0,
+        "sha256": "8efad7410f8c5da079eaf424a7900a9ba124c9bd6c45240c7e1e45852b223867"
+      },
+      {
+        "gateIndex": 100,
+        "file": "gates/gate_100.png",
+        "key": [
+          101,
+          98,
+          24
+        ],
+        "drawSeq": 1674,
+        "sourceImgIdx": 1,
+        "bounds": [
+          1790,
+          2992,
+          1844,
+          3108
+        ],
+        "baseline": [
+          1790,
+          3107,
+          1844,
+          3108
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3044,
+        "exactRgbMatchPixels": 2980,
+        "semiBlendMatchPixels": 64,
+        "skippedCoveredPixels": 0,
+        "sha256": "4c9db0f555763a75a156ab923c1daef538688ba118a45aa6690d24342ea49f36"
+      },
+      {
+        "gateIndex": 101,
+        "file": "gates/gate_101.png",
+        "key": [
+          101,
+          99,
+          27
+        ],
+        "drawSeq": 1682,
+        "sourceImgIdx": 6,
+        "bounds": [
+          1844,
+          3001,
+          1886,
+          3153
+        ],
+        "baseline": [
+          1844,
+          3153,
+          1886,
+          3153
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2014,
+        "exactRgbMatchPixels": 1980,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 532,
+        "sha256": "6f3a1af7b69501427ef59d12dd3688f933a78015c0f259639ca92544142d5471"
+      },
+      {
+        "gateIndex": 102,
+        "file": "gates/gate_102.png",
+        "key": [
+          106,
+          99,
+          14
+        ],
+        "drawSeq": 1850,
+        "sourceImgIdx": 1,
+        "bounds": [
+          4545,
+          3402,
+          4599,
+          3518
+        ],
+        "baseline": [
+          4545,
+          3517,
+          4599,
+          3518
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "b2eb95d0fbfb0558d9da0a0eaefb6b5f9df45b278e8aa9b626706d26c1a7ef68"
+      },
+      {
+        "gateIndex": 103,
+        "file": "gates/gate_103.png",
+        "key": [
+          101,
+          99,
+          30
+        ],
+        "drawSeq": 1870,
+        "sourceImgIdx": 9,
+        "bounds": [
+          1869,
+          3397,
+          1920,
+          3513
+        ],
+        "baseline": [
+          1869,
+          3513,
+          1920,
+          3512
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "9316b19113497337be1884288c6b7c5b9a5dc04534aa9d0b859fee6d01348d16"
+      },
+      {
+        "gateIndex": 104,
+        "file": "gates/gate_104.png",
+        "key": [
+          107,
+          99,
+          18
+        ],
+        "drawSeq": 1888,
+        "sourceImgIdx": 6,
+        "bounds": [
+          4599,
+          3411,
+          4641,
+          3563
+        ],
+        "baseline": [
+          4599,
+          3563,
+          4641,
+          3563
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2249,
+        "exactRgbMatchPixels": 2216,
+        "semiBlendMatchPixels": 33,
+        "skippedCoveredPixels": 0,
+        "sha256": "21746a9fd40f3a5a37efa738d44153043ca7b63133522266e002244f5f728cee"
+      },
+      {
+        "gateIndex": 105,
+        "file": "gates/gate_105.png",
+        "key": [
+          101,
+          99,
+          31
+        ],
+        "drawSeq": 1907,
+        "sourceImgIdx": 10,
+        "bounds": [
+          1826,
+          3406,
+          1871,
+          3558
+        ],
+        "baseline": [
+          1826,
+          3558,
+          1871,
+          3558
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2427,
+        "exactRgbMatchPixels": 2401,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "c1be804c3a09a0c7e1cd37ee92b5196d1d88082c6ce91f7c3c49d91dfb3999f7"
+      },
+      {
+        "gateIndex": 106,
+        "file": "gates/gate_106.png",
+        "key": [
+          107,
+          99,
+          17
+        ],
+        "drawSeq": 1912,
+        "sourceImgIdx": 1,
+        "bounds": [
+          4638,
+          3449,
+          4692,
+          3565
+        ],
+        "baseline": [
+          4638,
+          3564,
+          4692,
+          3565
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "b61e05ef62fe33f8dcdc5e17a64e627cf71e9150070508407c07642cf6d628dc"
+      },
+      {
+        "gateIndex": 107,
+        "file": "gates/gate_107.png",
+        "key": [
+          101,
+          99,
+          32
+        ],
+        "drawSeq": 1936,
+        "sourceImgIdx": 9,
+        "bounds": [
+          1776,
+          3448,
+          1827,
+          3564
+        ],
+        "baseline": [
+          1776,
+          3564,
+          1827,
+          3564
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "a9bbcc1e02fe3dced26ed8f944a1e0bf65cbe8ce503a2754ec497354a6cc709a"
+      },
+      {
+        "gateIndex": 108,
+        "file": "gates/gate_108.png",
+        "key": [
+          107,
+          99,
+          16
+        ],
+        "drawSeq": 1940,
+        "sourceImgIdx": 6,
+        "bounds": [
+          4692,
+          3458,
+          4734,
+          3610
+        ],
+        "baseline": [
+          4692,
+          3610,
+          4734,
+          3610
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2044,
+        "exactRgbMatchPixels": 2010,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 25,
+        "sha256": "383276e0c75ed5f9da716aa48d92192b5e0dbe424a6ea1f74655edd421cf5ab8"
+      },
+      {
+        "gateIndex": 109,
+        "file": "gates/gate_109.png",
+        "key": [
+          101,
+          99,
+          33
+        ],
+        "drawSeq": 1956,
+        "sourceImgIdx": 10,
+        "bounds": [
+          1733,
+          3457,
+          1778,
+          3609
+        ],
+        "baseline": [
+          1733,
+          3609,
+          1778,
+          3609
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 1339,
+        "exactRgbMatchPixels": 1314,
+        "semiBlendMatchPixels": 25,
+        "skippedCoveredPixels": 1189,
+        "sha256": "eeadbb619312ac4b9964986d0c2fc601eac07c6ec7abd4241384dbcf854cc57f"
+      },
+      {
+        "gateIndex": 110,
+        "file": "gates/gate_110.png",
+        "key": [
+          107,
+          99,
+          20
+        ],
+        "drawSeq": 1957,
+        "sourceImgIdx": 1,
+        "bounds": [
+          4729,
+          3497,
+          4783,
+          3613
+        ],
+        "baseline": [
+          4729,
+          3612,
+          4783,
+          3613
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 2816,
+        "exactRgbMatchPixels": 2766,
+        "semiBlendMatchPixels": 50,
+        "skippedCoveredPixels": 226,
+        "sha256": "66d34c3414a49691f944f4e7b30eb5c2fbccba6c17226fdcaef1b020cdfbc4f1"
+      },
+      {
+        "gateIndex": 111,
+        "file": "gates/gate_111.png",
+        "key": [
+          107,
+          99,
+          19
+        ],
+        "drawSeq": 1987,
+        "sourceImgIdx": 6,
+        "bounds": [
+          4783,
+          3506,
+          4825,
+          3658
+        ],
+        "baseline": [
+          4783,
+          3658,
+          4825,
+          3658
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 831,
+        "exactRgbMatchPixels": 805,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 1712,
+        "sha256": "3d8fa4e1f61c6a95190a3b637ec58e29e89ebd243ffc3f3bc5a75b3020d64708"
+      },
+      {
+        "gateIndex": 112,
+        "file": "gates/gate_112.png",
+        "key": [
+          103,
+          100,
+          27
+        ],
+        "drawSeq": 2018,
+        "sourceImgIdx": 1,
+        "bounds": [
+          3011,
+          3567,
+          3065,
+          3683
+        ],
+        "baseline": [
+          3011,
+          3682,
+          3065,
+          3683
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "e8943faefb9fdd675c9b6cbf3b32028cf7039389056f2a9134e0c6af10604848"
+      },
+      {
+        "gateIndex": 113,
+        "file": "gates/gate_113.png",
+        "key": [
+          102,
+          100,
+          26
+        ],
+        "drawSeq": 2019,
+        "sourceImgIdx": 1,
+        "bounds": [
+          2366,
+          3568,
+          2420,
+          3684
+        ],
+        "baseline": [
+          2366,
+          3683,
+          2420,
+          3684
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3054,
+        "exactRgbMatchPixels": 2989,
+        "semiBlendMatchPixels": 65,
+        "skippedCoveredPixels": 0,
+        "sha256": "a84ac1190508efb9a3b4821d371086a5ed29db27e8ca8ed34dacaa96f3c3e7cd"
+      },
+      {
+        "gateIndex": 114,
+        "file": "gates/gate_114.png",
+        "key": [
+          106,
+          100,
+          14
+        ],
+        "drawSeq": 2034,
+        "sourceImgIdx": 9,
+        "bounds": [
+          4111,
+          3559,
+          4162,
+          3675
+        ],
+        "baseline": [
+          4111,
+          3675,
+          4162,
+          3675
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "173401ab3736fe8c649edd8619cc794805bc3dfb4ef5318e19693b97d16a9b06"
+      },
+      {
+        "gateIndex": 115,
+        "file": "gates/gate_115.png",
+        "key": [
+          104,
+          100,
+          27
+        ],
+        "drawSeq": 2040,
+        "sourceImgIdx": 9,
+        "bounds": [
+          3470,
+          3562,
+          3521,
+          3678
+        ],
+        "baseline": [
+          3470,
+          3678,
+          3521,
+          3677
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "87b89aa6448a8545c50f08941b51193cbc10bac400569831d0faae5a211348cf"
+      },
+      {
+        "gateIndex": 116,
+        "file": "gates/gate_116.png",
+        "key": [
+          102,
+          100,
+          18
+        ],
+        "drawSeq": 2041,
+        "sourceImgIdx": 9,
+        "bounds": [
+          2188,
+          3563,
+          2239,
+          3679
+        ],
+        "baseline": [
+          2188,
+          3679,
+          2239,
+          3679
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "06be45b9742c6f5b7c0994527abb825c9301be4c8a331b204d6f573958fe1ce8"
+      },
+      {
+        "gateIndex": 117,
+        "file": "gates/gate_117.png",
+        "key": [
+          103,
+          100,
+          22
+        ],
+        "drawSeq": 2042,
+        "sourceImgIdx": 9,
+        "bounds": [
+          2828,
+          3563,
+          2879,
+          3679
+        ],
+        "baseline": [
+          2828,
+          3679,
+          2879,
+          3679
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "b5779b1249f35cc055c1a6ccfd6c02c66c72534d5063e38c683c4ec3ff71028b"
+      },
+      {
+        "gateIndex": 118,
+        "file": "gates/gate_118.png",
+        "key": [
+          104,
+          100,
+          24
+        ],
+        "drawSeq": 2045,
+        "sourceImgIdx": 6,
+        "bounds": [
+          3065,
+          3576,
+          3107,
+          3728
+        ],
+        "baseline": [
+          3065,
+          3728,
+          3107,
+          3728
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2208,
+        "exactRgbMatchPixels": 2175,
+        "semiBlendMatchPixels": 33,
+        "skippedCoveredPixels": 0,
+        "sha256": "023295a111865ca005b6c0c8c41299f6e2a6e6544222b3175c0b27a91ac944cb"
+      },
+      {
+        "gateIndex": 119,
+        "file": "gates/gate_119.png",
+        "key": [
+          102,
+          100,
+          25
+        ],
+        "drawSeq": 2046,
+        "sourceImgIdx": 6,
+        "bounds": [
+          2420,
+          3577,
+          2462,
+          3729
+        ],
+        "baseline": [
+          2420,
+          3729,
+          2462,
+          3729
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 2123,
+        "exactRgbMatchPixels": 2090,
+        "semiBlendMatchPixels": 33,
+        "skippedCoveredPixels": 0,
+        "sha256": "2b28d0fccb47b69124461f36d1d78e2898e0d52050c8e14d1c3d76be5bad6d54"
+      },
+      {
+        "gateIndex": 120,
+        "file": "gates/gate_120.png",
+        "key": [
+          105,
+          100,
+          16
+        ],
+        "drawSeq": 2057,
+        "sourceImgIdx": 10,
+        "bounds": [
+          4068,
+          3568,
+          4113,
+          3720
+        ],
+        "baseline": [
+          4068,
+          3720,
+          4113,
+          3720
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2410,
+        "exactRgbMatchPixels": 2384,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "be192974a0660378eb6b35a1c7837f8052e877c0b7cc92de16bd1c59e958b625"
+      },
+      {
+        "gateIndex": 121,
+        "file": "gates/gate_121.png",
+        "key": [
+          104,
+          100,
+          28
+        ],
+        "drawSeq": 2061,
+        "sourceImgIdx": 10,
+        "bounds": [
+          3427,
+          3571,
+          3472,
+          3723
+        ],
+        "baseline": [
+          3427,
+          3723,
+          3472,
+          3722
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2420,
+        "exactRgbMatchPixels": 2394,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "e54c060fff1bfafe384b61262325fb9e6a243a67a5b2073bdf1c8de83a9a23b3"
+      },
+      {
+        "gateIndex": 122,
+        "file": "gates/gate_122.png",
+        "key": [
+          102,
+          100,
+          19
+        ],
+        "drawSeq": 2062,
+        "sourceImgIdx": 10,
+        "bounds": [
+          2145,
+          3572,
+          2190,
+          3724
+        ],
+        "baseline": [
+          2145,
+          3724,
+          2190,
+          3724
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2434,
+        "exactRgbMatchPixels": 2408,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "12e2f0cfea01356fd8fea8adaad610dd1e44c8f98ca70ea4bef9b94c9f85efaf"
+      },
+      {
+        "gateIndex": 123,
+        "file": "gates/gate_123.png",
+        "key": [
+          103,
+          100,
+          23
+        ],
+        "drawSeq": 2063,
+        "sourceImgIdx": 10,
+        "bounds": [
+          2785,
+          3572,
+          2830,
+          3724
+        ],
+        "baseline": [
+          2785,
+          3724,
+          2830,
+          3724
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 2434,
+        "exactRgbMatchPixels": 2408,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 0,
+        "sha256": "e95473cded2e5616f8526c701059dc785254620cd03fdacb4493459f59d005e1"
+      },
+      {
+        "gateIndex": 124,
+        "file": "gates/gate_124.png",
+        "key": [
+          104,
+          100,
+          23
+        ],
+        "drawSeq": 2066,
+        "sourceImgIdx": 1,
+        "bounds": [
+          3104,
+          3614,
+          3158,
+          3730
+        ],
+        "baseline": [
+          3104,
+          3729,
+          3158,
+          3730
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 3031,
+        "exactRgbMatchPixels": 2968,
+        "semiBlendMatchPixels": 63,
+        "skippedCoveredPixels": 0,
+        "sha256": "997c089f6fa1a1ab639a39c6da4cb895f57622358f2cb84e67ad337fa5ddf4aa"
+      },
+      {
+        "gateIndex": 125,
+        "file": "gates/gate_125.png",
+        "key": [
+          102,
+          100,
+          24
+        ],
+        "drawSeq": 2067,
+        "sourceImgIdx": 1,
+        "bounds": [
+          2459,
+          3615,
+          2513,
+          3731
+        ],
+        "baseline": [
+          2459,
+          3730,
+          2513,
+          3731
+        ],
+        "width": 54,
+        "height": 116,
+        "opaquePixels": 2996,
+        "exactRgbMatchPixels": 2932,
+        "semiBlendMatchPixels": 64,
+        "skippedCoveredPixels": 0,
+        "sha256": "7080c989964dd3566a8ae9f1066501824c471d95d8749e05f5ff929118b5784f"
+      },
+      {
+        "gateIndex": 126,
+        "file": "gates/gate_126.png",
+        "key": [
+          105,
+          100,
+          17
+        ],
+        "drawSeq": 2083,
+        "sourceImgIdx": 9,
+        "bounds": [
+          4018,
+          3611,
+          4069,
+          3727
+        ],
+        "baseline": [
+          4018,
+          3727,
+          4069,
+          3726
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "368de84f10031fb57a915a8849249051817407afb6e2bca280c4ca5d58f29254"
+      },
+      {
+        "gateIndex": 127,
+        "file": "gates/gate_127.png",
+        "key": [
+          104,
+          100,
+          29
+        ],
+        "drawSeq": 2085,
+        "sourceImgIdx": 9,
+        "bounds": [
+          3377,
+          3613,
+          3428,
+          3729
+        ],
+        "baseline": [
+          3377,
+          3729,
+          3428,
+          3729
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "92092636c125caf29a46a3b828d525e2e1f35941a2ad690d59eae9e907f83c13"
+      },
+      {
+        "gateIndex": 128,
+        "file": "gates/gate_128.png",
+        "key": [
+          102,
+          100,
+          20
+        ],
+        "drawSeq": 2086,
+        "sourceImgIdx": 9,
+        "bounds": [
+          2095,
+          3614,
+          2146,
+          3730
+        ],
+        "baseline": [
+          2095,
+          3730,
+          2146,
+          3730
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "1ddb332838c2893375d2c3d81a9e2f220062eff2e783fe955869548f710db619"
+      },
+      {
+        "gateIndex": 129,
+        "file": "gates/gate_129.png",
+        "key": [
+          103,
+          100,
+          24
+        ],
+        "drawSeq": 2087,
+        "sourceImgIdx": 9,
+        "bounds": [
+          2735,
+          3614,
+          2786,
+          3730
+        ],
+        "baseline": [
+          2735,
+          3730,
+          2786,
+          3730
+        ],
+        "width": 51,
+        "height": 116,
+        "opaquePixels": 2995,
+        "exactRgbMatchPixels": 2934,
+        "semiBlendMatchPixels": 61,
+        "skippedCoveredPixels": 0,
+        "sha256": "dac703a6b6087b6244aac2936f00e6047277b11c4d8b36c07604b4ba567d1e4e"
+      },
+      {
+        "gateIndex": 130,
+        "file": "gates/gate_130.png",
+        "key": [
+          104,
+          100,
+          22
+        ],
+        "drawSeq": 2091,
+        "sourceImgIdx": 6,
+        "bounds": [
+          3158,
+          3623,
+          3200,
+          3775
+        ],
+        "baseline": [
+          3158,
+          3775,
+          3200,
+          3775
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 1952,
+        "exactRgbMatchPixels": 1918,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 595,
+        "sha256": "64c8a2f892d86ae494125128d852d2923b5b3af3b1cc0b4c0b222a7460568670"
+      },
+      {
+        "gateIndex": 131,
+        "file": "gates/gate_131.png",
+        "key": [
+          102,
+          100,
+          23
+        ],
+        "drawSeq": 2092,
+        "sourceImgIdx": 6,
+        "bounds": [
+          2513,
+          3624,
+          2555,
+          3776
+        ],
+        "baseline": [
+          2513,
+          3776,
+          2555,
+          3776
+        ],
+        "width": 42,
+        "height": 152,
+        "opaquePixels": 1843,
+        "exactRgbMatchPixels": 1809,
+        "semiBlendMatchPixels": 34,
+        "skippedCoveredPixels": 703,
+        "sha256": "6c5e439e4f69ad09fe3e20867a3447b23f55cd562f9b85253beca8d78ba13184"
+      },
+      {
+        "gateIndex": 132,
+        "file": "gates/gate_132.png",
+        "key": [
+          105,
+          100,
+          18
+        ],
+        "drawSeq": 2109,
+        "sourceImgIdx": 10,
+        "bounds": [
+          3975,
+          3620,
+          4020,
+          3772
+        ],
+        "baseline": [
+          3975,
+          3772,
+          4020,
+          3771
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 1913,
+        "exactRgbMatchPixels": 1887,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 614,
+        "sha256": "1e9337140d092cf8418894e6cc166f86fdf99c8ee6abbe7359398fa46fde2e75"
+      },
+      {
+        "gateIndex": 133,
+        "file": "gates/gate_133.png",
+        "key": [
+          104,
+          100,
+          30
+        ],
+        "drawSeq": 2110,
+        "sourceImgIdx": 10,
+        "bounds": [
+          3334,
+          3622,
+          3379,
+          3774
+        ],
+        "baseline": [
+          3334,
+          3774,
+          3379,
+          3774
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 1951,
+        "exactRgbMatchPixels": 1925,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 577,
+        "sha256": "102f23ffc0b24542d9aa9099dfedd99aa1329907df3f7441d90ff18c50d540ce"
+      },
+      {
+        "gateIndex": 134,
+        "file": "gates/gate_134.png",
+        "key": [
+          102,
+          100,
+          21
+        ],
+        "drawSeq": 2111,
+        "sourceImgIdx": 10,
+        "bounds": [
+          2052,
+          3623,
+          2097,
+          3775
+        ],
+        "baseline": [
+          2052,
+          3775,
+          2097,
+          3775
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 1927,
+        "exactRgbMatchPixels": 1901,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 600,
+        "sha256": "cbfa4cc0282dab7d4d628123c269a3acf839ecc8697c0b97bbe3e1000e6002ed"
+      },
+      {
+        "gateIndex": 135,
+        "file": "gates/gate_135.png",
+        "key": [
+          103,
+          100,
+          25
+        ],
+        "drawSeq": 2112,
+        "sourceImgIdx": 10,
+        "bounds": [
+          2692,
+          3623,
+          2737,
+          3775
+        ],
+        "baseline": [
+          2692,
+          3775,
+          2737,
+          3775
+        ],
+        "width": 45,
+        "height": 152,
+        "opaquePixels": 1766,
+        "exactRgbMatchPixels": 1740,
+        "semiBlendMatchPixels": 26,
+        "skippedCoveredPixels": 761,
+        "sha256": "278bc9fb9afc825e684f4ca52aa45d6225a8c8ca767a4c1ac2aaa64674dae7d2"
+      }
+    ]
+  },
+  "objectsJson": {
+    "file": "objects.json",
+    "imgsCount": 136,
+    "objsCount": 136,
+    "sha256": "ec07919b11fe392de16da8e233a9b949a6446a67f9e22f39d09cfcc7856e3095"
+  },
+  "tiles": [
+    {
+      "tile": "0_0",
+      "tx": 0,
+      "ty": 0,
+      "originX": 0,
+      "originY": 0,
+      "width": 768,
+      "height": 768,
+      "bytes": 3722,
+      "sha256": "064ec9574dce226ece70b2fcfa0a840b4630870566f8a61cbbd81e9bf4948403"
+    },
+    {
+      "tile": "1_0",
+      "tx": 1,
+      "ty": 0,
+      "originX": 768,
+      "originY": 0,
+      "width": 768,
+      "height": 768,
+      "bytes": 3722,
+      "sha256": "064ec9574dce226ece70b2fcfa0a840b4630870566f8a61cbbd81e9bf4948403"
+    },
+    {
+      "tile": "2_0",
+      "tx": 2,
+      "ty": 0,
+      "originX": 1536,
+      "originY": 0,
+      "width": 768,
+      "height": 768,
+      "bytes": 15375,
+      "sha256": "7d5451c2be2a46d3c553934e42d666caf72c499369644f8802b36d01b0c391e4"
+    },
+    {
+      "tile": "3_0",
+      "tx": 3,
+      "ty": 0,
+      "originX": 2304,
+      "originY": 0,
+      "width": 768,
+      "height": 768,
+      "bytes": 55848,
+      "sha256": "af3a16ec3e51f947576fff79dfe866694307d34c7846d78e440ea97f1d5c7237"
+    },
+    {
+      "tile": "4_0",
+      "tx": 4,
+      "ty": 0,
+      "originX": 3072,
+      "originY": 0,
+      "width": 768,
+      "height": 768,
+      "bytes": 136925,
+      "sha256": "7e5e983afcab7b4ad57e576cbc518ef3e863232b2ea79ac2ef53722a953dc5fa"
+    },
+    {
+      "tile": "5_0",
+      "tx": 5,
+      "ty": 0,
+      "originX": 3840,
+      "originY": 0,
+      "width": 768,
+      "height": 768,
+      "bytes": 85841,
+      "sha256": "b2430cd90925e41f14800a3675f98254e7641dada73d10cef03ad2f3a092dc0a"
+    },
+    {
+      "tile": "6_0",
+      "tx": 6,
+      "ty": 0,
+      "originX": 4608,
+      "originY": 0,
+      "width": 768,
+      "height": 768,
+      "bytes": 34407,
+      "sha256": "09c0c08f84578a80879f6bb988ab56ea0a25448d9c21ce7df1397f74e956d2ed"
+    },
+    {
+      "tile": "7_0",
+      "tx": 7,
+      "ty": 0,
+      "originX": 5376,
+      "originY": 0,
+      "width": 768,
+      "height": 768,
+      "bytes": 3722,
+      "sha256": "064ec9574dce226ece70b2fcfa0a840b4630870566f8a61cbbd81e9bf4948403"
+    },
+    {
+      "tile": "8_0",
+      "tx": 8,
+      "ty": 0,
+      "originX": 6144,
+      "originY": 0,
+      "width": 768,
+      "height": 768,
+      "bytes": 3722,
+      "sha256": "064ec9574dce226ece70b2fcfa0a840b4630870566f8a61cbbd81e9bf4948403"
+    },
+    {
+      "tile": "9_0",
+      "tx": 9,
+      "ty": 0,
+      "originX": 6912,
+      "originY": 0,
+      "width": 256,
+      "height": 768,
+      "bytes": 1418,
+      "sha256": "3a1cbdbd567db69e9fccf904d1978af2d2f2b0dab22081f80ccf7c0b08332a36"
+    },
+    {
+      "tile": "0_1",
+      "tx": 0,
+      "ty": 1,
+      "originX": 0,
+      "originY": 768,
+      "width": 768,
+      "height": 768,
+      "bytes": 3722,
+      "sha256": "064ec9574dce226ece70b2fcfa0a840b4630870566f8a61cbbd81e9bf4948403"
+    },
+    {
+      "tile": "1_1",
+      "tx": 1,
+      "ty": 1,
+      "originX": 768,
+      "originY": 768,
+      "width": 768,
+      "height": 768,
+      "bytes": 178596,
+      "sha256": "f7b3f120a41fd5ebd825b7125a337cfd6fe376edc55624ce11c6a02d5d8660fc"
+    },
+    {
+      "tile": "2_1",
+      "tx": 2,
+      "ty": 1,
+      "originX": 1536,
+      "originY": 768,
+      "width": 768,
+      "height": 768,
+      "bytes": 364807,
+      "sha256": "eb532d241e6c03b528a4cb254a077a8a955206b994d63e1b9715c42865abf309"
+    },
+    {
+      "tile": "3_1",
+      "tx": 3,
+      "ty": 1,
+      "originX": 2304,
+      "originY": 768,
+      "width": 768,
+      "height": 768,
+      "bytes": 386764,
+      "sha256": "2d272b998bf904656b8bca904a868cf3a0485fd96c19b4cbe4cda08930d7a9ee"
+    },
+    {
+      "tile": "4_1",
+      "tx": 4,
+      "ty": 1,
+      "originX": 3072,
+      "originY": 768,
+      "width": 768,
+      "height": 768,
+      "bytes": 281283,
+      "sha256": "8d43d4e143ad0729159b13fc5474a8b89a4cc3a37da1dbfe9408cc5adffe790d"
+    },
+    {
+      "tile": "5_1",
+      "tx": 5,
+      "ty": 1,
+      "originX": 3840,
+      "originY": 768,
+      "width": 768,
+      "height": 768,
+      "bytes": 342640,
+      "sha256": "d4ab43438cbf841b107f57a286e397501f3ad8f4f3c0491152139d0c5e3dc628"
+    },
+    {
+      "tile": "6_1",
+      "tx": 6,
+      "ty": 1,
+      "originX": 4608,
+      "originY": 768,
+      "width": 768,
+      "height": 768,
+      "bytes": 308893,
+      "sha256": "a7d6d774cc5c1b9510f2ba59179b462c9273a782f172617cbc262e0e56c0e35b"
+    },
+    {
+      "tile": "7_1",
+      "tx": 7,
+      "ty": 1,
+      "originX": 5376,
+      "originY": 768,
+      "width": 768,
+      "height": 768,
+      "bytes": 265084,
+      "sha256": "f7c2be714cf8df94d112f205d739ef9d859c0dd787dbae0ee35535e22295ad35"
+    },
+    {
+      "tile": "8_1",
+      "tx": 8,
+      "ty": 1,
+      "originX": 6144,
+      "originY": 768,
+      "width": 768,
+      "height": 768,
+      "bytes": 63636,
+      "sha256": "f57118d0ec6da32536b5d5c9d008531b7a900abcaea9cbbb41d71c15015b856a"
+    },
+    {
+      "tile": "9_1",
+      "tx": 9,
+      "ty": 1,
+      "originX": 6912,
+      "originY": 768,
+      "width": 256,
+      "height": 768,
+      "bytes": 1418,
+      "sha256": "3a1cbdbd567db69e9fccf904d1978af2d2f2b0dab22081f80ccf7c0b08332a36"
+    },
+    {
+      "tile": "0_2",
+      "tx": 0,
+      "ty": 2,
+      "originX": 0,
+      "originY": 1536,
+      "width": 768,
+      "height": 768,
+      "bytes": 133802,
+      "sha256": "4f6d4ad64fe9596aaa4af9762e5ed66e676f14e4f17969149aff57feddc32125"
+    },
+    {
+      "tile": "1_2",
+      "tx": 1,
+      "ty": 2,
+      "originX": 768,
+      "originY": 1536,
+      "width": 768,
+      "height": 768,
+      "bytes": 271018,
+      "sha256": "50ca1fc0ae5d7a92ffb9fdbca9f6d08f399153d6fdd10926bd88db710d01ebe6"
+    },
+    {
+      "tile": "2_2",
+      "tx": 2,
+      "ty": 2,
+      "originX": 1536,
+      "originY": 1536,
+      "width": 768,
+      "height": 768,
+      "bytes": 326499,
+      "sha256": "de7cdb8738e4e51a98d63ee86d7a074fa311e39aa00dfcf6a8d1ea08c43bc66e"
+    },
+    {
+      "tile": "3_2",
+      "tx": 3,
+      "ty": 2,
+      "originX": 2304,
+      "originY": 1536,
+      "width": 768,
+      "height": 768,
+      "bytes": 341167,
+      "sha256": "e470c3d567731630e8a2dabd1e307d4985a98969bcc82c96e06b0faaa72c54cb"
+    },
+    {
+      "tile": "4_2",
+      "tx": 4,
+      "ty": 2,
+      "originX": 3072,
+      "originY": 1536,
+      "width": 768,
+      "height": 768,
+      "bytes": 391608,
+      "sha256": "905d6b5718f498eb21d99ecc174f794d1aa7bd03df62ee838cc0175a20748f87"
+    },
+    {
+      "tile": "5_2",
+      "tx": 5,
+      "ty": 2,
+      "originX": 3840,
+      "originY": 1536,
+      "width": 768,
+      "height": 768,
+      "bytes": 319465,
+      "sha256": "df13824a7af023c0dec3dd6524e062553bab664b6d29e934ebf3e3224951268b"
+    },
+    {
+      "tile": "6_2",
+      "tx": 6,
+      "ty": 2,
+      "originX": 4608,
+      "originY": 1536,
+      "width": 768,
+      "height": 768,
+      "bytes": 288388,
+      "sha256": "ad9afd05d2a86119a608ff7b13566ff7832495812255c57eb8f56e0a54269d87"
+    },
+    {
+      "tile": "7_2",
+      "tx": 7,
+      "ty": 2,
+      "originX": 5376,
+      "originY": 1536,
+      "width": 768,
+      "height": 768,
+      "bytes": 320215,
+      "sha256": "c3b6cf31526a914319931b638ab52e712b469aefcf01cfca972fc779d10e0031"
+    },
+    {
+      "tile": "8_2",
+      "tx": 8,
+      "ty": 2,
+      "originX": 6144,
+      "originY": 1536,
+      "width": 768,
+      "height": 768,
+      "bytes": 368610,
+      "sha256": "c6ff0bf3709d122595d60a61e61ac9d419332235a3b03c585eaf24643d93de49"
+    },
+    {
+      "tile": "9_2",
+      "tx": 9,
+      "ty": 2,
+      "originX": 6912,
+      "originY": 1536,
+      "width": 256,
+      "height": 768,
+      "bytes": 44508,
+      "sha256": "08cb2fbb88bdf4a2b06d4fffc5c9f85801f03bafa6fba14938f54c4e46751dea"
+    },
+    {
+      "tile": "0_3",
+      "tx": 0,
+      "ty": 3,
+      "originX": 0,
+      "originY": 2304,
+      "width": 768,
+      "height": 768,
+      "bytes": 144483,
+      "sha256": "461f6c4d34a87d16f87cb1309f6f311bb9da121046cd904bb8655c69a4ef9e73"
+    },
+    {
+      "tile": "1_3",
+      "tx": 1,
+      "ty": 3,
+      "originX": 768,
+      "originY": 2304,
+      "width": 768,
+      "height": 768,
+      "bytes": 406060,
+      "sha256": "12d560c866a1dfa5372130a39a6753d8a0001e1680b97e7dbce1647292445b72"
+    },
+    {
+      "tile": "2_3",
+      "tx": 2,
+      "ty": 3,
+      "originX": 1536,
+      "originY": 2304,
+      "width": 768,
+      "height": 768,
+      "bytes": 282466,
+      "sha256": "9cca83c0d7457890bd3344aeab0af2bf35e252eeb65de66258611d9a44d92d4e"
+    },
+    {
+      "tile": "3_3",
+      "tx": 3,
+      "ty": 3,
+      "originX": 2304,
+      "originY": 2304,
+      "width": 768,
+      "height": 768,
+      "bytes": 277426,
+      "sha256": "505b445fd384ad3005b5bbc830f38611c8837c2d6b0e31285a6150783159815c"
+    },
+    {
+      "tile": "4_3",
+      "tx": 4,
+      "ty": 3,
+      "originX": 3072,
+      "originY": 2304,
+      "width": 768,
+      "height": 768,
+      "bytes": 145439,
+      "sha256": "487a7957105dcfa54f78ed10bde8ea99f55cfd84ac7265e393319831106eff6a"
+    },
+    {
+      "tile": "5_3",
+      "tx": 5,
+      "ty": 3,
+      "originX": 3840,
+      "originY": 2304,
+      "width": 768,
+      "height": 768,
+      "bytes": 258104,
+      "sha256": "15883160d3bd54d3debfdb832154e80b21eb617b244ab6c0fcc6f7eb73b03bca"
+    },
+    {
+      "tile": "6_3",
+      "tx": 6,
+      "ty": 3,
+      "originX": 4608,
+      "originY": 2304,
+      "width": 768,
+      "height": 768,
+      "bytes": 343827,
+      "sha256": "07f0904736ee3c14c1fb915c3e5b7625710e2483f244cca511ce53273df26be6"
+    },
+    {
+      "tile": "7_3",
+      "tx": 7,
+      "ty": 3,
+      "originX": 5376,
+      "originY": 2304,
+      "width": 768,
+      "height": 768,
+      "bytes": 311571,
+      "sha256": "2fe354dd51fa932d8dd8b5f1c21308ebaffe02fadcfb0b3d5a148b854b3810a5"
+    },
+    {
+      "tile": "8_3",
+      "tx": 8,
+      "ty": 3,
+      "originX": 6144,
+      "originY": 2304,
+      "width": 768,
+      "height": 768,
+      "bytes": 272206,
+      "sha256": "b058e9b7826f43df6ba259648fe87c13dee28ed7eee9e8b3b7655680df13cb95"
+    },
+    {
+      "tile": "9_3",
+      "tx": 9,
+      "ty": 3,
+      "originX": 6912,
+      "originY": 2304,
+      "width": 256,
+      "height": 768,
+      "bytes": 42737,
+      "sha256": "dff19d8aa1a1368cc8c7407b11e788f6abebe23dfbb7a9642f021b4d2abb644a"
+    },
+    {
+      "tile": "0_4",
+      "tx": 0,
+      "ty": 4,
+      "originX": 0,
+      "originY": 3072,
+      "width": 768,
+      "height": 768,
+      "bytes": 28850,
+      "sha256": "a33d05c554b0c51b84e49822dfc228c9a2f5d59dc6df602a1b4ca0a725261fed"
+    },
+    {
+      "tile": "1_4",
+      "tx": 1,
+      "ty": 4,
+      "originX": 768,
+      "originY": 3072,
+      "width": 768,
+      "height": 768,
+      "bytes": 334400,
+      "sha256": "a2a102420d1512a1ca94a1041f582fb9d317cd8bc434e3cd256fd6bd6221f739"
+    },
+    {
+      "tile": "2_4",
+      "tx": 2,
+      "ty": 4,
+      "originX": 1536,
+      "originY": 3072,
+      "width": 768,
+      "height": 768,
+      "bytes": 307228,
+      "sha256": "4959256f6aa5a16efebd7e88bde2ea9ae9bdb775a7440c189fe0061f319bf3c6"
+    },
+    {
+      "tile": "3_4",
+      "tx": 3,
+      "ty": 4,
+      "originX": 2304,
+      "originY": 3072,
+      "width": 768,
+      "height": 768,
+      "bytes": 223060,
+      "sha256": "9aefe54412f654c69b7a0ab6c2f0fe7ae1e47410016716bb95ad7ffc84959c2b"
+    },
+    {
+      "tile": "4_4",
+      "tx": 4,
+      "ty": 4,
+      "originX": 3072,
+      "originY": 3072,
+      "width": 768,
+      "height": 768,
+      "bytes": 228287,
+      "sha256": "6d257e7436a5afa8ba96e480abcf4a9ae6690881a3874117b2c9ab61daa6297c"
+    },
+    {
+      "tile": "5_4",
+      "tx": 5,
+      "ty": 4,
+      "originX": 3840,
+      "originY": 3072,
+      "width": 768,
+      "height": 768,
+      "bytes": 232366,
+      "sha256": "48e30f13ac113e7302a15499f8f48d871b77d6056683f33141282835c14eec9d"
+    },
+    {
+      "tile": "6_4",
+      "tx": 6,
+      "ty": 4,
+      "originX": 4608,
+      "originY": 3072,
+      "width": 768,
+      "height": 768,
+      "bytes": 321064,
+      "sha256": "06ba9f0a2f06b8c06b3f1a408b23e645a048c22bf66d962b5cf368858c36c224"
+    },
+    {
+      "tile": "7_4",
+      "tx": 7,
+      "ty": 4,
+      "originX": 5376,
+      "originY": 3072,
+      "width": 768,
+      "height": 768,
+      "bytes": 238085,
+      "sha256": "af7be88987c199e19c9e53fd6724e79add7755f9a5eebf0d46ef1043bdfd5d28"
+    },
+    {
+      "tile": "8_4",
+      "tx": 8,
+      "ty": 4,
+      "originX": 6144,
+      "originY": 3072,
+      "width": 768,
+      "height": 768,
+      "bytes": 54281,
+      "sha256": "36c1f9474a7ff88aab4acb81f42fdd84d5ec4318ee79c34901fd46e8bb6d6dee"
+    },
+    {
+      "tile": "9_4",
+      "tx": 9,
+      "ty": 4,
+      "originX": 6912,
+      "originY": 3072,
+      "width": 256,
+      "height": 768,
+      "bytes": 1418,
+      "sha256": "3a1cbdbd567db69e9fccf904d1978af2d2f2b0dab22081f80ccf7c0b08332a36"
+    },
+    {
+      "tile": "0_5",
+      "tx": 0,
+      "ty": 5,
+      "originX": 0,
+      "originY": 3840,
+      "width": 768,
+      "height": 256,
+      "bytes": 1418,
+      "sha256": "dd0b251a26ebce6e1cc18df1c4d452f7f1654e1afa4738c819de416c11336cb2"
+    },
+    {
+      "tile": "1_5",
+      "tx": 1,
+      "ty": 5,
+      "originX": 768,
+      "originY": 3840,
+      "width": 768,
+      "height": 256,
+      "bytes": 1418,
+      "sha256": "dd0b251a26ebce6e1cc18df1c4d452f7f1654e1afa4738c819de416c11336cb2"
+    },
+    {
+      "tile": "2_5",
+      "tx": 2,
+      "ty": 5,
+      "originX": 1536,
+      "originY": 3840,
+      "width": 768,
+      "height": 256,
+      "bytes": 16947,
+      "sha256": "a95534dd2fb9268348e878d5f791ba20593384e13160ba84e64bb743d7a82adb"
+    },
+    {
+      "tile": "3_5",
+      "tx": 3,
+      "ty": 5,
+      "originX": 2304,
+      "originY": 3840,
+      "width": 768,
+      "height": 256,
+      "bytes": 41295,
+      "sha256": "c9a5ea45178334beb6bd0924c949a1f5a07792a2808353188e40722361eb0869"
+    },
+    {
+      "tile": "4_5",
+      "tx": 4,
+      "ty": 5,
+      "originX": 3072,
+      "originY": 3840,
+      "width": 768,
+      "height": 256,
+      "bytes": 35841,
+      "sha256": "cc787436c41f7466055fc2588a3f0ebcbf702949253cb71152a6ea8656ef6434"
+    },
+    {
+      "tile": "5_5",
+      "tx": 5,
+      "ty": 5,
+      "originX": 3840,
+      "originY": 3840,
+      "width": 768,
+      "height": 256,
+      "bytes": 32710,
+      "sha256": "e732f7ec10b7d9167d179f318ef38b06953ed2a7d2ceeec043984615d3d9c108"
+    },
+    {
+      "tile": "6_5",
+      "tx": 6,
+      "ty": 5,
+      "originX": 4608,
+      "originY": 3840,
+      "width": 768,
+      "height": 256,
+      "bytes": 1418,
+      "sha256": "dd0b251a26ebce6e1cc18df1c4d452f7f1654e1afa4738c819de416c11336cb2"
+    },
+    {
+      "tile": "7_5",
+      "tx": 7,
+      "ty": 5,
+      "originX": 5376,
+      "originY": 3840,
+      "width": 768,
+      "height": 256,
+      "bytes": 1418,
+      "sha256": "dd0b251a26ebce6e1cc18df1c4d452f7f1654e1afa4738c819de416c11336cb2"
+    },
+    {
+      "tile": "8_5",
+      "tx": 8,
+      "ty": 5,
+      "originX": 6144,
+      "originY": 3840,
+      "width": 768,
+      "height": 256,
+      "bytes": 1418,
+      "sha256": "dd0b251a26ebce6e1cc18df1c4d452f7f1654e1afa4738c819de416c11336cb2"
+    },
+    {
+      "tile": "9_5",
+      "tx": 9,
+      "ty": 5,
+      "originX": 6912,
+      "originY": 3840,
+      "width": 256,
+      "height": 256,
+      "bytes": 650,
+      "sha256": "42967be1017a22a13825df6fa540a5c7c054bfc7a56b7829383be34e814ae756"
+    }
+  ]
+}
