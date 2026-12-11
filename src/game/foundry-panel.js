@@ -48,8 +48,7 @@ export function chonCheTao(tabs, onForge) {
       [data-foundry-tab=lay]>.foundry-tabs>[data-tab=kham]{grid-column:4}
       [data-foundry-tab=lay]>.foundry-tabs>button[aria-pressed=true]{box-shadow:inset 0 -1px #d0cfab;background:#dde3b225}
       .foundry-panel[data-foundry-tab=lay]>.foundry-tabs>[data-tab=lay].foundry-tab-art{background-image:url("${art('tab-lay')}");background-size:100% 200%;background-position:0 0}
-      .foundry-panel[data-foundry-tab=lay]>.foundry-tabs>[data-tab=lay].foundry-tab-art[aria-pressed=true]{background-image:url("${art('tab-lay')}");background-position:0 100%}
-      .foundry-panel[data-foundry-tab=lay]>.foundry-tabs>[data-tab=lay].foundry-tab-art[aria-pressed=true]{color:#f5e8ad;text-shadow:0 1px 2px #000;background-color:#17140fcc;background-image:linear-gradient(#17140fcc,#17140fcc),url("${art('tab-lay')}");background-size:34% 28%,100% 200%;background-position:center,0 100%;background-repeat:no-repeat}
+      .foundry-panel[data-foundry-tab=lay]>.foundry-tabs>[data-tab=lay].foundry-tab-art[aria-pressed=true]{background:url("${art('tab-lay')}") bottom/100% 200% no-repeat;color:transparent;text-shadow:none;box-shadow:none;image-rendering:pixelated}
       .foundry-panel[data-foundry-tab=lay] .foundry-tab-art:focus-visible,.foundry-panel[data-foundry-tab=lay] .foundry-action-art:focus-visible{outline:2px solid #ffe28a;outline-offset:2px}
       [data-foundry-tab=lay]>.foundry-content{position:absolute;inset:14% 4.2% 8%;display:block;padding:0;min-height:0;background:var(--foundry-page) center/100% 100% no-repeat}
       [data-foundry-tab=lay] .foundry-chamber,[data-foundry-tab=lay] .foundry-fields,[data-foundry-tab=lay] .foundry-actions{position:absolute;inset:0;display:block;padding:0;margin:0;border:0;background:none;pointer-events:none}
