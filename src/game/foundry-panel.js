@@ -49,6 +49,7 @@ export function chonCheTao(tabs, onForge) {
       [data-foundry-tab=lay]>.foundry-tabs>button[aria-pressed=true]{box-shadow:inset 0 -1px #d0cfab;background:#dde3b225}
       .foundry-panel[data-foundry-tab=lay]>.foundry-tabs>[data-tab=lay].foundry-tab-art{background-image:url("${art('tab-lay')}");background-size:100% 200%;background-position:0 0}
       .foundry-panel[data-foundry-tab=lay]>.foundry-tabs>[data-tab=lay].foundry-tab-art[aria-pressed=true]{background-image:url("${art('tab-lay')}");background-position:0 100%}
+      .foundry-panel[data-foundry-tab=lay]>.foundry-tabs>[data-tab=lay].foundry-tab-art[aria-pressed=true]{color:#f5e8ad;text-shadow:0 1px 2px #000;background-color:#17140fcc;background-image:linear-gradient(#17140fcc,#17140fcc),url("${art('tab-lay')}");background-size:34% 28%,100% 200%;background-position:center,0 100%;background-repeat:no-repeat}
       .foundry-panel[data-foundry-tab=lay] .foundry-tab-art:focus-visible,.foundry-panel[data-foundry-tab=lay] .foundry-action-art:focus-visible{outline:2px solid #ffe28a;outline-offset:2px}
       [data-foundry-tab=lay]>.foundry-content{position:absolute;inset:14% 4.2% 8%;display:block;padding:0;min-height:0;background:var(--foundry-page) center/100% 100% no-repeat}
       [data-foundry-tab=lay] .foundry-chamber,[data-foundry-tab=lay] .foundry-fields,[data-foundry-tab=lay] .foundry-actions{position:absolute;inset:0;display:block;padding:0;margin:0;border:0;background:none;pointer-events:none}
@@ -66,7 +67,7 @@ export function chonCheTao(tabs, onForge) {
       [data-foundry-tab=lay] .foundry-fields .foundry-slotbox{width:100%;height:100%;border:1px solid #ccbe63;background:rgba(32,65,42,.6);box-shadow:none}
       [data-foundry-tab=lay] .foundry-fields .foundry-slotbox img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;margin:auto}
       [data-foundry-tab=lay] .foundry-empty,[data-foundry-tab=lay] .foundry-count{font-size:3cqw;color:#e2d391}
-      [data-foundry-tab=lay] .foundry-help{position:absolute;inset:2% 2.5% 15% 60%;min-height:0;padding:0;border:0;overflow:hidden;background:none;color:#c4ee9e;font:700 3.1cqw/1.05 Georgia,serif;text-shadow:1px 1px #000;display:flex;flex-direction:column}
+      [data-foundry-tab=lay] .foundry-help{position:absolute;inset:2% 2.5% 15% 60%;min-height:0;padding:0;border:0;overflow:hidden;background:none;color:#c4ee9e;font:600 2.8cqw/1.25 system-ui,sans-serif;text-shadow:1px 1px #000;display:flex;flex-direction:column}
       [data-foundry-tab=lay] .foundry-help>p{flex:1 1 auto;min-height:0;margin:0;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
       [data-foundry-tab=lay] .foundry-help>.foundry-description{flex:0 0 auto;max-height:30%;overflow:auto}
       [data-foundry-tab=lay] .foundry-help>.foundry-mode{flex:0 0 auto;margin-top:3px}
@@ -88,7 +89,7 @@ export function chonCheTao(tabs, onForge) {
       [data-foundry-tab=tinhLuyen] .foundry-fields:not(:has(fieldset[data-multiple])) fieldset:nth-of-type(3) button,[data-foundry-tab=tinhLuyen] .foundry-fields fieldset[data-multiple] button:nth-of-type(3){left:37.97%;top:56.65%}
       [data-foundry-tab=tinhLuyen] .foundry-slot .foundry-slotbox{width:100%;height:100%;margin:0;border:0;border-radius:0;background:transparent}
       [data-foundry-tab=tinhLuyen] .foundry-slotbox>img{width:100%;height:100%;object-fit:contain}
-      [data-foundry-tab=tinhLuyen] .foundry-help{position:absolute;inset:8% 2% 19% 58%;overflow:auto;padding:0;border:0;background:transparent;color:#c4ee9e;font:700 clamp(10px,2.65cqw,3cqw)/1.35 Georgia,serif;text-shadow:1px 1px #000}
+      [data-foundry-tab=tinhLuyen] .foundry-help{position:absolute;inset:8% 2% 19% 61.5%;overflow:auto;padding:0;border:0;background:transparent;color:#c4ee9e;font:700 clamp(10px,2.65cqw,3cqw)/1.35 Georgia,serif;text-shadow:1px 1px #000}
       [data-foundry-tab=tinhLuyen] .foundry-help>p{margin:0;white-space:pre-line}
       [data-foundry-tab=tinhLuyen] :is(.foundry-slot,.foundry-tabs>button,.foundry-mode>button,.foundry-actions>button):focus-visible{outline:2px solid #efdf8b;outline-offset:-2px}
       [data-foundry-tab=tinhLuyen] .foundry-actions button{position:absolute;min-height:0;padding:0;pointer-events:auto}
