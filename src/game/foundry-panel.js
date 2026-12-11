@@ -80,6 +80,16 @@ export function chonCheTao(tabs, onForge) {
       :is([data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-tabs>[data-tab=lay]{grid-column:2}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-tabs>[data-tab=duc]{grid-column:3}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-tabs>[data-tab=kham]{grid-column:4}
+      dialog.foundry-panel:is([data-foundry-tab=lay],[data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-tabs>[data-tab=tinhLuyen]{grid-column:5;color:#fff2cf;text-shadow:0 1px 2px #000;background:#332718;font-size:3cqw;white-space:nowrap}
+      [data-foundry-tab=tinhLuyen].foundry-panel,[data-foundry-tab=tinhLuyen] .foundry-tab-art{background-image:none}
+      [data-foundry-tab=tinhLuyen] .foundry-content{grid-template-columns:minmax(0,1fr);min-height:0}
+      [data-foundry-tab=tinhLuyen] .foundry-mode button{flex:1 1 145px}
+      [data-foundry-tab=tinhLuyen] .foundry-fields{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+      [data-foundry-tab=tinhLuyen] .foundry-fields>fieldset:not([data-multiple])>legend{display:none}
+      [data-foundry-tab=tinhLuyen] .foundry-slot:first-of-type{grid-column:auto}
+      [data-foundry-tab=tinhLuyen] .foundry-slot .foundry-slotbox{width:min(100%,58px);height:58px}
+      [data-foundry-tab=tinhLuyen] .foundry-slotbox>span:not(.foundry-count):not(.foundry-empty){display:none}
+      [data-foundry-tab=tinhLuyen] .foundry-slotbox>img{width:36px;height:36px}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-tabs>button[aria-pressed=true]{box-shadow:inset 0 -1px #d0cfab;background:#dde3b225}
       [data-foundry-tab=kham]>.foundry-tabs>button[data-tab=kham][aria-pressed=true]{background:url("${art('tab-kham')}") bottom/100% 200% no-repeat;color:transparent;text-shadow:none;box-shadow:none;image-rendering:pixelated}
       [data-foundry-tab=duc]>.foundry-tabs>button[data-tab=duc][aria-pressed=true]{background:url("${art('tab-duc')}") bottom/100% 200% no-repeat;color:transparent;text-shadow:none;box-shadow:none;image-rendering:pixelated}
@@ -226,14 +236,17 @@ export function chonCheTao(tabs, onForge) {
       return `assets/web/icon/${parts.map(encodeURIComponent).join('/')}`;
     };
     const selectionBefore = (fieldIndex) => selectors.slice(0, fieldIndex).map((group) => Number(group.find((button) => button.dataset.uid)?.dataset.uid) || null);
+    const slotCount = (field) => field.slots ?? (field.multiple ? 8 : 1);
+    const singleUnitMode = (mode) => ['tachDong', 'khamTim', 'thangHuyenTinh'].includes(mode.id);
+    const repeatUnits = (field, mode) => field.multiple && singleUnitMode(mode);
     const collect = () => {
       const mode = getMode(tabs[tabIndex]), uids = [], seen = new Set();
       for (const [i, field] of mode.fields.entries()) {
         if (field.when && !field.when(uids)) continue;
         const values = (selectors[i] || []).filter(button => button.dataset.uid).map(button => Number(button.dataset.uid));
-        if ((!field.optional && !values.length) || values.length > (field.multiple ? 8 : 1)) return null;
+        if (field.sameKey ? values.length !== slotCount(field) || new Set(values.map(uid => field.options.find(o => o.u === uid)?.key)).size !== 1 : (!field.optional && !values.length) || values.length > slotCount(field)) return null;
         if (values.some((uid) => field.accepts && !field.accepts(uid, uids))) return null;
-        const repeatable = field.multiple && ((mode.id === 'tachDong' && tabs[tabIndex]?.id === 'lay') || (mode.id === 'khamTim' && tabs[tabIndex]?.id === 'kham'));
+        const repeatable = repeatUnits(field, mode);
         if (field.quantity && selectors[i].some((button) => button.dataset.uid && (!Number.isInteger(Number(button.dataset.quantity)) || Number(button.dataset.quantity) < 1 || Number(button.dataset.quantity) > Number(field.options.find((item) => String(item.u) === button.dataset.uid)?.count ?? 1)))) return null;
         const counts = new Map();
         for (const uid of values) {
@@ -290,7 +303,7 @@ export function chonCheTao(tabs, onForge) {
           img.onerror = () => img.remove();
           box.prepend(img);
         }
-        const singleUnit = (tabs[tabIndex]?.id === 'lay' && getMode(tabs[tabIndex]).id === 'tachDong') || (tabs[tabIndex]?.id === 'kham' && getMode(tabs[tabIndex]).id === 'khamTim');
+        const singleUnit = singleUnitMode(getMode(tabs[tabIndex]));
         const repeatable = field.multiple && singleUnit;
         if (option?.count != null || field.quantity || repeatable) {
           const count = document.createElement('span');
@@ -325,8 +338,10 @@ export function chonCheTao(tabs, onForge) {
         return;
       }
       const selected = new Set(selectors[activeField].filter((_, index) => index !== activeSlot).map((slot) => Number(slot.dataset.uid)).filter((uid) => Number.isSafeInteger(uid)));
-      const repeatable = field.multiple && ((mode.id === 'tachDong' && tabs[tabIndex]?.id === 'lay') || (mode.id === 'khamTim' && tabs[tabIndex]?.id === 'kham'));
+      const repeatable = repeatUnits(field, mode);
+      const key = field.sameKey && field.options.find(o => selected.has(o.u))?.key;
       options.forEach((option) => {
+        if (key && option.key !== key) return;
         const uid = Number(option.u);
         const reserved = repeatable ? selectors[activeField].filter((slot, i) => i !== activeSlot && Number(slot.dataset.uid) === uid).length : 0;
         const remaining = Number(option.count ?? 1) - reserved;
@@ -422,12 +437,11 @@ export function chonCheTao(tabs, onForge) {
       mode.fields.forEach((field, fi) => {
         const fieldset = document.createElement('fieldset');
         if (field.multiple) fieldset.dataset.multiple = 'true';
-        if (field.multiple) fieldset.dataset.multiple = 'true';
         const legend = document.createElement('legend');
         legend.textContent = field.label;
         fieldset.append(legend);
         const group = [];
-        for (let si = 0; si < (field.multiple ? 8 : 1); si++) {
+        for (let si = 0; si < slotCount(field); si++) {
           const button = document.createElement('button');
           button.type = 'button';
           button.className = 'foundry-slot';
@@ -491,7 +505,7 @@ export function chonCheTao(tabs, onForge) {
       const result = { id: getMode(tabs[tabIndex]).id, uids };
       const fieldIndex = getMode(tabs[tabIndex]).fields.findIndex((field) => field.quantity);
       if (fieldIndex >= 0) result.quantity = Number(selectors[fieldIndex].find((button) => button.dataset.uid)?.dataset.quantity || 1);
-      if (!['duc', 'tach', 'tachDong', 'khamTim'].includes(result.id) || typeof onForge !== 'function') { finish(result); return; }
+      if (!['duc', 'tach', 'tachDong', 'khamTim', 'luyenHuyenTinh', 'thangHuyenTinh'].includes(result.id) || typeof onForge !== 'function') { finish(result); return; }
       const target = result.id === 'duc' ? selectors[0]?.[0] : selectors.slice(result.id === 'khamTim' ? 2 : 0, 3).flat().filter(button => button.dataset.uid);
       const auxiliary = selectors[3];
       if (result.id !== 'duc' && auxiliary?.some(button => button.dataset.uid)) target.push(auxiliary);

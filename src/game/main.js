@@ -2431,7 +2431,7 @@ async function cheTaoMo() {
     const bag = (hero.bag || []).filter((it) => Number.isSafeInteger(it.u) && it.u > 0);
     const def = (it) => ItemDB.item(it.k) || {};
     const field = (label, match, flags) => ({ label, options: bag.filter(match).map((it) => ({
-      u: it.u, name: `${String(def(it).n || it.k).trim()} (#${it.u})`, icon: def(it).ic, count: it.n > 1 ? it.n : undefined,
+      u: it.u, key: it.k, name: `${String(def(it).n || it.k).trim()} (#${it.u})`, icon: def(it).ic, count: it.n > 1 ? it.n : undefined,
     })), ...flags });
     const reviewSource = (u) => {
       const it = bag.find((item) => item.u === u);
@@ -2448,6 +2448,9 @@ async function cheTaoMo() {
     const forgeGear = (it) => def(it).gr === "xanh" && /^(meleeweapon|rangeweapon|armor|helm|belt|boot|cuff):[1-9]\d*$/.test(it.k);
     const sockets = (it) => Number.isInteger(it.loKham) && it.loKham >= 1 && it.loKham <= 6;
     const refinedOre = (it) => /^ms:200:(115|136|137):(10|[1-9])$/.test(it?.k || "");
+    const tinhLuyenItem = (it) => !it.het && !it.kbhHet && !it.tk && (!it.kbh || it.kbh === 2);
+    const jewelry = (key, type) => (it) => tinhLuyenItem(it) && key.test(it.k) && def(it).t === type && def(it).gr === "xanh" && it.loKham == null && (it.n ?? 1) === 1;
+    const upgradeOre = (it) => tinhLuyenItem(it) && /^ms:147:[1-9]$/.test(it.k) && Number.isSafeInteger(it.n) && it.n > 0;
     const rawLine = (it) => it.k === "ms:149" ? 1 : def(it).htRaw;
     const target = (tach) => ([u, v]) => {
       const item = bag.find((it) => it.u === u), stone = bag.find((it) => it.u === v);
@@ -2472,7 +2475,15 @@ async function cheTaoMo() {
       { id: "kham", label: "Khảm nạm", action: "Khảm nạm", help: "Thất bại giữ phôi và dòng cũ, mất vật liệu và phí.", modes: [
         { id: "khamTim", help: "Phí theo báo giá. Huyền Tinh bắt buộc. Thêm tối đa 8 phụ liệu; mỗi ô dùng 1 đơn vị. Đá cho lỗ chẵn phải cùng hệ.", describe: target(false), fields: [field("Trang bị", (it) => (gear(it) && sockets(it) && (it.d || []).length < it.loKham) || (weapon(it) && sockets(it) && Array.isArray(it.d) && !it.d.length)), field("Khoáng khảm", (it) => Number.isInteger(def(it).htSlot) && Number.isInteger(def(it).htSeries) || refinedOre(it), { accepts: (uid, [gearUid]) => { const g = bag.find((item) => item.u === gearUid), ore = bag.find((item) => item.u === uid); if (!g || !ore) return false; if (refinedOre(ore)) return weapon(g) && sockets(g) && Array.isArray(g.d) && !g.d.length && ore.n === 1; const line = (g.d || []).length + 1; return Number.isInteger(def(ore).htSlot) && Number.isInteger(def(ore).htSeries) && def(ore).htSlot === line && (line % 2 !== 0 || def(ore).htSeries === g.s); } }), crystalField, field("Phụ liệu · tùy chọn", (it) => /^(qk:23[89]|qk:240|ms:12[234])$/.test(it.k), { optional: true, multiple: true, accepts: hasOre })] },
       ] },
+      { id: "tinhLuyen", label: "Tinh Luyện", action: "Tinh Luyện", help: "Luyện Huyền Tinh Khoáng Thạch hoặc thăng cấp bằng đúng 3 vật phẩm.", modes: [
+        { id: "luyenHuyenTinh", label: "Luyện Huyền Tinh Khoáng Thạch", help: "Tốn 1.000 lượng và cả 3 món. Bộ hợp lệ luôn ra đá; số dòng thuộc tính ảnh hưởng cấp đá.", fields: [field("Nhẫn", jewelry(/^ring:[1-9]\d*$/, 3)), field("Dây Chuyền", jewelry(/^amulet:[1-9]\d*$/, 4)), field("Ngọc Bội", jewelry(/^pendant:[1-9]\d*$/, 9))] },
+        { id: "thangHuyenTinh", label: "Thăng cấp Huyền Tinh Khoáng Thạch", help: "Chọn 3 viên cùng cấp (1–9). Tốn 5.000 lượng. Trượt chỉ mất viên ở ô đầu.", fields: [field("Huyền Tinh", upgradeOre, { multiple: true, slots: 3, sameKey: true })] },
+      ] },
     ], async ({ id, uids, quantity }, ui) => {
+      if (id === "luyenHuyenTinh" || id === "thangHuyenTinh") {
+        forged = await tinhLuyenHuyenTinh(id, uids, slot, cungNv, ui);
+        return forged || !cungNv();
+      }
       if (id === "khamTim") {
         forged = await tachDongKhamNhieuMo("khamTim", uids, slot, cungNv, ui);
         return forged || !cungNv();
@@ -2484,6 +2495,24 @@ async function cheTaoMo() {
     if (forged && cungNv() && !GW.W.get("items")?.visible) GW.toggle("Items");
   } catch (e) { P.hud.canh(String((e && e.message) || e)); }
   finally { ducDangChay = false; }
+}
+async function tinhLuyenHuyenTinh(id, uids, slot, cungNv, ui) {
+  if (!Array.isArray(uids) || uids.length !== 3 || !cungNv()) return false;
+  const upgrade = id === "thangHuyenTinh", body = { o: slot, uids };
+  const quote = await Net.khamNam(slot, { ...body, viec: id + "Xem" });
+  if (!cungNv()) return false;
+  const odds = quote?.odds, caps = Array.isArray(odds) && odds.flatMap((p, i) => p > 0 ? [i + 1] : []);
+  if (quote?.fee !== (upgrade ? 5000 : 1000) || !caps?.length || odds.length !== 10 ||
+      odds.some((p) => !Number.isFinite(p) || p < 0 || p > 1) || !Array.isArray(quote.success) ||
+      quote.success.length !== caps.length || caps.some((c, i) => c !== quote.success[i])) throw new Error(quote?.msg || "Không lấy được báo giá tinh luyện");
+  const positive = caps.map((cap) => `Cấp ${cap}: ${(odds[cap - 1] * 100).toFixed(2)}%`).join(", ");
+  const rule = upgrade ? "Thắng dùng cả 3 viên; trượt chỉ mất viên ở ô đầu. Cả hai đều thu phí." : "Dùng cả 3 món, luôn nhận 1 viên đá.";
+  if (!await ui.confirm(`Phí ${fmtMoney(quote.fee)}. ${positive}.<enter>${rule}`, "Xác nhận tinh luyện", "Thôi") || !cungNv()) return false;
+  const result = await Net.khamNam(slot, { ...body, viec: id });
+  if (!cungNv()) return false;
+  if (result?.ok !== 0 && result?.ok !== 1) throw new Error(result?.msg || "Không nhận được kết quả tinh luyện");
+  khamApply(result, null, cungNv);
+  return true;
 }
 async function ducMo(ds, quantity, slot, cungNv, ui) {
   if (!ds || !cungNv()) return;
