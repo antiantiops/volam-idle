@@ -24,7 +24,7 @@
   "tetBanhHao": { "n": "Bánh chưng hảo hạng", "ic": "item/obj_item_giftb.png", "c": [1, 1], "ktc": 1, "dung": { "loai": "thangSuKien" } },
   "tetBanhThuongHang": { "n": "Bánh chưng thượng hạng", "ic": "item/obj_item_giftb.png", "c": [1, 1], "ktc": 1, "dung": { "loai": "thangSuKien" } },
   "noelMatNaOngGia": { "n": "Mặt nạ Ông già Noel", "ic": "item/script/pgaming-feb/yrmj_01.png", "c": [1, 1], "ktc": 1, "dung": null, "t": 11, "hoaNpc": 623 },
-  "noelMatNaThienSu": { "n": "Mặt nạ Thiên sứ", "ic": "item/script/item_chrismasbox.png", "c": [1, 1], "ktc": 1, "dung": null, "t": 11, "hoaNpc": 624 },
+  "noelMatNaThienSu": { "n": "Mặt nạ Thiên sứ", "ic": "item/script/pgaming-feb/yrmj_01.png", "c": [1, 1], "ktc": 1, "dung": null, "t": 11, "hoaNpc": 624 },
   "noelMatNaTuanLoc": { "n": "Mặt nạ Tuần lộc", "ic": "item/script/item_chrismasbox.png", "c": [1, 1], "ktc": 1, "dung": null },
   "noelMatNaTinhLinh": { "n": "Mặt nạ Tinh linh", "ic": "item/script/item_chrismasbox.png", "c": [1, 1], "ktc": 1, "dung": null },
   "noelMatNaTuanLocDacBiet": { "n": "Mặt nạ Tuần lộc đặc biệt", "ic": "item/script/item_chrismasbox.png", "c": [1, 1], "ktc": 1, "dung": null },
