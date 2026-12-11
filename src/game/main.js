@@ -2511,6 +2511,8 @@ async function tinhLuyenHuyenTinh(id, uids, slot, cungNv, ui) {
   const result = await Net.khamNam(slot, { ...body, viec: id });
   if (!cungNv()) return false;
   if (result?.ok !== 0 && result?.ok !== 1) throw new Error(result?.msg || "Không nhận được kết quả tinh luyện");
+  await hieuUngCheTao("lay", ui.target);
+  if (!cungNv()) return false;
   khamApply(result, null, cungNv);
   return true;
 }
