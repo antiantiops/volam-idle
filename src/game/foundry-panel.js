@@ -266,7 +266,7 @@ export function chonCheTao(tabs, onForge) {
     };
     const selectionBefore = (fieldIndex) => selectors.slice(0, fieldIndex).map((group) => Number(group.find((button) => button.dataset.uid)?.dataset.uid) || null);
     const slotCount = (field) => field.slots ?? (field.multiple ? 8 : 1);
-    const singleUnitMode = (mode) => ['tachDong', 'khamTim', 'thangHuyenTinh'].includes(mode.id);
+    const singleUnitMode = (mode) => ['tachDong', 'khamTim', 'thangHuyenTinh', 'thangKhoangThuocTinh'].includes(mode.id);
     const repeatUnits = (field, mode) => field.multiple && singleUnitMode(mode);
     const collect = () => {
       const mode = getMode(tabs[tabIndex]), uids = [], seen = new Set();
@@ -558,7 +558,7 @@ export function chonCheTao(tabs, onForge) {
       const result = { id: getMode(tabs[tabIndex]).id, uids };
       const fieldIndex = getMode(tabs[tabIndex]).fields.findIndex((field) => field.quantity);
       if (fieldIndex >= 0) result.quantity = Number(selectors[fieldIndex].find((button) => button.dataset.uid)?.dataset.quantity || 1);
-      if (!['duc', 'tach', 'tachDong', 'khamTim', 'luyenHuyenTinh', 'thangHuyenTinh'].includes(result.id) || typeof onForge !== 'function') { finish(result); return; }
+      if (!['duc', 'tach', 'tachDong', 'khamTim', 'luyenHuyenTinh', 'thangHuyenTinh', 'thangKhoangThuocTinh'].includes(result.id) || typeof onForge !== 'function') { finish(result); return; }
       const target = result.id === 'duc' ? selectors[0]?.[0] : selectors.slice(result.id === 'khamTim' ? 2 : 0, 3).flat().filter(button => button.dataset.uid);
       const auxiliary = selectors[3];
       if (result.id !== 'duc' && auxiliary?.some(button => button.dataset.uid)) target.push(auxiliary);

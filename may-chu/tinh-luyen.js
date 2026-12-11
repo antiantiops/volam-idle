@@ -6,9 +6,9 @@ const VALUE = [50000, 100000, 120000, 150000, 180000, 240000, 500000];
 const countMagic = (d) => (d || []).filter((line) => Array.isArray(line) && typeof line[0] === "string" && Number.isFinite(line[1])).length;
 
 function act(h, { viec, uids }, NOI, rng = Math.random, preview = false) {
-  const refine = viec === "luyenHuyenTinh", fee = refine ? 1000 : 5000;
+  const refine = viec === "luyenHuyenTinh", attribute = viec === "thangKhoangThuocTinh", fee = refine ? 1000 : 5000;
   const invalid = () => NOI.loi("Yêu cầu tinh luyện không hợp lệ");
-  if ((!refine && viec !== "thangHuyenTinh") || !Array.isArray(uids) || uids.length !== 3 || !Number.isSafeInteger(h.uN) || h.uN < 0) invalid();
+  if ((!refine && viec !== "thangHuyenTinh" && !attribute) || !Array.isArray(uids) || uids.length !== 3 || !Number.isSafeInteger(h.uN) || h.uN < 0) invalid();
   const bag = new Map(h.bag.map((it) => [it.u, it]));
   const equipped = Object.values(h.equip || {}).filter(Boolean);
   if (bag.size !== h.bag.length) invalid();
@@ -21,7 +21,7 @@ function act(h, { viec, uids }, NOI, rng = Math.random, preview = false) {
   const need = new Map();
   for (const { u } of selected) need.set(u, (need.get(u) || 0) + 1);
   const kbh = selected.some((it) => it.kbh === 2) ? 2 : 0;
-  let odds;
+  let odds, attributeMagic;
   if (refine) {
     let sum = 0;
     for (const [i, it] of selected.entries()) {
@@ -34,10 +34,13 @@ function act(h, { viec, uids }, NOI, rng = Math.random, preview = false) {
     }
     odds = sortedValueOdds(sum, ORE_VALUES);
   } else {
-    const k = selected[0].k, m = /^ms:147:([1-9])$/.exec(k), def = NOI.BY.get(k);
-    if (!m || def?.ktc !== 1 || def.cap !== +m[1] || selected.some((it) => it.k !== k)) invalid();
+    const k = selected[0].k, m = (attribute ? /^ms:200:(115|136|137):([1-9])$/ : /^ms:147:([1-9])$/).exec(k), def = NOI.BY.get(k);
+    const cap = attribute ? +m?.[2] : +m?.[1];
+    if (!m || def?.ktc !== 1 || def.cap !== cap || selected.some((it) => it.k !== k)) invalid();
     for (const [u, n] of need) if (!Number.isSafeInteger(bag.get(u).n) || bag.get(u).n < n) invalid();
     const v = ORE_VALUES[def.cap - 1], next = ORE_VALUES[def.cap];
+    if (attribute && (def.ptc !== 200 || def.magic !== +m[1] || def.cap > 9 || !next)) invalid();
+    if (attribute) attributeMagic = +m[1];
     odds = Array(10).fill(0);
     odds[def.cap] = v / (next - 2 * v);
   }
@@ -49,8 +52,9 @@ function act(h, { viec, uids }, NOI, rng = Math.random, preview = false) {
   });
   const caps = odds.flatMap((p, i) => p > 0 ? [i + 1] : []);
   const output = (cap) => {
-    const def = NOI.BY.get(`ms:147:${cap}`);
-    if (!def || def.cap !== cap || def.ktc !== 1) invalid();
+    const k = attribute ? `ms:200:${attributeMagic}:${cap}` : `ms:147:${cap}`;
+    const def = NOI.BY.get(k);
+    if (!def || def.cap !== cap || def.ktc !== 1 || (attribute && (def.ptc !== 200 || def.magic !== attributeMagic))) invalid();
     const draft = { bag: staged(need), uN: h.uN };
     NOI.themChong(draft, def, 1, kbh);
     if (draft.uN !== h.uN && (draft.uN > 2147483647 || bag.has(draft.uN) || equipped.some((eq) => eq.u === draft.uN))) invalid();
@@ -72,7 +76,7 @@ function act(h, { viec, uids }, NOI, rng = Math.random, preview = false) {
   h.bag = draft ? draft.bag : staged(new Map([[uids[0], 1]]));
   if (draft) h.uN = draft.uN;
   h.gold -= fee;
-  return { ok: cap ? 1 : 0, cap, msg: cap ? `Nhận Huyền Tinh Khoáng Thạch cấp ${cap}` : "Thăng cấp thất bại — mất 1 viên ở ô đầu và 5.000 lượng" };
+  return { ok: cap ? 1 : 0, cap, msg: cap ? `Nhận ${attribute ? NOI.BY.get(`ms:200:${attributeMagic}:${cap}`).n : `Huyền Tinh Khoáng Thạch cấp ${cap}`}` : "Thăng cấp thất bại — mất 1 viên ở ô đầu và 5.000 lượng" };
 }
 
 module.exports = { act };

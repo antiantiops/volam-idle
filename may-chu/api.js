@@ -840,14 +840,14 @@ async function xuLyApi(req, res, p) {
       return guiJson(res, 200, { msg, suKien: TSK.tomTat(h, now), nv: nvCua(h), tui: tuiCua(h) });
     }
     if (p === "/api/kham-nam" && m === "POST") {
-      if (["duc", "ducXem", "tach", "tachXem", "khamTim", "khamTimXem", "luyenHuyenTinh", "luyenHuyenTinhXem", "thangHuyenTinh", "thangHuyenTinhXem"].includes(body.viec)) {
+      if (["duc", "ducXem", "tach", "tachXem", "khamTim", "khamTimXem", "luyenHuyenTinh", "luyenHuyenTinhXem", "thangHuyenTinh", "thangHuyenTinhXem", "thangKhoangThuocTinh", "thangKhoangThuocTinhXem"].includes(body.viec)) {
         if (!Number.isInteger(body.o) || body.o < 0 || body.o >= D.SLOT_N) return loi(res, 400, "Ô nhân vật không hợp lệ");
         const h = oCua(tk, body);
         if (!NG.kiemGan(tk.ten, h, "thoRen").ok) return loi(res, 400, "Hãy đứng gần Thợ rèn", "xa-npc");
         const xem = body.viec.endsWith("Xem");
         let r;
         if (body.viec === "duc" || body.viec === "ducXem") r = require("./duc-do-tim").forge(h, body, DO.NOI.BY, undefined, xem);
-        else if (["luyenHuyenTinh", "luyenHuyenTinhXem", "thangHuyenTinh", "thangHuyenTinhXem"].includes(body.viec)) r = require("./tinh-luyen").act(h, { ...body, viec: xem ? body.viec.slice(0, -3) : body.viec }, DO.NOI, undefined, xem);
+        else if (["luyenHuyenTinh", "luyenHuyenTinhXem", "thangHuyenTinh", "thangHuyenTinhXem", "thangKhoangThuocTinh", "thangKhoangThuocTinhXem"].includes(body.viec)) r = require("./tinh-luyen").act(h, { ...body, viec: xem ? body.viec.slice(0, -3) : body.viec }, DO.NOI, undefined, xem);
         else if (["slot", "crystal", "additive", "extras", "fortune"].some((k) => Object.hasOwn(body, k))) {
           const gear = h.bag.find((it) => it && it.u === body.u);
           const gearLevel = Number(require("../assets/data/do-goc.json").items[gear?.k]?.cl);
