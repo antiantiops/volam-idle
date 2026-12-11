@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 
+const POPUP = require('./may-chu/thong-bao-popup');
 const ROUTE_PATH = '/admin/tao-tai-khoan';
 const DEFAULT_SECRET_PATH = '/run/secrets/volam-admin-proxy';
 
@@ -82,6 +83,7 @@ const XU_TOKEN_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const CONTROL_CHAR_RE = /[\x00-\x1f\x7f]/;
 
 const MENU_ITEMS = [
+  { id: 'thong-bao', label: 'Thông báo' },
   { id: 'tao', label: 'Tạo tài khoản' },
   { id: 'cap', label: 'Tăng cấp' },
   { id: 'xu', label: 'Cộng Xu' },
@@ -92,6 +94,7 @@ const MENU_ITEMS = [
 const DEFAULT_MUC = 'tao';
 const ALLOWED_MUC = new Set(MENU_ITEMS.map((m) => m.id));
 const VIEW_TITLES = {
+  'thong-bao': 'Thông báo trong game',
   tao: 'Tạo tài khoản Võ Lâm',
   cap: 'Tăng cấp nhân vật Võ Lâm',
   xu: 'Cộng Xu nhân vật Võ Lâm',
@@ -109,6 +112,8 @@ function parseActiveMuc(reqUrl) {
 }
 
 const ADMIN_CSS =
+  ".thong-bao-popup{width:min(38rem,calc(100% - 1.5rem));max-height:85dvh;box-sizing:border-box;overflow:auto;margin:1rem auto;padding:1.5rem;color:#f4e7d4;background:#19141f;border:2px solid #a48251;border-radius:.65rem;text-align:center;overflow-wrap:anywhere}.thong-bao-popup h2{color:#dfaee9;margin:.4rem 0}.thong-bao-popup .thong-bao-kicker{color:#dbbe90;letter-spacing:.2em;font-size:.8rem;font-weight:bold}.thong-bao-popup ol{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;padding:0;list-style:none;counter-reset:step}.thong-bao-popup li{padding:.45rem .7rem;background:#302438;border:1px solid #735674;border-radius:.3rem;counter-increment:step}.thong-bao-popup li::before{content:counter(step) '. ';color:#dbbe90}.thong-bao-popup button,.thong-bao-popup .thong-bao-ok{display:inline-block;padding:.5rem 1rem;background:#403047;border:1px solid #ac8397;border-radius:.3rem;color:#fff0d8;font-weight:bold}" +
+  '.thong-bao-editor label{display:grid;gap:.25rem;margin:.7rem 0}.thong-bao-editor textarea{width:100%;font:inherit;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:6px;padding:.5rem}.thong-bao-editor form+form{margin-top:.75rem}' +
   ':root{color-scheme:dark;--bg:#0b111a;--panel:#131d2c;--card:#0f1724;--box:#0c131e;--line:#25364e;--line-strong:#354c6b;--text:#eef2f7;--muted:#a8b8cd;--jade:#176652;--jade-hi:#1f7e66;--jade-line:#2e9a7e;--gold:#d4a84f;--gold-hi:#e2bb67;--gold-ink:#0b111a;--err-bg:#2a1318;--err-line:#cf565f;--err-text:#ffd8dc;--ok-bg:#102922;--ok-line:#2ea080;--ok-text:#cef6e8}' +
   '*,*::before,*::after{box-sizing:border-box}' +
   'html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;overflow-x:hidden}' +
@@ -1088,6 +1093,30 @@ function renderDetail(chars) {
   return `<article class="char-card"><div class="char-head"><h3 class="char-title">${escapeHtml(c.name)} <span class="char-meta">· Cấp ${escapeHtml(c.lvl)}</span></h3></div><div class="dn-note">${c.equip.length ? c.equip.map((e) => `<details class="equip-detail"><summary><span class="slot-badge">${escapeHtml(e.slot)}</span> ${e.icon ? `<img src="${escapeHtml(e.icon)}" alt="" width="32" height="32"> ` : ''}${escapeHtml(e.name)}</summary><ul>${(e.stats.length ? e.stats : ['Không có thông tin chỉ số.']).map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul></details>`).join('') : 'Không có trang bị đang mặc.'}</div></article>`;
 }
 
+const POPUP_ROUTE = `${ROUTE_PATH}?muc=thong-bao`;
+function renderPopupPanel(saved, draft = saved, preview = false) {
+  const e = escapeHtml;
+  const active = Boolean(saved.id);
+  return `<section class="panel thong-bao-editor"><h2>Thông báo</h2>
+    <p>Trạng thái: <strong>${active ? 'Đang bật' : 'Đang tắt'}</strong></p>
+    <p>${active ? 'Tắt thông báo trước khi lưu bản nháp mới.' : 'Lưu bản nháp không phát cho người chơi.'}</p>
+    <form method="post" action="${POPUP_ROUTE}">
+      <input type="hidden" name="rev" value="${e(saved.rev)}">
+      <label>Tiêu đề<input name="title" required maxlength="80" value="${e(draft.title)}"></label>
+      <label>Nội dung<input name="body" required maxlength="280" value="${e(draft.body)}"></label>
+      <label>Các bước (mỗi dòng một bước)<textarea name="steps" rows="4" maxlength="259">${e(draft.steps.join('\n'))}</textarea></label>
+      <button type="submit" name="action" value="preview">Xem thử</button>
+      <button type="submit" name="action" value="save" class="btn-jade"${active ? ' disabled' : ''}>Lưu bản nháp</button>
+    </form>
+    <form method="post" action="${POPUP_ROUTE}">
+      <input type="hidden" name="rev" value="${e(saved.rev)}">
+      <button type="submit" name="action" value="${active ? 'off' : 'on'}">${active ? 'Tắt thông báo' : 'Bật bản đã lưu cho người chơi'}</button>
+    </form>
+    ${preview ? `<section aria-label="Bản xem thử"><h3>Xem thử — không phát cho người chơi</h3>
+      <div class="thong-bao-popup"><p class="thong-bao-kicker">TIN MỚI</p><h2>${e(draft.title)}</h2><p>${e(draft.body)}</p>
+      ${draft.steps.length ? `<ol>${draft.steps.map(s => `<li>${e(s)}</li>`).join('')}</ol>` : ''}<span class="thong-bao-ok">Đã hiểu</span></div></section>` : ''}</section>`;
+}
+
 function renderFormPage({
   activeMuc = DEFAULT_MUC,
   statusText,
@@ -1107,6 +1136,7 @@ function renderFormPage({
   hkOptions = null,
   selectedHkChoice = DN_SET_CHOICE,
   playerPanel = '',
+  popupPanel = '',
 }) {
   const muc = ALLOWED_MUC.has(activeMuc) ? activeMuc : DEFAULT_MUC;
   const recoveryBlock = recoveryHref && recoveryLabel
@@ -1122,7 +1152,9 @@ function renderFormPage({
     })
     .join('\n');
   let activePanelHtml;
-  if (muc === 'tao') {
+  if (muc === 'thong-bao') {
+    activePanelHtml = popupPanel;
+  } else if (muc === 'tao') {
     activePanelHtml = renderCreatePanel({ ten, chu });
   } else if (muc === 'cap' || muc === 'xu' || muc === 'tien') {
     activePanelHtml = renderPlayerLookupPanel({ mode: muc, accountNames, lookupTen, chars, issueXuToken });
@@ -1534,7 +1566,7 @@ function createHandler(deps) {
     : undefined;
   let cachedDeps = null;
   const xuTokens = new Map();
-  let setupCode;
+  let setupCode, popupStore;
 
   async function standaloneGate(req, res, D, gameAdmin) {
     const host = req.headers.host;
@@ -1689,6 +1721,37 @@ function createHandler(deps) {
           return sendHtml(res, 403, 'Truy cập bị từ chối', '<h1>403 - Danh tính chưa được xác thực hợp lệ</h1>');
         }
         actor = { ten: verifiedEmail };
+      }
+    }
+
+    if (queryMuc === 'thong-bao') {
+      if (!getGameAdmin(API, req)) return sendHtml(res, 403, VIEW_TITLES[queryMuc], '<p>Cần đăng nhập quản trị.</p>');
+      const render = (extra, popupPanel) => renderFormPage({ ...extra, activeMuc: queryMuc, popupPanel });
+      const send = (code, state, panel) => sendHtml(res, code, VIEW_TITLES[queryMuc], render(state, panel));
+      const params = req.method === 'POST' ? await parsePostParams(req, res, render, adminConfig.allowedOrigin) : null;
+      if (req.method === 'POST' && !params) return;
+      let saved;
+      try {
+        popupStore ??= deps ? POPUP.store(D.ROOT) : POPUP.live();
+        saved = popupStore.read();
+      } catch {
+        return send(503, { isError: true, statusText: 'Không đọc được dữ liệu thông báo.' });
+      }
+      if (!params) return send(200, {}, renderPopupPanel(saved));
+      const action = params.get('action');
+      const editor = action === 'preview' || action === 'save';
+      const keyError = checkFormKeys(params, editor ? ['action', 'rev', 'title', 'body', 'steps'] : ['action', 'rev']);
+      try {
+        if (keyError || !params.has('rev') || (!editor && action !== 'on' && action !== 'off')) {
+          return send(400, { isError: true, statusText: keyError || 'Thao tác không hợp lệ.' }, renderPopupPanel(saved));
+        }
+        const draft = editor ? POPUP.content(params.get('title'), params.get('body'), (params.get('steps') || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean)) : null;
+        if (action === 'preview') return send(200, {}, renderPopupPanel(saved, draft, true));
+        popupStore.update(action, params.get('rev'), draft);
+        res.writeHead(303, { Location: POPUP_ROUTE, 'Cache-Control': 'no-store' });
+        return res.end();
+      } catch (err) {
+        return send(err.status || 503, { isError: true, statusText: err.status ? err.message : 'Không lưu được thông báo.' }, renderPopupPanel(saved));
       }
     }
 

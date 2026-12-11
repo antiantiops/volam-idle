@@ -1,3 +1,4 @@
+import { capNhatThongBao } from "./thong-bao-popup.js";
 // Khởi động game: tải kho web -> đăng nhập máy chủ chung -> màn chọn nhân vật (3 ô, như bản 2) -> [ô trống: chọn server -> tạo
 // nhân vật] -> vào bãi train; vòng lặp vẽ / cập nhật; HUD. Nhân vật lưu trên máy chủ (src/game/net.js — anh chốt 24/10: 10 người
 // chơi chung 1 máy chủ; M5 làm cày khi tắt máy).
@@ -1363,7 +1364,7 @@ const trail = [];
 const ptTrail = new Map(); // Phân Thân (anh 05/11): mốc của từng phân thân đang theo (mã -> mốc) — gửi kèm nhịp s.pt, người cùng bãi thấy (may-chu/the-gioi.js)
 let pulsing = false, nhipLuc = -1e9, bossLuc = -1e9;
 henGio(async () => {
-  if (!world || !hero || !Net.me) { trail.length = 0; return; }
+  if (!world || !hero || !Net.me) { trail.length = 0; capNhatThongBao(null); return; }
   const bay = performance.now();
   if (bay - bossLuc >= BOSS_MS) { bossLuc = bay; BossTG.tick(); SanNhim.tick(); QuaiCanh.tick(); } // boss thế giới: gửi sát thương qua kênh tức thời, máu đoán trước, bảng trên giữa màn (4 lần / giây như cũ)
   const w = world, p = w.player;
@@ -1395,9 +1396,11 @@ henGio(async () => {
     // chv: bản danh sách sạp chợ trời của bãi World này đang có (khác bản máy chủ thì máy chủ gửi cho — sapNhan)
     const chv = choV.w === w && choV.z === zn ? choV.v : 0;
     const dct = DoCongCu.layBaoCao(); // dò công cụ (anh 13/11): có dấu hiệu mới thì gửi kèm nhịp — máy chủ ghi cờ "Nghi dùng công cụ" cho F10, không tự xử
+    const popupAccount = Net.me;
     const j = await Net.pulse(hero.slot | 0, { zone: zn, ...((zoneToi != null ? chungToi : w.chung) ? { c: 1 } : {}), lvl: hero.lvl, look: looksOf(hero), tr, auto: w.auto ? 1 : 0,
       hp: p.hp > 0 ? Math.max(1, Math.round((p.hp * 100) / p.hpMax)) : 0, mp: Math.round((p.mp * 100) / p.mpMax), vs: w.vongPhat(), /* hp: còn sống thì ≥ 1 % — dưới 0,5 % làm tròn 0 thì người khác coi như đã ngã, không đánh được tới khi hồi (soát lôi đài 15/11) */ bl: w.buaPhat(), bc: w.buaHaiPhat(), /* bùa hại đang dính (Tống Kim — anh 12/11) */ kd: w.tkKhangPhat(), /* kháng / né thật đang có (Tống Kim — lượt 86) */
       ...(w.phanThan.length ? { pt: w.phanThan.map((a) => ({ i: a.id, tr: (ptTrail.get(a.id) || []).splice(0), vs: a.vs || [], bl: a.bl || [] })) } : {}) }, { ...extra, dv, chv, tc: Math.round(performance.now()), nd: 1, ...(dct ? { dct } : {}), ...(bst ? { bst } : {}), ...(nst ? { nst } : {}), ...(mcv ? { mcv } : {}), ...(vad ? { vad } : {}), ...(vdd ? { vdd } : {}), ...(qcd ? { qcd } : {}), ...(phd ? { phd } : {}) }); // tc: đồng hồ trang — máy chủ dò tăng tốc (may-chu/chong-hack.js)
+    if (world === w && Net.me === popupAccount && hudMounted) capNhatThongBao(j.thongBaoPopup, popupAccount.ten);
     if (dct) DoCongCu.daGui(dct); // nhịp tới máy chủ rồi mới đánh dấu đã báo (soát 13/11)
     if (world === w) { w.setOthers(j.ai); w.phe = j.cp ?? null; } // cp: phe đang theo của mình (màu tên, vòng sáng — World.pheMinh)
     tlXet(j.tl); // bắt cả máy chủ F5 / có bản mới (may-chu/cau-hinh-qt.js tlNay — anh 11/11)

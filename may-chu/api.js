@@ -80,6 +80,7 @@ const fs = require("fs");
 const path = require("path");
 const net = require("net");
 const D = require("./du-lieu");
+const POPUP = require("./thong-bao-popup");
 const TG = require("./the-gioi");
 const NGM = require("./nguon-mon"); // nguồn gốc món (anh 18/11 tối) — NG đã là npc-gan
 const MT = require("./mau-tin.js"); // màu chữ tin hệ thống: tên nhân vật, phần thưởng (anh 13/11)
@@ -556,7 +557,9 @@ function nhip(res, tk, b, trang) {
   // b.bhcc khác mã hiện tại); lỗi bang không làm hỏng nhịp. tk: đợt 2 — khóa người (chủ / IP) cập nhật cùng lúc "lần cuối online"
   let bh = {}; try { bh = BH.nhip(tk.ten, o, h, b, tk); } catch (e) { console.error("Nhịp bang hội:", e.message); }
   // km: ổ khóa an toàn { co: đã có mật khẩu cấp 2, mo: đang mở cho trang này } (may-chu/bao-mat.js — trình duyệt vẽ ổ khóa đóng / mở)
-  guiJson(res, 200, { ...TG.nhip(tk, b), tl: CHQ.tlNay(), doi: TD.cua(tk.ten), gd: GD.cua(tk.ten), online: soOnline(), hang: h ? XH.hang(tk, o) : null, btg: BTG.trangThai(tk.ten), btgDs: BTG.dsTT(tk.ten), snh: SN.trangThai(tk.ten), rtb: RTB.dong(), km: BM.trangThai(tk, trang), ...gh, ...bh, ...ket });
+  let thongBaoPopup = null;
+  try { thongBaoPopup = POPUP.live().active(); } catch {}
+  guiJson(res, 200, { ...TG.nhip(tk, b), thongBaoPopup, tl: CHQ.tlNay(), doi: TD.cua(tk.ten), gd: GD.cua(tk.ten), online: soOnline(), hang: h ? XH.hang(tk, o) : null, btg: BTG.trangThai(tk.ten), btgDs: BTG.dsTT(tk.ten), snh: SN.trangThai(tk.ten), rtb: RTB.dong(), km: BM.trangThai(tk, trang), ...gh, ...bh, ...ket });
 }
 
 // xem trang bị người chơi ở gần (anh 03/11 "thêm tính năng xem trang bị người ở gần" — src/game/main.js menuNguoi -> windows.js soiDo): người
