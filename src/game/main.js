@@ -2466,6 +2466,10 @@ async function cheTaoMo() {
     const quote = "Xem báo giá";
     let forged = false;
     await chonCheTao([
+      { id: "tinhLuyen", label: "Tinh Luyện", action: "Tinh Luyện", help: "Luyện Huyền Tinh Khoáng Thạch hoặc thăng cấp bằng đúng 3 vật phẩm.", modes: [
+        { id: "luyenHuyenTinh", label: "Luyện Huyền Tinh Khoáng Thạch", help: "Tốn 1.000 lượng và cả 3 món. Bộ hợp lệ luôn ra đá; số dòng thuộc tính ảnh hưởng cấp đá.", fields: [field("Nhẫn", jewelry(/^ring:[1-9]\d*$/, 3)), field("Dây Chuyền", jewelry(/^amulet:[1-9]\d*$/, 4)), field("Ngọc Bội", jewelry(/^pendant:[1-9]\d*$/, 9))] },
+        { id: "thangHuyenTinh", label: "Thăng cấp Huyền Tinh Khoáng Thạch", help: "Chọn 3 viên cùng cấp (1–9). Tốn 5.000 lượng. Trượt chỉ mất viên ở ô đầu.", fields: [field("Huyền Tinh", upgradeOre, { multiple: true, slots: 3, sameKey: true })] },
+      ] },
       { id: "lay", label: "Lấy", action: "Nâng cấp", help: "Có thể thêm Thủy Tinh, Phúc Duyên Lộ và Đá Huyền Tinh. Cả hai kết quả đều mất trang bị nguồn, vật liệu và phí.", modes: [
         { id: "tachDong", help: "Dòng 1/3/5 (hiện): nguyên khoáng. Dòng 2/4/6 (ẩn): nguyên thạch đúng hệ.", describe: target(true), fields: [field("Trang bị nguồn", (it) => gear(it) && it.loKham == null, { review: reviewSource }), field("Khoáng thô", (it) => Number.isInteger(rawLine(it))), crystalFieldOptional, field("Phụ liệu", (it) => /^(qk:23[89]|qk:240|ms:12[234])$/.test(it.k), { optional: true, multiple: true })] },
       ] },
@@ -2474,10 +2478,6 @@ async function cheTaoMo() {
       ] },
       { id: "kham", label: "Khảm nạm", action: "Khảm nạm", help: "Thất bại giữ phôi và dòng cũ, mất vật liệu và phí.", modes: [
         { id: "khamTim", help: "Phí theo báo giá. Huyền Tinh bắt buộc. Thêm tối đa 8 phụ liệu; mỗi ô dùng 1 đơn vị. Đá cho lỗ chẵn phải cùng hệ.", describe: target(false), fields: [field("Trang bị", (it) => (gear(it) && sockets(it) && (it.d || []).length < it.loKham) || (weapon(it) && sockets(it) && Array.isArray(it.d) && !it.d.length)), field("Khoáng khảm", (it) => Number.isInteger(def(it).htSlot) && Number.isInteger(def(it).htSeries) || refinedOre(it), { accepts: (uid, [gearUid]) => { const g = bag.find((item) => item.u === gearUid), ore = bag.find((item) => item.u === uid); if (!g || !ore) return false; if (refinedOre(ore)) return weapon(g) && sockets(g) && Array.isArray(g.d) && !g.d.length && ore.n === 1; const line = (g.d || []).length + 1; return Number.isInteger(def(ore).htSlot) && Number.isInteger(def(ore).htSeries) && def(ore).htSlot === line && (line % 2 !== 0 || def(ore).htSeries === g.s); } }), crystalField, field("Phụ liệu · tùy chọn", (it) => /^(qk:23[89]|qk:240|ms:12[234])$/.test(it.k), { optional: true, multiple: true, accepts: hasOre })] },
-      ] },
-      { id: "tinhLuyen", label: "Tinh Luyện", action: "Tinh Luyện", help: "Luyện Huyền Tinh Khoáng Thạch hoặc thăng cấp bằng đúng 3 vật phẩm.", modes: [
-        { id: "luyenHuyenTinh", label: "Luyện Huyền Tinh Khoáng Thạch", help: "Tốn 1.000 lượng và cả 3 món. Bộ hợp lệ luôn ra đá; số dòng thuộc tính ảnh hưởng cấp đá.", fields: [field("Nhẫn", jewelry(/^ring:[1-9]\d*$/, 3)), field("Dây Chuyền", jewelry(/^amulet:[1-9]\d*$/, 4)), field("Ngọc Bội", jewelry(/^pendant:[1-9]\d*$/, 9))] },
-        { id: "thangHuyenTinh", label: "Thăng cấp Huyền Tinh Khoáng Thạch", help: "Chọn 3 viên cùng cấp (1–9). Tốn 5.000 lượng. Trượt chỉ mất viên ở ô đầu.", fields: [field("Huyền Tinh", upgradeOre, { multiple: true, slots: 3, sameKey: true })] },
       ] },
     ], async ({ id, uids, quantity }, ui) => {
       if (id === "luyenHuyenTinh" || id === "thangHuyenTinh") {

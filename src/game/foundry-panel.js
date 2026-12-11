@@ -31,10 +31,19 @@ export function chonCheTao(tabs, onForge) {
         .foundry-help{min-height:80px}.foundry-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
       }
       dialog.foundry-panel[data-foundry-tab=lay]{width:min(405px,calc(100vw - 16px));height:min(287px,calc((100vw - 16px) * .708642));max-width:none;container-type:inline-size;padding:0;border:0;border-radius:0;overflow:hidden;background:#1b1d14 url("${art('shell')}") center/100% 100% no-repeat}
+      dialog.foundry-panel[data-foundry-tab=tinhLuyen]{width:min(405px,calc(100vw - 16px));height:min(287px,calc((100vw - 16px) * .708642));max-width:none;container-type:inline-size;padding:0;border:0;border-radius:0;overflow:hidden;background:#1b1d14 url("${art('shell')}") center/100% 100% no-repeat}
+      [data-foundry-tab=tinhLuyen]>.foundry-title{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+      [data-foundry-tab=tinhLuyen]>.foundry-tabs{position:absolute;inset:7.2% 4.2% auto;height:7%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0;border:0;overflow:visible}
+      [data-foundry-tab=tinhLuyen]>.foundry-tabs>button{min-height:0;padding:0;border:0;color:transparent;background:none;text-shadow:none}
       [data-foundry-tab=lay]>.foundry-title{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
       [data-foundry-tab=lay]>.foundry-tabs{position:absolute;inset:7.2% 4.2% auto;height:7%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0;border:0;overflow:visible}
       [data-foundry-tab=lay]>.foundry-tabs>button{min-height:0;padding:0;border:0;color:transparent;background:none;text-shadow:none}
       [data-foundry-tab=lay]>.foundry-tabs>[data-tab=lay]{grid-column:2}
+      :is([data-foundry-tab=lay],[data-foundry-tab=duc],[data-foundry-tab=kham],[data-foundry-tab=tinhLuyen])>.foundry-tabs>[data-tab=tinhLuyen]{grid-column:1;position:relative;color:#fff2cf;text-shadow:0 1px 2px #000;background:linear-gradient(#57482d,#2e281d);font-size:3cqw;white-space:nowrap}
+      :is([data-foundry-tab=lay],[data-foundry-tab=duc],[data-foundry-tab=kham],[data-foundry-tab=tinhLuyen])>.foundry-tabs>[data-tab=tinhLuyen]::after{content:"▾";font-size:2.4cqw;padding-left:2px}
+      :is([data-foundry-tab=lay],[data-foundry-tab=duc],[data-foundry-tab=kham],[data-foundry-tab=tinhLuyen])>.foundry-tabs>[data-tab=lay]{grid-column:2}
+      :is([data-foundry-tab=lay],[data-foundry-tab=duc],[data-foundry-tab=kham],[data-foundry-tab=tinhLuyen])>.foundry-tabs>[data-tab=duc]{grid-column:3}
+      :is([data-foundry-tab=lay],[data-foundry-tab=duc],[data-foundry-tab=kham],[data-foundry-tab=tinhLuyen])>.foundry-tabs>[data-tab=kham]{grid-column:4}
       [data-foundry-tab=lay]>.foundry-tabs>[data-tab=duc]{grid-column:3}
       [data-foundry-tab=lay]>.foundry-tabs>[data-tab=kham]{grid-column:4}
       [data-foundry-tab=lay]>.foundry-tabs>button[aria-pressed=true]{box-shadow:inset 0 -1px #d0cfab;background:#dde3b225}
@@ -61,12 +70,41 @@ export function chonCheTao(tabs, onForge) {
       [data-foundry-tab=lay] .foundry-help>p{flex:1 1 auto;min-height:0;margin:0;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin}
       [data-foundry-tab=lay] .foundry-help>.foundry-description{flex:0 0 auto;max-height:30%;overflow:auto}
       [data-foundry-tab=lay] .foundry-help>.foundry-mode{flex:0 0 auto;margin-top:3px}
+      [data-foundry-tab=tinhLuyen]>.foundry-content{position:absolute;inset:14% 4.2% 8%;display:block;padding:0;min-height:0;background:radial-gradient(ellipse at 28% 25%,#aaa36c22 0 8%,transparent 9%),radial-gradient(ellipse at 12% 65%,#63ad7133 0 8%,transparent 9%),radial-gradient(ellipse at 43% 65%,#5486bc33 0 8%,transparent 9%),linear-gradient(145deg,#27281d,#141811 65%,#382b1c)}
+      [data-foundry-tab=tinhLuyen] .foundry-chamber,[data-foundry-tab=tinhLuyen] .foundry-fields,[data-foundry-tab=tinhLuyen] .foundry-actions{position:absolute;inset:0;display:block;padding:0;margin:0;border:0;background:none;pointer-events:none}
+      [data-foundry-tab=tinhLuyen] .foundry-fields legend,[data-foundry-tab=tinhLuyen] .foundry-slotbox>span:not(.foundry-count):not(.foundry-empty){display:none}
+      [data-foundry-tab=tinhLuyen] .foundry-fields::before{content:"";position:absolute;inset:2% 44% 9% 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 17 19 73 82 73Z M50 17v39M19 73l31-17 32 17' fill='%236637242c' stroke='%23865131'/%3E%3Ccircle cx='50' cy='56' r='9' fill='%23271d23' stroke='%239c6431'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+      [data-foundry-tab=tinhLuyen]>.foundry-mode{position:absolute;z-index:3;top:14%;left:4.2%;max-width:91%;margin:0;padding:2px;border:1px solid #867748;background:#10190e}
+      [data-foundry-tab=tinhLuyen]>.foundry-mode{display:grid}
+      [data-foundry-tab=tinhLuyen]>.foundry-mode[hidden]{display:none}
+      [data-foundry-tab=tinhLuyen]>.foundry-mode button{min-height:28px;padding:2px 7px;border:0;background:none;text-align:left;color:#c6eb9f;font:700 max(11px,3cqw)/1.15 Georgia,serif}
+      [data-foundry-tab=tinhLuyen]>.foundry-mode button:is([aria-pressed=true],:hover){background:#263823;color:#e8f8b4}
+      [data-foundry-tab=tinhLuyen] .foundry-slot>span:last-child{font-size:2.55cqw;white-space:nowrap;text-shadow:1px 1px #000}
+      [data-foundry-tab=tinhLuyen] .foundry-count{position:absolute;right:0;bottom:0}
+      [data-foundry-tab=tinhLuyen] .foundry-fields fieldset{position:static;display:contents}
+      [data-foundry-tab=tinhLuyen] .foundry-fields .foundry-slot{position:absolute;width:19cqw;height:19cqw;min-height:0;padding:2px;border:0;border-radius:50%;background:radial-gradient(circle,var(--ore-hue,#79532b) 0,#262317 59%,#986232 62%,#191c13 65%,#986232 68%,#191c13 71%,transparent 72%)!important;pointer-events:auto;justify-content:center}
+      [data-foundry-tab=tinhLuyen] .foundry-fields:not(:has(fieldset[data-multiple])) fieldset:nth-of-type(1) button{left:17.5%;top:9%}
+      [data-foundry-tab=tinhLuyen] .foundry-fields:not(:has(fieldset[data-multiple])) fieldset:nth-of-type(2) button{left:2.5%;top:50%;--ore-hue:#354921}
+      [data-foundry-tab=tinhLuyen] .foundry-fields:not(:has(fieldset[data-multiple])) fieldset:nth-of-type(3) button{left:34%;top:50%;--ore-hue:#263f54}
+      [data-foundry-tab=tinhLuyen] .foundry-fields fieldset[data-multiple] button:nth-of-type(1){left:17.5%;top:9%}
+      [data-foundry-tab=tinhLuyen] .foundry-fields fieldset[data-multiple] button:nth-of-type(2){left:2.5%;top:50%;--ore-hue:#354921}
+      [data-foundry-tab=tinhLuyen] .foundry-fields fieldset[data-multiple] button:nth-of-type(3){left:34%;top:50%;--ore-hue:#263f54}
+      [data-foundry-tab=tinhLuyen] .foundry-slot .foundry-slotbox{width:57%;height:57%;margin:0;border:0;border-radius:50%;background:#21251d80}
+      [data-foundry-tab=tinhLuyen] .foundry-slotbox>img{width:100%;height:100%;object-fit:contain}
+      [data-foundry-tab=tinhLuyen] .foundry-help{position:absolute;inset:8% 2% 19% 58%;overflow:auto;padding:0;border:0;background:transparent;color:#c4ee9e;font:700 3cqw/1.2 Georgia,serif;text-shadow:1px 1px #000}
+      [data-foundry-tab=tinhLuyen] .foundry-help>p{margin:0;white-space:pre-line}
+      [data-foundry-tab=tinhLuyen] :is(.foundry-slot,.foundry-tabs>button,.foundry-mode>button,.foundry-actions>button):focus-visible{outline:2px solid #efdf8b;outline-offset:-2px}
+      [data-foundry-tab=tinhLuyen] .foundry-actions button{position:absolute;min-height:0;padding:0;pointer-events:auto}
+      [data-foundry-tab=tinhLuyen] .foundry-actions button:first-child{inset:92% 37% 1%;color:transparent;border:0;background:none}
+      [data-foundry-tab=tinhLuyen] .foundry-actions button:last-child{inset:82% 8% 8% 66%;font-size:2.8cqw}
       [data-foundry-tab=lay] .foundry-actions button{position:absolute;min-height:0;padding:0;pointer-events:auto}
       [data-foundry-tab=lay] .foundry-actions button:first-child{inset:92% 37% 1%;color:transparent;border:0;background:none;text-shadow:none}
       [data-foundry-tab=lay] .foundry-actions button:last-child{inset:83.1% 15% 10% 69%;border:0;background:url("${art('act-lay')}") top/100% 300% no-repeat;color:transparent;text-shadow:none}
       [data-foundry-tab=lay] .foundry-actions button:last-child:disabled{opacity:.55}
       [data-foundry-tab=lay]>.foundry-picker{display:none;position:absolute;z-index:2;inset:14.5% 4.5% 8%;padding:8px;overflow:auto;border:1px solid #8d875a;background:#1b2018}
       [data-foundry-tab=lay][data-picker=open]>.foundry-picker{display:block}
+      [data-foundry-tab=tinhLuyen]>.foundry-picker{display:none;position:absolute;z-index:2;inset:14.5% 4.5% 8%;padding:8px;overflow:auto;border:1px solid #8d875a;background:#1b2018}
+      [data-foundry-tab=tinhLuyen][data-picker=open]>.foundry-picker{display:block}
       [data-foundry-tab=lay] .foundry-mode{margin-top:5px}
       .foundry-picker-close{margin-top:8px}
       [data-foundry-tab=lay] .foundry-mode button{min-height:22px;padding:1px 4px;font-size:10px}
@@ -80,16 +118,6 @@ export function chonCheTao(tabs, onForge) {
       :is([data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-tabs>[data-tab=lay]{grid-column:2}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-tabs>[data-tab=duc]{grid-column:3}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-tabs>[data-tab=kham]{grid-column:4}
-      dialog.foundry-panel:is([data-foundry-tab=lay],[data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-tabs>[data-tab=tinhLuyen]{grid-column:5;color:#fff2cf;text-shadow:0 1px 2px #000;background:#332718;font-size:3cqw;white-space:nowrap}
-      [data-foundry-tab=tinhLuyen].foundry-panel,[data-foundry-tab=tinhLuyen] .foundry-tab-art{background-image:none}
-      [data-foundry-tab=tinhLuyen] .foundry-content{grid-template-columns:minmax(0,1fr);min-height:0}
-      [data-foundry-tab=tinhLuyen] .foundry-mode button{flex:1 1 145px}
-      [data-foundry-tab=tinhLuyen] .foundry-fields{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
-      [data-foundry-tab=tinhLuyen] .foundry-fields>fieldset:not([data-multiple])>legend{display:none}
-      [data-foundry-tab=tinhLuyen] .foundry-slot:first-of-type{grid-column:auto}
-      [data-foundry-tab=tinhLuyen] .foundry-slot .foundry-slotbox{width:min(100%,58px);height:58px}
-      [data-foundry-tab=tinhLuyen] .foundry-slotbox>span:not(.foundry-count):not(.foundry-empty){display:none}
-      [data-foundry-tab=tinhLuyen] .foundry-slotbox>img{width:36px;height:36px}
       :is([data-foundry-tab=duc],[data-foundry-tab=kham])>.foundry-tabs>button[aria-pressed=true]{box-shadow:inset 0 -1px #d0cfab;background:#dde3b225}
       [data-foundry-tab=kham]>.foundry-tabs>button[data-tab=kham][aria-pressed=true]{background:url("${art('tab-kham')}") bottom/100% 200% no-repeat;color:transparent;text-shadow:none;box-shadow:none;image-rendering:pixelated}
       [data-foundry-tab=duc]>.foundry-tabs>button[data-tab=duc][aria-pressed=true]{background:url("${art('tab-duc')}") bottom/100% 200% no-repeat;color:transparent;text-shadow:none;box-shadow:none;image-rendering:pixelated}
@@ -399,16 +427,23 @@ export function chonCheTao(tabs, onForge) {
           setActive(activeField, next < 0 ? activeSlot : next, true);
           update();
     };
+    const closeModes = () => {
+      const menu = dialog.querySelector(':scope > .foundry-mode');
+      if (menu) menu.hidden = true;
+      const toggle = tabRow.querySelector('[data-tab=tinhLuyen]');
+      toggle.setAttribute('aria-expanded', 'false'); toggle.focus();
+    };
     const render = () => {
       const tab = tabs[tabIndex];
       const hasArt = nativeTab(tab.id);
       dialog.setAttribute('data-foundry-tab', tab.id);
       dialog.setAttribute('data-picker', 'closed');
-      pickerClose.setAttribute('style', tab.id === 'duc' || tab.id === 'kham' || tab.id === 'lay' ? '' : 'display:none');
+      pickerClose.setAttribute('style', ['duc', 'kham', 'lay', 'tinhLuyen'].includes(tab.id) ? '' : 'display:none');
       content.setAttribute('data-foundry-tab', tab.id);
       content.setAttribute('style', hasArt ? `--foundry-page:url("${art(tab.id)}")` : '');
       submit.className = hasArt ? 'foundry-action-art' : '';
       submit.setAttribute('style', hasArt ? `--button-art:url("${art(`act-${tab.id}`)}")` : '');
+      dialog.querySelector(':scope > .foundry-mode')?.remove();
       if (!tabRow.childElementCount) tabs.forEach((item, i) => {
         const button = document.createElement('button');
         button.type = 'button';
@@ -419,14 +454,28 @@ export function chonCheTao(tabs, onForge) {
           button.setAttribute('style', `--button-art:url("${art(`tab-${item.id}`)}")`);
         }
         button.addEventListener('click', () => {
-          if (i === tabIndex) return;
-          tabIndex = i; modeIndex = 0; activeField = 0; activeSlot = 0; selectors = [];
-          render();
+          const toggleModes = item.id === 'tinhLuyen';
+          if (i === tabIndex && !toggleModes) return;
+          if (i !== tabIndex) {
+            tabIndex = i; modeIndex = 0; activeField = 0; activeSlot = 0; selectors = [];
+            render();
+          }
+          if (toggleModes) {
+            const menu = dialog.querySelector(':scope > .foundry-mode');
+            if (menu) {
+              menu.hidden = !menu.hidden; button.setAttribute('aria-expanded', String(!menu.hidden));
+              if (!menu.hidden) menu.querySelector('[aria-pressed=true]').focus();
+            }
+            return;
+          }
           button.focus();
         });
         tabRow.append(button);
       });
-      Array.from(tabRow.children).forEach((button, i) => button.setAttribute('aria-pressed', String(i === tabIndex)));
+      Array.from(tabRow.children).forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === tabIndex));
+        if (tabs[i].id === 'tinhLuyen') button.setAttribute('aria-expanded', 'false');
+      });
       modeIndex = Math.min(modeIndex, tab.modes.length - 1);
       activeField = Math.min(activeField, getMode(tab).fields.length - 1);
       const mode = getMode(tab);
@@ -457,7 +506,7 @@ export function chonCheTao(tabs, onForge) {
               setActive(fi, si);
               update();
             } else setActive(fi, si);
-            if (tab.id === 'duc' || tab.id === 'kham' || tab.id === 'lay') {
+            if (['duc', 'kham', 'lay', 'tinhLuyen'].includes(tab.id)) {
               dialog.setAttribute('data-picker', 'open');
               pickerClose.focus();
             }
@@ -486,13 +535,16 @@ export function chonCheTao(tabs, onForge) {
           const button = document.createElement('button'); button.type = 'button'; button.textContent = item.label;
           button.setAttribute('aria-pressed', String(i === modeIndex));
           button.addEventListener('click', () => {
-            if (i === modeIndex) return;
-            modeIndex = i; activeField = 0; activeSlot = 0; selectors = [];
-            render();
+            if (i !== modeIndex) {
+              modeIndex = i; activeField = 0; activeSlot = 0; selectors = [];
+              render();
+            }
+            if (tab.id === 'tinhLuyen') closeModes();
           });
           modes.append(button);
         });
-        right.append(modes);
+        if (tab.id === 'tinhLuyen') { modes.hidden = true; dialog.append(modes); }
+        else right.append(modes);
       }
       submit.textContent = tab.action;
       renderPicker(mode);
@@ -516,7 +568,13 @@ export function chonCheTao(tabs, onForge) {
       catch (error) { finish(error, true); }
       finally { if (!settled) { unlock(); submit.focus(); } }
     });
-    dialog.addEventListener('cancel', (event) => { event.preventDefault(); if (!busy) finish(null); });
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      if (busy) return;
+      if (dialog.querySelector(':scope > .foundry-mode:not([hidden])')) closeModes();
+      else if (dialog.dataset.foundryTab === 'tinhLuyen' && dialog.dataset.picker === 'open') pickerClose.click();
+      else finish(null);
+    });
     dialog.addEventListener('close', () => finish(null));
     actions.append(close, submit);
     content.append(left, right);
