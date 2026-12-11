@@ -1,0 +1,117 @@
+{
+  "map_id": 102,
+  "map_base": "\\maps\\中原北区\\天忍教\\天忍教圣洞二层密室",
+  "wor_source": {
+    "pak": "maps.pak",
+    "key": "\\maps\\中原北区\\天忍教\\天忍教圣洞二层密室.wor",
+    "codec": "ucl_nrv2b_decompress_safe_8"
+  },
+  "wor_rect": {
+    "left": 98,
+    "top": 99,
+    "right": 101,
+    "bottom": 100
+  },
+  "gw": 64,
+  "gh": 64,
+  "cw": 32,
+  "ch": 16,
+  "obs": "/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////4H/////////AP///////38A////////BwD///////8DAP7//////wEA/P//////AQD4//////8BAPD//////wEAAP//////AAAA/v///38AAAD8////HwAAAPz///8PAAAA+P///wcABgDw////BwAGAPD///8HAAAA+P///wcAAID/////DwAAgP////8PAACA/////w8AAID/////DwAAwP////8PAADA/////w8AAMD/////DwAAwP////8fAADA/////z8AAOD/////fwAA8P//////AID///////8B2P///////wP4////////B/j///////8P+P///////x/8////////H/7///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=",
+  "canvas_px": {
+    "origin_x": 50176,
+    "origin_y": 50688,
+    "width": 2048,
+    "height": 1024,
+    "png_file": "map_102.png",
+    "png_bytes": 901832
+  },
+  "fidelity": {
+    "exact_fidelity": false,
+    "staging_only": true,
+    "notes": [
+      "Staging export only; not exact JX1 engine fidelity or game integration.",
+      "Section 5 walls use u16 frame index (+188) and validate nonzero u16 frame count (+190).",
+      "Section 5 flag 0x100 wall strips use inferred experimental projected per-column placement ((Y // 2) - round(Z * sqrt(3)/2)) and ground-contact lower-pair depth sort; non-0x100 billboards use Center + Offset.",
+      "Section 4/5 trailing metadata bytes are reported as not rendered metadata."
+    ]
+  },
+  "coverage": {
+    "total_regions": 8,
+    "present_regions": 8,
+    "missing_regions": 0,
+    "invalid_regions": 0,
+    "empty_section0_regions": 0,
+    "region_coverage_ratio": 1.0,
+    "collision": {
+      "total_cells": 4096,
+      "blocked_cells": 3421,
+      "walkable_cells": 675,
+      "blocked_from_missing_or_invalid_regions": 0,
+      "missing_region_policy": "BLOCK_ALL",
+      "empty_section0_policy": "WALKABLE"
+    },
+    "layers": {
+      "sec4_tiles": {
+        "total": 0,
+        "rendered": 0,
+        "clipped_out": 0,
+        "partially_clipped": 0,
+        "failed": 0,
+        "render_coverage_ratio": 1.0
+      },
+      "sec4_objs": {
+        "total": 539,
+        "rendered": 539,
+        "clipped_out": 0,
+        "partially_clipped": 0,
+        "failed": 0,
+        "render_coverage_ratio": 1.0
+      },
+      "sec5_walls": {
+        "total": 49,
+        "rendered": 49,
+        "clipped_out": 0,
+        "partially_clipped": 2,
+        "failed": 0,
+        "render_coverage_ratio": 1.0,
+        "frame_mode": "u16_offset188_with_offset190_count_check",
+        "geometry_mode": "flag_0x100_projected_wall_strip_else_center_offset"
+      }
+    }
+  },
+  "errors": {
+    "missing_region_keys": [],
+    "missing_region_count": 0,
+    "invalid_regions": [],
+    "invalid_region_count": 0,
+    "sprite_error_counts": {},
+    "missing_sprites": [],
+    "missing_sprite_unique_count": 0,
+    "sample_errors": []
+  },
+  "diagnostics": {
+    "sec4_tile_max_raw_xy": [
+      -1,
+      -1
+    ],
+    "sec4_tile_y_odd_count": 0,
+    "sec4_obj_y_odd_count": 23,
+    "sec4_obj_ground_0x100_count": 511,
+    "sec4_obj_decor_count": 28,
+    "sec5_wall_y_odd_count": 40,
+    "sec5_wall_strip_0x100_count": 34,
+    "sec5_wall_billboard_count": 15,
+    "sec5_z_candidate_nonzero_count": 49,
+    "sec5_z_candidate_policy": "flag_0x100_upper_projected_else_ignored",
+    "unrendered_metadata": {
+      "sec4_gap_bytes_total": 0,
+      "sec4_trailing_bytes_total": 0,
+      "regions_with_sec4_trailing": 0,
+      "sec5_trailing_bytes_total": 140,
+      "regions_with_sec5_trailing": 4,
+      "sec5_trailing_28b_regions": 3
+    },
+    "unique_spr_cached": 21,
+    "unique_spr_frames_cached": 52
+  }
+}
