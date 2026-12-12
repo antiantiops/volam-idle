@@ -544,8 +544,8 @@ const chuaMo = (z) => `Cần đạt cấp ${capVao(z)} mới vào được ${z.n
 // vào game đứng ở bãi + chỗ lúc thoát (anh 26/10 — bỏ "luôn đứng ở Ba Lăng" của 24/10: về thành nay phải có Thổ Địa Phù), tắt tự đánh;
 // chưa lưu chỗ / bãi không còn / chưa đủ cấp thì Ba Lăng huyện (START_ZONE — cũng là thành để về, có Xa phu)
 const START_ZONE = 53;
-const XA_PHU_GROUPS = [[100, 101, 102], [103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114], [115, 116, 117, 118, 119, 120], [121], [125, 126, 127, 128, 129, 130]];
-const XA_PHU_IDS = new Set(XA_PHU_GROUPS.flat());
+const XA_PHU_IDS = new Set([100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 125, 126, 127, 128, 129, 130]);
+const thamQuanZones = () => [...XA_PHU_IDS].map((id) => P.maps.zones.find((z) => z.id === id)).filter((z) => z?.kind === "tham quan" && P.maps.maps[`c${z.id}`]?.entry);
 const veTuMapXaPhu = () => world && XA_PHU_IDS.has(world.zone.id) && world.zone.kind === "tham quan";
 let nutVe102;
 function capNutVe102() { if (nutVe102) nutVe102.hidden = !veTuMapXaPhu(); }
@@ -1192,7 +1192,7 @@ function npcApi() {
     // Xa phu "Đưa ta đến bản đồ nhiệm vụ sát thủ": chỉ hiện khi đang nhận nhiệm vụ (anh 03/11); "Đưa ta đến nơi làm nhiệm vụ Dã Tẩu": chỉ khi nhiệm vụ có bãi / NPC bán (anh 11/11)
     // "Khu vực bang hội" (đợt 4): chỉ thành viên bang, khu vực bang đang mở (luat().khuBang.bat)
     // Võ Sư "Hoạt động báo đáp ân sư" (anh 16/11): máy chủ chưa có sự kiện (LUAT không có baoDapAnSu) thì ẩn; có thì luôn hiện (ngoài ngày: báo đã kết thúc / chưa bắt đầu)
-    anOpt: (id) => (id === "XaPhuMaps" && (!world || world.zone.id !== START_ZONE || !XA_PHU_GROUPS.flat().every((mapId) => P.maps.zones.some((z) => z.id === mapId) && P.maps.maps[`c${mapId}`]?.entry))) || (id === "Pilot102" && (!P.maps.maps.c102 || !world || world.zone.id !== START_ZONE)) || (id === "BanDoSatThu" && !satNv()) || (id === "NoiDaTau" && !coNoiDt()) || (id === "KhuBangHoi" && (!bhMinhCur || (luat().khuBang || {}).bat === 0)) || (id === "BaoDapAnSu" && !luat().baoDapAnSu) || ((id === "KhamNam" || id === "KhamNamHelp" || id === "KhamNam:hoan") && !luat().khamNam),
+    anOpt: (id) => (id === "BanDoSatThu" && !satNv()) || (id === "NoiDaTau" && !coNoiDt()) || (id === "KhuBangHoi" && (!bhMinhCur || (luat().khuBang || {}).bat === 0)) || (id === "BaoDapAnSu" && !luat().baoDapAnSu) || ((id === "KhamNam" || id === "KhamNamHelp" || id === "KhamNam:hoan") && !luat().khamNam),
     setRank: (n) => { hero.rank = n; save(); },
     // lựa chọn đi bản đồ khác của script (NewWorld): game chưa có bản đồ đó -> báo (TẠM câu báo)
     travel: (id) => { const m = P.maplist.maps[id]; P.hud.msg(`${m ? m.name : "Bản đồ " + id}: chưa có trong game`); },
@@ -2783,8 +2783,6 @@ function themXaPhuTayTuy(D) {
     if (o && !o.some((x) => x[1] === "KhuBangHoi")) o.unshift(["Khu vực bang hội", "KhuBangHoi"]); // đợt 4 — chỉ hiện với thành viên (anOpt); máy chủ xét (xaPhuFn KhuBangHoi)
     if (o && !o.some((x) => x[1] === "BanDoSatThu")) o.unshift(["Đưa ta đến bản đồ nhiệm vụ sát thủ", "BanDoSatThu"]); // anh 03/11 — chỉ hiện khi đang nhận (NPCD anOpt)
     if (o && !o.some((x) => x[1] === "NoiDaTau")) o.unshift(["Đưa ta đến nơi làm nhiệm vụ Dã Tẩu", "NoiDaTau"]); // anh 11/11 (kiểu A) — đầu danh sách, chỉ hiện khi có nơi làm (anOpt)
-    if (o && !o.some((x) => x[1] === "Pilot102")) o.unshift(["Đi Thánh động tầng 2", "Pilot102"]);
-    if (o && !o.some((x) => x[1] === "XaPhuMaps")) o.unshift(["Đi thẳng đến bản đồ", "XaPhuMaps"]);
   }
 }
 // Lễ quan (script client 路人_礼官.lua — Ba Lăng): thêm "Nhập mã kích hoạt" đầu danh sách (anh 29/10 — chucNangFn NhapMaKichHoat).
@@ -3876,40 +3874,18 @@ function xeSat({ b, z }) {
 // Điểm báo danh Tống Kim (client NewWorld(325, x, y) — item\battles\rescript.lua, song_transport.lua): phe Vàng (Tống) 1541, 3178; phe Tím (Kim) 1570, 3085 -> tọa độ bản đồ web
 const TK_BD = { z: 325, at: [[888, 2040], [1584, 924]] };
 function xaPhuFn(id) {
-  if (id === "XaPhuMaps" || /^XaPhuMaps:[0-4]$/.test(id)) {
+  if (id === "KhuLuyenCong:ThamQuan") {
     if (!world || world.zone.id !== START_ZONE) return { text: "Chỉ có thể chọn bản đồ từ Ba Lăng huyện.", opts: [] };
     if (zoneLoad) return { close: true };
-    const group = id === "XaPhuMaps" ? null : +id.split(":")[1];
-    const opts = group == null
-      ? XA_PHU_GROUPS.map((ids, i) => [`Bản đồ ${ids[0]}${ids.length > 1 ? `–${ids.at(-1)}` : ""}`, `XaPhuMaps:${i}`])
-      : XA_PHU_GROUPS[group].flatMap((mapId) => {
-        const z = P.maps.zones.find((x) => x.id === mapId), map = P.maps.maps[`c${mapId}`];
-        return z && map?.entry ? [[`${z.n} (${mapId})`, `XaPhuMap:${mapId}`]] : [];
-      });
-    return { text: "Xin lựa chọn: ", opts: [...opts, ...(group == null ? [] : [["Quay lại", "XaPhuMaps"]]), ["Không đi đâu cả ", null]] };
+    const opts = thamQuanZones().map((z) => [`${z.n} (${z.id})`, `XaPhuMap:${z.id}`]);
+    return { text: "Tham quan — xin lựa chọn: ", opts: [...opts, ["Quay lại", "KhuLuyenCong"], ["Không đi đâu cả ", null]] };
   }
   if (/^XaPhuMap:\d+$/.test(id)) {
     const mapId = +id.split(":")[1];
-    if (!XA_PHU_IDS.has(mapId)) return null;
     const z = P.maps.zones.find((x) => x.id === mapId), map = P.maps.maps[`c${mapId}`];
-    if (!z || !map?.entry || !world || world.zone.id !== START_ZONE) return { text: "Chưa thể đi đến bản đồ này từ đây.", opts: [] };
+    if (!XA_PHU_IDS.has(mapId) || z?.kind !== "tham quan" || !map?.entry || world?.zone.id !== START_ZONE) return { text: "Chưa thể đi đến bản đồ này từ đây.", opts: [] };
     if (zoneLoad) return { close: true };
-    if (FARM_KINDS.has(z.kind)) {
-      if (!moBai(z)) return { text: chuaMo(z), opts: [] };
-      const choice = xeChon(z);
-      if (typeof choice === "string") return xaPhuFn(choice);
-      choice();
-    } else {
-      gotoZone(z, { at: map.entry }).then(save).catch(fail);
-    }
-    return { close: true };
-  }
-  if (id === "Pilot102") {
-    const z = P.maps.zones.find((x) => x.id === 102);
-    if (!z || !P.maps.maps.c102 || !world || world.zone.id !== START_ZONE) return { text: "Chưa thể đi Thánh động tầng 2 từ đây.", opts: [] };
-    if (zoneLoad) return { close: true };
-    P.hud.msg(`Ngồi yên chưa? Chúng ta đi ${z.n}`);
-    gotoZone(z, { at: P.maps.maps.c102.entry }).catch(fail);
+    gotoZone(z, { at: map.entry }).then(save).catch(fail);
     return { close: true };
   }
   // Khu vực bang hội (đợt 4 — Xa phu các thành, chỉ thành viên): máy chủ xét (khu của bang, chỗ đang đứng) rồi trả di; không được thì câu máy chủ trong khung Xa phu
@@ -3954,11 +3930,14 @@ function xaPhuFn(id) {
   // thì ra các bãi của mốc đó. Chỉ bãi đủ cấp vào; bờ Bắc Phong Lăng Độ chỉ tới bằng thuyền nên không có
   if (id === "KhuLuyenCong" || /^KhuLuyenCong:\d+$/.test(id)) {
     const zs = P.maps.zones.filter((z) => FARM_KINDS.has(z.kind) && !z.chiThuyen && moBai(z)).sort((a, b) => a.lo - b.lo || (a.kind === "chính" ? -1 : 1));
-    if (!zs.length) return { text: XE_KHONG, opts: [] };
+    const coThamQuan = world?.zone.id === START_ZONE && thamQuanZones().length > 0;
+    if (!zs.length && !coThamQuan) return { text: XE_KHONG, opts: [] };
     const nhom = new Map();
     for (const z of zs) { const g = nhom.get(z.lo) || []; g.push(z); nhom.set(z.lo, g); }
     if (id === "KhuLuyenCong") {
-      return { text: "Khu vực luyện công — xin chọn cấp: ", opts: [...[...nhom].reverse().map(([lo, g]) => [`Cấp ${lo} – ${Math.max(...g.map((z) => z.hi))} (${g.length} bãi)`, "KhuLuyenCong:" + lo]), ["Không đi đâu cả ", null]] };
+      const opts = [...nhom].reverse().map(([lo, g]) => [`Cấp ${lo} – ${Math.max(...g.map((z) => z.hi))} (${g.length} bãi)`, "KhuLuyenCong:" + lo]);
+      if (coThamQuan) opts.push(["Tham quan", "KhuLuyenCong:ThamQuan"]);
+      return { text: "Khu vực luyện công — xin lựa chọn: ", opts: [...opts, ["Không đi đâu cả ", null]] };
     }
     const g = nhom.get(+id.split(":")[1]) || [];
     return { text: "Xin lựa chọn: ", opts: [...g.map((z) => [`${z.n} (cấp ${z.lo}–${z.hi})`, xeChon(z)]), ["Chọn cấp khác", "KhuLuyenCong"], ["Không đi đâu cả ", null]] };
