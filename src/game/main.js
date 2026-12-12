@@ -544,8 +544,11 @@ const chuaMo = (z) => `Cần đạt cấp ${capVao(z)} mới vào được ${z.n
 // vào game đứng ở bãi + chỗ lúc thoát (anh 26/10 — bỏ "luôn đứng ở Ba Lăng" của 24/10: về thành nay phải có Thổ Địa Phù), tắt tự đánh;
 // chưa lưu chỗ / bãi không còn / chưa đủ cấp thì Ba Lăng huyện (START_ZONE — cũng là thành để về, có Xa phu)
 const START_ZONE = 53;
+const XA_PHU_GROUPS = [[100, 101, 102], [103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114], [115, 116, 117, 118, 119, 120], [121], [125, 126, 127, 128, 129, 130]];
+const XA_PHU_IDS = new Set(XA_PHU_GROUPS.flat());
+const veTuMapXaPhu = () => world && XA_PHU_IDS.has(world.zone.id) && world.zone.kind === "tham quan";
 let nutVe102;
-function capNutVe102() { if (nutVe102) nutVe102.hidden = !world || world.zone.id !== 102; }
+function capNutVe102() { if (nutVe102) nutVe102.hidden = !veTuMapXaPhu(); }
 
 // màn chờ (ảnh + thanh tải) phủ từ lúc bấm vào game tới khi giao diện dựng xong — tải bãi đầu tiên dùng tiếp màn đó (LOADING.giu).
 // Lần đầu vào game (hoặc gói tài nguyên vừa đổi): tải trước giao diện / icon / võ công của phái trên cùng màn chờ (src/game/tai-truoc.js)
@@ -1189,7 +1192,7 @@ function npcApi() {
     // Xa phu "Đưa ta đến bản đồ nhiệm vụ sát thủ": chỉ hiện khi đang nhận nhiệm vụ (anh 03/11); "Đưa ta đến nơi làm nhiệm vụ Dã Tẩu": chỉ khi nhiệm vụ có bãi / NPC bán (anh 11/11)
     // "Khu vực bang hội" (đợt 4): chỉ thành viên bang, khu vực bang đang mở (luat().khuBang.bat)
     // Võ Sư "Hoạt động báo đáp ân sư" (anh 16/11): máy chủ chưa có sự kiện (LUAT không có baoDapAnSu) thì ẩn; có thì luôn hiện (ngoài ngày: báo đã kết thúc / chưa bắt đầu)
-    anOpt: (id) => (id === "Pilot102" && (!P.maps.maps.c102 || !world || world.zone.id !== START_ZONE)) || (id === "BanDoSatThu" && !satNv()) || (id === "NoiDaTau" && !coNoiDt()) || (id === "KhuBangHoi" && (!bhMinhCur || (luat().khuBang || {}).bat === 0)) || (id === "BaoDapAnSu" && !luat().baoDapAnSu) || ((id === "KhamNam" || id === "KhamNamHelp" || id === "KhamNam:hoan") && !luat().khamNam),
+    anOpt: (id) => (id === "XaPhuMaps" && (!world || world.zone.id !== START_ZONE || !XA_PHU_GROUPS.flat().every((mapId) => P.maps.zones.some((z) => z.id === mapId) && P.maps.maps[`c${mapId}`]?.entry))) || (id === "Pilot102" && (!P.maps.maps.c102 || !world || world.zone.id !== START_ZONE)) || (id === "BanDoSatThu" && !satNv()) || (id === "NoiDaTau" && !coNoiDt()) || (id === "KhuBangHoi" && (!bhMinhCur || (luat().khuBang || {}).bat === 0)) || (id === "BaoDapAnSu" && !luat().baoDapAnSu) || ((id === "KhamNam" || id === "KhamNamHelp" || id === "KhamNam:hoan") && !luat().khamNam),
     setRank: (n) => { hero.rank = n; save(); },
     // lựa chọn đi bản đồ khác của script (NewWorld): game chưa có bản đồ đó -> báo (TẠM câu báo)
     travel: (id) => { const m = P.maplist.maps[id]; P.hud.msg(`${m ? m.name : "Bản đồ " + id}: chưa có trong game`); },
@@ -1250,9 +1253,9 @@ function mountHud() {
   });
   nutVe102 = document.createElement("button");
   nutVe102.textContent = "Về Ba Lăng huyện";
-  nutVe102.hidden = !world || world.zone.id !== 102;
+  capNutVe102();
   nutVe102.style.cssText = "position:absolute;z-index:20;top:var(--ve-ba-lang-top,56px);left:50%;transform:translateX(-50%);min-height:44px";
-  nutVe102.onclick = () => { const z = P.maps.zones.find((x) => x.id === START_ZONE); if (z && world && world.zone.id === 102) xeThanh(z); };
+  nutVe102.onclick = () => { const z = P.maps.zones.find((x) => x.id === START_ZONE); if (z && !zoneLoad && veTuMapXaPhu()) gotoZone(z).then(save).catch(fail); };
   $("#hud").append(nutVe102);
   GW = new GameWindows(P.win, {
     // oThanh: Kỳ Trân Các chỉ mua ở thành / thôn; doi: tổ đội (khung Lập nhóm)
@@ -2781,6 +2784,7 @@ function themXaPhuTayTuy(D) {
     if (o && !o.some((x) => x[1] === "BanDoSatThu")) o.unshift(["Đưa ta đến bản đồ nhiệm vụ sát thủ", "BanDoSatThu"]); // anh 03/11 — chỉ hiện khi đang nhận (NPCD anOpt)
     if (o && !o.some((x) => x[1] === "NoiDaTau")) o.unshift(["Đưa ta đến nơi làm nhiệm vụ Dã Tẩu", "NoiDaTau"]); // anh 11/11 (kiểu A) — đầu danh sách, chỉ hiện khi có nơi làm (anOpt)
     if (o && !o.some((x) => x[1] === "Pilot102")) o.unshift(["Đi Thánh động tầng 2", "Pilot102"]);
+    if (o && !o.some((x) => x[1] === "XaPhuMaps")) o.unshift(["Đi thẳng đến bản đồ", "XaPhuMaps"]);
   }
 }
 // Lễ quan (script client 路人_礼官.lua — Ba Lăng): thêm "Nhập mã kích hoạt" đầu danh sách (anh 29/10 — chucNangFn NhapMaKichHoat).
@@ -3872,6 +3876,34 @@ function xeSat({ b, z }) {
 // Điểm báo danh Tống Kim (client NewWorld(325, x, y) — item\battles\rescript.lua, song_transport.lua): phe Vàng (Tống) 1541, 3178; phe Tím (Kim) 1570, 3085 -> tọa độ bản đồ web
 const TK_BD = { z: 325, at: [[888, 2040], [1584, 924]] };
 function xaPhuFn(id) {
+  if (id === "XaPhuMaps" || /^XaPhuMaps:[0-4]$/.test(id)) {
+    if (!world || world.zone.id !== START_ZONE) return { text: "Chỉ có thể chọn bản đồ từ Ba Lăng huyện.", opts: [] };
+    if (zoneLoad) return { close: true };
+    const group = id === "XaPhuMaps" ? null : +id.split(":")[1];
+    const opts = group == null
+      ? XA_PHU_GROUPS.map((ids, i) => [`Bản đồ ${ids[0]}${ids.length > 1 ? `–${ids.at(-1)}` : ""}`, `XaPhuMaps:${i}`])
+      : XA_PHU_GROUPS[group].flatMap((mapId) => {
+        const z = P.maps.zones.find((x) => x.id === mapId), map = P.maps.maps[`c${mapId}`];
+        return z && map?.entry ? [[`${z.n} (${mapId})`, `XaPhuMap:${mapId}`]] : [];
+      });
+    return { text: "Xin lựa chọn: ", opts: [...opts, ...(group == null ? [] : [["Quay lại", "XaPhuMaps"]]), ["Không đi đâu cả ", null]] };
+  }
+  if (/^XaPhuMap:\d+$/.test(id)) {
+    const mapId = +id.split(":")[1];
+    if (!XA_PHU_IDS.has(mapId)) return null;
+    const z = P.maps.zones.find((x) => x.id === mapId), map = P.maps.maps[`c${mapId}`];
+    if (!z || !map?.entry || !world || world.zone.id !== START_ZONE) return { text: "Chưa thể đi đến bản đồ này từ đây.", opts: [] };
+    if (zoneLoad) return { close: true };
+    if (FARM_KINDS.has(z.kind)) {
+      if (!moBai(z)) return { text: chuaMo(z), opts: [] };
+      const choice = xeChon(z);
+      if (typeof choice === "string") return xaPhuFn(choice);
+      choice();
+    } else {
+      gotoZone(z, { at: map.entry }).then(save).catch(fail);
+    }
+    return { close: true };
+  }
   if (id === "Pilot102") {
     const z = P.maps.zones.find((x) => x.id === 102);
     if (!z || !P.maps.maps.c102 || !world || world.zone.id !== START_ZONE) return { text: "Chưa thể đi Thánh động tầng 2 từ đây.", opts: [] };
@@ -5411,6 +5443,11 @@ addEventListener("blur", () => { if (mouseC) datConTro(mouseC[0], mouseC[1], fal
 // ~1 lần / giây, ẩn lâu > 5 phút thì ~1 lần / phút), mỗi lần bù đủ thời gian đã trôi, tối đa CATCHUP giây. Trình duyệt cho trang
 // ngủ hẳn (tiết kiệm pin / bộ nhớ, máy ngủ…) quá vangGiay (90 giây — máy chủ không nhận nhịp): máy chủ đã ủy thác thay khoảng đó
 // (may-chu/do.js) nên không tua lại nữa — bản trước tua thêm tới 120 giây, tính 2 lần (27/10).
+// ponytail: staging uses only verified walkable trap record heads; expand after native span is verified.
+const SHAOLIN_GATE = {
+  37: { to: 103, at: [11984, 15576], cells: [[11148, 17598], [11148, 17610]] },
+  103: { to: 37, at: [11220, 17418], cells: [[11824, 15336], [11824, 15352], [11952, 15368], [12144, 15384], [12304, 15368], [12304, 15384]] },
+};
 const STEP = 1 / 30, CATCHUP = 120;
 let simAt = 0, rafAt = 0, simDen = 0; // simDen: lúc game tính bước gần nhất — mốc vị trí mang đúng lúc này (anh 14/11 nhảy cóc)
 function simulate(now) {
@@ -5421,7 +5458,20 @@ function simulate(now) {
   // bù quãng dài (tab ngủ, điện thoại tắt màn hình — anh 01/11 "nhân vật tự chết"): tự uống thuốc giữa chừng mỗi 0,25 giây như lúc đang chơi —
   // trước chỉ uống 1 lần sau khi đã bù xong cả quãng
   let uong = 0;
-  while (el > 1e-6) { const d = Math.min(STEP, el); world.update(d); el -= d; if (hudMounted && (uong += d) >= 0.25) { uong = 0; autoDrink(); } }
+  const gate = !zoneLoad && SHAOLIN_GATE[world.zone.id];
+  const { map, player } = world;
+  while (el > 1e-6) {
+    const prev = gate && map.cellOf(player.x, player.y);
+    const d = Math.min(STEP, el); world.update(d); el -= d;
+    if (gate && !zoneLoad && player.hp > 0) {
+      const cell = map.cellOf(player.x, player.y);
+      if (cell >= 0 && cell !== prev && gate.cells.some(([x, y]) => map.cellOf(x, y) === cell)) {
+        const dest = P.maps.zones.find((z) => z.id === gate.to);
+        if (dest) { gotoZone(dest, { at: gate.at }).then(save).catch(fail); break; }
+      }
+    }
+    if (hudMounted && (uong += d) >= 0.25) { uong = 0; autoDrink(); }
+  }
   simDen = now;
 }
 let looping = false, veLuc = 0;
