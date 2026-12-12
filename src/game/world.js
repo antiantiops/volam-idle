@@ -359,6 +359,18 @@ export class World {
       }
       if (m.size) this.caveSpawns = m;
     }
+    if (this.caveSpawns && (zone.id === 917 || zone.id === 920)) {
+      this.spawnBins = new Map();
+      for (const [id, points] of this.caveSpawns) {
+        const bins = new Map();
+        for (const pt of points) {
+          const bin = this.spawnBin(...pt);
+          if (!bins.has(bin)) bins.set(bin, []);
+          bins.get(bin).push(pt);
+        }
+        this.spawnBins.set(id, bins);
+      }
+    }
     this.suKien = !!opt.suKien;
     if (zone.m && zone.m.length && !this.suKien) for (let i = 0; i < this.cap; i++) this.spawnMob(false, 200);
   }
@@ -376,6 +388,18 @@ export class World {
     let spot = null;
     if (opt.at) spot = [opt.at[0], opt.at[1]];
     else if (opt.near) spot = this.spotNear(opt.near[0], opt.near[1], 120, 260);
+    else if (this.spawnBins && !boss && !opt.ta && !opt.sat) {
+      const bins = this.spawnBins.get(+id), count = new Map(), reserved = opt.occupied || [];
+      const add = (x, y) => { const bin = this.spawnBin(x, y); count.set(bin, (count.get(bin) || 0) + 1); };
+      for (const m of this.mobs) if (m.alive && m.id === +id && !m.boss && !m.ta && !m.sat) add(...m.home);
+      for (const s of reserved) if (s[0] === +id) add(s[4], s[5]);
+      // ponytail: coarse spatial bins preserve native density; use native region IDs if catalog supplies them.
+      const load = ([bin, pts]) => (count.get(bin) || 0) / pts.length;
+      for (const [, pts] of [...(bins || [])].sort((a, b) => load(a) - load(b))) {
+        spot = this.diemGan((x, y) => tranh(x, y) || reserved.some((s) => ldist(x, y, s[4], s[5]) < 90), null, pts);
+        if (spot) break;
+      }
+    }
     else if (this.caveSpawns) {
       const cavePts = this.caveSpawns.get(+id);
       if (cavePts && cavePts.length) {
@@ -427,6 +451,8 @@ export class World {
   }
 
   // điểm đặt quái quanh người chơi / quanh c [x, y] (trong DIEM_R, nới dần nếu hết chỗ), tránh sát người / sát quái khác
+  spawnBin(x, y) { return Math.min(3, Math.floor(4 * x / this.map.w)) + 4 * Math.min(2, Math.floor(3 * y / this.map.h)); }
+
   diemGan(tranh, c, D = this.diem) {
     if (!D || !D.length) return null;
     for (const r of [DIEM_R, DIEM_R * 1.6, Infinity]) {

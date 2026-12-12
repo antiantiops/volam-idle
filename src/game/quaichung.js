@@ -151,7 +151,7 @@ export const QuaiChung = {
   },
   boSung() {
     const song = [...this.mob.values()].filter((m) => m.alive && !m.boss && !m.ta && !m.sat).length, thieu = Math.min(4, (this.p.cap | 0) - song), ds = [];
-    for (let i = 0; i < thieu; i++) { const s = this.thu(false, {}); if (s) ds.push(s); }
+    for (let i = 0; i < thieu; i++) { const s = this.thu(false, this.w.spawnBins ? { occupied: ds } : {}); if (s) ds.push(s); }
     if (ds.length) Net.wsGui({ t: "qcSinh", ds });
   },
   // chủ bãi, bản đồ dựng nguyên: con thường chưa có mục tiêu đứng xa mọi người trong bãi quá XA_R -> xin máy chủ bỏ (boSung sinh lại quanh người)
