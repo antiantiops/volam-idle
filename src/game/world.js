@@ -302,7 +302,7 @@ export class World {
     this.wk = weaponKind(hero);
     this.vcOpen = opt.vcOpen !== false; // phái đã mở võ công (cau-hinh.json voCong.moPhai — main.js vcOpen)
     const st = R.heroStats(hero, P.chr, this.bonus(opt.buffs || new Map()));
-    const cave = map.key === "c144" || map.key === "c152" || [116, 117, 118, 119, 120, 125, 126, 127, 128, 129, 130].some(id => map.key === `c${id}`), mi = cave ? map.info : null;
+    const cave = map.key === "c144" || map.key === "c152" || [116, 117, 118, 119, 120, 125, 126, 127, 128, 129, 130, 917, 918, 919, 920].some(id => map.key === `c${id}`), mi = cave ? map.info : null;
     const caveEntry = mi && Array.isArray(mi.entry) && mi.entry.length >= 2 && Number.isFinite(mi.entry[0]) && Number.isFinite(mi.entry[1]) && map.walkable(mi.entry[0], mi.entry[1]) ? [mi.entry[0], mi.entry[1]] : null;
     const [x, y] = opt.at || caveEntry || map.randomSpot(rand) || [map.w / 2, map.h / 2], k = opt.hp ?? 1;
     this.shots = [];
