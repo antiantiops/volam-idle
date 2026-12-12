@@ -1040,7 +1040,7 @@ function skillSlotTip(side, e) {
 function mergeFullMaps(maps, hud, full) {
   for (const [k, m] of Object.entries(full.maps)) {
     maps.maps[k] = m;
-    if (m.mini) hud.M.minimap.maps[k] = { file: "../../web/map/" + m.mini.file, w: m.mini.w, h: m.mini.h, from: "client" }; // tính từ assets/ui/hud/
+    if (m.mini) hud.M.minimap.maps[k] = { file: "../../web/map/" + m.mini.file, w: m.mini.w, h: m.mini.h, from: "client", ...(k === "c917" || k === "c918" ? { scale: 1 / 67 } : k === "c919" || k === "c920" ? { scale: 1 / 51 } : {}) }; // tính từ assets/ui/hud/
   }
   Object.assign(maps.jmo, full.jmo);
   for (const z of full.zones) if (!maps.zones.some((x) => x.map === z.map)) maps.zones.push(z);

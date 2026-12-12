@@ -463,7 +463,7 @@ export class DienThoai {
       if (!c || e.pointerId !== c.id) return;
       const B = this.bdl, keo = c.keo; c = null;
       if (!B || keo || e.type !== "pointerup" || !B.k) return;
-      const r = cv.getBoundingClientRect(), H = this.H, s = H.M.minimap.scale;
+      const r = cv.getBoundingClientRect(), H = this.H, s = H.mmScale();
       const px = B.vx + (e.clientX - r.left) / B.k, py = B.vy + (e.clientY - r.top) / B.k;
       if (px < 0 || py < 0 || px > B.iw || py > B.ih || !H.cb.onMapClick) return;
       H.cb.onMapClick(px / s, py / s);
@@ -476,7 +476,7 @@ export class DienThoai {
     const B = this.bdl, w = this.api.world(), H = this.H; if (!B || !w) return;
     const t = performance.now(); if (!luon && t - B.luc < 80) return; B.luc = t;
     const cv = this.bdlCv, hop = cv.parentElement, W = hop.clientWidth, Hh = hop.clientHeight; if (!W || !Hh) return;
-    const im = H.mmImg, MM = H.M.minimap, s = MM.scale, p = w.player;
+    const im = H.mmImg, MM = H.M.minimap, s = H.mmScale(), p = w.player;
     // ảnh mới (vừa mở / đổi bãi / ảnh vừa tải xong) hoặc khung đổi cỡ: tính lại tỉ lệ, nhân vật ở giữa
     if (B.im !== im || B.W !== W || B.H !== Hh) {
       const iw = im ? im.width : W, ih = im ? im.height : Hh, vua = Math.min(W / iw, Hh / ih);

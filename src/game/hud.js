@@ -277,7 +277,7 @@ export class Hud {
       if (!this.mmView) return;
       const r = this.mmCv.getBoundingClientRect(), k = this.mmCv.width / r.width;
       const px = (e.clientX - r.left) * k + this.mmView.x, py = (e.clientY - r.top) * k + this.mmView.y;
-      cb.onMapClick && cb.onMapClick(px / MM.scale, py / MM.scale);
+      cb.onMapClick && cb.onMapClick(px / this.mmScale(), py / this.mmScale());
     };
     // bấm tên bãi: bản đồ lớn / nhỏ như phím Tab (anh 26/10: bỏ menu chọn bãi — đi bãi bằng Xa phu)
     const nameEl = mm.querySelector(".jx-mm-name");
@@ -898,6 +898,7 @@ export class Hud {
   }
 
   // ---------- bản đồ nhỏ ----------
+  mmScale() { return this.M.minimap.maps[this.mmMap && this.mmMap.key]?.scale || this.M.minimap.scale; }
   setMap(m) {
     this.mmMap = m;
     const info = this.M.minimap.maps[m.key];
@@ -930,7 +931,7 @@ export class Hud {
   // vẽ mỗi khung: ảnh bản đồ nhỏ quanh người chơi + chấm quái / người chơi + đường đang đi; tọa độ client ở dưới
   drawMinimap(s) {
     if (!this.el || !this.mmMap) return;
-    const MM = this.M.minimap, cv = this.mmCv, g = cv.getContext("2d"), k = MM.scale, p = s.player;
+    const MM = this.M.minimap, cv = this.mmCv, g = cv.getContext("2d"), k = this.mmScale(), p = s.player;
     const W = cv.width, H = cv.height, im = this.mmImg, iw = im ? im.width : 0, ih = im ? im.height : 0;
     // khung xem: theo nhân vật, hoặc chỗ đã kéo bằng chuột phải (mmFree — giữ trong ảnh)
     const F = this.mmFree, vx = Math.max(0, Math.min(iw - W, F ? F.x : p.x * k - W / 2)), vy = Math.max(0, Math.min(ih - H, F ? F.y : p.y * k - H / 2));
