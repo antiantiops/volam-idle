@@ -59,6 +59,7 @@ h1 { font-size: 22px; margin: 0 0 14px; color: var(--gold2); font-weight: 600; l
 .hud { position: fixed; inset: 0; pointer-events: none; display: none; z-index: 3; }
 .hud.on { display: block; }
 .hud > * { pointer-events: auto; }
+body.dt .hud { --ve-ba-lang-top: 124px; }
 
 /* ---------- font giao diện của bản 2: IBM Plex Mono (assets/ui/fonts, SIL OFL 1.1) ---------- */
 @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap;

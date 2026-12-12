@@ -1251,7 +1251,7 @@ function mountHud() {
   nutVe102 = document.createElement("button");
   nutVe102.textContent = "Về Ba Lăng huyện";
   nutVe102.hidden = !world || world.zone.id !== 102;
-  nutVe102.style.cssText = "position:absolute;z-index:20;top:56px;left:50%;transform:translateX(-50%);min-height:44px";
+  nutVe102.style.cssText = "position:absolute;z-index:20;top:var(--ve-ba-lang-top,56px);left:50%;transform:translateX(-50%);min-height:44px";
   nutVe102.onclick = () => { const z = P.maps.zones.find((x) => x.id === START_ZONE); if (z && world && world.zone.id === 102) xeThanh(z); };
   $("#hud").append(nutVe102);
   GW = new GameWindows(P.win, {
