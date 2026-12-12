@@ -130,7 +130,7 @@ async function taiKhoThat() {
   const L = LOADING.start(null, "Đang tải kho hình…");
   try {
     msg("Đang tải kho hình…");
-    const [jx, npc, maps, mons, chr, skills, audio, ui, hud, win, mobstats, fx, revive, maplist, full, npcDlg, skIcons, mapNpcs, skillTip, pack, , roi, vc, vatBanDo, trangThai, npcThem, pldData, satData, vaData, ttData, lkData, tinData, bcData, btgData, phData, pilot102] = await Promise.all([
+    const [jx, npc, maps, mons, chr, skills, audio, ui, hud, win, mobstats, fx, revive, maplist, full, npcDlg, skIcons, mapNpcs, skillTip, pack, , roi, vc, vatBanDo, trangThai, npcThem, pldData, satData, vaData, ttData, lkData, tinData, bcData, btgData, phData] = await Promise.all([
       JxChar.load("assets/web/jxchar/"), NpcPack.load("assets/web/npc/"), j("assets/web/map/map.json"),
       j("assets/data/monsters.json"), j("assets/data/char.json"), j("assets/web/skill/skills.json"), GameAudio.load(), j("assets/ui/ui.json"), Hud.load(), UiWins.load(),
       j("assets/data/mobstats.json"), // chỉ số quái theo cấp — chạy script cấp quái của client (tools/build-mob-stats.mjs)
@@ -158,7 +158,6 @@ async function taiKhoThat() {
       j("assets/ui/bieu-cam.json").catch(() => null), // biểu cảm chat như client (cong-cu/dung-bieu-cam.mjs — anh 31/10)
       j("assets/data/boss-tg.json").catch(() => null), // boss thế giới: danh sách Boss Hoàng Kim (cong-cu/dung-boss-tg.mjs — thẻ Boss TG của công cụ thử)
       j("assets/data/phong-hoa.json").catch(() => null), // Phong Hỏa Liên Thành: 3 đường, chỗ sinh quân, đại doanh (cong-cu/dung-phong-hoa.mjs — anh 04/11)
-      j("assets/web/map/pilot-102/map_102.jmo.json").catch(() => null),
     ].map((p) => L.track(p, 1)));
     if (npcThem && npcDlg) Object.assign(npcDlg.scripts, npcThem.scripts || {});
     themXaPhuTayTuy(npcDlg); themLeQuan(npcDlg);
@@ -166,7 +165,14 @@ async function taiKhoThat() {
     P.bossTg = btgData;
     P.phongHoa = phData; PhongHoa.D = phData;
     if (full) mergeFullMaps(maps, hud, full);
-    if (pilot102) mergeFullMaps(maps, hud, { maps: { c102: { name: "Thánh động tầng 2", w: 2048, h: 1024, tiles: { dir: "pilot-102/", size: 768, nx: 3, ny: 2, n: 6 }, jmo: "c102", type: "Cave", client: { id: 102, region: [98, 99] }, entry: [1296, 504] } }, jmo: { c102: pilot102 }, zones: [{ id: 102, n: "Thánh động tầng 2", map: "c102", jmo: "c102", kind: "tham quan", m: [] }] });
+    const removedMapIds = new Set([100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 125, 126, 127, 128, 129, 130]);
+    for (const id of removedMapIds) {
+      const key = `c${id}`;
+      delete maps.maps[key];
+      delete maps.jmo[key];
+      delete hud.M.minimap.maps[key];
+    }
+    maps.zones = maps.zones.filter((z) => !removedMapIds.has(z.id));
     if (skillTip) setTextColors(skillTip.colors); // tên màu <color=…> của chữ client = bảng màu engine
     Object.assign(P, { jx, npc, maps, mons: mons.mons, reach: mons.reach, chr, only: (pack && pack.server) || null, factions: skills.factions, skillDb: noiCapChieu(suaVoCong(skills.skills)),skillIcon: skIcons.skills, skillTip, npcDlg, mapNpcs, vatBanDo, trangThai, npcThem, pld: pldData, satThu: satData, vuotAi: vaData, tayTuy: ttData, luyenKy: (lkData && lkData.ky) || {}, tin: (tinData && tinData.tin) || [], ungHo: (tinData && tinData.ungHo) || null, audio, ui, hud, win, mobstats, fx, roi, vc, revive, maplist, settings: loadSettings(), dev: { speed: 1 } });
     datLuyen(P.skillDb, P.factions); // chiêu luyện (sách 90 / 120 có cờ luyện) — rules.js LUYEN
@@ -544,11 +550,6 @@ const chuaMo = (z) => `Cần đạt cấp ${capVao(z)} mới vào được ${z.n
 // vào game đứng ở bãi + chỗ lúc thoát (anh 26/10 — bỏ "luôn đứng ở Ba Lăng" của 24/10: về thành nay phải có Thổ Địa Phù), tắt tự đánh;
 // chưa lưu chỗ / bãi không còn / chưa đủ cấp thì Ba Lăng huyện (START_ZONE — cũng là thành để về, có Xa phu)
 const START_ZONE = 53;
-const XA_PHU_IDS = new Set([100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 125, 126, 127, 128, 129, 130]);
-const thamQuanZones = () => [...XA_PHU_IDS].map((id) => P.maps.zones.find((z) => z.id === id)).filter((z) => z?.kind === "tham quan" && P.maps.maps[`c${z.id}`]?.entry);
-const veTuMapXaPhu = () => world && XA_PHU_IDS.has(world.zone.id) && world.zone.kind === "tham quan";
-let nutVe102;
-function capNutVe102() { if (nutVe102) nutVe102.hidden = !veTuMapXaPhu(); }
 
 // màn chờ (ảnh + thanh tải) phủ từ lúc bấm vào game tới khi giao diện dựng xong — tải bãi đầu tiên dùng tiếp màn đó (LOADING.giu).
 // Lần đầu vào game (hoặc gói tài nguyên vừa đổi): tải trước giao diện / icon / võ công của phái trên cùng màn chờ (src/game/tai-truoc.js)
@@ -865,7 +866,6 @@ async function loadZone(zone, opt, L) {
   if (FARM_KINDS.has(zone.kind)) { thanh = null; diXe = null; }
   if (zone.bang) thanh = null; // khu vực bang không có cửa hàng: bỏ việc ở thành dở dang của Trợ Thủ (giữ diXe — đi Xa phu khu tiếp) — đợt 4
   world = w;
-  capNutVe102();
   if (ptTheo) w.datPhanThan(ptTheo); // Phân Thân (anh 05/11): phân thân đang theo hiện ở bãi train (nhanvatmay.js — ngoài bãi train bỏ)
   datBossSat();
   // boss thế giới máu chung (anh 31/10 — bosstg.js): sinh boss nếu đang ở bãi của nó; kênh tức thời báo bãi mới
@@ -1251,12 +1251,6 @@ function mountHud() {
     onSkillSlot: skillPick, onSkillTip: skillSlotTip, onSlotDown: quickDown,
     onBoCuc: (k) => { P.audio.ui("click"); boCuc(k); }, // thanh Lưu bố cục · Mặc định · Hủy lúc kéo thả bảng
   });
-  nutVe102 = document.createElement("button");
-  nutVe102.textContent = "Về Ba Lăng huyện";
-  capNutVe102();
-  nutVe102.style.cssText = "position:absolute;z-index:20;top:var(--ve-ba-lang-top,56px);left:50%;transform:translateX(-50%);min-height:44px";
-  nutVe102.onclick = () => { const z = P.maps.zones.find((x) => x.id === START_ZONE); if (z && !zoneLoad && veTuMapXaPhu()) gotoZone(z).then(save).catch(fail); };
-  $("#hud").append(nutVe102);
   GW = new GameWindows(P.win, {
     // oThanh: Kỳ Trân Các chỉ mua ở thành / thôn; doi: tổ đội (khung Lập nhóm)
     uyThac: moUyThac, // Esc → Ủy thác (anh 11/11)
@@ -3874,20 +3868,6 @@ function xeSat({ b, z }) {
 // Điểm báo danh Tống Kim (client NewWorld(325, x, y) — item\battles\rescript.lua, song_transport.lua): phe Vàng (Tống) 1541, 3178; phe Tím (Kim) 1570, 3085 -> tọa độ bản đồ web
 const TK_BD = { z: 325, at: [[888, 2040], [1584, 924]] };
 function xaPhuFn(id) {
-  if (id === "KhuLuyenCong:ThamQuan") {
-    if (!world || world.zone.id !== START_ZONE) return { text: "Chỉ có thể chọn bản đồ từ Ba Lăng huyện.", opts: [] };
-    if (zoneLoad) return { close: true };
-    const opts = thamQuanZones().map((z) => [`${z.n} (${z.id})`, `XaPhuMap:${z.id}`]);
-    return { text: "Tham quan — xin lựa chọn: ", opts: [...opts, ["Quay lại", "KhuLuyenCong"], ["Không đi đâu cả ", null]] };
-  }
-  if (/^XaPhuMap:\d+$/.test(id)) {
-    const mapId = +id.split(":")[1];
-    const z = P.maps.zones.find((x) => x.id === mapId), map = P.maps.maps[`c${mapId}`];
-    if (!XA_PHU_IDS.has(mapId) || z?.kind !== "tham quan" || !map?.entry || world?.zone.id !== START_ZONE) return { text: "Chưa thể đi đến bản đồ này từ đây.", opts: [] };
-    if (zoneLoad) return { close: true };
-    gotoZone(z, { at: map.entry }).then(save).catch(fail);
-    return { close: true };
-  }
   // Khu vực bang hội (đợt 4 — Xa phu các thành, chỉ thành viên): máy chủ xét (khu của bang, chỗ đang đứng) rồi trả di; không được thì câu máy chủ trong khung Xa phu
   if (id === "KhuBangHoi") return khuLam({ viec: "vao" }, true).then((j) => {
     if (!j || j.boQua || j.ma === "het-phien") return { close: true };
@@ -3930,14 +3910,11 @@ function xaPhuFn(id) {
   // thì ra các bãi của mốc đó. Chỉ bãi đủ cấp vào; bờ Bắc Phong Lăng Độ chỉ tới bằng thuyền nên không có
   if (id === "KhuLuyenCong" || /^KhuLuyenCong:\d+$/.test(id)) {
     const zs = P.maps.zones.filter((z) => FARM_KINDS.has(z.kind) && !z.chiThuyen && moBai(z)).sort((a, b) => a.lo - b.lo || (a.kind === "chính" ? -1 : 1));
-    const coThamQuan = world?.zone.id === START_ZONE && thamQuanZones().length > 0;
-    if (!zs.length && !coThamQuan) return { text: XE_KHONG, opts: [] };
+    if (!zs.length) return { text: XE_KHONG, opts: [] };
     const nhom = new Map();
     for (const z of zs) { const g = nhom.get(z.lo) || []; g.push(z); nhom.set(z.lo, g); }
     if (id === "KhuLuyenCong") {
-      const opts = [...nhom].reverse().map(([lo, g]) => [`Cấp ${lo} – ${Math.max(...g.map((z) => z.hi))} (${g.length} bãi)`, "KhuLuyenCong:" + lo]);
-      if (coThamQuan) opts.push(["Tham quan", "KhuLuyenCong:ThamQuan"]);
-      return { text: "Khu vực luyện công — xin lựa chọn: ", opts: [...opts, ["Không đi đâu cả ", null]] };
+      return { text: "Khu vực luyện công — xin chọn cấp: ", opts: [...[...nhom].reverse().map(([lo, g]) => [`Cấp ${lo} – ${Math.max(...g.map((z) => z.hi))} (${g.length} bãi)`, "KhuLuyenCong:" + lo]), ["Không đi đâu cả ", null]] };
     }
     const g = nhom.get(+id.split(":")[1]) || [];
     return { text: "Xin lựa chọn: ", opts: [...g.map((z) => [`${z.n} (cấp ${z.lo}–${z.hi})`, xeChon(z)]), ["Chọn cấp khác", "KhuLuyenCong"], ["Không đi đâu cả ", null]] };
@@ -5422,11 +5399,6 @@ addEventListener("blur", () => { if (mouseC) datConTro(mouseC[0], mouseC[1], fal
 // ~1 lần / giây, ẩn lâu > 5 phút thì ~1 lần / phút), mỗi lần bù đủ thời gian đã trôi, tối đa CATCHUP giây. Trình duyệt cho trang
 // ngủ hẳn (tiết kiệm pin / bộ nhớ, máy ngủ…) quá vangGiay (90 giây — máy chủ không nhận nhịp): máy chủ đã ủy thác thay khoảng đó
 // (may-chu/do.js) nên không tua lại nữa — bản trước tua thêm tới 120 giây, tính 2 lần (27/10).
-// ponytail: staging uses only verified walkable trap record heads; expand after native span is verified.
-const SHAOLIN_GATE = {
-  37: { to: 103, at: [11984, 15576], cells: [[11148, 17598], [11148, 17610]] },
-  103: { to: 37, at: [11220, 17418], cells: [[11824, 15336], [11824, 15352], [11952, 15368], [12144, 15384], [12304, 15368], [12304, 15384]] },
-};
 const STEP = 1 / 30, CATCHUP = 120;
 let simAt = 0, rafAt = 0, simDen = 0; // simDen: lúc game tính bước gần nhất — mốc vị trí mang đúng lúc này (anh 14/11 nhảy cóc)
 function simulate(now) {
@@ -5437,20 +5409,7 @@ function simulate(now) {
   // bù quãng dài (tab ngủ, điện thoại tắt màn hình — anh 01/11 "nhân vật tự chết"): tự uống thuốc giữa chừng mỗi 0,25 giây như lúc đang chơi —
   // trước chỉ uống 1 lần sau khi đã bù xong cả quãng
   let uong = 0;
-  const gate = !zoneLoad && SHAOLIN_GATE[world.zone.id];
-  const { map, player } = world;
-  while (el > 1e-6) {
-    const prev = gate && map.cellOf(player.x, player.y);
-    const d = Math.min(STEP, el); world.update(d); el -= d;
-    if (gate && !zoneLoad && player.hp > 0) {
-      const cell = map.cellOf(player.x, player.y);
-      if (cell >= 0 && cell !== prev && gate.cells.some(([x, y]) => map.cellOf(x, y) === cell)) {
-        const dest = P.maps.zones.find((z) => z.id === gate.to);
-        if (dest) { gotoZone(dest, { at: gate.at }).then(save).catch(fail); break; }
-      }
-    }
-    if (hudMounted && (uong += d) >= 0.25) { uong = 0; autoDrink(); }
-  }
+  while (el > 1e-6) { const d = Math.min(STEP, el); world.update(d); el -= d; if (hudMounted && (uong += d) >= 0.25) { uong = 0; autoDrink(); } }
   simDen = now;
 }
 let looping = false, veLuc = 0;
