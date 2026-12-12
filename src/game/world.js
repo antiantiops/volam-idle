@@ -371,6 +371,19 @@ export class World {
         this.spawnBins.set(id, bins);
       }
     }
+    this.entryMobAnchor = null;
+    if (this.caveSpawns && [921, 923].includes(zone.id) && caveEntry) {
+      const candidates = [];
+      for (const [id, points] of this.caveSpawns) for (const pt of points) {
+        const d = ldist(...caveEntry, ...pt);
+        if (d >= 320 && d <= 1600) candidates.push({ id, pt, d });
+      }
+      candidates.sort((a, b) => a.d - b.d);
+      for (const candidate of candidates.slice(0, 16)) {
+        const path = map.path(caveEntry[0], caveEntry[1], candidate.pt[0], candidate.pt[1], 6000);
+        if (path && path.length) { this.entryMobAnchor = candidate; break; }
+      }
+    }
     this.suKien = !!opt.suKien;
     if (zone.m && zone.m.length && !this.suKien) for (let i = 0; i < this.cap; i++) this.spawnMob(false, 200);
   }
@@ -381,12 +394,18 @@ export class World {
   // quanh [x, y]: bản đồ dựng nguyên — chọn điểm đặt quái quanh chỗ đó thay vì quanh mình (quái chung: quanh 1 người trong bãi — quaichung.js thu).
   // Hệ mỗi con ngẫu nhiên, chia đều 5 hệ ở mọi bãi (anh 01/11 — mapSeries).
   spawnMob(boss, minDist = 320, opt = {}) {
-    const Z = this.zone, id = opt.id ?? (boss ? Z.boss : Z.m && Z.m.length ? pick(Z.m) : null), def = this.P.mons[id];
-    if (!def) return null;
+    const Z = this.zone;
     const p = this.player, c = opt.quanh || (p ? [p.x, p.y] : null);
     const tranh = (x, y) => (c && ldist(x, y, c[0], c[1]) < minDist) || this.mobs.some((m) => m.alive && ldist(x, y, m.x, m.y) < 90);
+    const anchor = this.entryMobAnchor;
+    const eligibleAnchor = anchor && opt.id == null && !boss && !opt.ta && !opt.sat && !opt.btg && !opt.at && !opt.near && !opt.quanh && !opt.occupied
+      && !this.mobs.some((m) => m.alive && !m.boss && !m.ta && !m.sat && m.home?.[0] === anchor.pt[0] && m.home?.[1] === anchor.pt[1])
+      && !tranh(...anchor.pt);
+    const id = opt.id ?? (eligibleAnchor ? anchor.id : boss ? Z.boss : Z.m && Z.m.length ? pick(Z.m) : null), def = this.P.mons[id];
+    if (!def) return null;
     let spot = null;
-    if (opt.at) spot = [opt.at[0], opt.at[1]];
+    if (eligibleAnchor) spot = [...anchor.pt];
+    else if (opt.at) spot = [opt.at[0], opt.at[1]];
     else if (opt.near) spot = this.spotNear(opt.near[0], opt.near[1], 120, 260);
     else if (this.spawnBins && !boss && !opt.ta && !opt.sat) {
       const bins = this.spawnBins.get(+id), count = new Map(), reserved = opt.occupied || [];
