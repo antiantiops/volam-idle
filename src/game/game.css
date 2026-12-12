@@ -527,6 +527,7 @@ body.dt .bc-chon > div > i { transform: scale(1.5); }
 .jw-sktip { position: fixed; z-index: 8; display: none; pointer-events: none; transform-origin: 0 0; }
 .jw-sktip .b { color: #fff; text-align: center; white-space: pre;
   text-shadow: 1px 0 #000, -1px 0 #000, 0 1px #000, 0 -1px #000, 1px 1px #000, -1px -1px #000, 1px -1px #000, -1px 1px #000; }
+.jw-sktip .jx-item-row { display: grid; grid-template-columns: 106px max-content; align-items: center; gap: 8px; background: rgba(0,0,0,.35); }
 
 /* bản đồ nhỏ dán góc phải trên, khung chat dán góc trái dưới (src/game/hud.js, anh muốn 23/10) */
 #jxhud .jx-mmbox { position: absolute; top: 0; right: 0; transform-origin: top right; pointer-events: none; }

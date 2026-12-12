@@ -2924,7 +2924,7 @@ export class GameWindows {
     const kich = slot ? soKich(h, slot, it) : 0;
     // khóa có hạn: số giờ chờ mở khóa vào khóa đệm -> mỗi giờ vẽ lại (anh 11/11 — itemtip.js gioMoKhoa)
     const key = `${it.u || 0}|${it.k}|${it.n || 0}|${it.kbh || 0}:${gioMoKhoa(it)}|${JSON.stringify(it.d || [])}|${h.lvl}|${JSON.stringify(h.attr || {})}|${kich}|${hint || ""}|${price ?? ""}|${slot || ""}|${nv ? nv.ten + "/" + nv.o : ""}`;
-    if (t.dataset.k !== key) { t.dataset.k = key; t.querySelector(".b").innerHTML = itemTipHtml(T, it, h, { factions: P.factions, hint, kich, price, slot }); this._crisp(t, T.box); }
+    if (t.dataset.k !== key) { t.dataset.k = key; this._itemMask(t, it, P, key); t.querySelector(".b").innerHTML = itemTipHtml(T, it, h, { factions: P.factions, hint, kich, price, slot }); this._crisp(t, T.box); }
     this._placeFrame(t, e);
     // so sánh (anh 29/10: "trỏ vào 1 vũ khí thì hiện thêm thông tin vũ khí đang mang"; engine CoreShell inParam 1: món chưa mặc -> mô tả món
     // đang mặc cùng loại, tên thêm "(đã trang bị)"; nhẫn: nhẫn trên, không có thì nhẫn dưới) — ô thứ 2 bên trái con trỏ. Dòng ẩn của món
@@ -2934,8 +2934,29 @@ export class GameWindows {
     if (!eq || eq === it) { if (this.itTip2) { this.itTip2.style.display = "none"; this.itTip2.dataset.k = ""; } return; }
     const t2 = this.itTip2 = this.itTip2 || this._tipFrame(T, false), k2 = soKich(h, o, eq);
     const key2 = `${eq.u || 0}|${eq.k}|${eq.kbh || 0}:${gioMoKhoa(eq)}|${JSON.stringify(eq.d || [])}|${eq.ben ?? ""}|${h.lvl}|${JSON.stringify(h.attr || {})}|${k2}|${o}`;
-    if (t2.dataset.k !== key2) { t2.dataset.k = key2; t2.querySelector(".b").innerHTML = itemTipHtml(T, eq, h, { factions: P.factions, kich: k2, slot: o, dangMac: true }); this._crisp(t2, T.box); }
+    if (t2.dataset.k !== key2) { t2.dataset.k = key2; this._itemMask(t2, eq, P, key2); t2.querySelector(".b").innerHTML = itemTipHtml(T, eq, h, { factions: P.factions, kich: k2, slot: o, dangMac: true }); this._crisp(t2, T.box); }
     this._placeCanh(t, t2, e);
+  }
+  _itemMask(t, item, P, key) {
+    const b = t.querySelector(".b"), old = t.querySelector(".jx-item-row");
+    if (old) old.replaceWith(b);
+    const n = ItemDB.item(item.k)?.hoaNpc;
+    const type = n === 623 ? "enemy195" : n === 624 ? "enemy196" : [726, 727, 728].includes(n) ? `npc05011100${n - 725}` : null;
+    const A = type && P.npc?.act(type, "stand1"), F = A && P.npc.file(A.file);
+    if (!F?.bbox || !F?.anchor) return;
+    const [l, top, r, bottom] = F.bbox, w = r - l, h = bottom - top;
+    if (!(w > 0 && h > 0)) return;
+    const row = document.createElement("div"), c = document.createElement("canvas");
+    row.className = "jx-item-row";
+    c.className = "jx-item-mask";
+    c.width = 106; c.height = 122;
+    c.setAttribute("aria-hidden", "true");
+    b.before(row); row.append(c, b);
+    const scale = Math.min(100 / w, 116 / h), x = Math.round((106 - w * scale) / 2 - (l - F.anchor[0]) * scale), y = Math.round((122 - h * scale) / 2 - (top - F.anchor[1]) * scale);
+    P.npc.ensure(type, "stand1").then((ok) => {
+      if (!ok || t.dataset.k !== key || !c.isConnected) return;
+      P.npc.draw(c.getContext("2d"), type, { act: "stand1", dir: 0, frame: 0, x, y, scale });
+    }).catch(() => {}); // Giữ kích thước lúc tải/lỗi để hàng nút chạm không nhảy.
   }
   // ô của món đang mặc để so với món it (chưa mặc): cùng loại ô (SLOT_OF), nhẫn: trên rồi tới dưới; không mặc gì ở đó -> null
   _oSoSanh(h, it) {
@@ -2951,11 +2972,13 @@ export class GameWindows {
     Object.assign(t2.style, { display: "block", transform: "none" });
     // điện thoại dọc: màn hẹp không đủ 2 ô cạnh nhau -> ô món đang mặc nằm dưới (hoặc trên) ô xem món, co cho vừa chỗ còn lại
     if (document.body.classList.contains("dt")) {
-      const r = t.getBoundingClientRect(), duoi = innerHeight - r.bottom - 8, tren = r.top - 8, cho = Math.max(duoi, tren);
+      const r = t.getBoundingClientRect(), masked = t.querySelector(".jx-item-row") || t2.querySelector(".jx-item-row");
+      const duoi = innerHeight - r.bottom - 8 - (masked ? HANH_CAO + 58 : 0), tren = r.top - 8;
+      const useAbove = tren > duoi, cho = Math.max(0, duoi, tren);
       const k = Math.min(1, (innerWidth - 8) / t2.offsetWidth, cho / t2.offsetHeight), W2 = t2.offsetWidth * k, H2 = t2.offsetHeight * k;
       t2.style.transform = k < 1 ? `scale(${k})` : "none";
       t2.style.left = Math.round((innerWidth - W2) / 2) + "px";
-      t2.style.top = Math.round(duoi >= tren ? r.bottom + 4 : r.top - H2 - 4) + "px";
+      t2.style.top = Math.round(useAbove ? r.top - H2 - 4 : r.bottom + 4) + "px";
       return;
     }
     const s = Math.min(1, innerWidth / 1024, (innerHeight - 8) / t2.offsetHeight), W2 = t2.offsetWidth * s, H2 = t2.offsetHeight * s;
