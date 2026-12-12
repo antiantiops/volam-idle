@@ -359,7 +359,7 @@ export class World {
       }
       if (m.size) this.caveSpawns = m;
     }
-    if (this.caveSpawns && (zone.id === 917 || zone.id === 920)) {
+    if (this.caveSpawns && [917, 920, 921, 923].includes(zone.id)) {
       this.spawnBins = new Map();
       for (const [id, points] of this.caveSpawns) {
         const bins = new Map();
