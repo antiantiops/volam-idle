@@ -2952,7 +2952,7 @@ export class GameWindows {
     c.width = 106; c.height = 122;
     c.setAttribute("aria-hidden", "true");
     b.before(row); row.append(c, b);
-    const scale = Math.min(100 / w, 116 / h), x = Math.round((106 - w * scale) / 2 - (l - F.anchor[0]) * scale), y = Math.round((122 - h * scale) / 2 - (top - F.anchor[1]) * scale);
+    const scale = Math.min(1, 100 / w, 116 / h), x = Math.round((106 - w * scale) / 2 - (l - F.anchor[0]) * scale), y = Math.round((122 - h * scale) / 2 - (top - F.anchor[1]) * scale);
     P.npc.ensure(type, "stand1").then((ok) => {
       if (!ok || t.dataset.k !== key || !c.isConnected) return;
       P.npc.draw(c.getContext("2d"), type, { act: "stand1", dir: 0, frame: 0, x, y, scale });
