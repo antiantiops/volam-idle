@@ -182,7 +182,7 @@ export class GameMap {
       return { i, x, y, w: J.imgs[i][1], h: J.imgs[i][2], ax, ay, bx, by, line, key: line ? (ay + by) / 2 : ay };
     });
     if (this.key === "c53" && this.objs.some(o => o.x === 6235 && o.y === 3980 && J.imgs[o.i][0] === "o/224.png")) {
-      const i = this.oImgs.push({ src: "assets/ui/nim-room-sprite.png", w: 55, h: 58, im: null }) - 1;
+      const i = this.oImgs.push({ src: "assets/ui/dev-xuyen-khong.svg", w: 55, h: 58, im: null }) - 1;
       this.objs.push({ i, x: 6298 - 27, y: 4157 - 58, w: 55, h: 58, ax: 6298, ay: 4174, line: false, key: 4174 });
     }
     this.oCell = {};
@@ -209,7 +209,7 @@ export class GameMap {
     else if (I.im.fetchPriority === "low") I.im.fetchPriority = "auto";
     if (I.im.complete && I.im.naturalWidth) {
       ctx.drawImage(winter ? winterObject(I.im, o) : I.im, o.x, o.y);
-      if (I.src === 'assets/ui/nim-room-sprite.png') {
+      if (I.src === 'assets/ui/dev-xuyen-khong.svg') {
         ctx.save();
         ctx.font = 'bold 13px Arial';
         ctx.textAlign = 'center';
