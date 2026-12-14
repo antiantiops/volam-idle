@@ -204,13 +204,13 @@ export class GameWindows {
       const el = w.node(s, E); if (!el) continue;
       el.classList.add("jw-slot");
       el.dataset.tha = "mac"; el.dataset.o = s; // khung chỗ đặt (_oDat)
-      el.oncontextmenu = (e) => { e.preventDefault(); this._hideTip(); if (!this.hand && (api.hero().equip || {})[s] && !this._khoaChan()) api.doItem({ act: "thao", slot: s }); };
+      el.oncontextmenu = (e) => { e.preventDefault(); this._hideTip(); if (!this.hand && this._equipSlotItem(api.hero(), s) && !this._khoaChan()) api.doItem({ act: "thao", slot: s }); };
       el.onclick = (e) => {
-        const it = (api.hero().equip || {})[s];
+        const it = this._equipSlotItem(api.hero(), s);
         if (it && e.ctrlKey && !e.shiftKey && !e.altKey && !this.hand && api.khoe) { this._hideTip(); return api.khoe(it); } // Ctrl + bấm: khoe đồ (anh 12/11)
         this._slotClick(s, e);
       };
-      el.onmousemove = (e) => { const it = (api.hero().equip || {})[s]; if (it && !this.hand) this._showTip(it, e, this._sua() ? this._suaHint(it) : ["Bấm: cầm lên · Chuột phải: tháo", KHOE], s); else this._hideTip(); };
+      el.onmousemove = (e) => { const it = this._equipSlotItem(api.hero(), s); if (it && !this.hand) this._showTip(it, e, this._sua() && !it._ppMantle ? this._suaHint(it) : ["Bấm: cầm lên · Chuột phải: tháo", KHOE], s); else this._hideTip(); };
       el.onmouseleave = () => this._hideTip();
     }
     for (const b of ["BtnBind", "BtnUnBind"]) w.on(b, () => api.msg(`${{ BtnBind: "Gắn", BtnUnBind: "Gỡ gắn" }[b]} đồ — làm cùng đồ (M4)`), E);
@@ -254,17 +254,25 @@ export class GameWindows {
     w.set("Name", h.name, E).set("PKValue", 0, E).set("TransLife", "", E);
     if (!ItemDB.pack) { ItemDB.load().then(() => this.refresh(true)).catch((e) => this.api.msg("Không tải được kho đồ: " + e.message)); return; }
     const held = this.hand && this.hand.from === "equip" ? this.hand.slot : "";
-    const eq = h.equip || {}, sig = JSON.stringify([eq, held]);
+    const eq = h.equip || {}, armor = Object.values(eq).find((it) => { const x = ItemDB.item(it.k); return x && x.g === "armor"; }), sig = JSON.stringify([eq, armor && [armor.pp, armor.ppMon], held]);
     if (sig === this._eqSig) return;
     this._eqSig = sig;
     for (const s of EQUIP_SLOTS) {
       const el = w.node(s, E); if (!el) continue;
-      const it = eq[s], x = it && s !== held && ItemDB.item(it.k), ok = !!(x && x.ic); // món đang cầm trên tay: ô để trống
+      const it = s === "Mantle" ? this._equipSlotItem(h, s) : eq[s], x = it && s !== held && ItemDB.item(it.k), ok = !!(x && x.ic); // món đang cầm trên tay: ô để trống
       el.querySelector("img")?.remove();
       el.classList.toggle("jw-dn", ok && (x.bo === "dinhNghiep" || (typeof it.k === "string" && it.k.startsWith("hk:"))));
       el.classList.toggle("jw-tim", ok && purpleKham(it));
       if (ok) { const im = document.createElement("img"); im.src = "assets/web/icon/" + x.ic; im.className = "jw-icon"; el.appendChild(im); }
     }
+  }
+
+  _equipSlotItem(h, s) {
+    const eq = h.equip || {};
+    if (s !== "Mantle" || eq.Mantle) return eq[s];
+    const armor = Object.values(eq).find((it) => { const x = ItemDB.item(it.k); return x && x.g === "armor"; });
+    const pp = armor && armor.ppMon;
+    return armor && armor.pp > 0 && pp && pp.k && ItemDB.item(pp.k) ? { ...pp, _ppMantle: true } : undefined;
   }
 
   // ô chân dung trang Thuộc tính
@@ -850,8 +858,9 @@ export class GameWindows {
       if (this._khoaChan()) return; // rương đang khóa: không mặc / tháo
       return this.api.doItem({ act: "mac", u: H.it.u, slot: s }).then((ok) => { if (ok && this.hand === H) this._handDrop(); });
     }
-    if (eq[s] && this._sua()) { this._hideTip(); return this.api.doItem({ act: "sua", slot: s }); }
-    if (eq[s] && !this._khoaChan()) this._handPick(eq[s], "equip", s, e, [0, 0]);
+    const it = this._equipSlotItem(this.api.hero(), s);
+    if (eq[s] && this._sua() && !it?._ppMantle) { this._hideTip(); return this.api.doItem({ act: "sua", slot: s }); }
+    if (it && !this._khoaChan()) this._handPick(it, "equip", s, e, [0, 0]);
   }
   // chế độ Sửa của cửa hàng đang bật; dòng gợi ý của món khi rê chuột (giá sửa — engine KItem::GetRepairPrice; câu báo engine)
   _sua() { return this.shopMode === "repair" && this.W.get("shop").visible; }

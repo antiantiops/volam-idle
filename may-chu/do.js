@@ -736,11 +736,26 @@ const aoMac = (h) => Object.values(h.equip || {}).find((o) => o && (BY.get(o.k) 
 // GIỐNG src/char/jx-char.js LE_PHUC — sửa thì sửa cả 2.
 const LE_PHUC = new Set([43, 44, 45, 46]);
 const laLePhuc = (ao) => !!ao && LE_PHUC.has((BY.get(ao.k) || {}).id);
+// Phi Phong cũ chỉ lưu mã hình pp trên áo. Chỉ khôi phục các mẫu catalog đã biết,
+// khóa vĩnh viễn vì save cũ không mang nguồn / hạn của vật phẩm đã dùng.
+const phiPhongCu = (pp) => {
+  pp = pp | 0;
+  for (const [k, x] of BY) if (/^(ms:15|cape:0[2-9]|cape:1[01])$/.test(k) && x.ktc && x.dung && x.dung.loai === "phiPhong" && ((x.dung.mantle | 0) || 1) === pp) return { k, kbh: KBH_VV };
+  return null;
+};
 function kieuDang(h) {
   const L = {};
   for (const it of Object.values(h.equip || {})) { const x = BY.get(it.k); if (x && x.g && x.id != null) L[x.g] = x.id; }
   const ao = aoMac(h);
-  if (h.phiPhong && ao && !laLePhuc(ao)) { if (!ao.pp) ao.pp = h.phiPhong | 0 || 1; delete h.phiPhong; }
+  if (h.phiPhong && ao && !laLePhuc(ao)) {
+    let mapped = false;
+    if (!ao.pp) {
+      const pp = h.phiPhong | 0 || 1, cu = phiPhongCu(pp);
+      if (cu) { ao.pp = pp; ao.ppMon = cu; mapped = true; }
+    }
+    if (ao.pp && !ao.ppMon) ao.ppMon = phiPhongCu(ao.pp) || undefined;
+    if (mapped || ao.pp) delete h.phiPhong;
+  }
   if (ao && ao.pp > 0 && !laLePhuc(ao)) L.mantle = ao.pp;
   return L;
 }
@@ -832,7 +847,9 @@ function chuan(h) {
     const ng = NG.sach(o);
     if (!ng.g) { const t = { k: o.k, s, d }; if (ngCu) NG.cu(t); else { NG.gan(t, "?", "", h.name); khongRo(h, t, "chuẩn hóa"); } ng.g = t.g; ng.ng = t.ng; }
     else if (!ng.ng[3] && ng.ng[0] !== "cu" && h.name) ng.ng[3] = String(h.name).slice(0, 40); // người có đầu tiên (món nhặt dưới đất / chờ nhận)
-    return { u, k: o.k, s, d, m: o.m || x.lv || 1, ...ng, ...(ben != null ? { ben } : {}), ...(o.het ? { het: +o.het } : {}), ...(o.dt ? { dt: 1 } : {}), ...(o.vv && !o.het ? { vv: 1 } : {}), ...(+o.pp > 0 ? { pp: clamp(o.pp | 0, 1, 99) } : {}), ...((o.nd | 0) > d.length ? { nd: clamp(o.nd | 0, 1, 6) } : {}), ...(Number.isInteger(o.loKham) && o.loKham >= 1 && o.loKham <= 6 ? { loKham: o.loKham } : {}), ...kb, ...at };
+    const ppMon = o.ppMon && typeof o.ppMon.k === "string" && (() => { const p = BY.get(o.ppMon.k); return p && p.ktc && p.dung && p.dung.loai === "phiPhong" && ((p.dung.mantle | 0) || 1) === (+o.pp | 0) && (!o.ppMon.het || +o.ppMon.het > t0); })() ? o.ppMon : (!o.ppMon ? phiPhongCu(o.pp) : null);
+    const pp = ppMon ? { pp: clamp(o.pp | 0, 1, 99), ppMon: { k: ppMon.k, ...khoaCua(ppMon), ...(ppMon.het > t0 ? { het: +ppMon.het } : {}) } } : {};
+    return { u, k: o.k, s, d, m: o.m || x.lv || 1, ...ng, ...(ben != null ? { ben } : {}), ...(o.het ? { het: +o.het } : {}), ...(o.dt ? { dt: 1 } : {}), ...(o.vv && !o.het ? { vv: 1 } : {}), ...pp, ...((o.nd | 0) > d.length ? { nd: clamp(o.nd | 0, 1, 6) } : {}), ...(Number.isInteger(o.loKham) && o.loKham >= 1 && o.loKham <= 6 ? { loKham: o.loKham } : {}), ...kb, ...at };
   };
   const eq = {};
   for (const [s, v] of Object.entries(h.equip || {})) { const it = mon(v); if (it && !laThuoc(it)) { delete it.x; delete it.y; eq[s] = it; } }
@@ -1528,7 +1545,19 @@ function lam(h, b, key, tk) { // tk: tài khoản (api.js /api/do) — việc đ
       return { msg: "Mặc " + tenMon(it) };
     }
     case "thao": { // b.x, b.y (tùy): đặt vào ô đó của túi
-      const s = String(b.slot || ""), cur = h.equip[s];
+      const s = String(b.slot || "");
+      if (s === "Mantle") {
+        const ao = aoMac(h), p = ao && ao.ppMon;
+        if (!ao || !ao.pp || !p) loi("Không có Phi Phong để tháo");
+        const x = BY.get(p.k);
+        if (!x || !x.ktc || !x.dung || x.dung.loai !== "phiPhong" || ((x.dung.mantle | 0) || 1) !== (+ao.pp | 0)) loi("Phi Phong không hợp lệ");
+        const it = { k: p.k, n: 1, ...khoaCua(p), ...(p.het ? { het: +p.het } : {}) };
+        if ((bx != null || by != null) && !choTrong(h.bag, it, bx, by)) loi("Chỗ đó không đủ ô trống");
+        if (!vaoTui(h, it, bx, by)) loi("Hành trang đầy");
+        delete ao.ppMon; delete ao.pp; h.looks = kieuDang(h);
+        return { msg: "Đã tháo Phi Phong" };
+      }
+      const cur = h.equip[s];
       if (!cur) loi("Ô này không mặc gì");
       if (bx != null && !choTrong(h.bag, cur, bx, by)) loi("Chỗ đó không đủ ô trống");
       if (!vaoTui(h, cur, bx, by)) loi("Hành trang đầy");
@@ -2416,7 +2445,8 @@ function dungVat(h, it, b, key, qt = false) {
       if (!ao) loi("Hãy mặc y phục rồi mới kích hoạt Phi Phong");
       if (laLePhuc(ao)) loi("Lễ phục đã có sẵn tà áo, không khoác thêm Phi Phong được — hãy mặc y phục khác rồi kích hoạt"); // anh 15/11 (LE_PHUC)
       if (ao.pp) loi("Y phục này đã kích hoạt Phi Phong rồi — mỗi y phục chỉ kích hoạt được 1 lần");
-      bot(); ao.pp = D.mantle | 0 || 1; h.looks = kieuDang(h);
+      if (it.het && +it.het <= Date.now()) loi(`${tenMon(it)} đã hết hạn`);
+      bot(); ao.pp = D.mantle | 0 || 1; ao.ppMon = { k: it.k, ...khoaCua(it), ...(it.het ? { het: +it.het } : {}) }; h.looks = kieuDang(h);
       return { msg: `Đã kích hoạt Phi Phong cho ${tenMon(ao).trim()} — áo choàng đi theo y phục này (giao dịch / bày bán cũng đi cùng)` };
     }
     case "phuQuy": { // Phú quý cẩm hạp (anh 03/11 — may-chu/phu-quy.js; script máy chủ fuguijinhe_item.lua + tbBetInfo:UseJinhe / Bet): chưa có
