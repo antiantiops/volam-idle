@@ -82,6 +82,7 @@ const net = require("net");
 const D = require("./du-lieu");
 const POPUP = require("./thong-bao-popup");
 const TG = require("./the-gioi");
+const PPT = require("./phi-phong-top");
 const NGM = require("./nguon-mon"); // nguồn gốc món (anh 18/11 tối) — NG đã là npc-gan
 const MT = require("./mau-tin.js"); // màu chữ tin hệ thống: tên nhân vật, phần thưởng (anh 13/11)
 const TD = require("./to-doi"); // tổ đội (anh 28/10 lần 4)
@@ -155,7 +156,7 @@ const TEN_BAD = /[\u0000-\u001f\u007f<>&"'`\\\u00ad\u061c\u115f\u1160\u180e\u200
 // mọi ký tự điều khiển / định dạng / mặc định vô hình (Default_Ignorable: \u034F, \uFE00–\uFE0F, \uE0000–\uE0FFF, \u17B4, \u180B… — vẽ ra y hệt tên người khác)
 // + ô braille trống \u2800 (trông như dấu cách). Chỉ tên mới tạo (tenNv) — nhân vật cũ, đăng nhập, lưu không đổi; tên trang trí (ký hiệu Thái / Ả Rập, hoa văn Java, ★, †, ™) vẫn được
 const TEN_VH = /[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/u;
-const GIU = ["lvl", "exp", "gold", "xu", "bag", "equip", "looks", "uN", "locDo", "ruong", "tienRuong", "uyThac", "dangNhap", "ruongMo", "ruongPhu", "mkRuong", "khoa", "xoaMk",
+const GIU = ["phiPhongTop", "lvl", "exp", "gold", "xu", "bag", "equip", "looks", "uN", "locDo", "ruong", "tienRuong", "uyThac", "dangNhap", "ruongMo", "ruongPhu", "mkRuong", "khoa", "xoaMk",
   "books", "skMin", "kyNangThem", "tiemNangThem", "mt", "tt", "buff", "bch", "sachV", "tuiTM", "tmHet",
   "shxt", "daTau", "pld", "satThu", "dtc", "vuotAi", "va", "viemDe", "vd", "leadExp", "leadLv", "tayTuy", "quaTin", "luyen", "tlh", "onl", "pd", "thuongCap", "sap", "choTin", "sanNhim", "pq", "phiPhong", "mc", "tuLam", "rxCho", "rxDay", "rxMon", "ptChoK", "ptChoKhoa", "quaCho", "qtTin", "qtDi", "pt", "ptCho", "ptTin", "ptDay",
   "diemTk", "tkNgay", "tkTin", "bcTin", "kbhMoTin", "doiPhai", "dpV", "dpLuc", "muaLai", "thangSuKien",
@@ -819,6 +820,18 @@ async function xuLyApi(req, res, p) {
     }
     // Khảm nạm Thủy tinh (anh 17/11 — may-chu/kham-nam.js lam): kham ở Thợ rèn Ba Lăng / Biện Kinh, muaHl ở Thương nhân thần bí — đứng gần đúng NPC: npc-gan.js
     // (NG.chan ở trên); tt chỉ xem luật -> { ok?, loai?, u?, msg?, tin?, daiCat?, khamNam } + nhân vật / túi. kham tự ghi sổ hoạt động. Không await giữa đọc và ghi
+    if (p === "/api/phi-phong-top" && m === "POST") {
+      if (!Number.isInteger(body.o) || body.o < 0 || body.o >= D.SLOT_N || (body.viec !== "xem" && body.viec !== "nhan")) return loi(res, 400, "Yêu cầu không hợp lệ");
+      const h = oCua(tk, body), d = TG.dangChoi(tk.ten), now = Date.now();
+      if (!d || d.name !== h.name || d.o !== body.o || d.zone !== 53 || !Number.isFinite(d.x) || !Number.isFinite(d.y) || NG.ldist(d.x - 6291, d.y - 4149) > 160) return loi(res, 400, "Hãy đứng gần Dev xuyên không ở Ba Lăng", "xa-npc");
+      const r = PPT.trangThai(tk, body.o, now);
+      if (body.viec === "nhan" && r.state === "eligible") {
+        h.phiPhongTop = PPT.ky(now).id;
+        D.ghiTk(tk);
+        return guiJson(res, 200, { state: "claimed", expire: r.expire });
+      }
+      return guiJson(res, 200, r);
+    }
     if (p === "/api/thang-su-kien" && m === "POST") {
       const h = oCua(tk, body), now = Date.now(), viec = String(body.viec || "xem");
       if (viec === "xem") return guiJson(res, 200, { suKien: TSK.tomTat(h, now), nv: nvCua(h), tui: tuiCua(h) });

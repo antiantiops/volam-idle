@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="55" height="58" viewBox="0 0 55 58">
+  <!-- Original isometric pixel-art game NPC: seated at a compact desk. -->
+  <g shape-rendering="crispEdges" stroke="#302923" stroke-width="1" stroke-linejoin="round">
+    <!-- desk top and feet -->
+    <path fill="#79563b" d="M7 33h29l9 5-28 6-10-6z"/>
+    <path fill="#553d2d" d="M17 42v8l2 1v-8zm23-5v10l2-1v-10z"/>
+    <path fill="#98704a" d="m7 33 28-5 10 5-29 6z"/>
+    <!-- monitor -->
+    <path fill="#282b2c" d="m27 16 13-3 7 4v12l-13 3-7-4z"/>
+    <path fill="#64716b" d="m29 17 10-2 5 3v9l-10 2-5-3z"/>
+    <path fill="#94a08b" d="m31 19 6-1-5 5 7-2-7 5-2-1 4-4z"/>
+    <path fill="#4b3930" d="m33 32 4-1v3l4 1v2l-12-1v-2l4-1z"/>
+    <!-- seated figure legs and chair -->
+    <path fill="#57453a" d="M12 38h7v5l-3 3h-5l2-4z"/>
+    <path fill="#704c35" d="M16 42h7l4 4-2 2h-8l-3-3z"/>
+    <path fill="#433c37" d="M11 39h5v8l-2 2h-2l1-3z"/>
+    <!-- tunic -->
+    <path fill="#596052" d="M15 26h10l5 5-2 10-8 3-7-4 1-8z"/>
+    <path fill="#776346" d="m14 31 5 2 3 8-5 2-5-4z"/>
+    <path fill="#403a32" d="m19 28 3 1 1 10-3 1-3-8z"/>
+    <!-- head, hair, hood -->
+    <path fill="#b87950" d="M17 17h9l3 4-2 7-5 3-6-3-2-6z"/>
+    <path fill="#493a30" d="M15 19 17 15l7-2 6 4-1 6-3-3-5 1-4 3-2-1z"/>
+    <path fill="#d09a68" d="M17 22h3v2h-2v3h-2v-4zm8 1h3v3h-2v-2h-1z"/>
+    <path fill="#40352d" d="M21 24h2v1h-2z"/>
+    <!-- hands on keyboard -->
+    <path fill="#c58a5a" d="M24 35h4l3 2-1 2-5-1-3-1z"/>
+    <path fill="#c58a5a" d="M12 35h4l3 2-1 2-5-1-3-1z"/>
+    <!-- keyboard -->
+    <path fill="#393a36" d="m18 36 10-2 5 2-10 3z"/>
+    <path fill="#b19670" d="m21 36 2-.5 1 .5-2 .5zm3 0 2-.5 1 .5-2 .5zm3 0 2-.5 1 .5-2 .5z"/>
+  </g>
+</svg>

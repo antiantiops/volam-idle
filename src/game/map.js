@@ -181,6 +181,10 @@ export class GameMap {
       const line = bx != null;
       return { i, x, y, w: J.imgs[i][1], h: J.imgs[i][2], ax, ay, bx, by, line, key: line ? (ay + by) / 2 : ay };
     });
+    if (this.key === "c53" && this.objs.some(o => o.x === 6235 && o.y === 3980 && J.imgs[o.i][0] === "o/224.png")) {
+      const i = this.oImgs.push({ src: "assets/ui/dev-xuyen-khong.svg", w: 55, h: 58, im: null }) - 1;
+      this.objs.push({ i, x: 6298 - 27, y: 4157 - 58, w: 55, h: 58, ax: 6298, ay: 4174, line: false, key: 4174 });
+    }
     this.oCell = {};
     for (const o of this.objs) { const k = Math.floor(o.x / OB) + "_" + Math.floor(o.y / OB); (this.oCell[k] = this.oCell[k] || []).push(o); }
   }
@@ -203,7 +207,20 @@ export class GameMap {
     const I = this.oImgs[o.i];
     if (!I.im) { I.im = new Image(); I.im.src = I.src; }
     else if (I.im.fetchPriority === "low") I.im.fetchPriority = "auto";
-    if (I.im.complete && I.im.naturalWidth) ctx.drawImage(winter ? winterObject(I.im, o) : I.im, o.x, o.y);
+    if (I.im.complete && I.im.naturalWidth) {
+      ctx.drawImage(winter ? winterObject(I.im, o) : I.im, o.x, o.y);
+      if (I.src === 'assets/ui/dev-xuyen-khong.svg') {
+        ctx.save();
+        ctx.font = 'bold 13px Arial';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#000';
+        ctx.fillStyle = '#ff0';
+        ctx.strokeText('Dev xuyên không', o.x + 20, o.y + 9);
+        ctx.fillText('Dev xuyên không', o.x + 20, o.y + 9);
+        ctx.restore();
+      }
+    }
   }
 
   // nền trong khung nhìn (cam = góc trên-trái, vw × vh px bản đồ)

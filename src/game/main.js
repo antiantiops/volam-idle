@@ -735,6 +735,8 @@ async function loadZone(zone, opt, L) {
   // phần việc của thanh tải đặt đủ từ đầu (thanh không tụt lùi): ảnh bản đồ, hình quái / NPC từng tấm, hình nhân vật, ô ảnh bản đồ thành
   const mapPart = L.part(MAP_EST), actPart = L.part(ACTS.length * ACT_EST), tilePart = (P.maps.maps[zone.map] || {}).tiles ? L.part(TILE_EST) : null;
   const [map] = await Promise.all([GameMap.load(P.maps, zone.map, undefined, mapPart).then((m) => { mapPart(1); return m; }), coHanP(P.npc.ensureAll(mobTypes, (p, b) => L.track(p, b)), TAI_PHAN.quai, "hình quái", L)]);
+  const devRoom = zone.map === "c53" && map.objs?.find((o) => map.oImgs[o.i].src === "assets/ui/nim-room-sprite.png");
+  if (devRoom) npcs.push({ devXuyenKhong: true, name: "", type: "dev-xuyen-khong", role: "talk", x: devRoom.x + 20, y: devRoom.y + 50 });
   // đổi bản đồ giữ sinh lực / nội lực đang có (như client — không hồi đầy khi qua bản đồ); hồi sinh ở thành: REVIVE_HP
   const cur = world && world.player.hp > 0 ? { hp: world.player.hp / world.player.hpMax, mp: world.player.mp / world.player.mpMax } : {};
   // chỗ đứng rơi vào ô vật cản (chỗ Xa phu thả / Thuyền phu đưa về ở bến Phong Lăng Độ nằm trên cầu tàu): ô đi được gần nhất trong 12 ô —
@@ -805,6 +807,46 @@ async function loadZone(zone, opt, L) {
   w.onAnToan = (an) => TongKim.laTran() || laTk(zone) || laLd(zone) || laDn(zone) ? null : TongKim.laTo() ? P.hud.msg(an ? "Vào doanh trại phe mình — khu an toàn, không đánh nhau được" : "Rời doanh trại — vào trận") : P.hud.msg(an ? `Vào khu vực an toàn của ${zone.n} — trạng thái phi chiến đấu, không thể đánh nhau` : `Rời khu vực an toàn — trạng thái chiến đấu`);
   // Rương chứa đồ (vật bản đồ — script client OpenBox()): mở khung rương + cửa sổ Đồ dùng
   w.onTalk = (n) => {
+    if (n.devXuyenKhong && NPCD) {
+      NPCD.close();
+      NPCD.cur = { npc: { ...n, name: "Dev xuyên không" } };
+      const h0 = hero, w0 = world, c0 = NPCD.cur, slot = hero ? hero.slot | 0 : 0;
+      const same = () => NPCD && NPCD.cur === c0 && hero === h0 && world === w0;
+      const show = (text, opts) => { if (same()) NPCD.fnHien({ desc: 1, text, opts }); };
+      const xem = async () => {
+        if (!same() || xem.busy) return;
+        xem.busy = true;
+        try {
+          const j = await Net.call("POST", "phi-phong-top", { o: slot, viec: "xem" });
+          if (!same()) return;
+          const state = j && j.state;
+          if (state === "eligible") show("Bạn đủ điều kiện nhận Phi Phong Vô Song mẫu 09.", [["Nhận Phi Phong Vô Song mẫu 09", nhan], ["Kết thúc đối thoại", null]]);
+          else if (state === "closed") show("Chưa đến thời gian nhận thưởng.", [["Kết thúc đối thoại", null]]);
+          else if (state === "missing") show("Không tìm thấy kết quả nhận thưởng.", [["Kết thúc đối thoại", null]]);
+          else if (state === "not-winner") show("Bạn không đứng đầu bảng xếp hạng.", [["Kết thúc đối thoại", null]]);
+          else if (state === "claimed") show("Máy chủ đã ghi nhận bạn nhận thưởng.", [["Kết thúc đối thoại", null]]);
+          else show("Không thể xác định trạng thái nhận thưởng. Hãy đứng gần NPC và thử lại.", [["Kết thúc đối thoại", null]]);
+        } catch {
+          show("Không thể kiểm tra thưởng. Hãy đứng gần NPC và thử lại.", [["Kết thúc đối thoại", null]]);
+        } finally { xem.busy = false; }
+      };
+      const nhan = async () => {
+        if (!same() || nhan.busy) return;
+        nhan.busy = true;
+        try {
+          const j = await Net.call("POST", "phi-phong-top", { o: slot, viec: "nhan" });
+          if (!same()) return;
+          const state = j && j.state;
+          const text = state === "claimed" ? "Máy chủ đã ghi nhận bạn nhận thưởng." : state === "eligible" ? "Máy chủ chưa ghi nhận việc nhận thưởng. Hãy thử lại." : state === "closed" ? "Đã hết thời gian nhận thưởng." : state === "missing" ? "Không tìm thấy kết quả nhận thưởng." : state === "not-winner" ? "Bạn không đứng đầu bảng xếp hạng." : "Không thể xác nhận kết quả. Hãy đứng gần NPC và kiểm tra lại.";
+          show(text, [["Kết thúc đối thoại", null]]);
+        } catch {
+          show("Không thể xác nhận nhận thưởng. Hãy đứng gần NPC và kiểm tra lại.", [["Kết thúc đối thoại", null]]);
+        } finally { nhan.busy = false; }
+      };
+      xem.giu = true;
+      nhan.giu = true;
+      return NPCD.fnHien({ desc: 1, text: "Chốt Top 1 Cấp độ toàn máy chủ vào cuối thứ Sáu. Người đứng đầu đến nhận Phi Phong Vô Song vào thứ Bảy hoặc Chủ nhật (giờ Việt Nam).", opts: [["Xem trạng thái nhận thưởng", xem], ["Kết thúc đối thoại", null]] });
+    }
     if (n.viec === "ruong") return GW && GW.openStore();
     if (n.dnHop) return DuaNgua.hop(n); // đường đua (anh 16/11): hộp Đạo cụ hỗ trợ (client npc 1288 — npctoolitem.lua) — may-chu/dua-ngua.js viec "hop"
     if (n.bhVai) return khuNpc(n); // khu vực bang (đợt 4): Tổng quản / nhà tác phường, Tế Tửu, Xa phu khu, cột biểu tượng
@@ -1410,7 +1452,7 @@ henGio(async () => {
       ...(w.phanThan.length ? { pt: w.phanThan.map((a) => ({ i: a.id, tr: (ptTrail.get(a.id) || []).splice(0), vs: a.vs || [], bl: a.bl || [] })) } : {}) }, { ...extra, dv, chv, tc: Math.round(performance.now()), nd: 1, ...(dct ? { dct } : {}), ...(bst ? { bst } : {}), ...(nst ? { nst } : {}), ...(mcv ? { mcv } : {}), ...(vad ? { vad } : {}), ...(vdd ? { vdd } : {}), ...(qcd ? { qcd } : {}), ...(phd ? { phd } : {}) }); // tc: đồng hồ trang — máy chủ dò tăng tốc (may-chu/chong-hack.js)
     if (world === w && Net.me === popupAccount && hudMounted) capNhatThongBao(j.thongBaoPopup, popupAccount.ten);
     if (dct) DoCongCu.daGui(dct); // nhịp tới máy chủ rồi mới đánh dấu đã báo (soát 13/11)
-    if (world === w) { w.setOthers(j.ai); w.phe = j.cp ?? null; } // cp: phe đang theo của mình (màu tên, vòng sáng — World.pheMinh)
+    if (world === w) { w.setOthers(j.ai); w.phe = j.cp ?? null; if (Number.isFinite(j.phiPhongTopExpire) && Number.isFinite(j.phiPhongTopNow)) w.setPhiPhongTop(j.phiPhongTopExpire, j.phiPhongTopNow); } // cp: phe đang theo của mình (màu tên, vòng sáng — World.pheMinh)
     tlXet(j.tl); // bắt cả máy chủ F5 / có bản mới (may-chu/cau-hinh-qt.js tlNay — anh 11/11)
     if (j.gh) ghimNhan(j.gh); // ghim của quản trị ở khung chat (anh 03/11)
     ghimDau = false;

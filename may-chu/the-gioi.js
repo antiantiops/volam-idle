@@ -74,7 +74,7 @@ function ptCua(h, ds, cu) {
   return ds.filter((c) => ra.includes(c.i)).map((c) => {
     const d = (P.ds || []).find((x) => x.id === c.i), S = d && d.snap; if (!S) return null;
     const o = cu.find((x) => x.i === c.i), tr = noiMoc(o ? o.tr : [], c.tr); if (!tr.length) return null;
-    const look = {}; for (const k of LOOKS) { const v = k === "horse" ? 0 : nguyen(S.looks && S.looks[k], 0, 9999); if (v) look[k] = v; } // không cưỡi ngựa (nhanvatmay.js)
+    const look = {}; for (const k of LOOKS) { const v = k === "horse" ? 0 : nguyen(S.looks && S.looks[k], 0, 9999); if (v && !(k === "mantle" && v === 9)) look[k] = v; } // không cưỡi ngựa (nhanvatmay.js); mantle 9 không lấy từ snapshot phân thân
     return { i: c.i, so: ra.indexOf(c.i), name: `${h.name} (${S.name} Phân Thân)`, sex: S.sex === "f" ? "f" : "m", series: S.series | 0, fac: S.fac ?? null, lvl: nguyen(S.lvl, 1, 200, 1), look, tr,
       ...(c.vs.length ? { vs: c.vs } : {}), ...(c.bl.length ? { bl: c.bl } : {}) };
   }).filter(Boolean);
@@ -82,7 +82,7 @@ function ptCua(h, ds, cu) {
 function sach(s) {
   if (!s || typeof s !== "object" || !Array.isArray(s.tr)) return null;
   const look = {};
-  for (const k of LOOKS) { const v = nguyen(s.look && s.look[k], 0, 9999); if (v) look[k] = v; }
+  for (const k of LOOKS) { const v = nguyen(s.look && s.look[k], 0, 9999); if (v && !(k === "mantle" && v === 9)) look[k] = v; }
   const tr = s.tr.slice(-MOC_GUI).filter(Array.isArray).map(moc).sort((a, b) => a[0] - b[0]);
   // hp / mp = % sinh lực / nội lực (bảng đội ngũ); vs = vòng sáng hỗ trợ đang bật [[mã chiêu, cấp chạy]] (vòng chính + vòng ghép — đồng đội
   // đứng trong tầm được hưởng, anh 29/10: src/game/world.js vongDoi)
@@ -127,6 +127,7 @@ const HOA_MASK = new Map([["mask:72", 726], ["mask:73", 727], ["mask:74", 728], 
 function nhip(tk, b) {
   const t = Date.now(), oNv = nguyen(b.o, 0, tk.nv.length - 1), h = tk.nv[oNv];
   const s = h && sach(b.s);
+  const PPT = require("./phi-phong-top"), phiPhongTopExpire = !tk.admin && h?.phiPhongTop === PPT.ky(t).id ? PPT.ky(t).expire : 0;
   // Lôi Đài (soát 16/11): vùng sân không có bản quái chung — bỏ c (báo c = 1 thì người khác c 0 không thấy mình trong ai: vô hình mà vẫn đánh người được)
   if (s && s.chung && LD().laSan(s.zone)) delete s.chung;
   if (s) {
@@ -139,7 +140,7 @@ function nhip(tk, b) {
     let bx = null; try { bx = BH().nhan(tk.ten, oNv, h); } catch (e) { console.error("Nhãn bang hội:", e.message); }
     const cc = ccDau(h, t); // vầng trăng Nhất Kỷ / Càn khôn (anh 16/11)
     const mk = h.equip?.Mask, hoaNpc = mk && typeof mk === "object" && (mk.het == null || (Number.isFinite(mk.het) && mk.het > t)) ? (HOA_MASK.get(mk.k) || 0) : 0;
-    ben.set(tk.ten, { ...s, tr, pt, name: h.name, sex: h.sex === "f" ? "f" : "m", series: h.series, fac: h.fac, lvl: h.lvl || s.lvl, lead: h.leadLv || 1, at: t, oNv, ...(tk.admin ? { qt: 1 } : {}), ...(cc ? { cc } : {}), ...(hoaNpc ? { hoaNpc } : {}), ...(bx ? { bh: bx.bh, bhp: bx.bhp, bid: bx.id, bhc: bx.cv } : {}) }); // qt: tài khoản quản trị (tên vàng kim + vòng sáng — world.js QT_MAU / QT_VONG); bid: mã bang — khu vực bang chỉ thấy người cùng bang (khu-bang.js cungBan)
+    ben.set(tk.ten, { ...s, tr, pt, name: h.name, sex: h.sex === "f" ? "f" : "m", series: h.series, fac: h.fac, lvl: h.lvl || s.lvl, lead: h.leadLv || 1, at: t, oNv, phiPhongTopExpire, ...(tk.admin ? { qt: 1 } : {}), ...(cc ? { cc } : {}), ...(hoaNpc ? { hoaNpc } : {}), ...(bx ? { bh: bx.bh, bhp: bx.bhp, bid: bx.id, bhc: bx.cv } : {}) }); // qt: tài khoản quản trị (tên vàng kim + vòng sáng — world.js QT_MAU / QT_VONG); bid: mã bang — khu vực bang chỉ thấy người cùng bang (khu-bang.js cungBan)
     // chỗ đứng theo nhân vật (viTriNv): mốc MỚI NHẤT của chính nhịp này; n tăng mỗi nhịp — npc-gan.js đếm nhịp sau lời gọi để xác nhận cờ đỏ (soát 13/11)
     { const kv = tk.ten + "\u0001" + h.name, cv = VT_NV.get(kv), z = s.tr[s.tr.length - 1] || (cung ? tr[tr.length - 1] : null);
       if (z) VT_NV.set(kv, { zone: s.zone, x: z[1], y: z[2], at: t, n: ((cv && cv.n) | 0) + 1 }); }
@@ -157,7 +158,8 @@ function nhip(tk, b) {
   // + phân thân đang theo của họ (pt: 1 — cùng phe người thuê, không qt / cờ)
   // bh: nhãn bang của người đó (đã dựng ở nhịp của họ) — người đang trong Tống Kim không gửi (bot không có bang, anh chốt C4); bhp (phe bang) chỉ để tính cp, không gửi
   const ai = toi ? [...ben].filter(([k, x]) => k !== tk.ten && x.zone === toi.zone && !x.chung === !toi.chung && VAI().cungCho(k, tk.ten, x.zone)).flatMap(([k, x]) => {
-    const { at, zone, lead, chung, pt, oNv: _o, bh, bhp: _bp, bid: _bi, bhc, ...r } = x, g = GD().co(k), tkp = TKM().pheCua(k, x.zone), cp = pheNay(k, x, tkp), hangCap = top3.get(k + "|" + x.oNv) || 0;
+    const { at, zone, lead, chung, pt, oNv: _o, phiPhongTopExpire, bh, bhp: _bp, bid: _bi, bhc, ...r } = x, g = GD().co(k), tkp = TKM().pheCua(k, x.zone), cp = pheNay(k, x, tkp), hangCap = top3.get(k + "|" + x.oNv) || 0;
+    if (phiPhongTopExpire > t) r.look = { ...r.look, mantle: 9 };
     // bhc: mã chức của người đó (màu chức vụ ở dòng bang — mẫu 4, anh 14/11)
     return [{ ...r, cp, ...(hangCap ? { hangCap } : {}), ...(bh && tkp == null ? { bh, ...(bhc ? { bhc } : {}) } : {}), ...(TD().coMo(k) ? { co: 1 } : {}), ...(g ? { gd: g } : {}) }, ...(pt || []).map(({ i, ...c }) => ({ ...c, cp, hp: 100, mp: 100, pt: 1, chu: x.name }))];
   }) : [];
@@ -167,7 +169,7 @@ function nhip(tk, b) {
   let bang = null; try { bang = h ? BH().idCua(tk.ten, oNv, h.name) : null; } catch (e) { console.error("Kênh bang hội:", e.message); }
   const thay = (m) => m.tk !== tk.ten && (!m.chi || m.chi === tk.ten) && ((m.ch === "CH_SYSTEM" && (!m.zs || (!!toi && m.zs.includes(toi.zone)))) || KENH[m.ch] === "all" || KENH[m.ch] === "mat" || (KENH[m.ch] === "doi" ? !!doi && m.doi === doi : KENH[m.ch] === "bang" ? bang != null && m.bang === bang : !!toi && m.zone === toi.zone && (m.kb == null || m.kb === bang))); // kb: tin phụ cận / thành thị gửi ở khu vực bang — chỉ cùng bang (đợt 4)
   const moi = b.tin == null || b.tin > tinId ? tin.filter(thay).slice(-TIN_DAU) : tin.filter((m) => m.id > b.tin && thay(m));
-  return { ai, cp: toi ? pheNay(tk.ten, toi) : 0, tin: moi.map(({ id, ch, name, text, qt, it }) => ({ id, ch, name, text, ...(qt ? { qt } : {}), ...(it ? { it } : {}) })), tinId };
+  return { ai, cp: toi ? pheNay(tk.ten, toi) : 0, ...(toi && h ? { phiPhongTopExpire, phiPhongTopNow: t } : {}), tin: moi.map(({ id, ch, name, text, qt, it }) => ({ id, ch, name, text, ...(qt ? { qt } : {}), ...(it ? { it } : {}) })), tinId };
 }
 
 function chat(tk, b) {
