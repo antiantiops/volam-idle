@@ -15,6 +15,7 @@ const TN = require("./may-chu/tai-nguyen"); // phiên bản tài nguyên + gói 
 const D = require("./may-chu/du-lieu");
 const CSC = require("./may-chu/chong-sao-chep"); // chống sao chép (anh 10/11): trang tên miền khác không dùng được tài nguyên / máy chủ này
 const KTN = require("./may-chu/khoa-tai-nguyen"); // assets/ chỉ cho người đã đăng nhập — phiếu vl_tn (lượt 61)
+const phiPhongTop = require("./may-chu/phi-phong-top");
 
 const PORT = +process.argv.slice(2).find((a) => /^\d+$/.test(a)) || 8101;
 const LAN = process.argv.includes("--lan"), HOST = LAN ? "0.0.0.0" : "127.0.0.1";
@@ -77,6 +78,15 @@ server.listen(PORT, HOST, () => {
   const n = D.dsTk().length;
   console.log(n ? `${n} tài khoản. Thêm tài khoản: Tao_Tai_Khoan.bat` : "Chưa có tài khoản nào — bấm Tao_Tai_Khoan.bat để tạo (tài khoản đầu tiên là quản trị).");
   saoLuu(); setInterval(saoLuu, 24 * 3600 * 1000);
+  let loiPhiPhongLog = 0;
+  const timerPhiPhong = setInterval(() => {
+    try { phiPhongTop.tick(); }
+    catch (e) {
+      const now = Date.now();
+      if (now - loiPhiPhongLog >= 60_000) { console.error("Tạo snapshot phi phong lỗi: " + e.message); loiPhiPhongLog = now; }
+    }
+  }, 1000);
+  timerPhiPhong.unref();
   if (!process.argv.includes("--no-open")) {
     const [cmd, args] = process.platform === "win32" ? ["cmd", ["/c", "start", "", url]] : process.platform === "darwin" ? ["open", [url]] : ["xdg-open", [url]];
     execFile(cmd, args, () => {});

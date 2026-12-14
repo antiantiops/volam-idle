@@ -31,6 +31,12 @@ import { winterFlakes } from "./winter.js";
 import { dirOf } from "../dir.js";
 import * as R from "./rules.js";
 import { ItemDB, looksOf, equipStats, isPotion, weaponKind, laBuffTk, laHoan, boDinhNghiep } from "./itemdb.js";
+
+const phiPhongTopDeadlines = new WeakMap();
+function heroLook(hero) {
+  const look = looksOf(hero), deadline = phiPhongTopDeadlines.get(hero);
+  return deadline > performance.now() ? { ...look, mantle: 9 } : look;
+}
 import { VoCongPack, installVoCong, skillB, mergeB, skillSupport, kindOf, auraGhep, addAttrs, vongGiu, KC_ID, KC_PHI, BUA_VUNG_AI } from "./vocong.js";
 import { mocNhanTrung, hoiCoc, HOI_COC } from "./mocnhan.js";
 import { nhatMon, BOSS_TAM, laBoss } from "./auto.js";
@@ -297,7 +303,7 @@ export class World {
     this.auto = false;
     // cờ của công cụ thử (src/game/devtool.js): bất tử, 1 đòn chết, dừng sinh quái, bấm đất = dịch chuyển, vẽ lưới vật cản + đường đi
     this.dev = { god: false, oneHit: false, noSpawn: false, tp: false, grid: false };
-    const look = P.jx.look({ sex: hero.sex, ...looksOf(hero) });
+    const look = P.jx.look({ sex: hero.sex, ...heroLook(hero) });
     R.fixPoints(hero);
     this.wk = weaponKind(hero);
     this.vcOpen = opt.vcOpen !== false; // phái đã mở võ công (cau-hinh.json voCong.moPhai — main.js vcOpen)
@@ -514,7 +520,13 @@ export class World {
     return true;
   }
   // vẽ lại theo đồ đang mặc (hero.looks) + lên / xuống ngựa (hero.rideOff)
-  applyLooks() { this.refreshStats(false); this.player.look = this.P.jx.look({ sex: this.hero.sex, ...looksOf(this.hero) }); return this.player.look; }
+  applyLooks() { this.refreshStats(false); this.player.look = this.P.jx.look({ sex: this.hero.sex, ...heroLook(this.hero) }); return this.player.look; }
+  setPhiPhongTop(expire, now) {
+    const previous = phiPhongTopDeadlines.get(this.hero);
+    const deadline = Number.isFinite(expire) && Number.isFinite(now) && expire > now ? performance.now() + (expire - now) : 0;
+    if (deadline) phiPhongTopDeadlines.set(this.hero, deadline); else phiPhongTopDeadlines.delete(this.hero);
+    if (!!previous !== !!deadline || (deadline && previous <= performance.now())) this.applyLooks();
+  }
   // đòn thường theo vũ khí đang cầm: tầm (logic), đạn, có bay không (ám khí)
   weaponAtk() {
     const F = this.P.fx, b = F ? F.basic((this.hero.looks || {}).weapon || 1, !!this.hero.ranged) : { fx: HIT_FX, range: 75, fly: false };
@@ -883,6 +895,8 @@ export class World {
   // ---------- cập nhật ----------
   update(dt) {
     this.time += dt;
+    const phiPhongTopDeadline = phiPhongTopDeadlines.get(this.hero);
+    if (phiPhongTopDeadline && performance.now() >= phiPhongTopDeadline) { phiPhongTopDeadlines.delete(this.hero); this.applyLooks(); }
     this.updateHero(dt);
     this.demHao();
     for (const m of this.mobs) this.updateMob(m, dt);
