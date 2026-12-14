@@ -183,7 +183,7 @@ export class GameMap {
     });
     if (this.key === "c53" && this.objs.some(o => o.x === 6235 && o.y === 3980 && J.imgs[o.i][0] === "o/224.png")) {
       const i = this.oImgs.push({ src: "assets/ui/dev-xuyen-khong.svg", w: 55, h: 58, im: null }) - 1;
-      this.objs.push({ i, x: 6292 - 27, y: 4171 - 58, w: 55, h: 58, ax: 6292, ay: 4188, line: false, key: 4188 });
+      this.objs.push({ i, x: 6292 - 27, y: 4163 - 58, w: 55, h: 58, ax: 6292, ay: 4180, line: false, key: 4180, devRoom: true });
     }
     this.oCell = {};
     for (const o of this.objs) { const k = Math.floor(o.x / OB) + "_" + Math.floor(o.y / OB); (this.oCell[k] = this.oCell[k] || []).push(o); }
@@ -204,6 +204,16 @@ export class GameMap {
     return e.y < o.ay + (o.by - o.ay) * t;
   }
   drawObj(ctx, o, winter = false) {
+    if (o.devRoom) {
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.beginPath();
+      ctx.ellipse(o.x + 19, o.y + 45, 9, 3, 0.35, 0, Math.PI * 2);
+      ctx.moveTo(o.x + 47, o.y + 49);
+      ctx.ellipse(o.x + 35, o.y + 49, 12, 4, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
     const I = this.oImgs[o.i];
     if (!I.im) { I.im = new Image(); I.im.src = I.src; }
     else if (I.im.fetchPriority === "low") I.im.fetchPriority = "auto";
