@@ -128,7 +128,7 @@ const ADMIN_CSS =
   '.portal-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:.875rem;align-items:start}' +
   '.portal-nav{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.55rem}' +
   '.nav-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}' +
-  '.nav-gear{grid-column:1/-1}.nav-gear>.nav-list{grid-template-columns:repeat(2,minmax(0,1fr))}' +
+  '.nav-gear{grid-column:1/-1}.nav-gear>details>summary{display:list-item;cursor:pointer;list-style:disclosure-closed inside}.nav-gear>details[open]>summary{list-style:disclosure-open inside}.nav-gear>details>.nav-list{grid-template-columns:repeat(2,minmax(0,1fr))}' +
   '.nav-link{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:.5rem .7rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--muted);text-decoration:none;font-size:.875rem;font-weight:700;line-height:1.25}' +
   '.nav-link:hover{border-color:var(--line-strong);color:var(--text);background:#152132}' +
   '.nav-list>li:last-child:nth-child(odd){grid-column:1/-1}' +
@@ -214,7 +214,7 @@ const ADMIN_CSS =
   '.hk-missing{margin:0;font-size:.84rem;color:#f3a8a8;overflow-wrap:anywhere}' +
   '.pp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));gap:.7rem}.pp-card{display:grid;gap:.35rem;padding:.5rem;border:1px solid var(--line);border-radius:.6rem;cursor:pointer}.pp-card:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.pp-card img{width:100%;height:auto}.pp-card input{width:max-content}.pp-card:not(:has(input)){cursor:default}.pp-slot-picker{margin-top:1rem}.pp-static{margin-top:1rem}.pp-static h3,.pp-slot-picker h3{margin:.5rem 0}.pp-card{min-width:0}fieldset{min-inline-size:0}' +
   '@media (min-width:600px){body{padding:1.25rem}.nav-list{grid-template-columns:repeat(5,minmax(0,1fr))}.nav-list>li:last-child:nth-child(odd):not(.nav-gear){grid-column:auto}.panel{padding:1.15rem}.lookup-form{grid-template-columns:minmax(0,1fr) auto;align-items:end}.lookup-form .btn-jade{width:auto;min-width:140px}}' +
-  '@media (min-width:900px){.portal-layout{grid-template-columns:220px minmax(0,1fr);gap:1.1rem}.portal-nav{position:sticky;top:1rem;padding:.7rem}.nav-list{grid-template-columns:minmax(0,1fr);gap:.45rem}.nav-gear{grid-column:auto}.nav-gear>.nav-list{grid-template-columns:minmax(0,1fr)}.nav-link{justify-content:flex-start;text-align:left;padding:.6rem .85rem}.nav-link[aria-current="page"]{border-left:3px solid var(--gold)}.char-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}';
+  '@media (min-width:900px){.portal-layout{grid-template-columns:220px minmax(0,1fr);gap:1.1rem}.portal-nav{position:sticky;top:1rem;padding:.7rem}.nav-list{grid-template-columns:minmax(0,1fr);gap:.45rem}.nav-gear{grid-column:auto}.nav-gear>details>.nav-list{grid-template-columns:minmax(0,1fr)}.nav-link{justify-content:flex-start;text-align:left;padding:.6rem .85rem}.nav-link[aria-current="page"]{border-left:3px solid var(--gold)}.char-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}';
 
 const ADMIN_CSS_HASH = crypto.createHash('sha256').update(ADMIN_CSS, 'utf8').digest('base64');
 const HK_PREVIEW_SCRIPT =
@@ -1169,7 +1169,8 @@ function renderFormPage({
       return `          <li><a class="nav-link" href="${ROUTE_PATH}?muc=${item.id}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
     })
     .join('\n') + '\n' +
-    `          <li class="nav-gear"><span class="nav-link">Cấp đồ</span>\n` +
+    `          <li class="nav-gear"><details${muc === 'hoang-kim' || muc === 'phi-phong' ? ' open' : ''}>\n` +
+    '            <summary class="nav-link">Cấp đồ</summary>\n' +
     '            <ul class="nav-list">\n' +
     MENU_ITEMS.filter((item) => item.id === 'hoang-kim' || item.id === 'phi-phong')
       .map((item) => {
@@ -1177,7 +1178,7 @@ function renderFormPage({
         return `              <li><a class="nav-link" href="${ROUTE_PATH}?muc=${item.id}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
       })
       .join('\n') +
-    '\n            </ul>\n          </li>';
+    '\n            </ul>\n          </details></li>';
   let activePanelHtml;
   if (muc === 'thong-bao') {
     activePanelHtml = popupPanel;
@@ -2532,7 +2533,7 @@ if (require.main === module) {
           assert.match(gTao.body, /<a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=tao" aria-current="page">Tạo tài khoản<\/a>/);
           assert.match(gTao.body, /<a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=cap">Tăng cấp<\/a>/);
           assert.match(gTao.body, /<a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=xu">Cộng Xu<\/a>/);
-          assert.match(gTao.body, /<li class="nav-gear"><span class="nav-link">Cấp đồ<\/span>\s*<ul class="nav-list">\s*<li><a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=hoang-kim">Cấp đồ Hoàng Kim<\/a><\/li>\s*<li><a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=phi-phong">Cấp Phi Phong<\/a><\/li>\s*<\/ul>\s*<\/li>/);
+          assert.match(gTao.body, /<li class="nav-gear"><details>\s*<summary class="nav-link">Cấp đồ<\/summary>\s*<ul class="nav-list">\s*<li><a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=hoang-kim">Cấp đồ Hoàng Kim<\/a><\/li>\s*<li><a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=phi-phong">Cấp Phi Phong<\/a><\/li>\s*<\/ul>\s*<\/details><\/li>/);
           assert.match(gTao.body, /<section class="panel panel-create"/);
           assert.doesNotMatch(gTao.body, /<section class="panel[^"]*(panel-cap|panel-xu|panel-dn)|id="lookup-ten"|id="dn-slot"/);
           assert.doesNotMatch(gTao.body, /<script|style=/i);
@@ -2542,6 +2543,7 @@ if (require.main === module) {
         const g = await request({ reqPath: `${ROUTE_PATH}?muc=cap&ten=player1`, headers: { 'x-volam-admin-proxy': validSecret, 'x-userinfo': validUserInfo } });
         assert.equal(g.status, 200);
         assert.match(g.body, /<a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=cap" aria-current="page">Tăng cấp<\/a>/);
+        assert.match(g.body, /<li class="nav-gear"><details>\s*<summary class="nav-link">Cấp đồ<\/summary>/);
         assert.match(g.body, /<section class="panel panel-player panel-cap"/);
         assert.doesNotMatch(g.body, /<section class="panel[^"]*(panel-create|panel-xu|panel-dn)|id="dn-slot"/);
         assert.match(g.body, /<select id="lookup-ten" name="ten" required>/);
@@ -2925,6 +2927,7 @@ if (require.main === module) {
         });
         assert.equal(dnGet.status, 200);
         assert.match(dnGet.body, /<a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=hoang-kim" aria-current="page">Cấp đồ Hoàng Kim<\/a>/);
+        assert.match(dnGet.body, /<li class="nav-gear"><details open>\s*<summary class="nav-link">Cấp đồ<\/summary>/);
         assert.match(dnGet.body, /Cấp Hoàng Kim/);
         assert.match(dnGet.body, /id="dn-slot" name="o"/);
         assert.match(dnGet.body, /id="dn-item" name="hkChoice"/);
