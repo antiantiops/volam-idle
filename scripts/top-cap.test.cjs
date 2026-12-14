@@ -19,6 +19,7 @@ function loadTheGioi(initialRanking = []) {
     "./do.js": { NOI: { ZONES: new Map(), campPhai: () => 0 } },
     "./giao-dich": { co: () => 0 },
     "./vuot-ai": { cungCho: () => true },
+    "./phi-phong-top": { ky: () => ({ id: "fixture-week" }) },
     "./xep-hang": {
       dsKhoa: () => {
         if (rankingErr) throw rankingErr;
