@@ -2058,6 +2058,7 @@ export class World {
 
   // NPC: động tác đứng của kho NPC, tên trên đầu (TẠM màu vàng nhạt — client chưa tìm được màu tên NPC hội thoại)
   drawNpcBody(ctx, n) {
+    if (n.devXuyenKhong) return;
     if (n.obj) { const top = this.P.roi ? this.P.roi.draw(ctx, n.obj, n.t, n.x, n.y) : null; n.top = top ?? n.y - 70; return; } // vật bản đồ: hình lặp của kho vật
     const r = this.P.npc.draw(ctx, n.type, { act: "stand1", dir: n.dir, t: n.t, x: n.x, y: n.y });
     n.top = r ? Math.max(n.y - 220, r.top) : n.y - 90;

@@ -736,7 +736,7 @@ async function loadZone(zone, opt, L) {
   const mapPart = L.part(MAP_EST), actPart = L.part(ACTS.length * ACT_EST), tilePart = (P.maps.maps[zone.map] || {}).tiles ? L.part(TILE_EST) : null;
   const [map] = await Promise.all([GameMap.load(P.maps, zone.map, undefined, mapPart).then((m) => { mapPart(1); return m; }), coHanP(P.npc.ensureAll(mobTypes, (p, b) => L.track(p, b)), TAI_PHAN.quai, "hình quái", L)]);
   const devRoom = zone.map === "c53" && map.objs?.find((o) => map.oImgs[o.i].src === "assets/ui/dev-xuyen-khong.svg");
-  if (devRoom) npcs.push({ devXuyenKhong: true, name: "", type: "dev-xuyen-khong", role: "talk", x: devRoom.x + 20, y: devRoom.y + 50 });
+  if (devRoom) npcs.push({ devXuyenKhong: true, name: "Dev xuyên không", type: "dev-xuyen-khong", role: "talk", x: devRoom.x + 27, y: devRoom.y + 50, top: devRoom.y + 10 });
   // đổi bản đồ giữ sinh lực / nội lực đang có (như client — không hồi đầy khi qua bản đồ); hồi sinh ở thành: REVIVE_HP
   const cur = world && world.player.hp > 0 ? { hp: world.player.hp / world.player.hpMax, mp: world.player.mp / world.player.mpMax } : {};
   // chỗ đứng rơi vào ô vật cản (chỗ Xa phu thả / Thuyền phu đưa về ở bến Phong Lăng Độ nằm trên cầu tàu): ô đi được gần nhất trong 12 ô —
