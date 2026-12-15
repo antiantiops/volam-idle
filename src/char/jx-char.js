@@ -261,7 +261,8 @@ export class JxChar {
     if (opt.shadow !== false) { const sh = this.shadowFile(look, ai); if (sh) blit(sh, false); }
     if (opt.shadowOnly) { ctx.globalAlpha = pa; ctx.imageSmoothingEnabled = ps; return null; }
     const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir >= 3 && dir <= 5;
-    const rearOnTop = rear && look.wing < 50;
+    const rearDiagonal = rear && (dir === 3 || dir === 5) && (look.wing === 5 || look.wing === 6);
+    const rearOnTop = rear && look.wing < 50 && !rearDiagonal;
     const bodyFile = wing && this.partFile(look, "body", ai);
     const split = (look.wing === 4 || look.wing === 5) && wing?.layers;
     const drawWing = (() => {
@@ -304,7 +305,8 @@ export class JxChar {
       }
       const offsets = look.wing < 50 ? ({ 0: [0, -4], 3: [3, 2], 4: [0, 4], 5: [-3, 2] }[dir] || [0, 0]) : [0, 0];
       const x = opt.x + (wingX + offsets[0]) * sc;
-      const y = opt.y + (r.oy - ay + r.h * 0.23 - 61 - 2 * Math.cos(angle) + offsets[1]) * sc;
+      const rise = look.wing === 6 && rearDiagonal ? 4 : 0;
+      const y = opt.y + (r.oy - ay + r.h * 0.23 - 61 - 2 * Math.cos(angle) + offsets[1] - rise) * sc;
       const f = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
       const paint = (layer, dx = 0, dy = 0) => {
         const src = opt.loc ? anhLoc(layer, opt.loc) : layer.canvas;
@@ -325,7 +327,8 @@ export class JxChar {
       };
     })();
     if (!rear) drawWing?.(split && dir !== 0 ? "far" : undefined);
-    let drewBody = false, nearAtHead = false;
+    if (rearDiagonal && look.wing === 6) drawWing?.();
+    let drewBody = false, nearAtHead = false, paintedRearDiagonal = false;
     for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
       const part = this.codePart[code];
       if (!part || !look.parts[part]) continue;
@@ -333,14 +336,19 @@ export class JxChar {
       if (!fi) { missing.push(part); continue; }
       const F = this.file(fi);
       const isNearAtHead = split && look.wing === 5 && !rear && !nearAtHead && (dir === 2 || dir === 6) && part === "head";
-      const r = blit(fi, F[2] === 1 && F[3] !== n, undefined, isNearAtHead ? () => { drawWing?.("near"); nearAtHead = true; } : undefined);
+      const isRearDiagonalHead = rearDiagonal && look.wing === 5 && !paintedRearDiagonal && (part === "head" || part === "hair");
+      const beforeDraw = isNearAtHead ? () => { drawWing?.("near"); nearAtHead = true; } : isRearDiagonalHead ? () => {
+        if (drewBody) { drawWing?.(); paintedRearDiagonal = true; }
+      } : undefined;
+      const r = blit(fi, F[2] === 1 && F[3] !== n, undefined, beforeDraw);
       if (r && part === "body") drewBody = true;
       if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
       if (r && part === main) drewMain = true;
-      if (rear && !rearOnTop && wing && r && part === "body") drawWing?.();
+      if (rear && !rearOnTop && !rearDiagonal && wing && r && part === "body") drawWing?.();
       for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
     }
     if (wing && rearOnTop && drewBody) drawWing?.();
+    if (rearDiagonal && look.wing === 5 && !paintedRearDiagonal && drewBody) { drawWing?.(); paintedRearDiagonal = true; }
     if (split && !rear && dir !== 0 && drewBody && !nearAtHead) drawWing?.("near");
     ctx.globalAlpha = pa;
     ctx.imageSmoothingEnabled = ps;

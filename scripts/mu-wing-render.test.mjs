@@ -12,8 +12,8 @@ const calibrated = { 1: [1, 6], 2: [1, 3], 3: [1, 6], 6: [2, 4], 7: [1, 2], 8: [
 function makeChar() {
   const char = new JxChar('', meta);
   const bodyFile = char.partFile({ sex: 'm', parts: { body: 1 } }, 'body', 0);
-  char.partFile = (_, part) => part === 'head' ? 2 : 1;
-  char.file = (fi) => fi <= 2 ? ['body', 0, 0, 1] : meta.files[fi - 1];
+  char.partFile = (_, part) => part === 'head' ? 2 : part === 'hair' ? 3 : 1;
+  char.file = (fi) => fi <= 3 ? ['body', 0, 0, 1] : meta.files[fi - 1];
   char.actIndex = () => 0;
   char.mainPart = () => 'body';
   char.frameAt = () => 0;
@@ -23,6 +23,7 @@ function makeChar() {
   char.order = () => [meta.parts.body.code, meta.parts.head.code];
   char._sheets.set(1, { canvas: { id: 'body' }, rects: [{ x: 3, y: 4, w: 100, h: 120, ox: 20, oy: 30 }] });
   char._sheets.set(2, { ...char._sheets.get(1), canvas: { id: 'head' } });
+  char._sheets.set(3, { ...char._sheets.get(1), canvas: { id: 'hair' } });
   return { char, bodyFile };
 }
 
@@ -80,7 +81,7 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
       const offsets = id < 50 ? ({ 0: [0, -4], 3: [3, 2], 4: [0, 4], 5: [-3, 2] }[dir] || [0, 0]) : [0, 0];
       const [back, rise] = calibrated[id] || [0, 0];
       const angle = dir * Math.PI / 4;
-      const dx = Math.round(back * Math.sin(angle)), dy = Math.round(-back / 2 * Math.cos(angle)) - rise;
+      const dx = Math.round(back * Math.sin(angle)), dy = Math.round(-back / 2 * Math.cos(angle)) - rise - (id === 6 && sampled ? 4 : 0);
       assert.deepEqual(wd.slice(5), [
         Math.round(200 + (20 - char.meta.anchor[0] + shoulderX - 80 + offsets[0] + dx) * 2),
         Math.round(300 + (30 - char.meta.anchor[1] + shoulderY - 61 + offsets[1] + dy) * 2),
@@ -91,8 +92,9 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
       const headIndex = draws.findIndex((d) => d[0]?.id === 'head');
       assert.ok(bodyIndex >= 0 && headIndex > bodyIndex);
       const rear = dir >= 3 && dir <= 5;
-      assert.ok(!rear ? wingIndex < bodyIndex : id < 50 ? wingIndex > headIndex :
-        bodyIndex < wingIndex && wingIndex < headIndex, `wing ${id}, dir ${dir} depth order`);
+      assert.ok(!rear || (id === 6 && sampled) ? wingIndex < bodyIndex :
+        id < 50 && !(id === 5 && sampled) ? wingIndex > headIndex : bodyIndex < wingIndex && wingIndex < headIndex,
+        `wing ${id}, dir ${dir} depth order`);
       assert.equal(clips.length, 0);
       assert.equal(clipped, false);
       assert.equal(draws.filter((d) => d[0]?.id === 'body').length, 1);
@@ -141,6 +143,7 @@ for (const id of [4, 5]) test(`split wing ${id} draws correct layer cells, depth
     const [far, near] = sequence[dir][frame] === 'L' ? ['right', 'left'] : ['left', 'right'];
     const body = ['body', 'head'];
     assert.deepEqual(split.map(([image]) => image.id), dir === 0 ? [far, near, ...body]
+      : id === 5 && (dir === 3 || dir === 5) ? ['body', far, near, 'head']
       : dir >= 3 && dir <= 5 ? [...body, far, near]
       : id === 5 && (dir === 2 || dir === 6) ? [far, 'body', near, 'head'] : [far, ...body, near], `dir ${dir}, frame ${frame}`);
     if (id === 5 && (dir === 2 || dir === 6)) {
@@ -149,6 +152,13 @@ for (const id of [4, 5]) test(`split wing ${id} draws correct layer cells, depth
       assert.deepEqual(ids(draw(img, { body: 1 })), [far, 'body', near]);
       assert.deepEqual(ids(draw(img, look.parts, () => [meta.parts.body.code, meta.parts.head.code, meta.parts.head.code])),
         [far, 'body', near, 'head', 'head']);
+    }
+    if (id === 5 && (dir === 3 || dir === 5)) {
+      const img = () => ({ loaded: { layers, entry } });
+      const ids = (calls) => calls.map(([image]) => image.id);
+      assert.deepEqual(ids(draw(img, { body: 1 })), ['body', far, near]);
+      assert.deepEqual(ids(draw(img, { ...look.parts, hair: 1 }, () => [meta.parts.body.code, meta.parts.hair.code, meta.parts.head.code])),
+        ['body', far, near, 'hair', 'head']);
     }
     const [dx, dy] = deltas[dir];
     for (const [image, ...rect] of split) {
