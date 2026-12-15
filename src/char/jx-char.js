@@ -114,7 +114,7 @@ export class JxChar {
 
   // ---------- tải ----------
   _wingManifest() {
-    if (!this._wings) this._wings = fetch(this.base + "wing/manifest.json").then((r) => r.ok ? r.json() : null).catch(() => null);
+    if (!this._wings) this._wings = fetch(this.base + "wing/manifest.json?v=mu-solid-1", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
     return this._wings;
   }
   _wingImage(id) {
@@ -126,7 +126,7 @@ export class JxChar {
         const entry = m && m[key];
         if (!entry || !Number.isInteger(entry.frames) || entry.frames < 1 || !Array.isArray(entry.timesMs) || entry.timesMs.length !== entry.frames) return;
         const img = new Image();
-        img.src = this.base + `wing/wing-${key}.png`;
+        img.src = this.base + `wing/wing-${key}.png` + (typeof entry.revision === "string" && /^[0-9a-f]{12}$/.test(entry.revision) ? `?v=${entry.revision}` : "");
         return img.decode().then(() => {
           if (img.naturalWidth === entry.frames * 160 && img.naturalHeight === 1120) record.loaded = { canvas: img, entry };
         });
