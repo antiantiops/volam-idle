@@ -144,14 +144,13 @@ for (const id of [4, 5]) test(`split wing ${id} draws correct layer cells, depth
     const body = ['body', 'head'];
     assert.deepEqual(split.map(([image]) => image.id), dir === 0 ? [far, near, ...body]
       : id === 5 && (dir === 3 || dir === 5) ? ['body', far, near, 'head']
-      : dir >= 3 && dir <= 5 ? [...body, far, near]
-      : id === 5 && (dir === 2 || dir === 6) ? [far, 'body', near, 'head'] : [far, ...body, near], `dir ${dir}, frame ${frame}`);
+      : dir >= 3 && dir <= 5 ? [...body, far, near] : [far, ...body, near], `dir ${dir}, frame ${frame}`);
     if (id === 5 && (dir === 2 || dir === 6)) {
       const img = () => ({ loaded: { layers, entry } });
       const ids = (calls) => calls.map(([image]) => image.id);
       assert.deepEqual(ids(draw(img, { body: 1 })), [far, 'body', near]);
       assert.deepEqual(ids(draw(img, look.parts, () => [meta.parts.body.code, meta.parts.head.code, meta.parts.head.code])),
-        [far, 'body', near, 'head', 'head']);
+        [far, 'body', 'head', 'head', near]);
     }
     if (id === 5 && (dir === 3 || dir === 5)) {
       const img = () => ({ loaded: { layers, entry } });

@@ -328,16 +328,15 @@ export class JxChar {
     })();
     if (!rear) drawWing?.(split && dir !== 0 ? "far" : undefined);
     if (rearDiagonal && look.wing === 6) drawWing?.();
-    let drewBody = false, nearAtHead = false, paintedRearDiagonal = false;
+    let drewBody = false, paintedRearDiagonal = false;
     for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
       const part = this.codePart[code];
       if (!part || !look.parts[part]) continue;
       const fi = this.partFile(look, part, ai);
       if (!fi) { missing.push(part); continue; }
       const F = this.file(fi);
-      const isNearAtHead = split && look.wing === 5 && !rear && !nearAtHead && (dir === 2 || dir === 6) && part === "head";
       const isRearDiagonalHead = rearDiagonal && look.wing === 5 && !paintedRearDiagonal && (part === "head" || part === "hair");
-      const beforeDraw = isNearAtHead ? () => { drawWing?.("near"); nearAtHead = true; } : isRearDiagonalHead ? () => {
+      const beforeDraw = isRearDiagonalHead ? () => {
         if (drewBody) { drawWing?.(); paintedRearDiagonal = true; }
       } : undefined;
       const r = blit(fi, F[2] === 1 && F[3] !== n, undefined, beforeDraw);
@@ -349,7 +348,7 @@ export class JxChar {
     }
     if (wing && rearOnTop && drewBody) drawWing?.();
     if (rearDiagonal && look.wing === 5 && !paintedRearDiagonal && drewBody) { drawWing?.(); paintedRearDiagonal = true; }
-    if (split && !rear && dir !== 0 && drewBody && !nearAtHead) drawWing?.("near");
+    if (split && !rear && dir !== 0 && drewBody) drawWing?.("near");
     ctx.globalAlpha = pa;
     ctx.imageSmoothingEnabled = ps;
     if (pending) this.ensure(look, opt.act);
