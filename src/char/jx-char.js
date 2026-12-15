@@ -138,7 +138,7 @@ export class JxChar {
     const n = entry.frames, times = entry.timesMs;
     if (n === 1) return 0;
     const last = times[n - 1], duration = Math.max(entry.durationMs || 0, last + Math.max(1, last - times[n - 2]));
-    const ms = (clockMs % duration + duration) % duration;
+    const ms = ((clockMs / 4) % duration + duration) % duration;
     for (let i = n - 1; i >= 0; i--) if (ms >= times[i]) return i;
     return 0;
   }
@@ -249,7 +249,7 @@ export class JxChar {
     };
     if (opt.shadow !== false) { const sh = this.shadowFile(look, ai); if (sh) blit(sh, false); }
     if (opt.shadowOnly) { ctx.globalAlpha = pa; ctx.imageSmoothingEnabled = ps; return null; }
-    const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir >= 3 && dir <= 5;
+    const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir === 4 || (look.wing >= 50 && dir >= 3 && dir <= 5);
     const bodyFile = wing && this.partFile(look, "body", ai);
     const drawWing = () => {
       const S = bodyFile && this._sheets.get(bodyFile);
@@ -258,8 +258,8 @@ export class JxChar {
       if (!r?.w || !r.h) return;
       const [ax, ay] = F.length > 4 ? [F[4], F[5]] : this.meta.anchor;
       // ponytail: sprite rect shoulder estimate; use per-frame joint metadata if a future pack provides it.
-      const x = opt.x + (r.ox - ax + r.w / 2 - 80) * sc;
-      const y = opt.y + (r.oy - ay + r.h * 0.23 - 61) * sc;
+      const x = opt.x + (r.ox - ax + r.w / 2 - 80 + 5 * Math.sin(dir * Math.PI / 4)) * sc;
+      const y = opt.y + (r.oy - ay + r.h * 0.23 - 61 - 2 * Math.cos(dir * Math.PI / 4)) * sc;
       const f = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
       const src = opt.loc ? anhLoc(wing, opt.loc) : wing.canvas;
       ctx.drawImage(src, f * 160, dir * 140, 160, 140, Math.round(x), Math.round(y), 160 * sc, 140 * sc);
