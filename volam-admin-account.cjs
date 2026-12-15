@@ -1771,19 +1771,19 @@ function createHandler(deps) {
       if (req.method === 'GET') {
         const query = new URLSearchParams(req.url.split('?')[1] || '');
         const ten = query.get('ten') || '';
-        if (!ten) return sendHtml(res, 200, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: renderPhiPhongPanel({ accounts }) }), PLAYER_HEADERS);
+        if (!ten) return sendHtml(res, 200, VIEW_TITLES[queryMuc], render(), PLAYER_HEADERS);
         if (!USERNAME_RE.test(ten) || !accounts.includes(ten)) return sendHtml(res, 400, VIEW_TITLES[queryMuc], render({ statusText: 'Tài khoản không hợp lệ.' }), PLAYER_HEADERS);
         const target = readTargetChars(D, ten);
         if (target.error) return sendHtml(res, target.code, VIEW_TITLES[queryMuc], render({ ten, statusText: target.error }), PLAYER_HEADERS);
         const choices = target.chars.map((c) => `<option value="${c.o}">${escapeHtml(`Ô ${c.o + 1}: ${c.name}`)}</option>`).join('');
         const rawSlot = query.get('slot');
-        if (!rawSlot) return sendHtml(res, 200, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: renderPhiPhongPanel({ accounts, ten, slotOptions: choices }) }), PLAYER_HEADERS);
+        if (!rawSlot) return sendHtml(res, 200, VIEW_TITLES[queryMuc], render({ ten, slotOptions: choices }), PLAYER_HEADERS);
         if (!/^(0|[1-9][0-9]*)$/.test(rawSlot) || !Number.isSafeInteger(Number(rawSlot))) return sendHtml(res, 400, VIEW_TITLES[queryMuc], render({ ten, statusText: 'Ô nhân vật không hợp lệ.' }), PLAYER_HEADERS);
         const slot = target.chars.find((c) => c.o === Number(rawSlot));
         if (!slot) return sendHtml(res, 400, VIEW_TITLES[queryMuc], render({ ten, statusText: 'Ô nhân vật không hợp lệ.' }), PLAYER_HEADERS);
         const created = slot.created;
         const token = issueXuTokenFor(sessionHash, ten, slot.o, purpose, `${slot.name}\0${created == null ? '' : String(created)}`);
-        return sendHtml(res, 200, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: renderPhiPhongPanel({ accounts, ten, slot: { ...slot, created }, token }) }), PLAYER_HEADERS);
+        return sendHtml(res, 200, VIEW_TITLES[queryMuc], render({ ten, slot: { ...slot, created }, token }), PLAYER_HEADERS);
       }
       const params = await parsePostParams(req, res, render, adminConfig.allowedOrigin);
       if (!params) return;
@@ -2711,10 +2711,15 @@ if (require.main === module) {
           const lookup = await request({ method: 'POST', reqPath: wingRoute, headers, body: 'action=tim&ten=player1' });
           assert.equal(lookup.status, 303);
           assert.match(lookup.headers.location, /muc=cap-canh&ten=player1/);
-          const wingPanel = await request({ reqPath: `${wingRoute}&ten=player1`, headers });
+          const wingPanel = await request({ reqPath: lookup.headers.location, headers });
           assert.equal(wingPanel.status, 200);
-          const selected = await request({ reqPath: `${wingRoute}&ten=player1&slot=0`, headers });
+          assert.match(wingPanel.body, /Cấp cánh/);
+          assert.match(wingPanel.body, /name="ten" value="player1"/);
+          assert.match(wingPanel.body, /<option value="0">/);
+          const selected = await request({ reqPath: `${lookup.headers.location}&slot=0`, headers });
           assert.equal(selected.status, 200);
+          assert.match(selected.body, /wing:02/);
+          assert.match(selected.body, /action="[^"]*muc=cap-canh[^"]*"/);
           const token = selected.body.match(/name="token" value="([A-Za-z0-9_-]+)"/);
           assert.ok(token);
           const base = { action: 'cap', ten: 'player1', o: '0', token: token[1], mk2: '123456' };
