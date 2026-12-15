@@ -7,6 +7,7 @@ const root = new URL('../assets/web/jxchar/', import.meta.url);
 const manifest = JSON.parse(await readFile(new URL('wing/manifest.json', root), 'utf8'));
 const meta = JSON.parse(await readFile(new URL('jxchar.json', root), 'utf8'));
 const wingIds = Object.keys(manifest).map(Number);
+const calibrated = { 1: [1, 6], 2: [1, 3], 3: [1, 6], 6: [2, 4], 7: [1, 2], 8: [2, 0], 9: [1, 3], 10: [0, 3], 11: [1, 3], 42: [1, 6], 43: [1, 3], 44: [2, 2], 50: [0, 6], 51: [0, 3] };
 
 function makeChar() {
   const char = new JxChar('', meta);
@@ -77,9 +78,12 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
       const shoulderX = sampled ? (dir === 3 ? 53 : 41) : 50 + 5 * Math.sin(dir * Math.PI / 4);
       const shoulderY = 120 * 0.23 - 2 * Math.cos(dir * Math.PI / 4);
       const offsets = id < 50 ? ({ 0: [0, -4], 3: [3, 2], 4: [0, 4], 5: [-3, 2] }[dir] || [0, 0]) : [0, 0];
+      const [back, rise] = calibrated[id] || [0, 0];
+      const angle = dir * Math.PI / 4;
+      const dx = Math.round(back * Math.sin(angle)), dy = Math.round(-back / 2 * Math.cos(angle)) - rise;
       assert.deepEqual(wd.slice(5), [
-        Math.round(200 + (20 - char.meta.anchor[0] + shoulderX - 80 + offsets[0]) * 2),
-        Math.round(300 + (30 - char.meta.anchor[1] + shoulderY - 61 + offsets[1]) * 2),
+        Math.round(200 + (20 - char.meta.anchor[0] + shoulderX - 80 + offsets[0] + dx) * 2),
+        Math.round(300 + (30 - char.meta.anchor[1] + shoulderY - 61 + offsets[1] + dy) * 2),
         320, 280,
       ]);
       const bodyIndex = draws.findIndex((d) => d[0]?.id === 'body');
@@ -113,29 +117,39 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
   }
 });
 
-test('split wing 04 draws correct layer cells, depth, timing, and shared projection', () => {
+for (const id of [4, 5]) test(`split wing ${id} draws correct layer cells, depth, timing, and shared projection`, () => {
   const { char } = makeChar();
-  const entry = manifest['04'];
+  const entry = manifest[`0${id}`];
   const intact = char._wingImage;
   const layers = ['left', 'right'].map(id => ({ canvas: { id } }));
-  const sequence = ['LLRRRRRLL', 'LLLLLLLLL', 'LLLLLLLLL', 'LLLLLLLLL', 'RRLLLLLRR', 'RRRRRRRRR', 'RRRRRRRRR', 'RRRRRRRRR'];
-  const deltas = [[0, -3], [4, -2], [6, 0], [4, 2], [0, 3], [-4, 2], [-6, 0], [-4, -2]];
-  const look = { sex: 'm', wing: 4, parts: { body: 1, head: 1 }, key: 'fixture' };
+  const sequence = id === 4 ? ['LLRRRRRLL', 'LLLLLLLLL', 'LLLLLLLLL', 'LLLLLLLLL', 'RRLLLLLRR', 'RRRRRRRRR', 'RRRRRRRRR', 'RRRRRRRRR']
+    : ['LRRRLLLLL', 'RRRRRRRRR', 'RRRRRRRRR', 'RRRRRRRRR', 'RLLLRRRRR', 'LLLLLLLLL', 'LLLLLLLLL', 'LLLLLLLLL'];
+  const deltas = id === 4 ? [[0, -3], [4, -2], [6, 0], [4, 2], [0, 3], [-4, 2], [-6, 0], [-4, -2]]
+    : [[0, -1], [1, -1], [2, 0], [1, 1], [0, 1], [-1, 1], [-2, 0], [-1, -1]];
+  const look = { sex: 'm', wing: id, parts: { body: 1, head: 1 }, key: 'fixture' };
   for (let dir = 0; dir < 8; dir++) for (let frame = 0; frame < 9; frame++) {
-    const draw = (image) => {
+    const draw = (image, parts = look.parts, orderFn) => {
       const calls = [];
       char._wingImage = image;
       const ctx = { globalAlpha: 1, drawImage: (...args) => calls.push(args) };
-      char.draw(ctx, look, { act: 'fixture', dir, x: 200, y: 300, scale: 1, wingMs: entry.timesMs[frame] * 4 });
+      char.draw(ctx, { ...look, parts }, { act: 'fixture', dir, orderFn, x: 200, y: 300, scale: 1, wingMs: entry.timesMs[frame] * 4 });
       return calls;
     };
-    const baseline = draw(intact).find(([image]) => image.id === 4);
+    const baseline = draw(intact).find(([image]) => image.id === id);
     assert.ok(baseline);
     const split = draw(() => ({ loaded: { layers, entry } }));
     const [far, near] = sequence[dir][frame] === 'L' ? ['right', 'left'] : ['left', 'right'];
     const body = ['body', 'head'];
     assert.deepEqual(split.map(([image]) => image.id), dir === 0 ? [far, near, ...body]
-      : dir >= 3 && dir <= 5 ? [...body, far, near] : [far, ...body, near], `dir ${dir}, frame ${frame}`);
+      : dir >= 3 && dir <= 5 ? [...body, far, near]
+      : id === 5 && (dir === 2 || dir === 6) ? [far, 'body', near, 'head'] : [far, ...body, near], `dir ${dir}, frame ${frame}`);
+    if (id === 5 && (dir === 2 || dir === 6)) {
+      const img = () => ({ loaded: { layers, entry } });
+      const ids = (calls) => calls.map(([image]) => image.id);
+      assert.deepEqual(ids(draw(img, { body: 1 })), [far, 'body', near]);
+      assert.deepEqual(ids(draw(img, look.parts, () => [meta.parts.body.code, meta.parts.head.code, meta.parts.head.code])),
+        [far, 'body', near, 'head', 'head']);
+    }
     const [dx, dy] = deltas[dir];
     for (const [image, ...rect] of split) {
       if (image.id !== far && image.id !== near) continue;

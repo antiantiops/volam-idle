@@ -22,6 +22,7 @@ import { layTep } from "../tai-tep.js"; // tải có hạn "khựng 15 giây th�
 
 const RETRY_MS = 2000;
 const LOGICAL_ALIAS = { JumpFly: "JunpFly" };
+const WING_ATLAS_PLACEMENT = { 1: [1, 6], 2: [1, 3], 3: [1, 6], 6: [2, 4], 7: [1, 2], 8: [2, 0], 9: [1, 3], 10: [0, 3], 11: [1, 3], 42: [1, 6], 43: [1, 3], 44: [2, 2], 50: [0, 6], 51: [0, 3] };
 const GROUP_OF = { head: "helm", hair: "helm", shoulder: "armor", body: "armor", lhand: "armor", rhand: "armor", lweapon: "weapon", rweapon: "weapon", horsef: "horse", horsem: "horse", horseb: "horse", mantle: "mantle" };
 const LOOP = /Stand|Walk|Run/;
 // Kiểu dáng khi KHÔNG mang đồ (nhân vật mới tạo): mũ #19 (Bố Cân), áo #19 (Áo vải thô), tay không (#1 "空手"). Bằng chứng:
@@ -130,10 +131,11 @@ export class JxChar {
         return img.decode().then(() => {
           if (img.naturalWidth !== entry.frames * 160 || img.naturalHeight !== 1120) return;
           const loaded = record.loaded = { canvas: img, entry };
-          if (key !== "04" || entry.revision !== "ea40d787c99b" || entry.frames !== 9) return;
-          return Promise.all(["433092218795", "258391956288"].map(async (rev, i) => {
+          const layerConfig = key === "04" && entry.revision === "ea40d787c99b" ? { revisions: ["433092218795", "258391956288"] } : key === "05" && entry.revision === "3833dd0be1e3" ? { revisions: ["afd70d8b92f5", "d23ede34e515"] } : null;
+          if (!layerConfig || entry.frames !== 9) return;
+          return Promise.all(layerConfig.revisions.map(async (rev, i) => {
             const layer = new Image();
-            layer.src = this.base + `wing/wing-04-${i ? "right" : "left"}.png?v=${rev}`;
+            layer.src = this.base + `wing/wing-${key}-${i ? "right" : "left"}.png?v=${rev}`;
             await layer.decode();
             return layer.naturalWidth === 1440 && layer.naturalHeight === 1120 ? { canvas: layer } : null;
           })).then((layers) => { if (layers.every(Boolean)) loaded.layers = layers; });
@@ -240,13 +242,14 @@ export class JxChar {
     let top = 0, pending = false, drewMain = false;
     const missing = [];
     // fx = null (bộ phận thường) | { color } (hiệu ứng: nhuộm màu nếu có rồi vẽ cộng sáng)
-    const blit = (fi, own, fx) => {
+    const blit = (fi, own, fx, beforeDraw) => {
       const F = this.file(fi), S = this._sheets.get(fi);
       if (!S) { pending = true; this._sheet(fi); return false; }
       const r = S.rects[this.partFrame(F, dir, k, n, tOwn, own)];
       if (!r) return false;
       const ax = F.length > 4 ? F[4] : this.meta.anchor[0], ay = F.length > 4 ? F[5] : this.meta.anchor[1];
       if (r.w && r.h) {
+        beforeDraw?.();
         // opt.loc: tô màu choáng / chậm / độc cả người (bản giữ sẵn — spr.js anhLoc; bộ phận hiệu ứng cộng sáng giữ nguyên)
         const src = fx && fx.color != null ? this._tinted(fi, S, fx.color) : opt.loc && !fx ? anhLoc(S, opt.loc) : S.canvas;
         if (fx) { ctx.save(); ctx.globalCompositeOperation = "lighter"; }
@@ -260,7 +263,7 @@ export class JxChar {
     const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir >= 3 && dir <= 5;
     const rearOnTop = rear && look.wing < 50;
     const bodyFile = wing && this.partFile(look, "body", ai);
-    const split = look.wing === 4 && wing?.layers;
+    const split = (look.wing === 4 || look.wing === 5) && wing?.layers;
     const drawWing = (() => {
       const S = bodyFile && this._sheets.get(bodyFile);
       if (!S) return;
@@ -307,24 +310,30 @@ export class JxChar {
         const src = opt.loc ? anhLoc(layer, opt.loc) : layer.canvas;
         ctx.drawImage(src, f * 160, dir * 140, 160, 140, Math.round(x + dx * sc), Math.round(y + dy * sc), 160 * sc, 140 * sc);
       };
-      if (!split) return () => paint(wing);
-      // Baked anatomical depth per phase, and projected 6 px back shift at 30° pitch.
-      const near = ["LLRRRRRLL", "LLLLLLLLL", "LLLLLLLLL", "LLLLLLLLL", "RRLLLLLRR", "RRRRRRRRR", "RRRRRRRRR", "RRRRRRRRR"][dir][f] === "L" ? 0 : 1;
-      const [dx, dy] = [[0, -3], [4, -2], [6, 0], [4, 2], [0, 3], [-4, 2], [-6, 0], [-4, -2]][dir];
+      if (!split) return () => {
+        const placement = WING_ATLAS_PLACEMENT[look.wing];
+        if (!placement) return paint(wing);
+        const [back, rise] = placement;
+        paint(wing, Math.round(back * Math.sin(angle)), Math.round(-back * 0.5 * Math.cos(angle)) - rise);
+      };
+      // Baked anatomical depth per phase; 6 px back shift belongs to 04, 2 px to 05.
+      const near = (look.wing === 4 ? ["LLRRRRRLL", "LLLLLLLLL", "LLLLLLLLL", "LLLLLLLLL", "RRLLLLLRR", "RRRRRRRRR", "RRRRRRRRR", "RRRRRRRRR"] : ["LRRRLLLLL", "RRRRRRRRR", "RRRRRRRRR", "RRRRRRRRR", "RLLLRRRRR", "LLLLLLLLL", "LLLLLLLLL", "LLLLLLLLL"])[dir][f] === "L" ? 0 : 1;
+      const [dx, dy] = (look.wing === 4 ? [[0, -3], [4, -2], [6, 0], [4, 2], [0, 3], [-4, 2], [-6, 0], [-4, -2]] : [[0, -1], [1, -1], [2, 0], [1, 1], [0, 1], [-1, 1], [-2, 0], [-1, -1]])[dir];
       return (pass) => {
         if (pass !== "near") paint(split[1 - near], dx, dy);
         if (pass !== "far") paint(split[near], dx, dy);
       };
     })();
     if (!rear) drawWing?.(split && dir !== 0 ? "far" : undefined);
-    let drewBody = false;
+    let drewBody = false, nearAtHead = false;
     for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
       const part = this.codePart[code];
       if (!part || !look.parts[part]) continue;
       const fi = this.partFile(look, part, ai);
       if (!fi) { missing.push(part); continue; }
       const F = this.file(fi);
-      const r = blit(fi, F[2] === 1 && F[3] !== n);
+      const isNearAtHead = split && look.wing === 5 && !rear && !nearAtHead && (dir === 2 || dir === 6) && part === "head";
+      const r = blit(fi, F[2] === 1 && F[3] !== n, undefined, isNearAtHead ? () => { drawWing?.("near"); nearAtHead = true; } : undefined);
       if (r && part === "body") drewBody = true;
       if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
       if (r && part === main) drewMain = true;
@@ -332,7 +341,7 @@ export class JxChar {
       for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
     }
     if (wing && rearOnTop && drewBody) drawWing?.();
-    if (split && !rear && dir !== 0 && drewBody) drawWing?.("near");
+    if (split && !rear && dir !== 0 && drewBody && !nearAtHead) drawWing?.("near");
     ctx.globalAlpha = pa;
     ctx.imageSmoothingEnabled = ps;
     if (pending) this.ensure(look, opt.act);
