@@ -128,7 +128,15 @@ export class JxChar {
         const img = new Image();
         img.src = this.base + `wing/wing-${key}.png` + (typeof entry.revision === "string" && /^[0-9a-f]{12}$/.test(entry.revision) ? `?v=${entry.revision}` : "");
         return img.decode().then(() => {
-          if (img.naturalWidth === entry.frames * 160 && img.naturalHeight === 1120) record.loaded = { canvas: img, entry };
+          if (img.naturalWidth !== entry.frames * 160 || img.naturalHeight !== 1120) return;
+          const loaded = record.loaded = { canvas: img, entry };
+          if (key !== "04" || entry.revision !== "ea40d787c99b" || entry.frames !== 9) return;
+          return Promise.all(["433092218795", "258391956288"].map(async (rev, i) => {
+            const layer = new Image();
+            layer.src = this.base + `wing/wing-04-${i ? "right" : "left"}.png?v=${rev}`;
+            await layer.decode();
+            return layer.naturalWidth === 1440 && layer.naturalHeight === 1120 ? { canvas: layer } : null;
+          })).then((layers) => { if (layers.every(Boolean)) loaded.layers = layers; });
         });
       }).catch(() => {});
     }
@@ -252,7 +260,8 @@ export class JxChar {
     const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir >= 3 && dir <= 5;
     const rearOnTop = rear && look.wing < 50;
     const bodyFile = wing && this.partFile(look, "body", ai);
-    const drawWing = () => {
+    const split = look.wing === 4 && wing?.layers;
+    const drawWing = (() => {
       const S = bodyFile && this._sheets.get(bodyFile);
       if (!S) return;
       const F = this.file(bodyFile), r = S.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
@@ -294,10 +303,20 @@ export class JxChar {
       const x = opt.x + (wingX + offsets[0]) * sc;
       const y = opt.y + (r.oy - ay + r.h * 0.23 - 61 - 2 * Math.cos(angle) + offsets[1]) * sc;
       const f = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
-      const src = opt.loc ? anhLoc(wing, opt.loc) : wing.canvas;
-      ctx.drawImage(src, f * 160, dir * 140, 160, 140, Math.round(x), Math.round(y), 160 * sc, 140 * sc);
-    };
-    if (!rear) drawWing();
+      const paint = (layer, dx = 0, dy = 0) => {
+        const src = opt.loc ? anhLoc(layer, opt.loc) : layer.canvas;
+        ctx.drawImage(src, f * 160, dir * 140, 160, 140, Math.round(x + dx * sc), Math.round(y + dy * sc), 160 * sc, 140 * sc);
+      };
+      if (!split) return () => paint(wing);
+      // Baked anatomical depth per phase, and projected 6 px back shift at 30° pitch.
+      const near = ["LLRRRRRLL", "LLLLLLLLL", "LLLLLLLLL", "LLLLLLLLL", "RRLLLLLRR", "RRRRRRRRR", "RRRRRRRRR", "RRRRRRRRR"][dir][f] === "L" ? 0 : 1;
+      const [dx, dy] = [[0, -3], [4, -2], [6, 0], [4, 2], [0, 3], [-4, 2], [-6, 0], [-4, -2]][dir];
+      return (pass) => {
+        if (pass !== "near") paint(split[1 - near], dx, dy);
+        if (pass !== "far") paint(split[near], dx, dy);
+      };
+    })();
+    if (!rear) drawWing?.(split && dir !== 0 ? "far" : undefined);
     let drewBody = false;
     for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
       const part = this.codePart[code];
@@ -309,10 +328,11 @@ export class JxChar {
       if (r && part === "body") drewBody = true;
       if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
       if (r && part === main) drewMain = true;
-      if (rear && !rearOnTop && wing && r && part === "body") drawWing();
+      if (rear && !rearOnTop && wing && r && part === "body") drawWing?.();
       for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
     }
-    if (wing && rearOnTop && drewBody) drawWing();
+    if (wing && rearOnTop && drewBody) drawWing?.();
+    if (split && !rear && dir !== 0 && drewBody) drawWing?.("near");
     ctx.globalAlpha = pa;
     ctx.imageSmoothingEnabled = ps;
     if (pending) this.ensure(look, opt.act);

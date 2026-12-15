@@ -112,3 +112,34 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
     }
   }
 });
+
+test('split wing 04 draws correct layer cells, depth, timing, and shared projection', () => {
+  const { char } = makeChar();
+  const entry = manifest['04'];
+  const intact = char._wingImage;
+  const layers = ['left', 'right'].map(id => ({ canvas: { id } }));
+  const sequence = ['LLRRRRRLL', 'LLLLLLLLL', 'LLLLLLLLL', 'LLLLLLLLL', 'RRLLLLLRR', 'RRRRRRRRR', 'RRRRRRRRR', 'RRRRRRRRR'];
+  const deltas = [[0, -3], [4, -2], [6, 0], [4, 2], [0, 3], [-4, 2], [-6, 0], [-4, -2]];
+  const look = { sex: 'm', wing: 4, parts: { body: 1, head: 1 }, key: 'fixture' };
+  for (let dir = 0; dir < 8; dir++) for (let frame = 0; frame < 9; frame++) {
+    const draw = (image) => {
+      const calls = [];
+      char._wingImage = image;
+      const ctx = { globalAlpha: 1, drawImage: (...args) => calls.push(args) };
+      char.draw(ctx, look, { act: 'fixture', dir, x: 200, y: 300, scale: 1, wingMs: entry.timesMs[frame] * 4 });
+      return calls;
+    };
+    const baseline = draw(intact).find(([image]) => image.id === 4);
+    assert.ok(baseline);
+    const split = draw(() => ({ loaded: { layers, entry } }));
+    const [far, near] = sequence[dir][frame] === 'L' ? ['right', 'left'] : ['left', 'right'];
+    const body = ['body', 'head'];
+    assert.deepEqual(split.map(([image]) => image.id), dir === 0 ? [far, near, ...body]
+      : dir >= 3 && dir <= 5 ? [...body, far, near] : [far, ...body, near], `dir ${dir}, frame ${frame}`);
+    const [dx, dy] = deltas[dir];
+    for (const [image, ...rect] of split) {
+      if (image.id !== far && image.id !== near) continue;
+      assert.deepEqual(rect, [frame * 160, dir * 140, 160, 140, baseline[5] + dx, baseline[6] + dy, 160, 140]);
+    }
+  }
+});
