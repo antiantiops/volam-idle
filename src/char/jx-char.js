@@ -251,7 +251,7 @@ export class JxChar {
     if (opt.shadowOnly) { ctx.globalAlpha = pa; ctx.imageSmoothingEnabled = ps; return null; }
     const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir === 4 || (look.wing >= 50 && dir >= 3 && dir <= 5);
     const bodyFile = wing && this.partFile(look, "body", ai);
-    const drawWing = () => {
+    const drawWing = (joinOnly = false) => {
       const S = bodyFile && this._sheets.get(bodyFile);
       if (!S) return;
       const F = this.file(bodyFile), r = S.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
@@ -262,7 +262,14 @@ export class JxChar {
       const y = opt.y + (r.oy - ay + r.h * 0.23 - 61 - 2 * Math.cos(dir * Math.PI / 4)) * sc;
       const f = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
       const src = opt.loc ? anhLoc(wing, opt.loc) : wing.canvas;
+      if (joinOnly) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(Math.round(x) + (80 + Math.sign(Math.sin(dir * Math.PI / 4))) * sc, Math.round(y) + 61 * sc, 4 * sc, 5 * sc, 0, 0, Math.PI * 2);
+        ctx.clip();
+      }
       ctx.drawImage(src, f * 160, dir * 140, 160, 140, Math.round(x), Math.round(y), 160 * sc, 140 * sc);
+      if (joinOnly) ctx.restore();
     };
     if (!rear) drawWing();
     for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
@@ -274,7 +281,10 @@ export class JxChar {
       const r = blit(fi, F[2] === 1 && F[3] !== n);
       if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
       if (r && part === main) drewMain = true;
-      if (rear && wing && r && part === "body") drawWing();
+      if (wing && r && part === "body") {
+        if (rear) drawWing();
+        else if ((dir === 3 || dir === 5) && (look.wing === 4 || look.wing === 5)) drawWing(true);
+      }
       for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
     }
     ctx.globalAlpha = pa;

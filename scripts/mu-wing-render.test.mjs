@@ -24,7 +24,7 @@ function makeChar() {
   return { char, bodyFile };
 }
 
-test('manifest wings draw once with exact direction, position, depth, and 4x timing', () => {
+test('manifest wings draw with exact direction, position, depth, and 4x timing', () => {
   assert.ok(wingIds.length > 0);
   for (const id of wingIds) {
     const entry = manifest[String(id).padStart(2, '0')] ?? manifest[id];
@@ -33,14 +33,19 @@ test('manifest wings draw once with exact direction, position, depth, and 4x tim
       const { char } = makeChar();
       const look = { sex: 'm', wing: id, parts: { body: 1 }, key: 'fixture' };
       const draws = [];
+      const clips = [];
+      let clipped = false;
       const ctx = {
         globalAlpha: 1, imageSmoothingEnabled: false,
-        drawImage: (...args) => draws.push(args),
+        save() {}, beginPath() {}, ellipse: (...args) => clips.push(args),
+        clip: () => { clipped = true; }, restore: () => { clipped = false; },
+        drawImage: (...args) => draws.push(Object.assign(args, { clipped })),
       };
       const opt = { act: 'fixture', dir, x: 200, y: 300, scale: 2, wingMs: 121 * 4 };
       char.draw(ctx, look, opt);
       const wingDraws = draws.filter((d) => d[0]?.id === id);
-      assert.equal(wingDraws.length, 1, `wing ${id}, dir ${dir}`);
+      const joined = (id === 4 || id === 5) && (dir === 3 || dir === 5);
+      assert.equal(wingDraws.length, joined ? 2 : 1, `wing ${id}, dir ${dir}`);
       const wd = wingDraws[0];
       const expectedFrame = char._wingFrame(entry, 121 * 4);
       assert.deepEqual(wd.slice(1, 5), [expectedFrame * 160, dir * 140, 160, 140]);
@@ -54,6 +59,14 @@ test('manifest wings draw once with exact direction, position, depth, and 4x tim
       const afterBody = id === 50 || id === 51 ? dir >= 3 && dir <= 5 : dir === 4;
       assert.ok(afterBody ? wingIndex > bodyIndex : wingIndex < bodyIndex,
         `wing ${id}, dir ${dir} depth order`);
+      assert.equal(clips.length, Number(joined));
+      assert.equal(clipped, false);
+      if (joined) {
+        assert.ok(draws.indexOf(wingDraws[1]) > bodyIndex);
+        assert.equal(wingDraws[1].clipped, true);
+        assert.deepEqual([...wingDraws[1]], [...wd]);
+        assert.deepEqual(clips[0].slice(0, 4), [wd[5] + (dir === 3 ? 162 : 158), wd[6] + 122, 8, 10]);
+      }
       for (let ms = 0; ms <= 120; ms++) {
         const duration = Math.max(entry.durationMs || 0, entry.timesMs.at(-1) + Math.max(1, entry.timesMs.at(-1) - entry.timesMs.at(-2)));
         const phase = ((ms % duration) + duration) % duration;
