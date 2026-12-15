@@ -251,25 +251,49 @@ export class JxChar {
     if (opt.shadowOnly) { ctx.globalAlpha = pa; ctx.imageSmoothingEnabled = ps; return null; }
     const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir === 4 || (look.wing >= 50 && dir >= 3 && dir <= 5);
     const bodyFile = wing && this.partFile(look, "body", ai);
-    const drawWing = (joinOnly = false) => {
+    const drawWing = () => {
       const S = bodyFile && this._sheets.get(bodyFile);
       if (!S) return;
       const F = this.file(bodyFile), r = S.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
       if (!r?.w || !r.h) return;
       const [ax, ay] = F.length > 4 ? [F[4], F[5]] : this.meta.anchor;
       // ponytail: sprite rect shoulder estimate; use per-frame joint metadata if a future pack provides it.
-      const x = opt.x + (r.ox - ax + r.w / 2 - 80 + 5 * Math.sin(dir * Math.PI / 4)) * sc;
-      const y = opt.y + (r.oy - ay + r.h * 0.23 - 61 - 2 * Math.cos(dir * Math.PI / 4)) * sc;
+      const angle = dir * Math.PI / 4, shoulderY = r.h * 0.23 - 2 * Math.cos(angle);
+      let wingX = r.ox - ax + r.w / 2 - 80 + 5 * Math.sin(angle);
+      if (look.wing < 50 && (dir === 3 || dir === 5)) {
+        // MU socket is on the back surface; fit to the opaque torso, not the frame bounds.
+        const row = Math.max(0, Math.min(r.h - 1, Math.round(shoulderY)));
+        const cache = this._wingShoulderRows ??= new WeakMap();
+        let rows = cache.get(r);
+        if (!rows) cache.set(r, rows = new Map());
+        if (!rows.has(row)) {
+          let span = null;
+          if (typeof OffscreenCanvas !== "undefined") {
+            const sample = (this._wingShoulderSample ??= new OffscreenCanvas(1, 1)).getContext("2d", { willReadFrequently: true });
+            this._wingShoulderSample.width = r.w;
+            sample.drawImage(S.canvas, r.x, r.y + row, r.w, 1, 0, 0, r.w, 1);
+            const alpha = sample.getImageData(0, 0, r.w, 1).data;
+            const opaque = i => alpha[i * 4 + 3] >= 128;
+            let distance = Infinity;
+            for (let lo = 0; lo < r.w; lo++) {
+              if (!opaque(lo)) continue;
+              let hi = lo;
+              while (hi + 1 < r.w && opaque(hi + 1)) hi++;
+              const d = Math.max(0, lo - (ax - r.ox), ax - r.ox - hi);
+              if (d < distance) { distance = d; span = [lo, hi]; }
+              lo = hi;
+            }
+          }
+          rows.set(row, span);
+        }
+        const span = rows.get(row);
+        if (span) wingX = r.ox - ax - 80 + (dir === 3 ? Math.max(span[0], span[1] - 1) : Math.min(span[1], span[0] + 1));
+      }
+      const x = opt.x + wingX * sc;
+      const y = opt.y + (r.oy - ay + r.h * 0.23 - 61 - 2 * Math.cos(angle)) * sc;
       const f = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
       const src = opt.loc ? anhLoc(wing, opt.loc) : wing.canvas;
-      if (joinOnly) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(Math.round(x) + (80 + Math.sign(Math.sin(dir * Math.PI / 4))) * sc, Math.round(y) + 61 * sc, 4 * sc, 5 * sc, 0, 0, Math.PI * 2);
-        ctx.clip();
-      }
       ctx.drawImage(src, f * 160, dir * 140, 160, 140, Math.round(x), Math.round(y), 160 * sc, 140 * sc);
-      if (joinOnly) ctx.restore();
     };
     if (!rear) drawWing();
     for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
@@ -281,10 +305,7 @@ export class JxChar {
       const r = blit(fi, F[2] === 1 && F[3] !== n);
       if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
       if (r && part === main) drewMain = true;
-      if (wing && r && part === "body") {
-        if (rear) drawWing();
-        else if ((dir === 3 || dir === 5) && (look.wing === 4 || look.wing === 5)) drawWing(true);
-      }
+      if (rear && wing && r && part === "body") drawWing();
       for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
     }
     ctx.globalAlpha = pa;

@@ -24,13 +24,36 @@ function makeChar() {
   return { char, bodyFile };
 }
 
-test('manifest wings draw with exact direction, position, depth, and 4x timing', () => {
+test('manifest wings draw with exact direction, position, depth, and 4x timing', (t) => {
+  let sampleCanvas;
+  let sampleReads = 0;
+  const previousOffscreenCanvas = globalThis.OffscreenCanvas;
+  globalThis.OffscreenCanvas = class {
+    constructor() { sampleCanvas = this; this.width = 1; this.height = 1; }
+    getContext() {
+      return {
+        drawImage: (...args) => { this.lastSample = args; },
+        getImageData: () => {
+          sampleReads++;
+          const data = new Uint8ClampedArray(this.width * 4);
+          for (let x = 40; x <= 54; x++) data[x * 4 + 3] = 255;
+          data[90 * 4 + 3] = 255;
+          return { data };
+        },
+      };
+    }
+  };
+  t.after(() => {
+    if (previousOffscreenCanvas === undefined) delete globalThis.OffscreenCanvas;
+    else globalThis.OffscreenCanvas = previousOffscreenCanvas;
+  });
   assert.ok(wingIds.length > 0);
   for (const id of wingIds) {
     const entry = manifest[String(id).padStart(2, '0')] ?? manifest[id];
     assert.ok(entry, `manifest entry ${id}`);
     for (let dir = 0; dir < 8; dir++) {
       const { char } = makeChar();
+      char.meta.anchor = [68, 80];
       const look = { sex: 'm', wing: id, parts: { body: 1 }, key: 'fixture' };
       const draws = [];
       const clips = [];
@@ -42,16 +65,19 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
         drawImage: (...args) => draws.push(Object.assign(args, { clipped })),
       };
       const opt = { act: 'fixture', dir, x: 200, y: 300, scale: 2, wingMs: 121 * 4 };
+      const readsBefore = sampleReads;
       char.draw(ctx, look, opt);
       const wingDraws = draws.filter((d) => d[0]?.id === id);
-      const joined = (id === 4 || id === 5) && (dir === 3 || dir === 5);
-      assert.equal(wingDraws.length, joined ? 2 : 1, `wing ${id}, dir ${dir}`);
+      assert.equal(wingDraws.length, 1, `wing ${id}, dir ${dir}`);
       const wd = wingDraws[0];
       const expectedFrame = char._wingFrame(entry, 121 * 4);
+      const sampled = id < 50 && (dir === 3 || dir === 5);
       assert.deepEqual(wd.slice(1, 5), [expectedFrame * 160, dir * 140, 160, 140]);
+      const shoulderX = sampled ? (dir === 3 ? 53 : 41) : 50 + 5 * Math.sin(dir * Math.PI / 4);
+      const shoulderY = 120 * 0.23 - 2 * Math.cos(dir * Math.PI / 4);
       assert.deepEqual(wd.slice(5), [
-        Math.round(200 + (20 - meta.anchor[0] + 100 / 2 - 80 + 5 * Math.sin(dir * Math.PI / 4)) * 2),
-        Math.round(300 + (30 - meta.anchor[1] + 120 * 0.23 - 61 - 2 * Math.cos(dir * Math.PI / 4)) * 2),
+        Math.round(200 + (20 - char.meta.anchor[0] + shoulderX - 80) * 2),
+        Math.round(300 + (30 - char.meta.anchor[1] + shoulderY - 61) * 2),
         320, 280,
       ]);
       const bodyIndex = draws.findIndex((d) => d[0]?.id === 'body');
@@ -59,13 +85,14 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
       const afterBody = id === 50 || id === 51 ? dir >= 3 && dir <= 5 : dir === 4;
       assert.ok(afterBody ? wingIndex > bodyIndex : wingIndex < bodyIndex,
         `wing ${id}, dir ${dir} depth order`);
-      assert.equal(clips.length, Number(joined));
+      assert.equal(clips.length, 0);
       assert.equal(clipped, false);
-      if (joined) {
-        assert.ok(draws.indexOf(wingDraws[1]) > bodyIndex);
-        assert.equal(wingDraws[1].clipped, true);
-        assert.deepEqual([...wingDraws[1]], [...wd]);
-        assert.deepEqual(clips[0].slice(0, 4), [wd[5] + (dir === 3 ? 162 : 158), wd[6] + 122, 8, 10]);
+      assert.equal(draws.filter((d) => d[0]?.id === 'body').length, 1);
+      assert.equal(sampleReads - readsBefore, Number(sampled));
+      if (sampled) {
+        assert.deepEqual(sampleCanvas.lastSample.slice(1), [3, 4 + Math.round(shoulderY), 100, 1, 0, 0, 100, 1]);
+        char.draw(ctx, look, opt);
+        assert.equal(sampleReads - readsBefore, 1, 'same sprite row must be cached');
       }
       for (let ms = 0; ms <= 120; ms++) {
         const duration = Math.max(entry.durationMs || 0, entry.timesMs.at(-1) + Math.max(1, entry.timesMs.at(-1) - entry.timesMs.at(-2)));
