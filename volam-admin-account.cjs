@@ -8,6 +8,8 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const POPUP = require('./may-chu/thong-bao-popup');
+const MU_WING_ITEMS = require('./src/game/mu-wing-items.json');
+const MU_WING_ITEMS_BY_KEY = new Map(MU_WING_ITEMS.filter((item) => item && /^wing:\d+$/.test(item.k)).map((item) => [item.k, item]));
 const ROUTE_PATH = '/admin/tao-tai-khoan';
 const DEFAULT_SECRET_PATH = '/run/secrets/volam-admin-proxy';
 
@@ -90,6 +92,7 @@ const MENU_ITEMS = [
   { id: 'tien', label: 'Cộng tiền vạn' },
   { id: 'hoang-kim', label: 'Cấp đồ Hoàng Kim' },
   { id: 'phi-phong', label: 'Cấp Phi Phong' },
+  { id: 'cap-canh', label: 'Cấp cánh' },
   { id: 'nguoi-choi', label: 'Quản lý người chơi' },
 ];
 const DEFAULT_MUC = 'tao';
@@ -102,6 +105,7 @@ const VIEW_TITLES = {
   tien: 'Cộng tiền vạn nhân vật Võ Lâm',
   'hoang-kim': 'Cấp Hoàng Kim Võ Lâm',
   'phi-phong': 'Cấp Phi Phong Võ Lâm',
+  'cap-canh': 'Cấp cánh Võ Lâm',
   'nguoi-choi': 'Quản lý người chơi Võ Lâm',
 };
 
@@ -955,17 +959,21 @@ function renderPlayerLookupPanel({ mode, accountNames, lookupTen, chars, issueXu
   );
 }
 
-function renderPhiPhongPanel({ accounts, ten = '', slot = null, token = '', statusText = '', slotOptions = '' } = {}) {
+function renderPhiPhongPanel({ accounts, ten = '', slot = null, token = '', statusText = '', slotOptions = '', mode = 'phi-phong' } = {}) {
+  const wings = mode === 'cap-canh';
+  const title = wings ? 'Cấp cánh' : 'Cấp Phi Phong';
+  const purpose = wings ? 'cap-canh' : 'phi-phong';
+  const catalog = wings ? Array.from(MU_WING_ITEMS_BY_KEY.values()) : null;
   const options = (accounts || []).map((n) => `<option value="${escapeHtml(n)}"${n === ten ? ' selected' : ''}>${escapeHtml(n)}</option>`).join('');
-  const lookup = `<form class="lookup-form" method="post" action="${ROUTE_PATH}?muc=phi-phong"><input type="hidden" name="action" value="tim"><div class="field"><label for="pp-ten">Tài khoản người chơi</label><select id="pp-ten" name="ten" required><option value="">-- Chọn tài khoản --</option>${options}</select></div><button class="btn-jade" type="submit">Tải nhân vật</button></form>`;
-  const gallery = Array.from({ length: 11 }, (_, i) => {
+  const lookup = `<form class="lookup-form" method="post" action="${ROUTE_PATH}?muc=${purpose}"><input type="hidden" name="action" value="tim"><div class="field"><label for="pp-ten">Tài khoản người chơi</label><select id="pp-ten" name="ten" required><option value="">-- Chọn tài khoản --</option>${options}</select></div><button class="btn-jade" type="submit">Tải nhân vật</button></form>`;
+  const gallery = wings ? catalog.map((item) => `<option value="${escapeHtml(item.k)}">${escapeHtml(item.n)}</option>`).join('') : Array.from({ length: 11 }, (_, i) => {
     const id = String(i + 1).padStart(2, '0');
     const radio = slot ? `<input type="radio" name="model" value="${id}" required>` : '';
     return `<label class="pp-card">${radio}<img src="/assets/web/jxchar/preview/cape-${id}.png" width="232" height="95" alt="Phi Phong ${id}, Nam bên trái, Nữ bên phải"><span>Phi Phong ${id}</span></label>`;
   }).join('');
-  const grant = slot ? `<form class="form-stack" method="post" action="${ROUTE_PATH}?muc=phi-phong"><input type="hidden" name="action" value="cap"><input type="hidden" name="ten" value="${escapeHtml(ten)}"><input type="hidden" name="o" value="${slot.o}"><input type="hidden" name="token" value="${escapeHtml(token)}"><p>Nhân vật: <strong>${escapeHtml(slot.name)}</strong> · Ô ${slot.o + 1}</p><fieldset><legend>Chọn một mẫu Phi Phong</legend><p class="dn-note">Ảnh hiển thị Nam bên trái, Nữ bên phải.</p><div class="pp-grid">${gallery}</div></fieldset><div class="field"><label for="pp-pin">Mã khóa 2 (6 chữ số)</label><input id="pp-pin" name="mk2" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off"></div><button class="btn-gold" type="submit">Cấp vào túi đồ</button><p class="dn-note">Cấp đúng một món vào túi đồ, không tự trang bị. Phi Phong 09 ở đây là món cấp lẻ; phần thưởng Top-1 giữ nguyên.</p></form>` : '';
-  const chooser = slot ? '' : `<div class="pp-slot-picker"><h3>Chọn nhân vật để cấp</h3><form class="lookup-form" method="get" action="${ROUTE_PATH}"><input type="hidden" name="muc" value="phi-phong"><input type="hidden" name="ten" value="${escapeHtml(ten)}"><div class="field"><label for="pp-slot">${ten ? 'Ô nhân vật' : 'Ô nhân vật — chọn tài khoản trước'}</label><select id="pp-slot" name="slot" required${ten ? '' : ' disabled'}><option value="">-- Chọn nhân vật --</option>${slotOptions}</select></div><button class="btn-jade" type="submit"${ten ? '' : ' disabled'}>Chọn nhân vật</button></form></div>`;
-  return `<section class="panel panel-player" aria-labelledby="heading-pp"><div class="panel-head"><h2 id="heading-pp">Cấp Phi Phong</h2><p>Chọn tài khoản, nhân vật và một mẫu. Mỗi lượt cấp một món vào túi đồ.</p></div>${statusText ? `<p class="empty-note" role="status">${escapeHtml(statusText)}</p>` : ''}${lookup}${chooser}${slot ? '' : `<div class="pp-static"><h3>Danh mục Phi Phong</h3><div class="pp-grid">${gallery}</div></div>`}${grant}</section>`;
+  const grant = slot ? `<form class="form-stack" method="post" action="${ROUTE_PATH}?muc=${purpose}"><input type="hidden" name="action" value="cap"><input type="hidden" name="ten" value="${escapeHtml(ten)}"><input type="hidden" name="o" value="${slot.o}"><input type="hidden" name="token" value="${escapeHtml(token)}"><p>Nhân vật: <strong>${escapeHtml(slot.name)}</strong> · Ô ${slot.o + 1}</p><fieldset><legend>Chọn một mẫu ${title}</legend>${wings ? `<div class="field"><label for="wing-item">Vật phẩm</label><select id="wing-item" name="model" required><option value="">-- Chọn cánh --</option>${gallery}</select></div>` : `<p class="dn-note">Ảnh hiển thị Nam bên trái, Nữ bên phải.</p><div class="pp-grid">${gallery}</div>`}</fieldset><div class="field"><label for="pp-pin">Mã khóa 2 (6 chữ số)</label><input id="pp-pin" name="mk2" type="password" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required autocomplete="off"></div><button class="btn-gold" type="submit">Cấp vào túi đồ</button><p class="dn-note">Cấp đúng một món vào túi đồ, không tự trang bị.${wings ? '' : ' Phi Phong 09 ở đây là món cấp lẻ; phần thưởng Top-1 giữ nguyên.'}</p></form>` : '';
+  const chooser = slot ? '' : `<div class="pp-slot-picker"><h3>Chọn nhân vật để cấp</h3><form class="lookup-form" method="get" action="${ROUTE_PATH}"><input type="hidden" name="muc" value="${purpose}"><input type="hidden" name="ten" value="${escapeHtml(ten)}"><div class="field"><label for="pp-slot">${ten ? 'Ô nhân vật' : 'Ô nhân vật — chọn tài khoản trước'}</label><select id="pp-slot" name="slot" required${ten ? '' : ' disabled'}><option value="">-- Chọn nhân vật --</option>${slotOptions}</select></div><button class="btn-jade" type="submit"${ten ? '' : ' disabled'}>Chọn nhân vật</button></form></div>`;
+  return `<section class="panel panel-player" aria-labelledby="heading-pp"><div class="panel-head"><h2 id="heading-pp">${title}</h2><p>Chọn tài khoản, nhân vật và một mẫu. Mỗi lượt cấp một món vào túi đồ.</p></div>${statusText ? `<p class="empty-note" role="status">${escapeHtml(statusText)}</p>` : ''}${lookup}${chooser}${slot ? '' : wings ? '' : `<div class="pp-static"><h3>Danh mục Phi Phong</h3><div class="pp-grid">${gallery}</div></div>`}${grant}</section>`;
 }
 
 function renderCreatePanel({ ten, chu }) {
@@ -1163,16 +1171,16 @@ function renderFormPage({
     ? `<p class="banner ${isError ? 'banner-error' : 'banner-ok'}" role="${isError ? 'alert' : 'status'}"><strong>${isError ? 'Lỗi:' : 'Thành công:'}</strong> ${escapeHtml(statusText)}${recoveryBlock}</p>`
     : '';
   const navItemsHtml = MENU_ITEMS
-    .filter((item) => item.id !== 'hoang-kim' && item.id !== 'phi-phong')
+    .filter((item) => item.id !== 'hoang-kim' && item.id !== 'phi-phong' && item.id !== 'cap-canh')
     .map((item) => {
       const currentAttr = item.id === muc ? ' aria-current="page"' : '';
       return `          <li><a class="nav-link" href="${ROUTE_PATH}?muc=${item.id}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
     })
     .join('\n') + '\n' +
-    `          <li class="nav-gear"><details${muc === 'hoang-kim' || muc === 'phi-phong' ? ' open' : ''}>\n` +
+    `          <li class="nav-gear"><details${muc === 'hoang-kim' || muc === 'phi-phong' || muc === 'cap-canh' ? ' open' : ''}>\n` +
     '            <summary class="nav-link">Cấp đồ</summary>\n' +
     '            <ul class="nav-list">\n' +
-    MENU_ITEMS.filter((item) => item.id === 'hoang-kim' || item.id === 'phi-phong')
+    MENU_ITEMS.filter((item) => item.id === 'hoang-kim' || item.id === 'phi-phong' || item.id === 'cap-canh')
       .map((item) => {
         const currentAttr = item.id === muc ? ' aria-current="page"' : '';
         return `              <li><a class="nav-link" href="${ROUTE_PATH}?muc=${item.id}"${currentAttr}>${escapeHtml(item.label)}</a></li>`;
@@ -1186,7 +1194,7 @@ function renderFormPage({
     activePanelHtml = renderCreatePanel({ ten, chu });
   } else if (muc === 'cap' || muc === 'xu' || muc === 'tien') {
     activePanelHtml = renderPlayerLookupPanel({ mode: muc, accountNames, lookupTen, chars, issueXuToken });
-  } else if (muc === 'phi-phong' || muc === 'nguoi-choi') {
+  } else if (muc === 'phi-phong' || muc === 'cap-canh' || muc === 'nguoi-choi') {
     activePanelHtml = playerPanel;
   } else {
     activePanelHtml = renderHoangKimPanel({ adminTen, ownChars, dnToken, selectedDnSlot, hkOptions, selectedHkChoice });
@@ -1752,12 +1760,14 @@ function createHandler(deps) {
       }
     }
 
-    if (queryMuc === 'phi-phong') {
+    if (queryMuc === 'phi-phong' || queryMuc === 'cap-canh') {
+      const wings = queryMuc === 'cap-canh';
+      const purpose = wings ? 'cap-canh' : 'phi-phong';
       const admin = getGameAdmin(API, req);
       if (!admin) return sendHtml(res, 403, VIEW_TITLES[queryMuc], '<p>Cần đăng nhập quản trị.</p>');
       const accounts = getOrdinaryAccountNames(D);
       const sessionHash = getAdminSessionHash(admin, req);
-      const render = (state = {}) => renderFormPage({ activeMuc: queryMuc, playerPanel: renderPhiPhongPanel({ accounts, ...state }) });
+      const render = (state = {}) => renderFormPage({ activeMuc: queryMuc, playerPanel: renderPhiPhongPanel({ accounts, mode: purpose, ...state }) });
       if (req.method === 'GET') {
         const query = new URLSearchParams(req.url.split('?')[1] || '');
         const ten = query.get('ten') || '';
@@ -1772,7 +1782,7 @@ function createHandler(deps) {
         const slot = target.chars.find((c) => c.o === Number(rawSlot));
         if (!slot) return sendHtml(res, 400, VIEW_TITLES[queryMuc], render({ ten, statusText: 'Ô nhân vật không hợp lệ.' }), PLAYER_HEADERS);
         const created = slot.created;
-        const token = issueXuTokenFor(sessionHash, ten, slot.o, 'phi-phong', `${slot.name}\0${created == null ? '' : String(created)}`);
+        const token = issueXuTokenFor(sessionHash, ten, slot.o, purpose, `${slot.name}\0${created == null ? '' : String(created)}`);
         return sendHtml(res, 200, VIEW_TITLES[queryMuc], renderFormPage({ activeMuc: queryMuc, playerPanel: renderPhiPhongPanel({ accounts, ten, slot: { ...slot, created }, token }) }), PLAYER_HEADERS);
       }
       const params = await parsePostParams(req, res, render, adminConfig.allowedOrigin);
@@ -1781,33 +1791,34 @@ function createHandler(deps) {
       const ten = params.get('ten') || '';
       if (action === 'tim') {
         if (checkFormKeys(params, ['action', 'ten']) || !USERNAME_RE.test(ten) || !accounts.includes(ten)) return sendHtml(res, 400, VIEW_TITLES[queryMuc], render({ statusText: 'Tài khoản không hợp lệ.' }), PLAYER_HEADERS);
-        res.writeHead(303, { Location: `${ROUTE_PATH}?muc=phi-phong&ten=${encodeURIComponent(ten)}`, 'Cache-Control': 'no-store' });
+        res.writeHead(303, { Location: `${ROUTE_PATH}?muc=${purpose}&ten=${encodeURIComponent(ten)}`, 'Cache-Control': 'no-store' });
         return res.end();
       }
-      if (action !== 'cap' || params.size !== 6 || checkFormKeys(params, ['action', 'ten', 'o', 'token', 'model', 'mk2']) || !USERNAME_RE.test(ten) || !accounts.includes(ten)) return sendHtml(res, 400, VIEW_TITLES[queryMuc], render({ ten, statusText: 'Dữ liệu cấp Phi Phong không hợp lệ.' }), PLAYER_HEADERS);
+      if (action !== 'cap' || params.size !== 6 || checkFormKeys(params, ['action', 'ten', 'o', 'token', 'model', 'mk2']) || !USERNAME_RE.test(ten) || !accounts.includes(ten)) return sendHtml(res, 400, VIEW_TITLES[queryMuc], render({ ten, statusText: `Dữ liệu cấp ${wings ? 'cánh' : 'Phi Phong'} không hợp lệ.` }), PLAYER_HEADERS);
       const oRaw = params.get('o');
       const o = /^(0|[1-9][0-9]*)$/.test(oRaw || '') ? Number(oRaw) : -1;
       const model = params.get('model');
       const mk2 = params.get('mk2');
       const token = params.get('token');
-      if (!Number.isSafeInteger(o) || !/^0[1-9]$|^1[01]$/.test(model || '') || !PIN6_RE.test(mk2 || '') || !token || !XU_TOKEN_RE.test(token)) return sendHtml(res, 400, VIEW_TITLES[queryMuc], render({ ten, statusText: 'Ô, mẫu Phi Phong hoặc mã khóa 2 không hợp lệ.' }), PLAYER_HEADERS);
+      const wingItem = wings && MU_WING_ITEMS_BY_KEY.get(model);
+      if (!Number.isSafeInteger(o) || (wings ? !wingItem : !/^0[1-9]$|^1[01]$/.test(model || '')) || !PIN6_RE.test(mk2 || '') || !token || !XU_TOKEN_RE.test(token)) return sendHtml(res, 400, VIEW_TITLES[queryMuc], render({ ten, statusText: 'Ô, mẫu hoặc mã khóa 2 không hợp lệ.' }), PLAYER_HEADERS);
       const target = readTargetChars(D, ten);
       if (target.error) return sendHtml(res, target.code, VIEW_TITLES[queryMuc], render({ ten, statusText: target.error }), PLAYER_HEADERS);
       const slot = target.chars.find((c) => c.o === o);
       const created = slot && slot.created;
       const identity = slot ? `${slot.name}\0${created == null ? '' : String(created)}` : '';
-      const tokenContext = { sessionHash, ten, o, purpose: 'phi-phong', identity };
+      const tokenContext = { sessionHash, ten, o, purpose, identity };
       if (!slot || !peekXuToken(token, tokenContext)) return sendHtml(res, 409, VIEW_TITLES[queryMuc], render({ ten, statusText: 'Nhân vật đã thay đổi hoặc phiên cấp đã hết hạn. Hãy tra cứu lại.' }), PLAYER_HEADERS);
       const trang = crypto.randomBytes(18).toString('base64url');
       const ip = (req.socket && req.socket.remoteAddress) || '';
-      const qtBody = { ten, o, mon: [{ k: model === '01' ? 'ms:15' : `cape:${model}`, n: 1 }] };
+      const qtBody = { ten, o, mon: [{ k: wings ? wingItem.k : model === '01' ? 'ms:15' : `cape:${model}`, n: 1 }] };
       try {
         BM.lam(admin, { viec: 'mo', mk: mk2 }, { trang, ip });
         const chanErr = BM.chan(admin, trang, '/api/quan-tri/qua', 'POST', qtBody);
         if (chanErr) return renderBlockedChan(res, chanErr, render, { ten });
         if (!consumeXuToken(token, tokenContext)) return sendHtml(res, 409, VIEW_TITLES[queryMuc], render({ ten, statusText: 'Phiên cấp đã hết hạn hoặc đã được dùng.' }), PLAYER_HEADERS);
         QT.lam('qua', admin, qtBody, {});
-        const msg = `Đã cấp Phi Phong ${model} cho ${slot.name} vào túi đồ.`;
+        const msg = `Đã cấp ${wings ? wingItem.n : `Phi Phong ${model}`} cho ${slot.name} vào túi đồ.`;
         return sendHtml(res, 200, VIEW_TITLES[queryMuc], render({ ten, statusText: msg }), PLAYER_HEADERS);
       } catch (err) {
         return sendActionError(res, 'Không thể cấp Phi Phong', err, render, { ten }, mk2);
@@ -2533,7 +2544,7 @@ if (require.main === module) {
           assert.match(gTao.body, /<a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=tao" aria-current="page">Tạo tài khoản<\/a>/);
           assert.match(gTao.body, /<a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=cap">Tăng cấp<\/a>/);
           assert.match(gTao.body, /<a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=xu">Cộng Xu<\/a>/);
-          assert.match(gTao.body, /<li class="nav-gear"><details>\s*<summary class="nav-link">Cấp đồ<\/summary>\s*<ul class="nav-list">\s*<li><a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=hoang-kim">Cấp đồ Hoàng Kim<\/a><\/li>\s*<li><a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=phi-phong">Cấp Phi Phong<\/a><\/li>\s*<\/ul>\s*<\/details><\/li>/);
+          assert.match(gTao.body, /<li class="nav-gear"><details>\s*<summary class="nav-link">Cấp đồ<\/summary>\s*<ul class="nav-list">\s*<li><a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=hoang-kim">Cấp đồ Hoàng Kim<\/a><\/li>\s*<li><a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=phi-phong">Cấp Phi Phong<\/a><\/li>\s*<li><a class="nav-link" href="\/admin\/tao-tai-khoan\?muc=cap-canh">Cấp cánh<\/a><\/li>\s*<\/ul>\s*<\/details><\/li>/);
           assert.match(gTao.body, /<section class="panel panel-create"/);
           assert.doesNotMatch(gTao.body, /<section class="panel[^"]*(panel-cap|panel-xu|panel-dn)|id="lookup-ten"|id="dn-slot"/);
           assert.doesNotMatch(gTao.body, /<script|style=/i);
@@ -2679,6 +2690,54 @@ if (require.main === module) {
         const rStale = await request({ method: 'POST', headers: levelHeaders, body: okCap });
         assert.equal(rStale.status, 409);
         assert.equal(qtCalls.length, 1);
+      }
+
+      // Cấp cánh endpoint: auth, catalog allowlist, exact QT contract, token purpose and replay protection
+      {
+        const saved = { accounts, tkPhienImpl, qtImpl, qtCalls: qtCalls.slice(), bmChanCalls: bmChanCalls.slice(), bmLamCalls: bmLamCalls.slice(), bmKhoaCalls: bmKhoaCalls.slice() };
+        const headers = levelHeaders;
+        const wingRoute = `${ROUTE_PATH}?muc=cap-canh`;
+        const submit = (form) => request({ method: 'POST', reqPath: wingRoute, headers, body: new URLSearchParams(form).toString() });
+        try {
+          accounts = [{ ten: 'admin_root', admin: true }, { ten: 'player1', admin: false }];
+          tkMap.player1 = { ten: 'player1', admin: false, nv: [{ name: '<TieuLong>', lvl: 50 }] };
+          qtCalls = []; bmChanCalls = []; bmLamCalls = []; bmKhoaCalls = [];
+          tkPhienImpl = () => ({ ten: 'player1', admin: false });
+          const denied = await request({ reqPath: wingRoute, headers: { 'x-volam-admin-proxy': validSecret, 'x-userinfo': validUserInfo } });
+          assert.equal(denied.status, 403);
+          assert.doesNotMatch(denied.body, /<select id="pp-ten"/);
+          tkPhienImpl = () => ({ ten: 'admin_root', admin: true, batDoiMk: false, phien: 'wing-test-session' });
+          assert.equal((await request({ method: 'POST', reqPath: wingRoute, headers: Object.assign({}, levelHeaders, { 'x-userinfo': encodeUserInfo({ email: 'wrong@example.test', email_verified: true }) }), body: 'action=tim&ten=player1' })).status, 403);
+          const lookup = await request({ method: 'POST', reqPath: wingRoute, headers, body: 'action=tim&ten=player1' });
+          assert.equal(lookup.status, 303);
+          assert.match(lookup.headers.location, /muc=cap-canh&ten=player1/);
+          const wingPanel = await request({ reqPath: `${wingRoute}&ten=player1`, headers });
+          assert.equal(wingPanel.status, 200);
+          const selected = await request({ reqPath: `${wingRoute}&ten=player1&slot=0`, headers });
+          assert.equal(selected.status, 200);
+          const token = selected.body.match(/name="token" value="([A-Za-z0-9_-]+)"/);
+          assert.ok(token);
+          const base = { action: 'cap', ten: 'player1', o: '0', token: token[1], mk2: '123456' };
+          assert.equal((await submit(Object.assign({}, base, { model: 'wing:99' }))).status, 400);
+          assert.equal(qtCalls.length, 0);
+          const ok = await submit(Object.assign({}, base, { model: 'wing:02' }));
+          assert.equal(ok.status, 200, ok.body);
+          assert.deepEqual(qtCalls, [{ cmd: 'qua', actor: { ten: 'admin_root', admin: true, batDoiMk: false, phien: 'wing-test-session' }, payload: { ten: 'player1', o: 0, mon: [{ k: 'wing:02', n: 1 }] }, ctx: {} }]);
+          assert.equal((await submit(Object.assign({}, base, { model: 'wing:02' }))).status, 409);
+          assert.equal(qtCalls.length, 1);
+
+          const phiLookup = await request({ method: 'POST', reqPath: `${ROUTE_PATH}?muc=phi-phong`, headers, body: 'action=tim&ten=player1' });
+          const phiSelected = await request({ reqPath: `${ROUTE_PATH}?muc=phi-phong&ten=player1&slot=0`, headers });
+          const phiToken = phiSelected.body.match(/name="token" value="([A-Za-z0-9_-]+)"/);
+          assert.ok(phiToken);
+          const cross = await submit(Object.assign({}, base, { token: phiToken[1], model: 'wing:02' }));
+          assert.equal(cross.status, 409);
+          assert.equal(qtCalls.length, 1);
+          assert.equal(phiLookup.status, 303);
+        } finally {
+          ({ accounts, tkPhienImpl, qtImpl } = saved);
+          qtCalls = saved.qtCalls; bmChanCalls = saved.bmChanCalls; bmLamCalls = saved.bmLamCalls; bmKhoaCalls = saved.bmKhoaCalls;
+        }
       }
 
       // 13. Cộng Xu: slot rendering, exact BM/QT contract, slot isolation, PIN/auth/Origin/input/overflow/stale/double-submit/session-bound replay protection

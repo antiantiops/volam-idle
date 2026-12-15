@@ -5599,7 +5599,7 @@ function fixLooks(h) {
     if (lost) { h.lostSkills = lost; h.skills = Object.fromEntries(Object.entries(h.skills || {}).filter(([id]) => ok.has(+id))); h.books = (h.books || []).filter((id) => ok.has(id)); h.skPts = null; }
   }
   const L = h.looks || {};
-  if (L.helm === 1 && L.armor === 1 && L.weapon === 1 && !L.horse && !L.mantle) h.looks = {};
+  if (L.helm === 1 && L.armor === 1 && L.weapon === 1 && !L.horse && !L.mantle && !L.wing) h.looks = {};
   return h;
 }
 

@@ -57,7 +57,7 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const doc = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
 const PACK = doc("assets/web/item/items.json"), GOC = doc("assets/data/do-goc.json").items, DX = doc("assets/data/dong-xanh.json");
-const HK = doc("src/game/hoang-kim.json");
+const HK = doc("src/game/hoang-kim.json"), WINGS = doc("src/game/mu-wing-items.json");
 const { webRawDefs, webOreDefs } = require("../src/game/kham-tim-web-catalog.js");
 Object.assign(GOC, HK.base);
 const HK_BAO = ["hk:217", "hk:218", "hk:219", "hk:220", "hk:399", "hk:400", "hk:401", "hk:402", "hk:403"].map((k) => { // ms:69 cố định 9 món An Bang / Định Quốc
@@ -90,7 +90,7 @@ const THUOC = doc("assets/data/thuoc.json"), TC = CFG.thuoc || { chongToiDa: 60,
 const TD = CFG.trenDat || { giay: 133, toiDa: 100 };
 const MAPS = doc("assets/web/map/map.json"), FULL = (() => { try { return doc("assets/web/map/full/index.json"); } catch { return null; } })();
 
-const BY = new Map([...PACK.items, ...HK.items].map((x) => [x.k, x]));
+const BY = new Map([...PACK.items, ...HK.items, ...WINGS].map((x) => [x.k, x]));
 for (const [k, x] of Object.entries(doc("src/game/kham-tim-items.json"))) {
   if (BY.has(k)) throw new Error(`duplicate item key: ${k}`);
   BY.set(k, { ...x, k });
@@ -453,7 +453,7 @@ function roiMoiCon(bang, its, heSo = 1) {
 const heSoBacSatThu = (cap) => 1 + RDC.satThuTangMoiBac * Math.max(0, ((cap | 0) - 20) / 10);
 // máy chủ chấp nhận khi đã giết ≥ 80 % số con (lần báo giết bị bỏ, chết đổi bãi… làm trình duyệt đếm lệch)
 const BOSS_GAP = Math.floor(QD.thuLinhMoi * 0.8), TA_GAP = Math.floor(QD.tinhAnhMoi * 0.8);
-const SLOT_OF = { 0: "Weapon", 1: "Weapon", 2: "Cloth", 3: "Ring1", 4: "Necklace", 5: "Shoes", 6: "Sash", 7: "Cap", 8: "Bangle", 9: "Pendant", 10: "Horse", 11: "Mask" };
+const SLOT_OF = { 0: "Weapon", 1: "Weapon", 2: "Cloth", 3: "Ring1", 4: "Necklace", 5: "Shoes", 6: "Sash", 7: "Cap", 8: "Bangle", 9: "Pendant", 10: "Horse", 11: "Mask", 16: "Wing" };
 const JEWEL = new Set([3, 4, 9]); // nhẫn, dây chuyền, ngọc bội: không có chỉ số gốc -> không rơi trắng
 const MAX_LEVEL = 200, BAG_W = 6, BAG_H = 10;
 const DEATH = { expPermille: 10, expCap: 500000, goldPermille: 50 };
@@ -745,7 +745,7 @@ const phiPhongCu = (pp) => {
 };
 function kieuDang(h) {
   const L = {};
-  for (const it of Object.values(h.equip || {})) { const x = BY.get(it.k); if (x && x.g && x.id != null) L[x.g] = x.id; }
+  for (const [slot, it] of Object.entries(h.equip || {})) { const x = BY.get(it.k); if (x && x.g && x.id != null && (x.g !== "wing" || slot === "Wing")) L[x.g] = x.id; }
   const ao = aoMac(h);
   if (h.phiPhong && ao && !laLePhuc(ao)) {
     let mapped = false;
@@ -763,7 +763,7 @@ function kieuDang(h) {
 function mayMan(h, key) {
   let n = 0;
   for (const [slot, it] of Object.entries(h.equip || {})) {
-    if (it.ben === 0) continue; // độ bền 0: không còn tác dụng
+    if (slot === "Wing" || it.ben === 0) continue; // Wing không có dòng chỉ số; độ bền 0: không còn tác dụng
     const kich = soKich(h, slot, it);
     if (Array.isArray(it?.d)) it.d.forEach(([k, v], i) => { if (k === "lucky_v" && coTacDung(i, kich)) n += v; });
   }
@@ -1504,7 +1504,7 @@ const DIEM_DONG = { strength_v: "str", dexterity_v: "dex", vitality_v: "vit", en
 function diemCo(h) {
   const s = h.start || {}, a = h.attr || {}, c = { str: (s.str || 0) + (a.str || 0), dex: (s.dex || 0) + (a.dex || 0), vit: (s.vit || 0) + (a.vit || 0), eng: (s.eng || 0) + (a.eng || 0) };
   for (const [slot, it] of Object.entries(h.equip || {})) {
-    if (!it || !it.k || it.ben === 0) continue;
+    if (slot === "Wing" || !it || !it.k || it.ben === 0) continue;
     const kich = soKich(h, slot, it);
     (it.d || []).forEach(([k, v], i) => { if (DIEM_DONG[k] && coTacDung(i, kich)) c[DIEM_DONG[k]] += v; });
   }

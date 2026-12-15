@@ -15,7 +15,7 @@ import { mocHoangKimMoRong } from "./hoang-kim-set.js";
 
 const BASE = "assets/web/item/";
 // loại món (cột 2 bảng đồ client, items.json types) -> ô trang bị của trang Trang bị (玩家装备与人物状态_装备.ini)
-export const SLOT_OF = { 0: "Weapon", 1: "Weapon", 2: "Cloth", 3: "Ring1", 4: "Necklace", 5: "Shoes", 6: "Sash", 7: "Cap", 8: "Bangle", 9: "Pendant", 10: "Horse", 11: "Mask", 12: "Mantle", 13: "Signet", 14: "Shipin", 15: "Shipin" };
+export const SLOT_OF = { 0: "Weapon", 1: "Weapon", 2: "Cloth", 3: "Ring1", 4: "Necklace", 5: "Shoes", 6: "Sash", 7: "Cap", 8: "Bangle", 9: "Pendant", 10: "Horse", 11: "Mask", 12: "Mantle", 16: "Wing", 13: "Signet", 14: "Shipin", 15: "Shipin" };
 export const GROUP_COL = { "Đồ xanh": "#8fb8ff", "Hoàng Kim": "#ffd54a", "Hoàng Kim môn phái": "#ffd54a", "Bạch Kim": "#c9f2ff" };
 const WHITE = "#ffffff";
 // dòng xanh (khóa thuộc tính client) -> chỉ số cộng (equipStats). Anh 30/10 "các dòng chỉ số của đồ xanh đều phải có tác dụng như client":
@@ -48,8 +48,8 @@ export const ItemDB = {
   load() {
     // vat-pham.json (cong-cu/dung-tap-hoa.js): Thổ Địa Phù + hàng Tạp hóa Ba Lăng (shops[38] = [{ k, gia, s }]); thuốc: shops[39] = [khóa]
     return (this._p = this._p || Promise.all([json(BASE + "items.json"), json("assets/data/do-goc.json"), json("assets/data/attr.json"), json("assets/data/thuoc.json"), json("assets/data/vat-pham.json").catch(() => ({ items: {}, shops: {} })),
-      json("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), json("src/game/hoang-kim.json"), json("src/game/thang-su-kien.json"), json("src/game/kham-tim-items.json"), json("assets/data/dong-xanh.json"), json("src/game/ky-tran-cac-hang.json").catch(() => [])]).then(([p, g, attr, th, vp, ktc, hk, tsk, kt, dx, ktcHangExtra]) => {
-      this.pack = p; this.by = new Map([...p.items, ...hk.items].map((x) => [x.k, x]));
+      json("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), json("src/game/hoang-kim.json"), json("src/game/thang-su-kien.json"), json("src/game/kham-tim-items.json"), json("assets/data/dong-xanh.json"), json("src/game/ky-tran-cac-hang.json").catch(() => []), json("src/game/mu-wing-items.json")]).then(([p, g, attr, th, vp, ktc, hk, tsk, kt, dx, ktcHangExtra, wings]) => {
+      this.pack = p; this.by = new Map([...p.items, ...hk.items, ...wings].map((x) => [x.k, x]));
       for (const [k, x] of Object.entries(th.items)) this.by.set(k, { ...x, k, thuoc: 1 });
       for (const [k, x] of Object.entries(vp.items)) this.by.set(k, { ...x, k });
       // Kỳ Trân Các (anh 27/10 — cong-cu/dung-ky-tran-cac.js): món (ktc: 1, dung = công dụng | null) + thẻ hàng (Xu) + trạng thái vật phẩm
@@ -183,7 +183,7 @@ export function equipStats(hero, riding) {
     allSkill: 0, skillAdd: Object.create(null) };
   const extTier = mocHoangKimMoRong(hero.equip, (k) => ItemDB.item(k), riding);
   for (const [slot, it] of Object.entries(hero.equip || {})) {
-    if (!it || !it.k || (slot === "Horse" && !riding) || it.ben === 0) continue; // độ bền 0: không còn tác dụng (may-chu/do.js)
+    if (slot === "Wing" || !it || !it.k || (slot === "Horse" && !riding) || it.ben === 0) continue; // độ bền 0: không còn tác dụng (may-chu/do.js)
     const g = ItemDB.base(it.k);
     if (slot === "Weapon" && g.dmg) B.wdmg = g.dmg;
     B.arPct += g.arPct || 0; B.def += g.def || 0; B.moveSpeed += g.move || 0; B.stamina += g.stamina || 0;

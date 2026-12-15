@@ -52,6 +52,8 @@ export class JxChar {
     this._sheets = new Map(); // chỉ số file -> { canvas, rects }
     this._load = new Map();   // chỉ số file -> { p, failed }
     this._tint = new Map();   // "file|màu" -> tấm hiệu ứng đã nhuộm
+    this._wings = null;
+    this._wingImages = new Map();
   }
 
   // ---------- kiểu dáng ----------
@@ -73,7 +75,8 @@ export class JxChar {
     for (const [fx, v] of Object.entries(this.meta.fx)) add(fx, ids[GROUP_OF[v.of]]);
     // cưỡi ngựa khi có ít nhất 1 phần ngựa (nữ ngựa #18: client không có file phần giữa nhưng có phần trước / sau)
     const riding = !!(parts.horsef || parts.horsem || parts.horseb);
-    return { sex, ids, parts, riding, notes, key: `${sex}|${JSON.stringify(parts)}` };
+    const wing = Number.isInteger(req.wing) && req.wing > 0 && req.wing <= 51 ? req.wing : 0;
+    return { sex, ids, parts, riding, notes, wing, key: `${sex}|${JSON.stringify(parts)}|wing:${wing}` };
   }
 
   // ---------- động tác ----------
@@ -110,6 +113,35 @@ export class JxChar {
   }
 
   // ---------- tải ----------
+  _wingManifest() {
+    if (!this._wings) this._wings = fetch(this.base + "wing/manifest.json").then((r) => r.ok ? r.json() : null).catch(() => null);
+    return this._wings;
+  }
+  _wingImage(id) {
+    const key = String(id).padStart(2, "0");
+    if (!this._wingImages.has(key)) {
+      const record = { loaded: null };
+      this._wingImages.set(key, record);
+      record.ready = this._wingManifest().then((m) => {
+        const entry = m && m[key];
+        if (!entry || !Number.isInteger(entry.frames) || entry.frames < 1 || !Array.isArray(entry.timesMs) || entry.timesMs.length !== entry.frames) return;
+        const img = new Image();
+        img.src = this.base + `wing/wing-${key}.png`;
+        return img.decode().then(() => {
+          if (img.naturalWidth === entry.frames * 160 && img.naturalHeight === 1120) record.loaded = { canvas: img, entry };
+        });
+      }).catch(() => {});
+    }
+    return this._wingImages.get(key);
+  }
+  _wingFrame(entry, clockMs) {
+    const n = entry.frames, times = entry.timesMs;
+    if (n === 1) return 0;
+    const last = times[n - 1], duration = Math.max(entry.durationMs || 0, last + Math.max(1, last - times[n - 2]));
+    const ms = (clockMs % duration + duration) % duration;
+    for (let i = n - 1; i >= 0; i--) if (ms >= times[i]) return i;
+    return 0;
+  }
   _sheet(fi) {
     const c = this._load.get(fi);
     if (c && (!c.failed || performance.now() - c.failed < RETRY_MS)) return c.p;
@@ -123,7 +155,7 @@ export class JxChar {
   async ensure(look, want) {
     const ai = this.actIndex(look, want);
     if (ai < 0) return false;
-    const r = await Promise.all(this.filesFor(look, ai).map((fi) => this._sheet(fi)));
+    const [r] = await Promise.all([Promise.all(this.filesFor(look, ai).map((fi) => this._sheet(fi))), look.wing && this._wingImage(look.wing).ready]);
     return r.every(Boolean);
   }
 
@@ -217,6 +249,22 @@ export class JxChar {
     };
     if (opt.shadow !== false) { const sh = this.shadowFile(look, ai); if (sh) blit(sh, false); }
     if (opt.shadowOnly) { ctx.globalAlpha = pa; ctx.imageSmoothingEnabled = ps; return null; }
+    const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir >= 3 && dir <= 5;
+    const bodyFile = wing && this.partFile(look, "body", ai);
+    const drawWing = () => {
+      const S = bodyFile && this._sheets.get(bodyFile);
+      if (!S) return;
+      const F = this.file(bodyFile), r = S.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
+      if (!r?.w || !r.h) return;
+      const [ax, ay] = F.length > 4 ? [F[4], F[5]] : this.meta.anchor;
+      // ponytail: sprite rect shoulder estimate; use per-frame joint metadata if a future pack provides it.
+      const x = opt.x + (r.ox - ax + r.w / 2 - 80) * sc;
+      const y = opt.y + (r.oy - ay + r.h * 0.23 - 61) * sc;
+      const f = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
+      const src = opt.loc ? anhLoc(wing, opt.loc) : wing.canvas;
+      ctx.drawImage(src, f * 160, dir * 140, 160, 140, Math.round(x), Math.round(y), 160 * sc, 140 * sc);
+    };
+    if (!rear) drawWing();
     for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
       const part = this.codePart[code];
       if (!part || !look.parts[part]) continue;
@@ -226,6 +274,7 @@ export class JxChar {
       const r = blit(fi, F[2] === 1 && F[3] !== n);
       if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
       if (r && part === main) drewMain = true;
+      if (rear && wing && r && part === "body") drawWing();
       for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
     }
     ctx.globalAlpha = pa;

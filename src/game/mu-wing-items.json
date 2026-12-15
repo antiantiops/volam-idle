@@ -1,0 +1,18 @@
+[
+  {"k":"wing:01","n":"Cánh MU 01","t":16,"g":"wing","id":1,"w":1,"h":1,"ic":"item/wing/01.png"},
+  {"k":"wing:02","n":"Cánh MU 02","t":16,"g":"wing","id":2,"w":1,"h":1,"ic":"item/wing/02.png"},
+  {"k":"wing:03","n":"Cánh MU 03","t":16,"g":"wing","id":3,"w":1,"h":1,"ic":"item/wing/03.png"},
+  {"k":"wing:04","n":"Cánh MU 04","t":16,"g":"wing","id":4,"w":1,"h":1,"ic":"item/wing/04.png"},
+  {"k":"wing:05","n":"Cánh MU 05","t":16,"g":"wing","id":5,"w":1,"h":1,"ic":"item/wing/05.png"},
+  {"k":"wing:06","n":"Cánh MU 06","t":16,"g":"wing","id":6,"w":1,"h":1,"ic":"item/wing/06.png"},
+  {"k":"wing:07","n":"Cánh MU 07","t":16,"g":"wing","id":7,"w":1,"h":1,"ic":"item/wing/07.png"},
+  {"k":"wing:08","n":"Cánh MU 08","t":16,"g":"wing","id":8,"w":1,"h":1,"ic":"item/wing/08.png"},
+  {"k":"wing:09","n":"Cánh MU 09","t":16,"g":"wing","id":9,"w":1,"h":1,"ic":"item/wing/09.png"},
+  {"k":"wing:10","n":"Cánh MU 10","t":16,"g":"wing","id":10,"w":1,"h":1,"ic":"item/wing/10.png"},
+  {"k":"wing:11","n":"Cánh MU 11","t":16,"g":"wing","id":11,"w":1,"h":1,"ic":"item/wing/11.png"},
+  {"k":"wing:42","n":"Cánh MU 42","t":16,"g":"wing","id":42,"w":1,"h":1,"ic":"item/wing/42.png"},
+  {"k":"wing:43","n":"Cánh MU 43","t":16,"g":"wing","id":43,"w":1,"h":1,"ic":"item/wing/43.png"},
+  {"k":"wing:44","n":"Cánh MU 44","t":16,"g":"wing","id":44,"w":1,"h":1,"ic":"item/wing/44.png"},
+  {"k":"wing:50","n":"Phi Phong MU 50","t":16,"g":"wing","id":50,"w":1,"h":1,"ic":"item/wing/50.png"},
+  {"k":"wing:51","n":"Phi Phong MU 51","t":16,"g":"wing","id":51,"w":1,"h":1,"ic":"item/wing/51.png"}
+]

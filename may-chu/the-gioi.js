@@ -131,6 +131,8 @@ function nhip(tk, b) {
   // Lôi Đài (soát 16/11): vùng sân không có bản quái chung — bỏ c (báo c = 1 thì người khác c 0 không thấy mình trong ai: vô hình mà vẫn đánh người được)
   if (s && s.chung && LD().laSan(s.zone)) delete s.chung;
   if (s) {
+    const wingKey = h.equip?.Wing?.k, wing = wingKey == null ? null : DOJS().NOI.BY.get(wingKey);
+    if (wing?.g === "wing" && wing.t === 16 && Number.isFinite(wing.id)) s.look.wing = wing.id;
     // nối mốc mới vào mốc cũ (cùng bản đồ + CÙNG NHÂN VẬT — 2 thẻ cùng tài khoản không trộn mốc 2 nhân vật, soát 13/11; người đó tải lại trang thì đồng hồ chạy
     // lại từ 0 -> bỏ mốc cũ)
     const cu = ben.get(tk.ten), cung = cu && cu.zone === s.zone && cu.name === h.name, tr = noiMoc(cung ? cu.tr : [], s.tr);

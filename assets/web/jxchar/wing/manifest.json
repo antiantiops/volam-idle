@@ -1,0 +1,269 @@
+{
+  "10": {
+    "frames": 9,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292,
+      333
+    ],
+    "durationMs": 333,
+    "anchor": "bone_0_Box01",
+    "scale": 0.3348623853211009,
+    "xDeg": 90
+  },
+  "11": {
+    "frames": 9,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292,
+      333
+    ],
+    "durationMs": 333,
+    "anchor": "bone_0_Bone01",
+    "scale": 0.3504273504273504,
+    "xDeg": 270
+  },
+  "42": {
+    "frames": 9,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292,
+      333
+    ],
+    "durationMs": 333,
+    "anchor": "fixed geometry reference",
+    "scale": 0.34913793103448276,
+    "xDeg": 270
+  },
+  "43": {
+    "frames": 8,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292
+    ],
+    "durationMs": 292,
+    "anchor": "fixed geometry reference",
+    "scale": 0.3620689655172414,
+    "xDeg": 270
+  },
+  "44": {
+    "frames": 9,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292,
+      333
+    ],
+    "durationMs": 333,
+    "anchor": "bone_0_Bone01",
+    "scale": 0.3562231759656652,
+    "xDeg": 270
+  },
+  "50": {
+    "frames": 1,
+    "timesMs": [
+      0
+    ],
+    "durationMs": 0,
+    "anchor": "fixed geometry reference",
+    "scale": 0.2079207920792079,
+    "xDeg": 270
+  },
+  "51": {
+    "frames": 1,
+    "timesMs": [
+      0
+    ],
+    "durationMs": 0,
+    "anchor": "fixed geometry reference",
+    "scale": 0.1888412017167382,
+    "xDeg": 270
+  },
+  "02": {
+    "frames": 8,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292
+    ],
+    "durationMs": 292,
+    "anchor": "bone_0_Bone01",
+    "scale": 0.23118279569892472,
+    "xDeg": 270
+  },
+  "01": {
+    "frames": 8,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292
+    ],
+    "durationMs": 292,
+    "anchor": "bone_1_Bone01",
+    "scale": 0.2948717948717949,
+    "xDeg": 270
+  },
+  "03": {
+    "frames": 8,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292
+    ],
+    "durationMs": 292,
+    "anchor": "bone_0_Bone01",
+    "scale": 0.34513274336283184,
+    "xDeg": 270
+  },
+  "04": {
+    "frames": 9,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292,
+      333
+    ],
+    "durationMs": 333,
+    "anchor": "fixed geometry reference",
+    "scale": 0.3162393162393162,
+    "xDeg": 270
+  },
+  "05": {
+    "frames": 9,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292,
+      333
+    ],
+    "durationMs": 333,
+    "anchor": "fixed geometry reference",
+    "scale": 0.3261802575107296,
+    "xDeg": 270
+  },
+  "06": {
+    "frames": 8,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292
+    ],
+    "durationMs": 292,
+    "anchor": "fixed geometry reference",
+    "scale": 0.33905579399141633,
+    "xDeg": 270
+  },
+  "07": {
+    "frames": 9,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292,
+      333
+    ],
+    "durationMs": 333,
+    "anchor": "fixed geometry reference",
+    "scale": 0.33189655172413796,
+    "xDeg": 270
+  },
+  "08": {
+    "frames": 9,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292,
+      333
+    ],
+    "durationMs": 333,
+    "anchor": "bone_0_Bone01",
+    "scale": 0.3218884120171674,
+    "xDeg": 270
+  },
+  "09": {
+    "frames": 9,
+    "timesMs": [
+      0,
+      42,
+      83,
+      125,
+      167,
+      208,
+      250,
+      292,
+      333
+    ],
+    "durationMs": 333,
+    "anchor": "bone_0_Bone01",
+    "scale": 0.3547008547008547,
+    "xDeg": 270
+  }
+}
