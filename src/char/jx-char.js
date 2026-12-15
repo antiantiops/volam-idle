@@ -249,7 +249,8 @@ export class JxChar {
     };
     if (opt.shadow !== false) { const sh = this.shadowFile(look, ai); if (sh) blit(sh, false); }
     if (opt.shadowOnly) { ctx.globalAlpha = pa; ctx.imageSmoothingEnabled = ps; return null; }
-    const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir === 4 || (look.wing >= 50 && dir >= 3 && dir <= 5);
+    const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir >= 3 && dir <= 5;
+    const rearOnTop = rear && look.wing < 50;
     const bodyFile = wing && this.partFile(look, "body", ai);
     const drawWing = () => {
       const S = bodyFile && this._sheets.get(bodyFile);
@@ -289,13 +290,15 @@ export class JxChar {
         const span = rows.get(row);
         if (span) wingX = r.ox - ax - 80 + (dir === 3 ? Math.max(span[0], span[1] - 1) : Math.min(span[1], span[0] + 1));
       }
-      const x = opt.x + wingX * sc;
-      const y = opt.y + (r.oy - ay + r.h * 0.23 - 61 - 2 * Math.cos(angle)) * sc;
+      const offsets = look.wing < 50 ? ({ 0: [0, -4], 3: [3, 2], 4: [0, 4], 5: [-3, 2] }[dir] || [0, 0]) : [0, 0];
+      const x = opt.x + (wingX + offsets[0]) * sc;
+      const y = opt.y + (r.oy - ay + r.h * 0.23 - 61 - 2 * Math.cos(angle) + offsets[1]) * sc;
       const f = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
       const src = opt.loc ? anhLoc(wing, opt.loc) : wing.canvas;
       ctx.drawImage(src, f * 160, dir * 140, 160, 140, Math.round(x), Math.round(y), 160 * sc, 140 * sc);
     };
     if (!rear) drawWing();
+    let drewBody = false;
     for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
       const part = this.codePart[code];
       if (!part || !look.parts[part]) continue;
@@ -303,11 +306,13 @@ export class JxChar {
       if (!fi) { missing.push(part); continue; }
       const F = this.file(fi);
       const r = blit(fi, F[2] === 1 && F[3] !== n);
+      if (r && part === "body") drewBody = true;
       if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
       if (r && part === main) drewMain = true;
-      if (rear && wing && r && part === "body") drawWing();
+      if (rear && !rearOnTop && wing && r && part === "body") drawWing();
       for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
     }
+    if (wing && rearOnTop && drewBody) drawWing();
     ctx.globalAlpha = pa;
     ctx.imageSmoothingEnabled = ps;
     if (pending) this.ensure(look, opt.act);

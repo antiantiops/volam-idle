@@ -11,16 +11,17 @@ const wingIds = Object.keys(manifest).map(Number);
 function makeChar() {
   const char = new JxChar('', meta);
   const bodyFile = char.partFile({ sex: 'm', parts: { body: 1 } }, 'body', 0);
-  char.partFile = () => 1;
-  char.file = (fi) => fi === 1 ? ['body', 0, 0, 1] : meta.files[fi - 1];
+  char.partFile = (_, part) => part === 'head' ? 2 : 1;
+  char.file = (fi) => fi <= 2 ? ['body', 0, 0, 1] : meta.files[fi - 1];
   char.actIndex = () => 0;
   char.mainPart = () => 'body';
   char.frameAt = () => 0;
   char.row = () => 0;
   char.shadowFile = () => 0;
   char._wingImage = (id) => ({ loaded: { canvas: { id }, entry: manifest[String(id).padStart(2, '0')] ?? manifest[id] } });
-  char.order = () => [meta.parts.body.code];
+  char.order = () => [meta.parts.body.code, meta.parts.head.code];
   char._sheets.set(1, { canvas: { id: 'body' }, rects: [{ x: 3, y: 4, w: 100, h: 120, ox: 20, oy: 30 }] });
+  char._sheets.set(2, { ...char._sheets.get(1), canvas: { id: 'head' } });
   return { char, bodyFile };
 }
 
@@ -54,7 +55,7 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
     for (let dir = 0; dir < 8; dir++) {
       const { char } = makeChar();
       char.meta.anchor = [68, 80];
-      const look = { sex: 'm', wing: id, parts: { body: 1 }, key: 'fixture' };
+      const look = { sex: 'm', wing: id, parts: { body: 1, head: 1 }, key: 'fixture' };
       const draws = [];
       const clips = [];
       let clipped = false;
@@ -75,16 +76,19 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
       assert.deepEqual(wd.slice(1, 5), [expectedFrame * 160, dir * 140, 160, 140]);
       const shoulderX = sampled ? (dir === 3 ? 53 : 41) : 50 + 5 * Math.sin(dir * Math.PI / 4);
       const shoulderY = 120 * 0.23 - 2 * Math.cos(dir * Math.PI / 4);
+      const offsets = id < 50 ? ({ 0: [0, -4], 3: [3, 2], 4: [0, 4], 5: [-3, 2] }[dir] || [0, 0]) : [0, 0];
       assert.deepEqual(wd.slice(5), [
-        Math.round(200 + (20 - char.meta.anchor[0] + shoulderX - 80) * 2),
-        Math.round(300 + (30 - char.meta.anchor[1] + shoulderY - 61) * 2),
+        Math.round(200 + (20 - char.meta.anchor[0] + shoulderX - 80 + offsets[0]) * 2),
+        Math.round(300 + (30 - char.meta.anchor[1] + shoulderY - 61 + offsets[1]) * 2),
         320, 280,
       ]);
       const bodyIndex = draws.findIndex((d) => d[0]?.id === 'body');
       const wingIndex = draws.indexOf(wd);
-      const afterBody = id === 50 || id === 51 ? dir >= 3 && dir <= 5 : dir === 4;
-      assert.ok(afterBody ? wingIndex > bodyIndex : wingIndex < bodyIndex,
-        `wing ${id}, dir ${dir} depth order`);
+      const headIndex = draws.findIndex((d) => d[0]?.id === 'head');
+      assert.ok(bodyIndex >= 0 && headIndex > bodyIndex);
+      const rear = dir >= 3 && dir <= 5;
+      assert.ok(!rear ? wingIndex < bodyIndex : id < 50 ? wingIndex > headIndex :
+        bodyIndex < wingIndex && wingIndex < headIndex, `wing ${id}, dir ${dir} depth order`);
       assert.equal(clips.length, 0);
       assert.equal(clipped, false);
       assert.equal(draws.filter((d) => d[0]?.id === 'body').length, 1);
