@@ -135,7 +135,7 @@ export class JxChar {
         return img.decode().then(() => {
           if (img.naturalWidth !== entry.frames * 160 || img.naturalHeight !== 1120) return;
           const loaded = record.loaded = { canvas: img, entry };
-          const layerConfig = key === "04" && entry.revision === "ea40d787c99b" ? { revisions: ["433092218795", "258391956288"] } : key === "05" && entry.revision === "3833dd0be1e3" ? { revisions: ["afd70d8b92f5", "d23ede34e515"] } : key === "06" && entry.revision === "5c2aba577584" ? { revisions: ["21279cdaaefd", "e88408fa9b19"] } : key === "06" && entry.revision === "d3687df1c264" ? { revisions: ["ee21ea8492ca", "7cd468e23a92"] } : key === "06" && entry.revision === "2532e3da8b05" ? { revisions: ["131364991b37", "45626471d13f"] } : key === "08" && entry.anchor === "bone_0_Bone01" ? { revisions: ["5acc40cb6a34", "2369299702ee"] } : null;
+          const layerConfig = key === "04" && entry.revision === "ea40d787c99b" ? { revisions: ["433092218795", "258391956288"] } : key === "05" && entry.revision === "3833dd0be1e3" ? { revisions: ["afd70d8b92f5", "d23ede34e515"] } : key === "06" && entry.revision === "5c2aba577584" ? { revisions: ["21279cdaaefd", "e88408fa9b19"] } : key === "06" && entry.revision === "d3687df1c264" ? { revisions: ["ee21ea8492ca", "7cd468e23a92"] } : key === "06" && entry.revision === "2532e3da8b05" ? { revisions: ["131364991b37", "45626471d13f"] } : key === "08" && entry.anchor === "bone_0_Bone01" ? { revisions: ["5acc40cb6a34", "2369299702ee"] } : key === "10" && entry.revision === "26e51ed61d9d" && Array.isArray(entry.layerRevisions) && entry.layerRevisions.length === 2 && entry.layerRevisions.every((rev) => typeof rev === "string" && /^[0-9a-f]{12}$/.test(rev)) ? { revisions: entry.layerRevisions } : null;
           if (!layerConfig || entry.frames !== (key === "06" ? 8 : 9)) return;
           return Promise.all(layerConfig.revisions.map(async (rev, i) => {
             const layer = new Image();
@@ -270,6 +270,7 @@ export class JxChar {
     const rearDiagonal = rear && (dir === 3 || dir === 5) && look.wing === 6;
     const rearOnTop = rear && !rearDiagonal && (look.wing < 50 || (dir === 4 && (look.wing === 50 || look.wing === 51)));
     const bodyFile = wing && this.partFile(look, "body", ai);
+    const split10 = look.wing === 10 && (dir === 1 || dir === 2 || dir === 6 || dir === 7) && wing?.layers;
     const split = (look.wing === 4 || look.wing === 5 || (look.wing === 8 && dir === 6)) && wing?.layers;
     const split06 = look.wing === 6 && wing?.layers;
     const new06 = look.wing === 6 && wing?.entry.revision === "2532e3da8b05";
@@ -398,11 +399,11 @@ export class JxChar {
         ctx.drawImage(src, f * 160, dir * 140, 160, 140, Math.round(x + dx * sc), Math.round(y + dy * sc), 160 * sc, 140 * sc);
       };
       if (split && look.wing === 8) return pass => paint(split[pass === "far" ? 0 : 1], -2, 0);
-      if (!split) return () => {
-        const placement = WING_ATLAS_PLACEMENT[look.wing];
-        if (!placement) return paint(wing);
-        const [back, rise] = placement;
-        paint(wing, Math.round(back * Math.sin(angle)), Math.round(-back * 0.5 * Math.cos(angle)) - rise);
+      if (!split) return pass => {
+        const [back, rise] = WING_ATLAS_PLACEMENT[look.wing] || [0, 0];
+        const near = dir < 4 ? 1 : 0;
+        const layer = split10 ? split10[pass === "near" ? near : 1 - near] : wing;
+        paint(layer, Math.round(back * Math.sin(angle)), Math.round(-back * 0.5 * Math.cos(angle)) - rise);
       };
       // Baked anatomical depth per phase; 6 px back shift belongs to 04, 2 px to 05.
       const near = (look.wing === 4 ? ["LLRRRRRLL", "LLLLLLLLL", "LLLLLLLLL", "LLLLLLLLL", "RRLLLLLRR", "RRRRRRRRR", "RRRRRRRRR", "RRRRRRRRR"] : ["LRRRLLLLL", "RRRRRRRRR", "RRRRRRRRR", "RRRRRRRRR", "RLLLRRRRR", "LLLLLLLLL", "LLLLLLLLL", "LLLLLLLLL"])[dir][f] === "L" ? 0 : 1;
@@ -414,7 +415,7 @@ export class JxChar {
     })();
     if (front06) { if (!look.parts.horseb) drawWing?.(dir === 1 ? [0, 1] : [1, 0]); }
     else if (split06) drawWing?.(WING06_BEFORE[dir]);
-    else if (!rear) drawWing?.(split && dir !== 0 ? "far" : undefined);
+    else if (!rear) drawWing?.((split10 || split) && dir !== 0 ? "far" : undefined);
     if (rearDiagonal && !split06) drawWing?.();
     let drewBody = false;
     for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
@@ -433,7 +434,7 @@ export class JxChar {
     }
     if (split06) { if (!front06 && drewBody) drawWing?.(WING06_AFTER[dir]); }
     else if (wing && rearOnTop && drewBody) drawWing?.();
-    if (split && !rear && dir !== 0 && drewBody) drawWing?.("near");
+    if ((split || split10) && !rear && dir !== 0 && drewBody) drawWing?.("near");
     ctx.globalAlpha = pa;
     ctx.imageSmoothingEnabled = ps;
     if (pending) this.ensure(look, opt.act);
