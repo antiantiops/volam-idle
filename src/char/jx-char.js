@@ -26,6 +26,7 @@ const WING_ATLAS_PLACEMENT = { 1: [1, 6], 2: [1, 3], 3: [1, 6], 6: [2, 4], 7: [1
 const WING06_BEFORE = [[0, 1], [0], [0], [], [], [], [1], [1]];
 const WING06_AFTER = [[], [1], [1], [0, 1], [1, 0], [1, 0], [0], [0]];
 const WING06_HINGES = [[80, 74], [78, 73], [77.166, 72.399], [77.9955, 71.397], [80, 71], [82.0045, 71.397], [82.834, 72.399], [82, 73]];
+const WING06_FRONT_HINGES = { 1: [78.58965405208093, 73.4789733046959], 7: [81.41034594791907, 73.4789733046959] };
 const GROUP_OF = { head: "helm", hair: "helm", shoulder: "armor", body: "armor", lhand: "armor", rhand: "armor", lweapon: "weapon", rweapon: "weapon", horsef: "horse", horsem: "horse", horseb: "horse", mantle: "mantle" };
 const LOOP = /Stand|Walk|Run/;
 // Kiểu dáng khi KHÔNG mang đồ (nhân vật mới tạo): mũ #19 (Bố Cân), áo #19 (Áo vải thô), tay không (#1 "空手"). Bằng chứng:
@@ -118,7 +119,7 @@ export class JxChar {
 
   // ---------- tải ----------
   _wingManifest() {
-    if (!this._wings) this._wings = fetch(this.base + "wing/manifest.json?v=mu-wing06-split-2", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+    if (!this._wings) this._wings = fetch(this.base + "wing/manifest.json?v=mu-wing06-split-3", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
     return this._wings;
   }
   _wingImage(id) {
@@ -134,7 +135,7 @@ export class JxChar {
         return img.decode().then(() => {
           if (img.naturalWidth !== entry.frames * 160 || img.naturalHeight !== 1120) return;
           const loaded = record.loaded = { canvas: img, entry };
-          const layerConfig = key === "04" && entry.revision === "ea40d787c99b" ? { revisions: ["433092218795", "258391956288"] } : key === "05" && entry.revision === "3833dd0be1e3" ? { revisions: ["afd70d8b92f5", "d23ede34e515"] } : key === "06" && entry.revision === "5c2aba577584" ? { revisions: ["21279cdaaefd", "e88408fa9b19"] } : key === "06" && entry.revision === "d3687df1c264" ? { revisions: ["ee21ea8492ca", "7cd468e23a92"] } : null;
+          const layerConfig = key === "04" && entry.revision === "ea40d787c99b" ? { revisions: ["433092218795", "258391956288"] } : key === "05" && entry.revision === "3833dd0be1e3" ? { revisions: ["afd70d8b92f5", "d23ede34e515"] } : key === "06" && entry.revision === "5c2aba577584" ? { revisions: ["21279cdaaefd", "e88408fa9b19"] } : key === "06" && entry.revision === "d3687df1c264" ? { revisions: ["ee21ea8492ca", "7cd468e23a92"] } : key === "06" && entry.revision === "2532e3da8b05" ? { revisions: ["131364991b37", "45626471d13f"] } : null;
           if (!layerConfig || entry.frames !== (key === "06" ? 8 : 9)) return;
           return Promise.all(layerConfig.revisions.map(async (rev, i) => {
             const layer = new Image();
@@ -271,12 +272,14 @@ export class JxChar {
     const bodyFile = wing && this.partFile(look, "body", ai);
     const split = (look.wing === 4 || look.wing === 5) && wing?.layers;
     const split06 = look.wing === 6 && wing?.layers;
+    const new06 = look.wing === 6 && wing?.entry.revision === "2532e3da8b05";
+    const front06 = new06 && (dir === 1 || dir === 7);
     const drawWing = (() => {
       const S = bodyFile && this._sheets.get(bodyFile);
       if (!S) return;
       const F = this.file(bodyFile), r = S.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
       if (!r?.w || !r.h) return;
-      if (split06 || (look.wing === 6 && wing.entry.revision === "d3687df1c264")) {
+      if (split06 || (look.wing === 6 && (wing.entry.revision === "d3687df1c264" || new06))) {
         const frame = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
         const ax = F.length > 4 ? F[4] : this.meta.anchor[0], ay = F.length > 5 ? F[5] : this.meta.anchor[1];
         const row = Math.max(0, Math.min(r.h - 1, Math.round(r.h * 0.15)));
@@ -336,10 +339,10 @@ export class JxChar {
           cache.set(r, span);
         }
         const originX = Math.round(opt.x + (r.ox - ax) * sc), originY = Math.round(opt.y + (r.oy - ay) * sc);
-        const [hx, hy] = wing.entry.revision === "d3687df1c264" ? WING06_HINGES[dir] : [80, 61];
+        const [hx, hy] = front06 ? WING06_FRONT_HINGES[dir] : new06 || wing.entry.revision === "d3687df1c264" ? WING06_HINGES[dir] : [80, 61];
         const fraction = dir === 2 ? 0.70 : dir === 6 ? 0.30 : dir === 3 ? 0.60 : dir === 5 ? 0.40 : 0.50;
         const shoulder = span[0] + (span[1] - span[0]) * fraction;
-        const x = Math.round(originX + shoulder * sc - hx * sc), y = Math.round(originY + row * sc - hy * sc);
+        const x = front06 ? Math.round(originX + (r.w / 2 + 5 * Math.sin(dir * Math.PI / 4) + (dir === 1 ? 1 : -1) - hx) * sc) : Math.round(originX + shoulder * sc - hx * sc), y = front06 ? Math.round(originY + (r.h * .23 - 2 * Math.cos(dir * Math.PI / 4) - 1 - hy) * sc) : Math.round(originY + row * sc - hy * sc);
         return indices => {
           if (!split06) {
             const src = opt.loc ? anhLoc(wing, opt.loc) : wing.canvas;
@@ -408,7 +411,8 @@ export class JxChar {
         if (pass !== "far") paint(split[near], dx, dy);
       };
     })();
-    if (split06) drawWing?.(WING06_BEFORE[dir]);
+    if (front06) { if (!look.parts.horseb) drawWing?.(dir === 1 ? [0, 1] : [1, 0]); }
+    else if (split06) drawWing?.(WING06_BEFORE[dir]);
     else if (!rear) drawWing?.(split && dir !== 0 ? "far" : undefined);
     if (rearDiagonal && !split06) drawWing?.();
     let drewBody = false;
@@ -419,13 +423,14 @@ export class JxChar {
       if (!fi) { missing.push(part); continue; }
       const F = this.file(fi);
       const r = blit(fi, F[2] === 1 && F[3] !== n);
+      if (r && part === "horseb" && front06) drawWing?.(dir === 1 ? [0, 1] : [1, 0]);
       if (r && part === "body") drewBody = true;
       if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
       if (r && part === main) drewMain = true;
       if (rear && !rearOnTop && !rearDiagonal && wing && r && part === "body") drawWing?.();
       for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
     }
-    if (split06) { if (drewBody) drawWing?.(WING06_AFTER[dir]); }
+    if (split06) { if (!front06 && drewBody) drawWing?.(WING06_AFTER[dir]); }
     else if (wing && rearOnTop && drewBody) drawWing?.();
     if (split && !rear && dir !== 0 && drewBody) drawWing?.("near");
     ctx.globalAlpha = pa;
