@@ -92,9 +92,10 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
       const headIndex = draws.findIndex((d) => d[0]?.id === 'head');
       assert.ok(bodyIndex >= 0 && headIndex > bodyIndex);
       const rear = dir >= 3 && dir <= 5;
-      assert.ok((id === 50 || id === 51) && dir === 4 ? wingIndex === draws.length - 1 :
-        !rear || (id === 6 && sampled) ? wingIndex < bodyIndex :
-          id < 50 && !(id === 5 && sampled) ? wingIndex > headIndex : bodyIndex < wingIndex && wingIndex < headIndex,
+      assert.ok(((id === 50 || id === 51) && dir === 4) || (id === 5 && sampled) ? wingIndex === draws.length - 1 :
+        id === 5 && (dir === 3 || dir === 5) ? wingIndex > headIndex :
+          !rear || (id === 6 && sampled) ? wingIndex < bodyIndex :
+            id < 50 ? wingIndex > headIndex : bodyIndex < wingIndex && wingIndex < headIndex,
         `wing ${id}, dir ${dir} depth order`);
       assert.equal(clips.length, 0);
       assert.equal(clipped, false);
@@ -122,6 +123,7 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
 
 for (const id of [4, 5]) test(`split wing ${id} draws correct layer cells, depth, timing, and shared projection`, () => {
   const { char } = makeChar();
+  char.fxOf = {};
   const entry = manifest[`0${id}`];
   const intact = char._wingImage;
   const layers = ['left', 'right'].map(id => ({ canvas: { id } }));
@@ -144,7 +146,6 @@ for (const id of [4, 5]) test(`split wing ${id} draws correct layer cells, depth
     const [far, near] = sequence[dir][frame] === 'L' ? ['right', 'left'] : ['left', 'right'];
     const body = ['body', 'head'];
     assert.deepEqual(split.map(([image]) => image.id), dir === 0 ? [far, near, ...body]
-      : id === 5 && (dir === 3 || dir === 5) ? ['body', far, near, 'head']
       : dir >= 3 && dir <= 5 ? [...body, far, near] : [far, ...body, near], `dir ${dir}, frame ${frame}`);
     if (id === 5 && (dir === 2 || dir === 6)) {
       const img = () => ({ loaded: { layers, entry } });
@@ -157,8 +158,18 @@ for (const id of [4, 5]) test(`split wing ${id} draws correct layer cells, depth
       const img = () => ({ loaded: { layers, entry } });
       const ids = (calls) => calls.map(([image]) => image.id);
       assert.deepEqual(ids(draw(img, { body: 1 })), ['body', far, near]);
-      assert.deepEqual(ids(draw(img, { ...look.parts, hair: 1 }, () => [meta.parts.body.code, meta.parts.hair.code, meta.parts.head.code])),
-        ['body', far, near, 'hair', 'head']);
+      const late = ['lhand', 'rhand', 'lweapon', 'rweapon'];
+      const partFile = char.partFile;
+      const file = char.file;
+      char.partFile = (l, part, ai) => late.includes(part) ? 4 + late.indexOf(part) : partFile(l, part, ai);
+      char.file = fi => fi >= 4 && fi <= 7 ? file(1) : file(fi);
+      late.forEach((part, i) => char._sheets.set(4 + i, { ...char._sheets.get(1), canvas: { id: part } }));
+      const parts = Object.fromEntries(['body', 'hair', 'head', ...late].map(part => [part, 1]));
+      const order = () => Object.keys(parts).map(part => meta.parts[part].code);
+      assert.deepEqual(ids(draw(img, parts, order)), [...Object.keys(parts), far, near]);
+      assert.deepEqual(ids(draw(intact, parts, order)), [...Object.keys(parts), id]);
+      char.partFile = partFile;
+      char.file = file;
     }
     const [dx, dy] = deltas[dir];
     for (const [image, ...rect] of split) {
