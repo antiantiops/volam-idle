@@ -88,7 +88,7 @@ const bhVang = (s) => `<color=yellow>${bhTen(s)}<color>`;
 const bhSo = (v) => { const n = v == null || v === "" ? -1 : Math.floor(+v); return Number.isFinite(n) ? n : -1; }; // mục menu chiêu mộ: số từ 0, -1 = chưa chọn
 const KBH_DAT = "Không thể đặt vào vật phẩm đã được khóa bảo hiểm!"; // client G_STR_NO_BINDITEM — món khóa bảo hiểm (anh 05/11) vào khung giao dịch / sạp
 const STATUS_TABS = { BtnAttribPage: "attr", BtnEquipPage: "equip", BtnJudgePage: "judge", BtnMeridianPage: "meridian" };
-const EQUIP_SLOTS = ["Cap", "Weapon", "Necklace", "Mask", "Bangle", "Cloth", "Sash", "Ring1", "Ring2", "Pendant", "Shoes", "Horse", "Mantle", "Signet", "Shipin"];
+const EQUIP_SLOTS = ["Cap", "Weapon", "Necklace", "Mask", "Bangle", "Cloth", "Sash", "Ring1", "Ring2", "Pendant", "Shoes", "Horse", "Mantle", "Signet", "Shipin", "Wing"];
 const UNIT = 28; // 1 ô túi đồ = 28 px (ItemBox 168×280 / HUnits 6 × VUnits 10)
 // cửa hàng bán bằng điểm (openShop(id, tiền)): pd — phúc duyên (Thần bí Thương Nhân Liễu Ất, Sale 93); tk — điểm Tống Kim (Quân Nhu quan Biện Kinh, anh 06/11 —
 // đặc tả đợt 2: hero.diemTk, máy chủ do.js muaTk). ten: ghi ở gợi ý giá, o: ô đơn vị khung mua (~5 chữ), co(h): đang có, act: việc mua, thieu: nút Mua tối đa
@@ -204,6 +204,7 @@ export class GameWindows {
       const el = w.node(s, E); if (!el) continue;
       el.classList.add("jw-slot");
       el.dataset.tha = "mac"; el.dataset.o = s; // khung chỗ đặt (_oDat)
+      if (s === "Wing") { el.title = "Cánh"; el.setAttribute("aria-label", "Cánh"); }
       el.oncontextmenu = (e) => { e.preventDefault(); this._hideTip(); if (!this.hand && this._equipSlotItem(api.hero(), s) && !this._khoaChan()) api.doItem({ act: "thao", slot: s }); };
       el.onclick = (e) => {
         const it = this._equipSlotItem(api.hero(), s);
