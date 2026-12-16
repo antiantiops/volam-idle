@@ -25,7 +25,7 @@ const LOGICAL_ALIAS = { JumpFly: "JunpFly" };
 const WING_ATLAS_PLACEMENT = { 1: [1, 6], 2: [1, 3], 3: [1, 6], 6: [2, 4], 7: [1, 2], 8: [2, 0], 9: [1, 3], 10: [0, 3], 11: [1, 3], 42: [1, 6], 43: [1, 3], 44: [2, 2], 50: [0, 6], 51: [0, 3] };
 const WING06_BEFORE = [[0, 1], [0], [0], [], [], [], [1], [1]];
 const WING06_AFTER = [[], [1], [1], [0, 1], [1, 0], [1, 0], [0], [0]];
-const WING06_PIVOTS = [[0, -52], [3, -50], [4, -49], [3, -47], [0, -46], [-3, -47], [-4, -49], [-3, -50]];
+const WING06_HINGES = [[80, 74], [78, 73], [77.166, 72.399], [77.9955, 71.397], [80, 71], [82.0045, 71.397], [82.834, 72.399], [82, 73]];
 const GROUP_OF = { head: "helm", hair: "helm", shoulder: "armor", body: "armor", lhand: "armor", rhand: "armor", lweapon: "weapon", rweapon: "weapon", horsef: "horse", horsem: "horse", horseb: "horse", mantle: "mantle" };
 const LOOP = /Stand|Walk|Run/;
 // Kiểu dáng khi KHÔNG mang đồ (nhân vật mới tạo): mũ #19 (Bố Cân), áo #19 (Áo vải thô), tay không (#1 "空手"). Bằng chứng:
@@ -144,10 +144,6 @@ export class JxChar {
           })).then((layers) => {
             if (!layers.every(Boolean)) return;
             loaded.layers = layers;
-            if (key !== "06" || entry.revision !== "d3687df1c264") return;
-            const tables = entry.mountedPivots;
-            const valid = (action, frames) => Array.isArray(tables?.[action]) && tables[action].length === 8 && tables[action].every((row) => Array.isArray(row) && row.length === frames && row.every((p) => Array.isArray(p) && p.length === 2 && Number.isInteger(p[0]) && Number.isInteger(p[1]) && Math.abs(p[0]) <= 32 && p[1] >= -80 && p[1] <= 0));
-            if (valid("RideStand", 14) && valid("RideRun", 10) && ["RideStand", "RideRun"].every((a) => tables[a][0].every((_, k) => [0, 4].every((d) => tables[a][d][k][0] === 0) && [1, 2, 3].every((d) => tables[a][d][k][0] === -tables[a][8 - d][k][0] && tables[a][d][k][1] === tables[a][8 - d][k][1])))) loaded.mountedPivots = tables;
           });
         });
       }).catch(() => {});
@@ -280,12 +276,76 @@ export class JxChar {
       if (!S) return;
       const F = this.file(bodyFile), r = S.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
       if (!r?.w || !r.h) return;
-      if (split06) {
+      if (split06 || (look.wing === 6 && wing.entry.revision === "d3687df1c264")) {
         const frame = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
-        const mounted = wing.entry.revision === "d3687df1c264" && look.riding && look.sex === "m" && look.ids?.helm === 19 && look.ids?.armor === 1 && look.ids?.weapon === 2 && look.ids?.horse === 1 && (name === "RideStand" || name === "RideRun") && n === (name === "RideStand" ? 14 : 10) && wing.mountedPivots?.[name]?.[dir]?.[k];
-        const [px, py] = mounted || WING06_PIVOTS[dir];
-        const x = Math.round(opt.x + (px - 80) * sc), y = Math.round(opt.y + (py - 61) * sc);
+        const ax = F.length > 4 ? F[4] : this.meta.anchor[0], ay = F.length > 5 ? F[5] : this.meta.anchor[1];
+        const row = Math.max(0, Math.min(r.h - 1, Math.round(r.h * 0.15)));
+        const angled = dir === 2 || dir === 3 || dir === 5 || dir === 6;
+        const cache = angled ? (this._wing06Cores ??= new WeakMap()) : (this._wing06Shoulders ??= new WeakMap());
+        let span = cache.get(r);
+        if (!span) {
+          span = [r.w / 2, r.w / 2];
+          try {
+            if (typeof OffscreenCanvas !== "undefined") {
+              const sample = this._wingShoulderSample ??= new OffscreenCanvas(1, 1);
+              sample.width = r.w; sample.height = 1;
+              const scan = sample.getContext("2d", { willReadFrequently: true });
+              const readRow = y0 => {
+                scan.clearRect(0, 0, r.w, 1);
+                scan.drawImage(S.canvas, r.x, r.y + y0, r.w, 1, 0, 0, r.w, 1);
+                return scan.getImageData(0, 0, r.w, 1).data;
+              };
+              let collar = r.w / 2, top = -1;
+              for (let y0 = 0; y0 < Math.min(r.h, 8); y0++) {
+                const pixels = readRow(y0), xs = [];
+                for (let x0 = 0; x0 < r.w; x0++) if (pixels[x0 * 4 + 3] >= 128) xs.push(x0);
+                if (xs.length) { collar = (xs[0] + xs[xs.length - 1]) / 2; top = y0; break; }
+              }
+              const longest = opaque => {
+                let best, bestWidth = 0, bestDistance = Infinity;
+                for (let lo = 0; lo < r.w; lo++) {
+                  if (!opaque(lo)) continue;
+                  let hi = lo;
+                  while (hi + 1 < r.w && opaque(hi + 1)) hi++;
+                  const width = hi - lo + 1, distance = Math.abs((lo + hi) / 2 - collar);
+                  if (width > bestWidth || (width === bestWidth && distance < bestDistance)) {
+                    bestWidth = width; bestDistance = distance; best = [lo, hi];
+                  }
+                  lo = hi;
+                }
+                return best;
+              };
+              let core;
+              if (angled) {
+                const height = Math.min(r.h, Math.max(6, Math.min(10, Math.round(r.h * 0.16))));
+                const start = Math.max(0, Math.min(r.h - height, row - Math.floor(height / 2)));
+                const counts = new Uint8Array(r.w), min = Math.ceil(height * 2 / 3);
+                for (let y0 = start; y0 < start + height; y0++) {
+                  const pixels = readRow(y0);
+                  for (let x0 = 0; x0 < r.w; x0++) if (pixels[x0 * 4 + 3] >= 128) counts[x0]++;
+                }
+                core = longest(i => counts[i] >= min);
+              }
+              if (!core && top >= 0) {
+                const pixels = readRow(row);
+                core = longest(i => pixels[i * 4 + 3] >= 128);
+              }
+              if (core) span = core;
+            }
+          } catch {}
+          cache.set(r, span);
+        }
+        const originX = Math.round(opt.x + (r.ox - ax) * sc), originY = Math.round(opt.y + (r.oy - ay) * sc);
+        const [hx, hy] = wing.entry.revision === "d3687df1c264" ? WING06_HINGES[dir] : [80, 61];
+        const fraction = dir === 2 ? 0.70 : dir === 6 ? 0.30 : dir === 3 ? 0.60 : dir === 5 ? 0.40 : 0.50;
+        const shoulder = span[0] + (span[1] - span[0]) * fraction;
+        const x = Math.round(originX + shoulder * sc - hx * sc), y = Math.round(originY + row * sc - hy * sc);
         return indices => {
+          if (!split06) {
+            const src = opt.loc ? anhLoc(wing, opt.loc) : wing.canvas;
+            ctx.drawImage(src, frame * 160, dir * 140, 160, 140, x, y, 160 * sc, 140 * sc);
+            return;
+          }
           for (const i of indices) {
             const layer = split06[i], src = opt.loc ? anhLoc(layer, opt.loc) : layer.canvas;
             ctx.drawImage(src, frame * 160, dir * 140, 160, 140, x, y, 160 * sc, 140 * sc);
