@@ -262,7 +262,7 @@ export class JxChar {
     if (opt.shadowOnly) { ctx.globalAlpha = pa; ctx.imageSmoothingEnabled = ps; return null; }
     const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir >= 3 && dir <= 5;
     const rearDiagonal = rear && (dir === 3 || dir === 5) && (look.wing === 5 || look.wing === 6);
-    const rearOnTop = rear && look.wing < 50 && !rearDiagonal;
+    const rearOnTop = rear && !rearDiagonal && (look.wing < 50 || (dir === 4 && (look.wing === 50 || look.wing === 51)));
     const bodyFile = wing && this.partFile(look, "body", ai);
     const split = (look.wing === 4 || look.wing === 5) && wing?.layers;
     const drawWing = (() => {

@@ -92,8 +92,9 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
       const headIndex = draws.findIndex((d) => d[0]?.id === 'head');
       assert.ok(bodyIndex >= 0 && headIndex > bodyIndex);
       const rear = dir >= 3 && dir <= 5;
-      assert.ok(!rear || (id === 6 && sampled) ? wingIndex < bodyIndex :
-        id < 50 && !(id === 5 && sampled) ? wingIndex > headIndex : bodyIndex < wingIndex && wingIndex < headIndex,
+      assert.ok((id === 50 || id === 51) && dir === 4 ? wingIndex === draws.length - 1 :
+        !rear || (id === 6 && sampled) ? wingIndex < bodyIndex :
+          id < 50 && !(id === 5 && sampled) ? wingIndex > headIndex : bodyIndex < wingIndex && wingIndex < headIndex,
         `wing ${id}, dir ${dir} depth order`);
       assert.equal(clips.length, 0);
       assert.equal(clipped, false);
