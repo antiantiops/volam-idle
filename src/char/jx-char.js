@@ -23,6 +23,9 @@ import { layTep } from "../tai-tep.js"; // tải có hạn "khựng 15 giây th�
 const RETRY_MS = 2000;
 const LOGICAL_ALIAS = { JumpFly: "JunpFly" };
 const WING_ATLAS_PLACEMENT = { 1: [1, 6], 2: [1, 3], 3: [1, 6], 6: [2, 4], 7: [1, 2], 8: [2, 0], 9: [1, 3], 10: [0, 3], 11: [1, 3], 42: [1, 6], 43: [1, 3], 44: [2, 2], 50: [0, 6], 51: [0, 3] };
+const WING06_BEFORE = [[0, 1], [0], [0], [], [], [], [1], [1]];
+const WING06_AFTER = [[], [1], [1], [0, 1], [1, 0], [1, 0], [0], [0]];
+const WING06_PIVOTS = [[0, -52], [3, -50], [4, -49], [3, -47], [0, -46], [-3, -47], [-4, -49], [-3, -50]];
 const GROUP_OF = { head: "helm", hair: "helm", shoulder: "armor", body: "armor", lhand: "armor", rhand: "armor", lweapon: "weapon", rweapon: "weapon", horsef: "horse", horsem: "horse", horseb: "horse", mantle: "mantle" };
 const LOOP = /Stand|Walk|Run/;
 // Kiểu dáng khi KHÔNG mang đồ (nhân vật mới tạo): mũ #19 (Bố Cân), áo #19 (Áo vải thô), tay không (#1 "空手"). Bằng chứng:
@@ -115,7 +118,7 @@ export class JxChar {
 
   // ---------- tải ----------
   _wingManifest() {
-    if (!this._wings) this._wings = fetch(this.base + "wing/manifest.json?v=mu-solid-1", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+    if (!this._wings) this._wings = fetch(this.base + "wing/manifest.json?v=mu-wing06-split-1", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
     return this._wings;
   }
   _wingImage(id) {
@@ -131,13 +134,13 @@ export class JxChar {
         return img.decode().then(() => {
           if (img.naturalWidth !== entry.frames * 160 || img.naturalHeight !== 1120) return;
           const loaded = record.loaded = { canvas: img, entry };
-          const layerConfig = key === "04" && entry.revision === "ea40d787c99b" ? { revisions: ["433092218795", "258391956288"] } : key === "05" && entry.revision === "3833dd0be1e3" ? { revisions: ["afd70d8b92f5", "d23ede34e515"] } : null;
-          if (!layerConfig || entry.frames !== 9) return;
+          const layerConfig = key === "04" && entry.revision === "ea40d787c99b" ? { revisions: ["433092218795", "258391956288"] } : key === "05" && entry.revision === "3833dd0be1e3" ? { revisions: ["afd70d8b92f5", "d23ede34e515"] } : key === "06" && entry.revision === "5c2aba577584" ? { revisions: ["21279cdaaefd", "e88408fa9b19"] } : null;
+          if (!layerConfig || entry.frames !== (key === "06" ? 8 : 9)) return;
           return Promise.all(layerConfig.revisions.map(async (rev, i) => {
             const layer = new Image();
             layer.src = this.base + `wing/wing-${key}-${i ? "right" : "left"}.png?v=${rev}`;
             await layer.decode();
-            return layer.naturalWidth === 1440 && layer.naturalHeight === 1120 ? { canvas: layer } : null;
+            return layer.naturalWidth === entry.frames * 160 && layer.naturalHeight === 1120 ? { canvas: layer } : null;
           })).then((layers) => { if (layers.every(Boolean)) loaded.layers = layers; });
         });
       }).catch(() => {});
@@ -264,11 +267,23 @@ export class JxChar {
     const rearOnTop = rear && !rearDiagonal && (look.wing < 50 || (dir === 4 && (look.wing === 50 || look.wing === 51)));
     const bodyFile = wing && this.partFile(look, "body", ai);
     const split = (look.wing === 4 || look.wing === 5) && wing?.layers;
+    const split06 = look.wing === 6 && wing?.layers;
     const drawWing = (() => {
       const S = bodyFile && this._sheets.get(bodyFile);
       if (!S) return;
       const F = this.file(bodyFile), r = S.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
       if (!r?.w || !r.h) return;
+      if (split06) {
+        const frame = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
+        const [px, py] = WING06_PIVOTS[dir];
+        const x = Math.round(opt.x + (px - 80) * sc), y = Math.round(opt.y + (py - 61) * sc);
+        return indices => {
+          for (const i of indices) {
+            const layer = split06[i], src = opt.loc ? anhLoc(layer, opt.loc) : layer.canvas;
+            ctx.drawImage(src, frame * 160, dir * 140, 160, 140, x, y, 160 * sc, 140 * sc);
+          }
+        };
+      }
       const [ax, ay] = F.length > 4 ? [F[4], F[5]] : this.meta.anchor;
       // ponytail: sprite rect shoulder estimate; use per-frame joint metadata if a future pack provides it.
       const angle = dir * Math.PI / 4, shoulderY = r.h * 0.23 - 2 * Math.cos(angle);
@@ -325,8 +340,9 @@ export class JxChar {
         if (pass !== "far") paint(split[near], dx, dy);
       };
     })();
-    if (!rear) drawWing?.(split && dir !== 0 ? "far" : undefined);
-    if (rearDiagonal && look.wing === 6) drawWing?.();
+    if (split06) drawWing?.(WING06_BEFORE[dir]);
+    else if (!rear) drawWing?.(split && dir !== 0 ? "far" : undefined);
+    if (rearDiagonal && !split06) drawWing?.();
     let drewBody = false;
     for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
       const part = this.codePart[code];
@@ -341,7 +357,8 @@ export class JxChar {
       if (rear && !rearOnTop && !rearDiagonal && wing && r && part === "body") drawWing?.();
       for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
     }
-    if (wing && rearOnTop && drewBody) drawWing?.();
+    if (split06) { if (drewBody) drawWing?.(WING06_AFTER[dir]); }
+    else if (wing && rearOnTop && drewBody) drawWing?.();
     if (split && !rear && dir !== 0 && drewBody) drawWing?.("near");
     ctx.globalAlpha = pa;
     ctx.imageSmoothingEnabled = ps;
