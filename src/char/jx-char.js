@@ -118,7 +118,7 @@ export class JxChar {
 
   // ---------- tải ----------
   _wingManifest() {
-    if (!this._wings) this._wings = fetch(this.base + "wing/manifest.json?v=mu-wing06-split-1", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+    if (!this._wings) this._wings = fetch(this.base + "wing/manifest.json?v=mu-wing06-split-2", { cache: "no-cache" }).then((r) => r.ok ? r.json() : null).catch(() => null);
     return this._wings;
   }
   _wingImage(id) {
@@ -134,14 +134,21 @@ export class JxChar {
         return img.decode().then(() => {
           if (img.naturalWidth !== entry.frames * 160 || img.naturalHeight !== 1120) return;
           const loaded = record.loaded = { canvas: img, entry };
-          const layerConfig = key === "04" && entry.revision === "ea40d787c99b" ? { revisions: ["433092218795", "258391956288"] } : key === "05" && entry.revision === "3833dd0be1e3" ? { revisions: ["afd70d8b92f5", "d23ede34e515"] } : key === "06" && entry.revision === "5c2aba577584" ? { revisions: ["21279cdaaefd", "e88408fa9b19"] } : null;
+          const layerConfig = key === "04" && entry.revision === "ea40d787c99b" ? { revisions: ["433092218795", "258391956288"] } : key === "05" && entry.revision === "3833dd0be1e3" ? { revisions: ["afd70d8b92f5", "d23ede34e515"] } : key === "06" && entry.revision === "5c2aba577584" ? { revisions: ["21279cdaaefd", "e88408fa9b19"] } : key === "06" && entry.revision === "d3687df1c264" ? { revisions: ["ee21ea8492ca", "7cd468e23a92"] } : null;
           if (!layerConfig || entry.frames !== (key === "06" ? 8 : 9)) return;
           return Promise.all(layerConfig.revisions.map(async (rev, i) => {
             const layer = new Image();
             layer.src = this.base + `wing/wing-${key}-${i ? "right" : "left"}.png?v=${rev}`;
             await layer.decode();
             return layer.naturalWidth === entry.frames * 160 && layer.naturalHeight === 1120 ? { canvas: layer } : null;
-          })).then((layers) => { if (layers.every(Boolean)) loaded.layers = layers; });
+          })).then((layers) => {
+            if (!layers.every(Boolean)) return;
+            loaded.layers = layers;
+            if (key !== "06" || entry.revision !== "d3687df1c264") return;
+            const tables = entry.mountedPivots;
+            const valid = (action, frames) => Array.isArray(tables?.[action]) && tables[action].length === 8 && tables[action].every((row) => Array.isArray(row) && row.length === frames && row.every((p) => Array.isArray(p) && p.length === 2 && Number.isInteger(p[0]) && Number.isInteger(p[1]) && Math.abs(p[0]) <= 32 && p[1] >= -80 && p[1] <= 0));
+            if (valid("RideStand", 14) && valid("RideRun", 10) && ["RideStand", "RideRun"].every((a) => tables[a][0].every((_, k) => [0, 4].every((d) => tables[a][d][k][0] === 0) && [1, 2, 3].every((d) => tables[a][d][k][0] === -tables[a][8 - d][k][0] && tables[a][d][k][1] === tables[a][8 - d][k][1])))) loaded.mountedPivots = tables;
+          });
         });
       }).catch(() => {});
     }
@@ -275,7 +282,8 @@ export class JxChar {
       if (!r?.w || !r.h) return;
       if (split06) {
         const frame = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
-        const [px, py] = WING06_PIVOTS[dir];
+        const mounted = wing.entry.revision === "d3687df1c264" && look.riding && look.sex === "m" && look.ids?.helm === 19 && look.ids?.armor === 1 && look.ids?.weapon === 2 && look.ids?.horse === 1 && (name === "RideStand" || name === "RideRun") && n === (name === "RideStand" ? 14 : 10) && wing.mountedPivots?.[name]?.[dir]?.[k];
+        const [px, py] = mounted || WING06_PIVOTS[dir];
         const x = Math.round(opt.x + (px - 80) * sc), y = Math.round(opt.y + (py - 61) * sc);
         return indices => {
           for (const i of indices) {
