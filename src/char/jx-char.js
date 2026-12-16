@@ -135,7 +135,7 @@ export class JxChar {
         return img.decode().then(() => {
           if (img.naturalWidth !== entry.frames * 160 || img.naturalHeight !== 1120) return;
           const loaded = record.loaded = { canvas: img, entry };
-          const layerConfig = key === "04" && entry.revision === "ea40d787c99b" ? { revisions: ["433092218795", "258391956288"] } : key === "05" && entry.revision === "3833dd0be1e3" ? { revisions: ["afd70d8b92f5", "d23ede34e515"] } : key === "06" && entry.revision === "5c2aba577584" ? { revisions: ["21279cdaaefd", "e88408fa9b19"] } : key === "06" && entry.revision === "d3687df1c264" ? { revisions: ["ee21ea8492ca", "7cd468e23a92"] } : key === "06" && entry.revision === "2532e3da8b05" ? { revisions: ["131364991b37", "45626471d13f"] } : null;
+          const layerConfig = key === "04" && entry.revision === "ea40d787c99b" ? { revisions: ["433092218795", "258391956288"] } : key === "05" && entry.revision === "3833dd0be1e3" ? { revisions: ["afd70d8b92f5", "d23ede34e515"] } : key === "06" && entry.revision === "5c2aba577584" ? { revisions: ["21279cdaaefd", "e88408fa9b19"] } : key === "06" && entry.revision === "d3687df1c264" ? { revisions: ["ee21ea8492ca", "7cd468e23a92"] } : key === "06" && entry.revision === "2532e3da8b05" ? { revisions: ["131364991b37", "45626471d13f"] } : key === "08" && entry.anchor === "bone_0_Bone01" ? { revisions: ["5acc40cb6a34", "2369299702ee"] } : null;
           if (!layerConfig || entry.frames !== (key === "06" ? 8 : 9)) return;
           return Promise.all(layerConfig.revisions.map(async (rev, i) => {
             const layer = new Image();
@@ -270,7 +270,7 @@ export class JxChar {
     const rearDiagonal = rear && (dir === 3 || dir === 5) && look.wing === 6;
     const rearOnTop = rear && !rearDiagonal && (look.wing < 50 || (dir === 4 && (look.wing === 50 || look.wing === 51)));
     const bodyFile = wing && this.partFile(look, "body", ai);
-    const split = (look.wing === 4 || look.wing === 5) && wing?.layers;
+    const split = (look.wing === 4 || look.wing === 5 || (look.wing === 8 && dir === 6)) && wing?.layers;
     const split06 = look.wing === 6 && wing?.layers;
     const new06 = look.wing === 6 && wing?.entry.revision === "2532e3da8b05";
     const front06 = new06 && (dir === 1 || dir === 7);
@@ -397,6 +397,7 @@ export class JxChar {
         const src = opt.loc ? anhLoc(layer, opt.loc) : layer.canvas;
         ctx.drawImage(src, f * 160, dir * 140, 160, 140, Math.round(x + dx * sc), Math.round(y + dy * sc), 160 * sc, 140 * sc);
       };
+      if (split && look.wing === 8) return pass => paint(split[pass === "far" ? 0 : 1], -2, 0);
       if (!split) return () => {
         const placement = WING_ATLAS_PLACEMENT[look.wing];
         if (!placement) return paint(wing);
