@@ -133,8 +133,6 @@ const VONG_NM = 1.3; // vòng sáng Nga My: tầm × 1,3 nữa (anh 03/11 — Wo
 const BTG_TIEN = "#eabd0b", BTG_MAU = "#ff3e3e", NHIM_MAU = "#ffd54a";
 const RESPAWN = [4, 8];               // giây
 const PLAYER_REVIVE = 3;
-const flightFrames = { m: [12, 15], f: [6, 9] };
-const flightReady = new WeakMap();
 const DIE_TIME = 1.2;                 // hết động tác ngã (drawHero: Die 1,2 s) thì báo onRevive -> bảng "Bạn đã bị trọng thương!"
 const HIT_FX = 63;                    // đạn của võ công đánh thường 53 (missles.txt "Công kích vật lý"): hình trúng đòn 刀剑爆炸.spr
 const NAME_UP = 11;                   // chân chữ tên cao hơn đỉnh hình 11 điểm: dưới tên còn thanh máu (chân chữ + 5, cao 4) + 2
@@ -2015,22 +2013,7 @@ export class World {
       const r = this.P.npc.draw(ctx, hoaType, opts);
       if (r) { p.top = Math.max(y - 220, r.top); return; }
     }
-    const look = p.look;
-    const opts = { act: A, dir: p.dir, t: sw ? p.t % p.swing : p.t, duration: sw ? p.swing : dur, x: p.x, y, alpha, shadow: shadowPass !== 2 || !!hoaAct, ...(tint ? { loc: tint } : {}) };
-    if (this.baiTrain && !this.zone.chiThuyen && (p === this.player || p.kind === "other") && !p.tkb && !p.pt && !hoaNpc && look?.wing > 0 && look.wing < 50 && !look.riding && !look.ids?.horse && (p.act === "stand" || p.act === "run")) {
-      if (!flightReady.has(look)) {
-        flightReady.set(look, false);
-        jx.ensure(look, "Jump").then(ok => flightReady.set(look, ok), () => {});
-      }
-      if (flightReady.get(look)) {
-        const lift = 12 + 2 * Math.sin(this.time * (Math.PI * 2 / 1.8));
-        if (opts.shadow) jx.draw(ctx, look, { ...opts, shadowOnly: true });
-        const r = jx.draw(ctx, look, { ...opts, act: "Jump", frame: flightFrames[look.sex][p.act === "run" ? 1 : 0], y: y - lift, shadow: false });
-        if (r) { p.top = y - lift + Math.max(-150, r.top); return; }
-        opts.shadow = false;
-      }
-    }
-    let r = jx.draw(ctx, look, opts);
+    let r = jx.draw(ctx, p.look, { act: A, dir: p.dir, t: sw ? p.t % p.swing : p.t, duration: sw ? p.swing : dur, x: p.x, y, alpha, shadow: shadowPass !== 2 || !!hoaAct, ...(tint ? { loc: tint } : {}) });
     if (!r && kcN) r = jx.draw(ctx, p.look, { act: fight ? "FightRun" : "NormalRun", dir: p.dir, t: p.t, duration: DUR.run, x: p.x, y, alpha, shadow: false }); // hình nhảy đang tải: tạm hình chạy, không biến mất
     p.top = y + (r ? Math.max(-150, r.top) : -90);
   }
