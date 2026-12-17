@@ -1530,6 +1530,15 @@ export class World {
     // KNpc::ReceiveDamage: m_CurrentMana += m_CurrentDamage2Mana * nDamage / 100 (nDamage ≤ sinh lực còn)
     if (dst.kind === "hero" && dst.dmg2mana > 0 && dmg.v > 0 && dst.hp > 0) dst.mp = Math.min(dst.mpMax, dst.mp + Math.floor((Math.min(dmg.v, dst.hp) * dst.dmg2mana) / 100));
     dst.hp -= dmg.v;
+    if (dst === this.player && src?.kind === "mob" && !dmg.poison && !dmg.reflect && !this.dev.god && dst.hp > 0 && Number.isFinite(dmg.mantleFatalRate) && dmg.mantleFatalRate > 0 && Math.random() * 100 < dmg.mantleFatalRate) {
+      const before = dst.hp;
+      const extra = Math.trunc(Math.max(100 - (dst.fatalStrikeResist || 0), 0) * Math.trunc(before / 4) / 100);
+      if (extra > 0) {
+        dst.hp -= extra;
+        const threshold = Math.trunc(dst.hpMax / 4);
+        if (dst.hp > 0 && before >= threshold && dst.hp < threshold) this.trigMantleRescue(before, dst.hp, threshold);
+      }
+    }
     this.text(dst, String(dmg.v), dst.kind === "hero" ? "#ff6b5b" : dmg.reflect ? "#ffa94d" : dmg.poison ? "#8bff6a" : dmg.crit ? "#ffd54a" : "#ffffff", dmg.crit);
     if (dst.kind === "mob") {
       // Vượt Ải tổ đội: máy chủ bãi quyết con nào đuổi ai (vadoi.js chonMuc) — đánh trúng không tự lao vào / kéo nhóm ở máy mình
@@ -2530,6 +2539,7 @@ export class World {
     const p = this.player, s = this.skDef(id);
     if (!s || p.hp <= 0 || !this.P.vc) return false;
     if (this.camVc) { this.skMsg(this.camVc); return true; } // đường đua (duangua.js): cấm mọi võ công — cả Khinh công, di hình, bùa
+    if (+id === 995) return this.castStart(995, this.skLv(995), null, [x, y]) === true;
     const kind = kindOf(s, this.P.skillDb);
     if (kind === "jump") return this.khinhCong(x, y);
     if (kind === "buff") return this.castSelf(id);

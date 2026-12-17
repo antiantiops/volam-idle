@@ -222,7 +222,7 @@ export function heroStats(hero, chr, B = NO_BONUS) {
     elemMagic: { ...(B.elemMagic || {}) }, hoanElem: { ...(B.hoanElem || {}) }, hoanMagic: { ...(B.hoanMagic || {}) }, enh: { ...(B.enh || {}) }, castSpeed: B.castSpeed || 0, crit: B.crit || 0, manaRegen: B.manaRegen || 0, manaSteal: B.manaSteal || 0,
     thornsPct: B.thornsPct || 0, rangeReturnPct: B.rangeReturnPct || 0, poisonRetPct: B.poisonRetPct || 0, phanBua: B.phanBua || 0, lifeRegenPct: B.lifeRegenPct || 0, manaShield: B.manaShield || 0 /* tổng kỹ năng + trang bị (hiện được quá 100) — world.js guard chặn hiệu lực ≤ 99 % (anh 14/11) */, noiHoThan: B.noiHoThan || 0, sorb: B.sorb || 0, blockRate: B.blockRate || 0, skillEnhance: B.skillEnhance || 0, vsSeries: { ...(B.vsSeries || {}) }, fromSeries: { ...(B.fromSeries || {}) },
     // chống trạng thái (quái có võ công — vocong.js giatHero / heroCham / heroChoang / heroDoc): Thời gian phục hồi, giảm thời gian làm chậm / choáng / trúng độc %
-    tgph: B.tgph || 0, tglc: B.tglc || 0, tgc: B.tgc || 0, tgtd: B.tgtd || 0, boQuaDoc: B.boQuaDoc || 0, // bỏ qua độc phòng đối phương (vocong.js khangDoc — anh 17/11)
+    tgph: B.tgph || 0, fatalStrikeResist: B.fatalStrikeResist || 0, mantleHeavyRate: B.mantleHeavyRate || 0, tglc: B.tglc || 0, tgc: B.tgc || 0, tgtd: B.tgtd || 0, boQuaDoc: B.boQuaDoc || 0, // bỏ qua độc phòng đối phương (vocong.js khangDoc — anh 17/11)
     dmg2mana: B.dmg2mana || 0, // "Chuyển hóa sát thương thành nội lực %" (World.hit)
     // dòng xanh: hút sinh lực / nội lực % (chỉ đòn ngoại công — World.land, vocong.js), "Phục hồi thể lực mỗi nửa giây" (World.updateHero)
     hutSinh: B.hutSinh || 0, hutNoi: B.hutNoi || 0, stRegen: B.stRegen || 0,

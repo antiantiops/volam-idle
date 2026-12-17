@@ -1,0 +1,4831 @@
+[
+  {
+    "line": 2,
+    "desc": "Tăng y dành cho các tiểu Sa Di vừa nhập môn",
+    "sprite": "obj-ring01.spr",
+    "base": [
+      [
+        30,
+        50,
+        50
+      ],
+      [
+        31,
+        15,
+        15
+      ],
+      [
+        139,
+        1,
+        1
+      ]
+    ],
+    "requirements": [
+      [
+        36,
+        1
+      ],
+      [
+        32,
+        30
+      ],
+      [
+        38,
+        0
+      ]
+    ],
+    "magic": [],
+    "k": "mantle:normal:2",
+    "quality": "normal",
+    "id": null,
+    "n": "破旧的披风"
+  },
+  {
+    "line": 3,
+    "desc": "Tăng y dành cho các tiểu Sa Di vừa nhập môn",
+    "sprite": "obj-ring01.spr",
+    "base": [
+      [
+        30,
+        50,
+        50
+      ],
+      [
+        31,
+        15,
+        15
+      ],
+      [
+        139,
+        2,
+        2
+      ]
+    ],
+    "requirements": [
+      [
+        36,
+        1
+      ],
+      [
+        32,
+        30
+      ],
+      [
+        38,
+        0
+      ]
+    ],
+    "magic": [],
+    "k": "mantle:normal:3",
+    "quality": "normal",
+    "id": null,
+    "n": "破旧的披风1"
+  },
+  {
+    "line": 4,
+    "desc": "Tăng y dành cho các tiểu Sa Di vừa nhập môn",
+    "sprite": "obj-ring01.spr",
+    "base": [
+      [
+        30,
+        50,
+        50
+      ],
+      [
+        31,
+        15,
+        15
+      ],
+      [
+        139,
+        3,
+        3
+      ]
+    ],
+    "requirements": [
+      [
+        39,
+        0
+      ]
+    ],
+    "magic": [],
+    "k": "mantle:normal:4",
+    "quality": "normal",
+    "id": null,
+    "n": "破旧的披风2"
+  },
+  {
+    "line": 3466,
+    "desc": "Phi Phong Lăng Vân",
+    "sprite": "pifeng_01.spr",
+    "base": [
+      [
+        85,
+        100,
+        500
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        100,
+        500
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        7,
+        7
+      ],
+      [
+        227,
+        1,
+        1
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:gold:3466",
+    "quality": "gold",
+    "id": 1,
+    "n": "Phi phong Lăng Vân"
+  },
+  {
+    "line": 3467,
+    "desc": "Phi Phong Tuyệt Thế",
+    "sprite": "pifeng_02.spr",
+    "base": [
+      [
+        85,
+        150,
+        550
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        150,
+        550
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        13,
+        13
+      ],
+      [
+        227,
+        1,
+        1
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:gold:3467",
+    "quality": "gold",
+    "id": 2,
+    "n": "Phi phong Tuyệt Thế"
+  },
+  {
+    "line": 3468,
+    "desc": "Phi Phong Phá Quân, kèm theo kỹ năng Huyễn Anh Mê Tung Bộ",
+    "sprite": "pifeng_03.spr",
+    "base": [
+      [
+        85,
+        200,
+        600
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        200,
+        600
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        20,
+        20
+      ],
+      [
+        227,
+        1,
+        1
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2690,
+        "name": "无限瞬移能力1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2691,
+        "name": "无限瞬移能力（被动）1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:gold:3468",
+    "quality": "gold",
+    "id": 3,
+    "n": "Phi phong cấp Phá Quân ( dịch chuyển tức thời )"
+  },
+  {
+    "line": 3469,
+    "desc": "Phi Phong Ngạo Tuyết, kèm theo kỹ năng Huyễn Anh Mê Tung Bộ",
+    "sprite": "pifeng_04.spr",
+    "base": [
+      [
+        85,
+        250,
+        650
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        250,
+        650
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        36,
+        36
+      ],
+      [
+        227,
+        2,
+        2
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2696,
+        "name": "无限瞬移能力2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2697,
+        "name": "无限瞬移能力（被动）2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:gold:3469",
+    "quality": "gold",
+    "id": 4,
+    "n": "Phi phong Ngao tuyết (Dịch chuyển tức thời)"
+  },
+  {
+    "line": 3470,
+    "desc": "Phi Phong Ngạo Tuyết, kèm theo kỹ năng Đại Diệp Khí Tráo",
+    "sprite": "pifeng_04.spr",
+    "base": [
+      [
+        85,
+        300,
+        700
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        300,
+        700
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        36,
+        36
+      ],
+      [
+        227,
+        2,
+        2
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2688,
+        "name": "完全格挡1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2689,
+        "name": "完全格挡（被动）1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:gold:3470",
+    "quality": "gold",
+    "id": 4,
+    "n": "Phi phong Ngạo Tuyết (Xác suất hóa giải sát thương)"
+  },
+  {
+    "line": 3471,
+    "desc": "Phi Phong Kình Lôi, kèm theo kỹ năng Huyễn Anh Mê Tung Bộ",
+    "sprite": "pifeng_05.spr",
+    "base": [
+      [
+        85,
+        350,
+        750
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        350,
+        750
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        50,
+        50
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2702,
+        "name": "无限瞬移能力3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2703,
+        "name": "无限瞬移能力（被动）3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:gold:3471",
+    "quality": "gold",
+    "id": 5,
+    "n": "Phi phong Kinh Lôi (Dịch chuyển tức thời)"
+  },
+  {
+    "line": 3472,
+    "desc": "Phi Phong Kình Lôi, kèm theo kỹ năng Đại Diệp Khí Tráo",
+    "sprite": "pifeng_05.spr",
+    "base": [
+      [
+        85,
+        400,
+        800
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        400,
+        800
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        50,
+        50
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2694,
+        "name": "完全格挡2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2695,
+        "name": "完全格挡（被动）2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:gold:3472",
+    "quality": "gold",
+    "id": 5,
+    "n": "Phi phong Kinh Lôi (Xác suất hóa giải sát thương)"
+  },
+  {
+    "line": 3473,
+    "desc": "Phi Phong Kình Lôi, kèm theo kỹ năng Trọng Kích Tuyệt Đối",
+    "sprite": "pifeng_05.spr",
+    "base": [
+      [
+        85,
+        450,
+        850
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        450,
+        850
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        50,
+        50
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2692,
+        "name": "绝对重击1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          998,
+          998
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2693,
+        "name": "绝对重击（被动）1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          999,
+          999
+        ]
+      }
+    ],
+    "k": "mantle:gold:3473",
+    "quality": "gold",
+    "id": 5,
+    "n": "Phi phong Kinh Lôi ( Trọng kích )"
+  },
+  {
+    "line": 3474,
+    "desc": "Phi Phong Ngự Phong, kèm theo kỹ năng Huyễn Anh Mê Tung Bộ",
+    "sprite": "pifeng_06.spr",
+    "base": [
+      [
+        85,
+        500,
+        900
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        900
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        55,
+        55
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2708,
+        "name": "无限瞬移能力4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2709,
+        "name": "无限瞬移能力（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:gold:3474",
+    "quality": "gold",
+    "id": 6,
+    "n": "Phi phong Ngự Phong (Dịch chuyển tức thời )"
+  },
+  {
+    "line": 3475,
+    "desc": "Phi Phong Ngự Phong, kèm theo kỹ năng Đại Diệp Khí Tráo",
+    "sprite": "pifeng_06.spr",
+    "base": [
+      [
+        85,
+        500,
+        950
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        950
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        55,
+        55
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2700,
+        "name": "完全格挡3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2701,
+        "name": "完全格挡（被动）3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:gold:3475",
+    "quality": "gold",
+    "id": 6,
+    "n": "Phi phong Ngự Phong (Xác suất hóa giải sát thương)"
+  },
+  {
+    "line": 3476,
+    "desc": "Phi Phong Ngự Phong, kèm theo kỹ năng Trọng Kích Tuyệt Đối",
+    "sprite": "pifeng_06.spr",
+    "base": [
+      [
+        85,
+        500,
+        1000
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1000
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        55,
+        55
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2698,
+        "name": "绝对重击2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          998,
+          998
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2699,
+        "name": "绝对重击（被动）2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          999,
+          999
+        ]
+      }
+    ],
+    "k": "mantle:gold:3476",
+    "quality": "gold",
+    "id": 6,
+    "n": "Phi phong Ngự Phong (Trọng kích)"
+  },
+  {
+    "line": 3477,
+    "desc": "Phi Phong Cấp Phệ Quang, mang kỹ năng Huyễn Anh Mê Tung Bộ",
+    "sprite": "pifeng_07.spr",
+    "base": [
+      [
+        85,
+        500,
+        1050
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1050
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        60,
+        60
+      ],
+      [
+        227,
+        4,
+        4
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2708,
+        "name": "无限瞬移能力4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2709,
+        "name": "无限瞬移能力（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:gold:3477",
+    "quality": "gold",
+    "id": 7,
+    "n": "Phi Phong Phệ Quang ( dịch chuyển tức thời)"
+  },
+  {
+    "line": 3478,
+    "desc": "Phi Phong Cấp Phệ Quang, mang kỹ năng Đại Diệp Khí Tráo",
+    "sprite": "pifeng_07.spr",
+    "base": [
+      [
+        85,
+        500,
+        1100
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1100
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        60,
+        60
+      ],
+      [
+        227,
+        4,
+        4
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2706,
+        "name": "完全格挡4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2707,
+        "name": "完全格挡（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:gold:3478",
+    "quality": "gold",
+    "id": 7,
+    "n": "Phi Phong Cấp Phệ Quang (hóa giải sát thương)"
+  },
+  {
+    "line": 3479,
+    "desc": "Phi Phong Cấp Phệ Quang, mang kỹ năng Trọng Kích Tuyệt Đối",
+    "sprite": "pifeng_07.spr",
+    "base": [
+      [
+        85,
+        500,
+        1150
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1150
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        60,
+        60
+      ],
+      [
+        227,
+        4,
+        4
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2704,
+        "name": "绝对重击3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          998,
+          998
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2705,
+        "name": "绝对重击（被动）3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          999,
+          999
+        ]
+      }
+    ],
+    "k": "mantle:gold:3479",
+    "quality": "gold",
+    "id": 7,
+    "n": "Phi Phong Phệ Quang ( trọng kích)"
+  },
+  {
+    "line": 3480,
+    "desc": "Phi Phong Khấp Thần, kèm theo kỹ năng Huyễn ảnh Mê Tung Bộ",
+    "sprite": "pifeng_08.spr",
+    "base": [
+      [
+        85,
+        500,
+        1200
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1200
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        65,
+        65
+      ],
+      [
+        227,
+        4,
+        4
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2708,
+        "name": "无限瞬移能力4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2709,
+        "name": "无限瞬移能力（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:gold:3480",
+    "quality": "gold",
+    "id": 8,
+    "n": "Phi Phong Khấp Thần (dịch chuyển tức thời)"
+  },
+  {
+    "line": 3481,
+    "desc": "Phi Phong Khấp Thần, kèm theo kỹ năng Đại Diệp Khí Tráo",
+    "sprite": "pifeng_08.spr",
+    "base": [
+      [
+        85,
+        500,
+        1250
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1250
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        65,
+        65
+      ],
+      [
+        227,
+        4,
+        4
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2706,
+        "name": "完全格挡4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2707,
+        "name": "完全格挡（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:gold:3481",
+    "quality": "gold",
+    "id": 8,
+    "n": "Phi Phong Khấp Thần (hóa giảI sát thương)"
+  },
+  {
+    "line": 3482,
+    "desc": "Phi Phong Khấp Thần, kèm theo kỹ năng Trọng Kích Tuyệt Đối",
+    "sprite": "pifeng_08.spr",
+    "base": [
+      [
+        85,
+        500,
+        1300
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1300
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        65,
+        65
+      ],
+      [
+        227,
+        4,
+        4
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2710,
+        "name": "绝对重击4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          998,
+          998
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2711,
+        "name": "绝对重击（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          999,
+          999
+        ]
+      }
+    ],
+    "k": "mantle:gold:3482",
+    "quality": "gold",
+    "id": 8,
+    "n": "Phi Phong Khấp Thần (trọng kích)"
+  },
+  {
+    "line": 3483,
+    "desc": "Phi Phong Kình Thiên, kèm theo kỹ năng Huyễn ảnh Mê Tung Bộ",
+    "sprite": "pifeng_09.spr",
+    "base": [
+      [
+        85,
+        500,
+        1350
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1350
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        70,
+        70
+      ],
+      [
+        227,
+        5,
+        5
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2708,
+        "name": "无限瞬移能力4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2709,
+        "name": "无限瞬移能力（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:gold:3483",
+    "quality": "gold",
+    "id": 9,
+    "n": "Phi phong Kình Thiên(Dịch chuyển tức thời)"
+  },
+  {
+    "line": 3484,
+    "desc": "Phi Phong Kình Thiên, kèm theo kỹ năng Đại Diệp Khí Tráo",
+    "sprite": "pifeng_09.spr",
+    "base": [
+      [
+        85,
+        500,
+        1400
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1400
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        70,
+        70
+      ],
+      [
+        227,
+        5,
+        5
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2706,
+        "name": "完全格挡4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2707,
+        "name": "完全格挡（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:gold:3484",
+    "quality": "gold",
+    "id": 9,
+    "n": "Phi phong Kình Thiên(Xác suất hóa giải sát thương)"
+  },
+  {
+    "line": 3485,
+    "desc": "Phi Phong Kình Thiên, kèm theo kỹ năng Trọng Kích Tuyệt Đối",
+    "sprite": "pifeng_09.spr",
+    "base": [
+      [
+        85,
+        500,
+        1450
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1450
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        70,
+        70
+      ],
+      [
+        227,
+        5,
+        5
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2710,
+        "name": "绝对重击4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          998,
+          998
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2711,
+        "name": "绝对重击（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          999,
+          999
+        ]
+      }
+    ],
+    "k": "mantle:gold:3485",
+    "quality": "gold",
+    "id": 9,
+    "n": "Phi phong Kình Thiên(Trọng kích)"
+  },
+  {
+    "line": 3486,
+    "desc": "Phi Phong Vô Cực, kèm theo kỹ năng Huyễn ảnh Mê Tung Bộ",
+    "sprite": "pifeng_10.spr",
+    "base": [
+      [
+        85,
+        500,
+        1500
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1500
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        75,
+        75
+      ],
+      [
+        227,
+        6,
+        6
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2708,
+        "name": "无限瞬移能力4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2709,
+        "name": "无限瞬移能力（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:gold:3486",
+    "quality": "gold",
+    "id": 10,
+    "n": "Phi phong Vô Cực(Dịch chuyển tức thời)"
+  },
+  {
+    "line": 3487,
+    "desc": "Phi Phong Vô Cực, kèm theo kỹ năng Đại Diệp Khí Tráo",
+    "sprite": "pifeng_10.spr",
+    "base": [
+      [
+        85,
+        500,
+        1550
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1550
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        75,
+        75
+      ],
+      [
+        227,
+        6,
+        6
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2706,
+        "name": "完全格挡4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2707,
+        "name": "完全格挡（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:gold:3487",
+    "quality": "gold",
+    "id": 10,
+    "n": "Phi phong Vô Cực(Xác suất hóa giải sát thương)"
+  },
+  {
+    "line": 3488,
+    "desc": "Phi Phong Vô Cực, kèm theo kỹ năng Trọng Kích Tuyệt Đối",
+    "sprite": "pifeng_10.spr",
+    "base": [
+      [
+        85,
+        500,
+        1600
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1600
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        75,
+        75
+      ],
+      [
+        227,
+        6,
+        6
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2710,
+        "name": "绝对重击4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          998,
+          998
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2711,
+        "name": "绝对重击（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          999,
+          999
+        ]
+      }
+    ],
+    "k": "mantle:gold:3488",
+    "quality": "gold",
+    "id": 10,
+    "n": "Phi phong Vô Cực(Trọng kích)"
+  },
+  {
+    "line": 3489,
+    "desc": "Phi Phong Cao Cấp Vô Cực, kèm theo kỹ năng Huyễn ảnh Mê Tung Bộ",
+    "sprite": "pifeng_11.spr",
+    "base": [
+      [
+        85,
+        500,
+        1650
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1650
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        80,
+        80
+      ],
+      [
+        227,
+        6,
+        6
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2708,
+        "name": "无限瞬移能力4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2709,
+        "name": "无限瞬移能力（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:gold:3489",
+    "quality": "gold",
+    "id": 11,
+    "n": "Phi Phong Cao Cấp Vô Cực(Dịch chuyển tức thời)"
+  },
+  {
+    "line": 3490,
+    "desc": "Phi Phong Cao Cấp Vô Cực, kèm theo kỹ năng Huyễn ảnh Mê Tung Bộ",
+    "sprite": "pifeng_11.spr",
+    "base": [
+      [
+        85,
+        500,
+        1700
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1700
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        80,
+        80
+      ],
+      [
+        227,
+        6,
+        6
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2706,
+        "name": "完全格挡4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2707,
+        "name": "完全格挡（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:gold:3490",
+    "quality": "gold",
+    "id": 11,
+    "n": "Phi Phong Cao Cấp Vô Cực(Xác suất hóa giải sát thương)"
+  },
+  {
+    "line": 3491,
+    "desc": "Phi Phong Cao Cấp Vô Cực, kèm theo kỹ năng Huyễn ảnh Mê Tung Bộ",
+    "sprite": "pifeng_11.spr",
+    "base": [
+      [
+        85,
+        500,
+        1750
+      ],
+      [
+        58,
+        1,
+        1
+      ],
+      [
+        89,
+        500,
+        1750
+      ],
+      [
+        139,
+        1,
+        2
+      ],
+      [
+        243,
+        80,
+        80
+      ],
+      [
+        227,
+        6,
+        6
+      ]
+    ],
+    "requirements": [],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2710,
+        "name": "绝对重击4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          998,
+          998
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 2711,
+        "name": "绝对重击（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          999,
+          999
+        ]
+      }
+    ],
+    "k": "mantle:gold:3491",
+    "quality": "gold",
+    "id": 11,
+    "n": "Phi Phong Cao Cấp Vô Cực(Trọng kích)"
+  },
+  {
+    "line": 765,
+    "desc": "Trang bị Hoàng Kim",
+    "sprite": "obj_item_mantle.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        120
+      ]
+    ],
+    "magic": [
+      {
+        "column": 53,
+        "ref": 26,
+        "name": "减少中毒时间2",
+        "fields": [
+          108,
+          25,
+          40,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 54,
+        "ref": 1,
+        "name": "生命1",
+        "fields": [
+          85,
+          -50,
+          50,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 55,
+        "ref": 131,
+        "name": "全技能2",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 56,
+        "ref": 837,
+        "name": "格挡2_2",
+        "fields": [
+          226,
+          2,
+          2,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      }
+    ],
+    "k": "mantle:platinum:765",
+    "quality": "platinum",
+    "id": null,
+    "n": "梦圆披风（测试版）",
+    "test": true
+  },
+  {
+    "line": 3466,
+    "desc": "Phi Phong Lăng Vân",
+    "sprite": "pifeng_01.spr",
+    "base": [
+      [
+        233,
+        484,
+        484
+      ],
+      [
+        234,
+        3,
+        3
+      ],
+      [
+        235,
+        360,
+        360
+      ],
+      [
+        236,
+        3,
+        3
+      ],
+      [
+        243,
+        7,
+        7
+      ],
+      [
+        227,
+        1,
+        1
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        200
+      ]
+    ],
+    "magic": [],
+    "k": "mantle:platinum:3466",
+    "quality": "platinum",
+    "id": 1,
+    "n": "Phi phong Lăng Vân"
+  },
+  {
+    "line": 3467,
+    "desc": "Phi Phong Tuyệt Thế",
+    "sprite": "pifeng_02.spr",
+    "base": [
+      [
+        233,
+        624,
+        624
+      ],
+      [
+        234,
+        5,
+        5
+      ],
+      [
+        235,
+        440,
+        440
+      ],
+      [
+        236,
+        5,
+        5
+      ],
+      [
+        243,
+        13,
+        13
+      ],
+      [
+        227,
+        1,
+        1
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        500
+      ]
+    ],
+    "magic": [],
+    "k": "mantle:platinum:3467",
+    "quality": "platinum",
+    "id": 2,
+    "n": "Phi phong Tuyệt Thế"
+  },
+  {
+    "line": 3468,
+    "desc": "Phi Phong Phá Quân, kèm theo kỹ năng Huyễn Anh Mê Tung Bộ",
+    "sprite": "pifeng_03.spr",
+    "base": [
+      [
+        233,
+        780,
+        780
+      ],
+      [
+        234,
+        7,
+        7
+      ],
+      [
+        235,
+        520,
+        520
+      ],
+      [
+        236,
+        7,
+        7
+      ],
+      [
+        243,
+        20,
+        20
+      ],
+      [
+        227,
+        1,
+        1
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        1500
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2690,
+        "name": "无限瞬移能力1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2691,
+        "name": "无限瞬移能力（被动）1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3468",
+    "quality": "platinum",
+    "id": 3,
+    "n": "Phi phong cấp Phá Quân ( dịch chuyển tức thời )"
+  },
+  {
+    "line": 3469,
+    "desc": "Phi Phong Ngạo Tuyết, kèm theo kỹ năng Huyễn Anh Mê Tung Bộ",
+    "sprite": "pifeng_04.spr",
+    "base": [
+      [
+        233,
+        952,
+        952
+      ],
+      [
+        234,
+        11,
+        11
+      ],
+      [
+        235,
+        600,
+        600
+      ],
+      [
+        236,
+        11,
+        11
+      ],
+      [
+        243,
+        36,
+        36
+      ],
+      [
+        227,
+        2,
+        2
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        5000
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2696,
+        "name": "无限瞬移能力2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2697,
+        "name": "无限瞬移能力（被动）2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3469",
+    "quality": "platinum",
+    "id": 4,
+    "n": "Phi phong Ngao tuyết (Dịch chuyển tức thời)"
+  },
+  {
+    "line": 3470,
+    "desc": "Phi Phong Ngạo Tuyết, kèm theo kỹ năng Đại Diệp Khí Tráo",
+    "sprite": "pifeng_04.spr",
+    "base": [
+      [
+        233,
+        952,
+        952
+      ],
+      [
+        234,
+        11,
+        11
+      ],
+      [
+        235,
+        600,
+        600
+      ],
+      [
+        236,
+        11,
+        11
+      ],
+      [
+        243,
+        36,
+        36
+      ],
+      [
+        227,
+        2,
+        2
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        5000
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2688,
+        "name": "完全格挡1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2689,
+        "name": "完全格挡（被动）1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3470",
+    "quality": "platinum",
+    "id": 4,
+    "n": "Phi phong Ngạo Tuyết (Xác suất hóa giải sát thương)"
+  },
+  {
+    "line": 3471,
+    "desc": "Phi Phong Kình Lôi, kèm theo kỹ năng Huyễn Anh Mê Tung Bộ",
+    "sprite": "pifeng_05.spr",
+    "base": [
+      [
+        233,
+        1368,
+        1368
+      ],
+      [
+        234,
+        17,
+        17
+      ],
+      [
+        235,
+        680,
+        680
+      ],
+      [
+        236,
+        17,
+        17
+      ],
+      [
+        243,
+        60,
+        60
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        10000
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2702,
+        "name": "无限瞬移能力3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2703,
+        "name": "无限瞬移能力（被动）3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3471",
+    "quality": "platinum",
+    "id": 5,
+    "n": "Phi phong Kinh Lôi (Dịch chuyển tức thời)"
+  },
+  {
+    "line": 3472,
+    "desc": "Phi Phong Kình Lôi, kèm theo kỹ năng Đại Diệp Khí Tráo",
+    "sprite": "pifeng_05.spr",
+    "base": [
+      [
+        233,
+        1368,
+        1368
+      ],
+      [
+        234,
+        17,
+        17
+      ],
+      [
+        235,
+        680,
+        680
+      ],
+      [
+        236,
+        17,
+        17
+      ],
+      [
+        243,
+        60,
+        60
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        10000
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2694,
+        "name": "完全格挡2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2695,
+        "name": "完全格挡（被动）2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3472",
+    "quality": "platinum",
+    "id": 5,
+    "n": "Phi phong Kinh Lôi (Xác suất hóa giải sát thương)"
+  },
+  {
+    "line": 3473,
+    "desc": "Phi Phong Kình Lôi, kèm theo kỹ năng Trọng Kích Tuyệt Đối",
+    "sprite": "pifeng_05.spr",
+    "base": [
+      [
+        233,
+        1368,
+        1368
+      ],
+      [
+        234,
+        17,
+        17
+      ],
+      [
+        235,
+        680,
+        680
+      ],
+      [
+        236,
+        17,
+        17
+      ],
+      [
+        243,
+        60,
+        60
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        10000
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2692,
+        "name": "绝对重击1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          998,
+          998
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2693,
+        "name": "绝对重击（被动）1级",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          999,
+          999
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3473",
+    "quality": "platinum",
+    "id": 5,
+    "n": "Phi phong Kinh Lôi ( Trọng kích )"
+  },
+  {
+    "line": 3474,
+    "desc": "Phi Phong Ngự Phong, kèm theo kỹ năng Huyễn Anh Mê Tung Bộ",
+    "sprite": "pifeng_06.spr",
+    "base": [
+      [
+        233,
+        1680,
+        1680
+      ],
+      [
+        234,
+        25,
+        25
+      ],
+      [
+        235,
+        760,
+        760
+      ],
+      [
+        236,
+        25,
+        25
+      ],
+      [
+        243,
+        84,
+        84
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        27000
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2708,
+        "name": "无限瞬移能力4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2709,
+        "name": "无限瞬移能力（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3474",
+    "quality": "platinum",
+    "id": 6,
+    "n": "Phi phong Ngự Phong (Dịch chuyển tức thời )"
+  },
+  {
+    "line": 3475,
+    "desc": "Phi Phong Ngự Phong, kèm theo kỹ năng Đại Diệp Khí Tráo",
+    "sprite": "pifeng_06.spr",
+    "base": [
+      [
+        233,
+        1680,
+        1680
+      ],
+      [
+        234,
+        25,
+        25
+      ],
+      [
+        235,
+        760,
+        760
+      ],
+      [
+        236,
+        25,
+        25
+      ],
+      [
+        243,
+        84,
+        84
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        27000
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2700,
+        "name": "完全格挡3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2701,
+        "name": "完全格挡（被动）3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3475",
+    "quality": "platinum",
+    "id": 6,
+    "n": "Phi phong Ngự Phong (Xác suất hóa giải sát thương)"
+  },
+  {
+    "line": 3476,
+    "desc": "Phi Phong Ngự Phong, kèm theo kỹ năng Trọng Kích Tuyệt Đối",
+    "sprite": "pifeng_06.spr",
+    "base": [
+      [
+        233,
+        1680,
+        1680
+      ],
+      [
+        234,
+        25,
+        25
+      ],
+      [
+        235,
+        760,
+        760
+      ],
+      [
+        236,
+        25,
+        25
+      ],
+      [
+        243,
+        84,
+        84
+      ],
+      [
+        227,
+        3,
+        3
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        27000
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2698,
+        "name": "绝对重击2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          998,
+          998
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2699,
+        "name": "绝对重击（被动）2级",
+        "fields": [
+          139,
+          2,
+          2,
+          -1,
+          -1,
+          999,
+          999
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3476",
+    "quality": "platinum",
+    "id": 6,
+    "n": "Phi phong Ngự Phong (Trọng kích)"
+  },
+  {
+    "line": 3477,
+    "desc": "Phi Phong Cấp Phệ Quang, mang kỹ năng Huyễn Anh Mê Tung Bộ",
+    "sprite": "pifeng_07.spr",
+    "base": [
+      [
+        233,
+        2016,
+        2016
+      ],
+      [
+        234,
+        35,
+        35
+      ],
+      [
+        235,
+        840,
+        840
+      ],
+      [
+        236,
+        35,
+        35
+      ],
+      [
+        243,
+        108,
+        108
+      ],
+      [
+        227,
+        4,
+        4
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        54000
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2708,
+        "name": "无限瞬移能力4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          997,
+          997
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2709,
+        "name": "无限瞬移能力（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          996,
+          996
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3477",
+    "quality": "platinum",
+    "id": 7,
+    "n": "Phi Phong Phệ Quang ( dịch chuyển tức thời)"
+  },
+  {
+    "line": 3478,
+    "desc": "Phi Phong Cấp Phệ Quang, mang kỹ năng Đại Diệp Khí Tráo",
+    "sprite": "pifeng_07.spr",
+    "base": [
+      [
+        233,
+        2016,
+        2016
+      ],
+      [
+        234,
+        35,
+        35
+      ],
+      [
+        235,
+        840,
+        840
+      ],
+      [
+        236,
+        35,
+        35
+      ],
+      [
+        243,
+        108,
+        108
+      ],
+      [
+        227,
+        4,
+        4
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        54000
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2706,
+        "name": "完全格挡4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          993,
+          993
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2707,
+        "name": "完全格挡（被动）4级",
+        "fields": [
+          139,
+          4,
+          4,
+          -1,
+          -1,
+          994,
+          994
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3478",
+    "quality": "platinum",
+    "id": 7,
+    "n": "Phi Phong Cấp Phệ Quang (hóa giải sát thương)"
+  },
+  {
+    "line": 3479,
+    "desc": "Phi Phong Cấp Phệ Quang, mang kỹ năng Trọng Kích Tuyệt Đối",
+    "sprite": "pifeng_07.spr",
+    "base": [
+      [
+        233,
+        2016,
+        2016
+      ],
+      [
+        234,
+        35,
+        35
+      ],
+      [
+        235,
+        840,
+        840
+      ],
+      [
+        236,
+        35,
+        35
+      ],
+      [
+        243,
+        108,
+        108
+      ],
+      [
+        227,
+        4,
+        4
+      ]
+    ],
+    "requirements": [
+      [
+        47,
+        54000
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 2704,
+        "name": "绝对重击3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          998,
+          998
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 2705,
+        "name": "绝对重击（被动）3级",
+        "fields": [
+          139,
+          3,
+          3,
+          -1,
+          -1,
+          999,
+          999
+        ]
+      }
+    ],
+    "k": "mantle:platinum:3479",
+    "quality": "platinum",
+    "id": 7,
+    "n": "Phi Phong Phệ Quang ( trọng kích)"
+  },
+  {
+    "line": 3480,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_08.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3480",
+    "quality": "platinum",
+    "id": 8,
+    "n": "Phi phong Khấp Thần"
+  },
+  {
+    "line": 3481,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_08.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3481",
+    "quality": "platinum",
+    "id": 8,
+    "n": "Phi phong Khấp Thần"
+  },
+  {
+    "line": 3482,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_08.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3482",
+    "quality": "platinum",
+    "id": 8,
+    "n": "Phi phong Khấp Thần"
+  },
+  {
+    "line": 3483,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_09.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3483",
+    "quality": "platinum",
+    "id": 9,
+    "n": "Phi phong Kình Thiên"
+  },
+  {
+    "line": 3484,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_09.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3484",
+    "quality": "platinum",
+    "id": 9,
+    "n": "Phi phong Kình Thiên"
+  },
+  {
+    "line": 3485,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_09.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3485",
+    "quality": "platinum",
+    "id": 9,
+    "n": "Phi phong Kình Thiên"
+  },
+  {
+    "line": 3486,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_10.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3486",
+    "quality": "platinum",
+    "id": 10,
+    "n": "Phi phong Vô Cực"
+  },
+  {
+    "line": 3487,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_10.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3487",
+    "quality": "platinum",
+    "id": 10,
+    "n": "Phi phong Vô Cực"
+  },
+  {
+    "line": 3488,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_10.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3488",
+    "quality": "platinum",
+    "id": 10,
+    "n": "Phi phong Vô Cực"
+  },
+  {
+    "line": 3489,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_11.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3489",
+    "quality": "platinum",
+    "id": 11,
+    "n": "Phi Phong cao cấp"
+  },
+  {
+    "line": 3490,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_11.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3490",
+    "quality": "platinum",
+    "id": 11,
+    "n": "Phi Phong cao cấp"
+  },
+  {
+    "line": 3491,
+    "desc": "Phi Phong",
+    "sprite": "pifeng_11.spr",
+    "base": [
+      [
+        233,
+        null,
+        null
+      ],
+      [
+        234,
+        null,
+        null
+      ],
+      [
+        235,
+        null,
+        null
+      ],
+      [
+        236,
+        null,
+        null
+      ],
+      [
+        243,
+        null,
+        null
+      ],
+      [
+        227,
+        null,
+        null
+      ]
+    ],
+    "requirements": [],
+    "magic": [],
+    "k": "mantle:platinum:3491",
+    "quality": "platinum",
+    "id": 11,
+    "n": "Phi Phong cao cấp"
+  },
+  {
+    "line": 4835,
+    "desc": "Người mặc trong thời gian ngắn nhận được sức mạnh cực mạnh. Tương truyền là vật thí nghiệm mô phỏng Phi Phong Vô Cực của cao nhân ẩn sĩ.",
+    "sprite": "pifeng_10.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 3814,
+        "name": "披风生命（阳）3",
+        "fields": [
+          233,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 47,
+        "ref": 3816,
+        "name": "披风生命（阳）5",
+        "fields": [
+          233,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 3824,
+        "name": "披风生命3",
+        "fields": [
+          85,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 49,
+        "ref": 3826,
+        "name": "披风生命5",
+        "fields": [
+          85,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 3834,
+        "name": "披风攻击加成3",
+        "fields": [
+          243,
+          18,
+          18,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 51,
+        "ref": 3836,
+        "name": "披风攻击加成5",
+        "fields": [
+          243,
+          30,
+          30,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 52,
+        "ref": 3844,
+        "name": "披风加深伤害3",
+        "fields": [
+          269,
+          36,
+          36,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 53,
+        "ref": 3846,
+        "name": "披风加深伤害5",
+        "fields": [
+          269,
+          60,
+          60,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 54,
+        "ref": 3854,
+        "name": "披风重击3",
+        "fields": [
+          227,
+          3,
+          3,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 55,
+        "ref": 3856,
+        "name": "披风重击5",
+        "fields": [
+          227,
+          5,
+          5,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 56,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 57,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      }
+    ],
+    "k": "mantle:platinum:4835",
+    "quality": "platinum",
+    "id": 10,
+    "n": "Cao Thủ Phi Phong"
+  },
+  {
+    "line": 4836,
+    "desc": "Vô Cực, vô hữu nhất cực, vô hữu bất cập",
+    "sprite": "pifeng_10.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 3814,
+        "name": "披风生命（阳）3",
+        "fields": [
+          233,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 47,
+        "ref": 3816,
+        "name": "披风生命（阳）5",
+        "fields": [
+          233,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 3824,
+        "name": "披风生命3",
+        "fields": [
+          85,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 49,
+        "ref": 3826,
+        "name": "披风生命5",
+        "fields": [
+          85,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 3834,
+        "name": "披风攻击加成3",
+        "fields": [
+          243,
+          18,
+          18,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 51,
+        "ref": 3836,
+        "name": "披风攻击加成5",
+        "fields": [
+          243,
+          30,
+          30,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 52,
+        "ref": 3844,
+        "name": "披风加深伤害3",
+        "fields": [
+          269,
+          36,
+          36,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 53,
+        "ref": 3846,
+        "name": "披风加深伤害5",
+        "fields": [
+          269,
+          60,
+          60,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 54,
+        "ref": 3854,
+        "name": "披风重击3",
+        "fields": [
+          227,
+          3,
+          3,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 55,
+        "ref": 3856,
+        "name": "披风重击5",
+        "fields": [
+          227,
+          5,
+          5,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 56,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 57,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      }
+    ],
+    "k": "mantle:platinum:4836",
+    "quality": "platinum",
+    "id": 10,
+    "n": "Phi phong Vô Cực"
+  },
+  {
+    "line": 4837,
+    "desc": "Vô Cực, vô hữu nhất cực, vô hữu bất cập",
+    "sprite": "pifeng_10.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 3814,
+        "name": "披风生命（阳）3",
+        "fields": [
+          233,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 47,
+        "ref": 3816,
+        "name": "披风生命（阳）5",
+        "fields": [
+          233,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 3824,
+        "name": "披风生命3",
+        "fields": [
+          85,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 49,
+        "ref": 3826,
+        "name": "披风生命5",
+        "fields": [
+          85,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 3834,
+        "name": "披风攻击加成3",
+        "fields": [
+          243,
+          18,
+          18,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 51,
+        "ref": 3836,
+        "name": "披风攻击加成5",
+        "fields": [
+          243,
+          30,
+          30,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 52,
+        "ref": 3844,
+        "name": "披风加深伤害3",
+        "fields": [
+          269,
+          36,
+          36,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 53,
+        "ref": 3846,
+        "name": "披风加深伤害5",
+        "fields": [
+          269,
+          60,
+          60,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 54,
+        "ref": 3854,
+        "name": "披风重击3",
+        "fields": [
+          227,
+          3,
+          3,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 55,
+        "ref": 3856,
+        "name": "披风重击5",
+        "fields": [
+          227,
+          5,
+          5,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 56,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 57,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      }
+    ],
+    "k": "mantle:platinum:4837",
+    "quality": "platinum",
+    "id": 10,
+    "n": "Phi phong Vô Cực"
+  },
+  {
+    "line": 4838,
+    "desc": "Vô Cực, vô hữu nhất cực, vô hữu bất cập",
+    "sprite": "pifeng_10.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 3814,
+        "name": "披风生命（阳）3",
+        "fields": [
+          233,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 47,
+        "ref": 3816,
+        "name": "披风生命（阳）5",
+        "fields": [
+          233,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 3824,
+        "name": "披风生命3",
+        "fields": [
+          85,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 49,
+        "ref": 3826,
+        "name": "披风生命5",
+        "fields": [
+          85,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 3834,
+        "name": "披风攻击加成3",
+        "fields": [
+          243,
+          18,
+          18,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 51,
+        "ref": 3836,
+        "name": "披风攻击加成5",
+        "fields": [
+          243,
+          30,
+          30,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 52,
+        "ref": 3844,
+        "name": "披风加深伤害3",
+        "fields": [
+          269,
+          36,
+          36,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 53,
+        "ref": 3846,
+        "name": "披风加深伤害5",
+        "fields": [
+          269,
+          60,
+          60,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 54,
+        "ref": 3854,
+        "name": "披风重击3",
+        "fields": [
+          227,
+          3,
+          3,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 55,
+        "ref": 3856,
+        "name": "披风重击5",
+        "fields": [
+          227,
+          5,
+          5,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 56,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 57,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      }
+    ],
+    "k": "mantle:platinum:4838",
+    "quality": "platinum",
+    "id": 10,
+    "n": "Phi phong Vô Cực"
+  },
+  {
+    "line": 4839,
+    "desc": "Vô Cực, vô hữu nhất cực, vô hữu bất cập",
+    "sprite": "pifeng_10.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 3814,
+        "name": "披风生命（阳）3",
+        "fields": [
+          233,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 47,
+        "ref": 3816,
+        "name": "披风生命（阳）5",
+        "fields": [
+          233,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 3824,
+        "name": "披风生命3",
+        "fields": [
+          85,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 49,
+        "ref": 3826,
+        "name": "披风生命5",
+        "fields": [
+          85,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 3834,
+        "name": "披风攻击加成3",
+        "fields": [
+          243,
+          18,
+          18,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 51,
+        "ref": 3836,
+        "name": "披风攻击加成5",
+        "fields": [
+          243,
+          30,
+          30,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 52,
+        "ref": 3844,
+        "name": "披风加深伤害3",
+        "fields": [
+          269,
+          36,
+          36,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 53,
+        "ref": 3846,
+        "name": "披风加深伤害5",
+        "fields": [
+          269,
+          60,
+          60,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 54,
+        "ref": 3854,
+        "name": "披风重击3",
+        "fields": [
+          227,
+          3,
+          3,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 55,
+        "ref": 3856,
+        "name": "披风重击5",
+        "fields": [
+          227,
+          5,
+          5,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 56,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 57,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      }
+    ],
+    "k": "mantle:platinum:4839",
+    "quality": "platinum",
+    "id": 10,
+    "n": "Phi phong Vô Cực"
+  },
+  {
+    "line": 4840,
+    "desc": "Vô Cực, vô hữu nhất cực, vô hữu bất cập",
+    "sprite": "pifeng_10.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 3814,
+        "name": "披风生命（阳）3",
+        "fields": [
+          233,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 47,
+        "ref": 3816,
+        "name": "披风生命（阳）5",
+        "fields": [
+          233,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 3824,
+        "name": "披风生命3",
+        "fields": [
+          85,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 49,
+        "ref": 3826,
+        "name": "披风生命5",
+        "fields": [
+          85,
+          600,
+          600,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 3834,
+        "name": "披风攻击加成3",
+        "fields": [
+          243,
+          18,
+          18,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 51,
+        "ref": 3836,
+        "name": "披风攻击加成5",
+        "fields": [
+          243,
+          30,
+          30,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 52,
+        "ref": 3844,
+        "name": "披风加深伤害3",
+        "fields": [
+          269,
+          36,
+          36,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 53,
+        "ref": 3846,
+        "name": "披风加深伤害5",
+        "fields": [
+          269,
+          60,
+          60,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 54,
+        "ref": 3854,
+        "name": "披风重击3",
+        "fields": [
+          227,
+          3,
+          3,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 55,
+        "ref": 3856,
+        "name": "披风重击5",
+        "fields": [
+          227,
+          5,
+          5,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 56,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 57,
+        "ref": 130,
+        "name": "全技能1",
+        "fields": [
+          139,
+          1,
+          1,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      }
+    ],
+    "k": "mantle:platinum:4840",
+    "quality": "platinum",
+    "id": 10,
+    "n": "Phi phong Vô Cực"
+  },
+  {
+    "line": 5296,
+    "desc": "Người mặc trong thời gian ngắn nhận được sức mạnh cực mạnh. Tương truyền là vật thí nghiệm mô phỏng Phi Phong Vô Cực của cao nhân ẩn sĩ.",
+    "sprite": "pifeng_10.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [
+      {
+        "column": 46,
+        "ref": 3814,
+        "name": "披风生命（阳）3",
+        "fields": [
+          233,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 47,
+        "ref": 3824,
+        "name": "披风生命3",
+        "fields": [
+          85,
+          360,
+          360,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 48,
+        "ref": 3834,
+        "name": "披风攻击加成3",
+        "fields": [
+          243,
+          18,
+          18,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 49,
+        "ref": 3844,
+        "name": "披风加深伤害3",
+        "fields": [
+          269,
+          36,
+          36,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      },
+      {
+        "column": 50,
+        "ref": 3854,
+        "name": "披风重击3",
+        "fields": [
+          227,
+          3,
+          3,
+          -1,
+          -1,
+          0,
+          0
+        ]
+      }
+    ],
+    "k": "mantle:platinum:5296",
+    "quality": "platinum",
+    "id": 10,
+    "n": "Cao Thủ Phi Phong"
+  },
+  {
+    "line": 5301,
+    "desc": "Tuyệt Thế, Sa trường cát bụi mù, quyết tiến trận tiên phong.",
+    "sprite": "pifeng_02.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [],
+    "k": "mantle:platinum:5301",
+    "quality": "platinum",
+    "id": 2,
+    "n": "Phi phong Tuyệt Thế"
+  },
+  {
+    "line": 5302,
+    "desc": "Phá Quân, Cơ quan ta cứ phá, bút trận diệt ngàn quân",
+    "sprite": "pifeng_03.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [],
+    "k": "mantle:platinum:5302",
+    "quality": "platinum",
+    "id": 3,
+    "n": "Phi phong Phá Quân"
+  },
+  {
+    "line": 5303,
+    "desc": "Ngạo Tuyết, Ngạo nghễ giữa trời không, tuyết trắng một vùng trời",
+    "sprite": "pifeng_04.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [],
+    "k": "mantle:platinum:5303",
+    "quality": "platinum",
+    "id": 4,
+    "n": "Phi phong Ngạo Tuyết"
+  },
+  {
+    "line": 5304,
+    "desc": "Kinh Lôi, Giật mình giữa đêm thâu, sấm vang kinh đất trời",
+    "sprite": "pifeng_05.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [],
+    "k": "mantle:platinum:5304",
+    "quality": "platinum",
+    "id": 5,
+    "n": "Phi phong Kinh Lôi"
+  },
+  {
+    "line": 5305,
+    "desc": "Ngự Phong, Ngự kiếm đi theo gió, trừ ma thiên địa gian",
+    "sprite": "pifeng_06.spr",
+    "base": [],
+    "requirements": [
+      [
+        36,
+        60
+      ]
+    ],
+    "magic": [],
+    "k": "mantle:platinum:5305",
+    "quality": "platinum",
+    "id": 6,
+    "n": "Phi phong Ngự Phong"
+  }
+]

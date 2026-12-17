@@ -12,6 +12,7 @@
 // { n, intro, ic, c, gia, hp: [hồi mỗi nửa giây, số lần], mp, thuoc: 1 }; ItemDB.shops[Sale của script NPC] = hàng của cửa hàng.
 
 import { mocHoangKimMoRong } from "./hoang-kim-set.js";
+import { platinumLevelZero } from "./phi-phong-platinum.js";
 
 const BASE = "assets/web/item/";
 // loại món (cột 2 bảng đồ client, items.json types) -> ô trang bị của trang Trang bị (玩家装备与人物状态_装备.ini)
@@ -22,7 +23,7 @@ const WHITE = "#ffffff";
 // cả 41 loại dòng của đồ S1 (dong-xanh.json) đều có tác dụng theo engine (KNpcAttribModify): hồi nội lực / thể lực mỗi nửa giây, hút sinh lực /
 // nội lực chỉ ở đòn ngoại công (hutSinh / hutNoi), "Kỹ năng hệ X" hiện là sát thương nội công (MAGIC_LINE — cộng vào chiêu nội công), chuyển
 // hóa sát thương thành nội lực (World.hit), độc của đồ mất dần theo nhịp (World.docDon), không thể phá hủy (máy chủ may-chu/do.js hao).
-const STAT_LINE = { lifemax_v: "life", lifemax_yan_v: "life", manamax_v: "mana", manamax_yan_v: "mana", staminamax_v: "stamina", lifereplenish_v: "lifeRegen", lifereplenish_p: "lifeRegenPct", strength_v: "str",
+const STAT_LINE = { lifemax_v: "life", lifemax_yan_v: "life", manamax_v: "mana", manamax_yan_v: "mana", lifemax_yan_p: "lifePct", manamax_yan_p: "manaPct", staminamax_v: "stamina", lifereplenish_v: "lifeRegen", lifereplenish_p: "lifeRegenPct", strength_v: "str",
   manareplenish_v: "manaRegen", staminareplenish_v: "stRegen", stealmanaenhance_p: "hutNoi",
   dexterity_v: "dex", vitality_v: "vit", allres_p: "resAll", fastwalkrun_p: "moveSpeed", attackspeed_v: "atkSpeed",
   // tốc độ đánh nội công (thi pháp — chiêu nội công + bùa nhanh theo, anh 25/10); dòng (Dương) cộng như thường
@@ -48,8 +49,10 @@ export const ItemDB = {
   load() {
     // vat-pham.json (cong-cu/dung-tap-hoa.js): Thổ Địa Phù + hàng Tạp hóa Ba Lăng (shops[38] = [{ k, gia, s }]); thuốc: shops[39] = [khóa]
     return (this._p = this._p || Promise.all([json(BASE + "items.json"), json("assets/data/do-goc.json"), json("assets/data/attr.json"), json("assets/data/thuoc.json"), json("assets/data/vat-pham.json").catch(() => ({ items: {}, shops: {} })),
-      json("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), json("src/game/hoang-kim.json"), json("src/game/thang-su-kien.json"), json("src/game/kham-tim-items.json"), json("assets/data/dong-xanh.json"), json("src/game/ky-tran-cac-hang.json").catch(() => []), json("src/game/mu-wing-items.json")]).then(([p, g, attr, th, vp, ktc, hk, tsk, kt, dx, ktcHangExtra, wings]) => {
+      json("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), json("src/game/hoang-kim.json"), json("src/game/thang-su-kien.json"), json("src/game/kham-tim-items.json"), json("assets/data/dong-xanh.json"), json("src/game/ky-tran-cac-hang.json").catch(() => []), json("src/game/mu-wing-items.json"), json("src/game/phi-phong-items.json")]).then(([p, g, attr, th, vp, ktc, hk, tsk, kt, dx, ktcHangExtra, wings, mantles]) => {
       this.pack = p; this.by = new Map([...p.items, ...hk.items, ...wings].map((x) => [x.k, x]));
+      // Phi Phong catalog: expose non-test client items and supported combat attributes.
+      for (const x of mantles) if (!x.test) this.by.set(x.k, { k: x.k, n: x.n, t: 12, g: "mantle", id: x.id, ic: "item/obj_item_mantle.png", w: 1, h: 1, intro: x.desc, gr: ({ platinum: "Bạch Kim", gold: "Hoàng Kim" })[x.quality] });
       for (const [k, x] of Object.entries(th.items)) this.by.set(k, { ...x, k, thuoc: 1 });
       for (const [k, x] of Object.entries(vp.items)) this.by.set(k, { ...x, k });
       // Kỳ Trân Các (anh 27/10 — cong-cu/dung-ky-tran-cac.js): món (ktc: 1, dung = công dụng | null) + thẻ hàng (Xu) + trạng thái vật phẩm
@@ -71,7 +74,27 @@ export const ItemDB = {
         if (extra) for (const row of extra.hang) if (!t.hang.some((x) => x.k === row.k)) t.hang.push(row);
       }
       this.ktc = { the: ktc.the || [], buff: ktc.buff || {}, bua: ktc.bua || { hieu: {}, mon: {} } };
-      this.goc = { ...g.items, ...hk.base }; this.serDmg = attr.serDmg || {}; this.shops = { ...th.shops, ...vp.shops };
+      this.goc = { ...g.items, ...hk.base };
+      const mantleStat = { 58: "ignoredefense_p", 85: "lifemax_v", 89: "manamax_v", 227: "mantle_enhancehit_rate", 233: "lifemax_yan_v", 234: "lifemax_yan_p", 235: "manamax_yan_v", 236: "manamax_yan_p", 139: "mantle_allskill_v", 243: "skill_enhance" };
+      for (const x of mantles) {
+        if (x.test) continue;
+        const req = new Map(x.requirements), fixed = new Map(x.base.filter(([, min, max]) => Number.isFinite(min) && min === max));
+        const base = { lv: req.get(36) || 1, str: req.get(32) || 0, def: fixed.get(30) || 0,
+          intro: x.desc, base: [], req: [], gold: [], mantleRoll: {} };
+        if (fixed.has(30)) base.base.push(["armordefense_v", fixed.get(30)]);
+        if (fixed.has(31)) base.base.push(["durability_v", fixed.get(31)]);
+        if (req.has(36)) base.req.push(["requirelevel", base.lv]);
+        if (req.has(32)) base.req.push(["requirestr", base.str]);
+        for (const [code, value] of fixed) if (mantleStat[code]) base.gold.push([mantleStat[code], value]);
+        if (x.quality === "gold") for (const [code, min, max] of x.base) if ((code === 85 || code === 89 || code === 139) && Number.isInteger(min) && Number.isInteger(max) && min < max) base.mantleRoll[code === 85 ? "life" : code === 89 ? "mana" : "allSkill"] = [min, max];
+        const platinum = platinumLevelZero(x);
+        if (platinum !== null) {
+          base.platinumMantle = true;
+          base.gold.push(...platinum.map(([code, value]) => [mantleStat[code], value]));
+        }
+        this.goc[x.k] = base;
+      }
+      this.serDmg = attr.serDmg || {}; this.shops = { ...th.shops, ...vp.shops };
       // cửa hàng phúc duyên (Thần bí Thương Nhân Liễu Ất — Sale 93 của client; giá = điểm phúc duyên — anh 31/10 khuya lần 2): GW.openShop(93, "pd")
       if (ktc.phucDuyen && ktc.phucDuyen.length) this.shops[93] = ktc.phucDuyen.map((o) => ({ k: o.k, gia: o.gia }));
       return p;
@@ -176,15 +199,17 @@ export function slotFor(hero, it) {
 // Chỉ số cộng từ đồ đang mặc: chỉ số gốc (do-goc.json) + dòng xanh có tác dụng (dòng ẩn chưa kích thì không). Ngựa chỉ tính khi đang
 // cưỡi. Trả về B cho rules.heroStats.
 export function equipStats(hero, riding) {
-  const B = { str: 0, dex: 0, vit: 0, eng: 0, life: 0, mana: 0, stamina: 0, res: { fire: 0, cold: 0, light: 0, poison: 0, phys: 0 }, resAll: 0,
+  const B = { str: 0, dex: 0, vit: 0, eng: 0, life: 0, lifePct: 0, mana: 0, manaPct: 0, stamina: 0, res: { fire: 0, cold: 0, light: 0, poison: 0, phys: 0 }, resAll: 0,
     wdmg: null, dmgAdd: 0, dmgPct: 0, elem: { poison: 0, cold: 0, fire: 0, light: 0 }, atkSpeed: 0, castSpeed: 0, moveSpeed: 0, ar: 0, arPct: 0, def: 0,
     lifeRegen: 0, lifeRegenPct: 0, lifeSteal: 0, thorns: 0, luck: 0, ignoreDef: 0, tgph: 0, tglc: 0, tgc: 0, tgtd: 0, sorb: 0, blockRate: 0, skillEnhance: 0, dmg2mana: 0, manaRegen: 0, stRegen: 0, hutSinh: 0, hutNoi: 0,
     elemMagic: { physics: 0, cold: 0, fire: 0, light: 0, poison: 0 },
-    allSkill: 0, skillAdd: Object.create(null) };
+    allSkill: 0, mantleHeavyRate: 0, skillAdd: Object.create(null) };
   const extTier = mocHoangKimMoRong(hero.equip, (k) => ItemDB.item(k), riding);
   for (const [slot, it] of Object.entries(hero.equip || {})) {
     if (slot === "Wing" || !it || !it.k || (slot === "Horse" && !riding) || it.ben === 0) continue; // độ bền 0: không còn tác dụng (may-chu/do.js)
+    if (it.het != null && !(Number.isFinite(it.het) && it.het > Date.now())) continue;
     const g = ItemDB.base(it.k);
+    if (slot !== "Mantle" && g.platinumMantle) continue;
     if (slot === "Weapon" && g.dmg) B.wdmg = g.dmg;
     B.arPct += g.arPct || 0; B.def += g.def || 0; B.moveSpeed += g.move || 0; B.stamina += g.stamina || 0;
     B.life += g.life || 0; B.resAll += g.resAll || 0; B.lifeRegen += g.lifeRegen || 0;
@@ -203,11 +228,22 @@ export function equipStats(hero, riding) {
     };
     for (const entry of g.gold || []) { // thuộc tính Hoàng Kim cố định: luôn có tác dụng khi độ bền > 0, không cần kích Ngũ hành
       if (!Array.isArray(entry) || entry.length < 2 || entry.length > 3) continue;
+      if (entry[0] === "mantle_enhancehit_rate") {
+        if (slot === "Mantle" && ItemDB.item(it.k)?.g === "mantle" && (it.het == null || (Number.isFinite(it.het) && it.het > Date.now())) && Number.isSafeInteger(entry[1]) && entry[1] >= 1 && entry[1] <= 6) B.mantleHeavyRate += entry[1];
+        continue;
+      }
       if (entry[0] === "energy_v") {
         if (typeof entry[1] === "number" && Number.isFinite(entry[1])) B.eng += entry[1];
         continue;
       }
+      if (entry[0] === "mantle_allskill_v") { if (slot === "Mantle") applyStat("allskill_v", entry[1], 0); continue; }
       applyStat(entry[0], entry[1], entry.length === 2 ? 0 : entry[2]);
+    }
+    if (slot === "Mantle" && it.mantleRoll && typeof it.mantleRoll === "object") {
+      for (const [roll, stat, key] of [[it.mantleRoll.life, "lifemax_v", "life"], [it.mantleRoll.mana, "manamax_v", "mana"], [it.mantleRoll.allSkill, "allskill_v", "allSkill"]]) {
+        const range = g.mantleRoll && g.mantleRoll[key];
+        if (Number.isSafeInteger(roll) && Array.isArray(range) && roll >= range[0] && roll <= range[1]) applyStat(stat, roll, 0);
+      }
     }
     if (Array.isArray(g.extGold)) {
       for (let i = 0; i < 2 && i < g.extGold.length; i++) {

@@ -58,6 +58,7 @@ const ROOT = path.join(__dirname, "..");
 const doc = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
 const PACK = doc("assets/web/item/items.json"), GOC = doc("assets/data/do-goc.json").items, DX = doc("assets/data/dong-xanh.json");
 const HK = doc("src/game/hoang-kim.json"), WINGS = doc("src/game/mu-wing-items.json");
+const PHI_PHONG = doc("src/game/phi-phong-items.json");
 const { webRawDefs, webOreDefs } = require("../src/game/kham-tim-web-catalog.js");
 Object.assign(GOC, HK.base);
 const HK_BAO = ["hk:217", "hk:218", "hk:219", "hk:220", "hk:399", "hk:400", "hk:401", "hk:402", "hk:403"].map((k) => { // ms:69 cố định 9 món An Bang / Định Quốc
@@ -91,6 +92,11 @@ const TD = CFG.trenDat || { giay: 133, toiDa: 100 };
 const MAPS = doc("assets/web/map/map.json"), FULL = (() => { try { return doc("assets/web/map/full/index.json"); } catch { return null; } })();
 
 const BY = new Map([...PACK.items, ...HK.items, ...WINGS].map((x) => [x.k, x]));
+for (const x of PHI_PHONG) if (!x.test) {
+  BY.set(x.k, { ...x, t: 12, g: "mantle", ic: "item/obj_item_mantle.png", w: 1, h: 1 });
+  const req = new Map(x.requirements), durability = x.base.find(([code]) => code === 31)?.[1];
+  GOC[x.k] = { lv: req.get(36) || 1, str: req.get(32) || 0, base: durability == null ? [] : [["durability_v", durability]] };
+}
 for (const [k, x] of Object.entries(doc("src/game/kham-tim-items.json"))) {
   if (BY.has(k)) throw new Error(`duplicate item key: ${k}`);
   BY.set(k, { ...x, k });
@@ -453,7 +459,7 @@ function roiMoiCon(bang, its, heSo = 1) {
 const heSoBacSatThu = (cap) => 1 + RDC.satThuTangMoiBac * Math.max(0, ((cap | 0) - 20) / 10);
 // máy chủ chấp nhận khi đã giết ≥ 80 % số con (lần báo giết bị bỏ, chết đổi bãi… làm trình duyệt đếm lệch)
 const BOSS_GAP = Math.floor(QD.thuLinhMoi * 0.8), TA_GAP = Math.floor(QD.tinhAnhMoi * 0.8);
-const SLOT_OF = { 0: "Weapon", 1: "Weapon", 2: "Cloth", 3: "Ring1", 4: "Necklace", 5: "Shoes", 6: "Sash", 7: "Cap", 8: "Bangle", 9: "Pendant", 10: "Horse", 11: "Mask", 16: "Wing" };
+const SLOT_OF = { 0: "Weapon", 1: "Weapon", 2: "Cloth", 3: "Ring1", 4: "Necklace", 5: "Shoes", 6: "Sash", 7: "Cap", 8: "Bangle", 9: "Pendant", 10: "Horse", 11: "Mask", 12: "Mantle", 16: "Wing" };
 const JEWEL = new Set([3, 4, 9]); // nhẫn, dây chuyền, ngọc bội: không có chỉ số gốc -> không rơi trắng
 const MAX_LEVEL = 200, BAG_W = 6, BAG_H = 10;
 const DEATH = { expPermille: 10, expCap: 500000, goldPermille: 50 };
@@ -535,6 +541,17 @@ const benCua = (it) => (it.ben == null ? benMax(it.k) : it.ben);
 const khongPha = (d) => Array.isArray(d) && d.some((e) => e && e[0] === "indestructible_b");
 
 const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const mantleRoll = (x, value, generate = false) => {
+  if (!x || x.g !== "mantle" || x.quality !== "gold") return undefined;
+  const out = {};
+  for (const [key, code] of [["life", 85], ["mana", 89], ["allSkill", 139]]) {
+    const row = Array.isArray(x.base) && x.base.find((e) => Array.isArray(e) && e[0] === code);
+    if (!row || !Number.isInteger(row[1]) || !Number.isInteger(row[2]) || row[1] > row[2]) continue;
+    const n = value && Number.isInteger(value[key]) && value[key] >= row[1] && value[key] <= row[2] ? value[key] : generate ? ri(row[1], row[2]) : null;
+    if (n != null) out[key] = n;
+  }
+  return Object.keys(out).length ? out : undefined;
+};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const need = (lvl) => CHR.exp[lvl - 1] || Infinity;
 function chonTrongSo(w) { // { khóa: trọng số } hoặc [trọng số] -> khóa / chỉ số
@@ -745,7 +762,7 @@ const phiPhongCu = (pp) => {
 };
 function kieuDang(h) {
   const L = {};
-  for (const [slot, it] of Object.entries(h.equip || {})) { const x = BY.get(it.k); if (x && x.g && x.id != null && (x.g !== "wing" || slot === "Wing")) L[x.g] = x.id; }
+  for (const [slot, it] of Object.entries(h.equip || {})) { const x = BY.get(it.k); if (x && x.g && x.id != null && (x.g !== "wing" || slot === "Wing") && (x.g !== "mantle" || slot === "Mantle")) L[x.g] = x.id; }
   const ao = aoMac(h);
   if (h.phiPhong && ao && !laLePhuc(ao)) {
     let mapped = false;
@@ -756,7 +773,7 @@ function kieuDang(h) {
     if (ao.pp && !ao.ppMon) ao.ppMon = phiPhongCu(ao.pp) || undefined;
     if (mapped || ao.pp) delete h.phiPhong;
   }
-  if (ao && ao.pp > 0 && !laLePhuc(ao)) L.mantle = ao.pp;
+  if (L.mantle == null && ao && ao.pp > 0 && !laLePhuc(ao)) L.mantle = ao.pp;
   return L;
 }
 // may mắn từ đồ đang mặc (chỉ dòng có tác dụng — "May mắn" là hậu tố, phải được kích)
@@ -849,7 +866,8 @@ function chuan(h) {
     else if (!ng.ng[3] && ng.ng[0] !== "cu" && h.name) ng.ng[3] = String(h.name).slice(0, 40); // người có đầu tiên (món nhặt dưới đất / chờ nhận)
     const ppMon = o.ppMon && typeof o.ppMon.k === "string" && (() => { const p = BY.get(o.ppMon.k); return p && p.ktc && p.dung && p.dung.loai === "phiPhong" && ((p.dung.mantle | 0) || 1) === (+o.pp | 0) && (!o.ppMon.het || +o.ppMon.het > t0); })() ? o.ppMon : (!o.ppMon ? phiPhongCu(o.pp) : null);
     const pp = ppMon ? { pp: clamp(o.pp | 0, 1, 99), ppMon: { k: ppMon.k, ...khoaCua(ppMon), ...(ppMon.het > t0 ? { het: +ppMon.het } : {}) } } : {};
-    return { u, k: o.k, s, d, m: o.m || x.lv || 1, ...ng, ...(ben != null ? { ben } : {}), ...(o.het ? { het: +o.het } : {}), ...(o.dt ? { dt: 1 } : {}), ...(o.vv && !o.het ? { vv: 1 } : {}), ...pp, ...((o.nd | 0) > d.length ? { nd: clamp(o.nd | 0, 1, 6) } : {}), ...(Number.isInteger(o.loKham) && o.loKham >= 1 && o.loKham <= 6 ? { loKham: o.loKham } : {}), ...kb, ...at };
+    const roll = mantleRoll(x, o.mantleRoll);
+    return { u, k: o.k, s, d, m: o.m || x.lv || 1, ...ng, ...(ben != null ? { ben } : {}), ...(roll ? { mantleRoll: roll } : {}), ...(o.het ? { het: +o.het } : {}), ...(o.dt ? { dt: 1 } : {}), ...(o.vv && !o.het ? { vv: 1 } : {}), ...pp, ...((o.nd | 0) > d.length ? { nd: clamp(o.nd | 0, 1, 6) } : {}), ...(Number.isInteger(o.loKham) && o.loKham >= 1 && o.loKham <= 6 ? { loKham: o.loKham } : {}), ...kb, ...at };
   };
   const eq = {};
   for (const [s, v] of Object.entries(h.equip || {})) { const it = mon(v); if (it && !laThuoc(it)) { delete it.x; delete it.y; eq[s] = it; } }
@@ -1546,7 +1564,7 @@ function lam(h, b, key, tk) { // tk: tài khoản (api.js /api/do) — việc đ
     }
     case "thao": { // b.x, b.y (tùy): đặt vào ô đó của túi
       const s = String(b.slot || "");
-      if (s === "Mantle") {
+      if (s === "Mantle" && !h.equip.Mantle) {
         const ao = aoMac(h), p = ao && ao.ppMon;
         if (!ao || !ao.pp || !p) loi("Không có Phi Phong để tháo");
         const x = BY.get(p.k);
@@ -2672,7 +2690,7 @@ const dnCho = (tk) => tk.nhanThuong !== ngayDN();
 const foldTen = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
 // cách cho món vào túi: do = trang bị (gieo dòng xanh như đồ rơi), leBao = mỗi bao 1 ô, chong = xếp chồng, mot = món 1 ô (món ghi kc);
 // null = không tặng được (đồ chí: nhặt là ghi vào bản đồ chí, không nằm trong túi; khóa cũ đã đổi — doi: Sát thủ giản có hệ)
-const loaiQua = (x) => (!x || x.chi || x.doi ? null : GOC[x.k] ? "do" : laLeBao(x) ? "leBao" : xepChong(x) ? "chong" : "mot");
+const loaiQua = (x) => (!x || x.chi || x.doi ? null : x.g === "mantle" ? (x.enabled === true ? "mot" : null) : GOC[x.k] ? "do" : laLeBao(x) ? "leBao" : xepChong(x) ? "chong" : "mot");
 const tenBai = (z) => (ZONES.get(z | 0) || {}).n || null;
 // món trong túi / đồ mặc / rương -> dòng cho bảng quản trị
 function monTin(it) {
@@ -2723,7 +2741,10 @@ function taoQua(h, q) {
         ds.push(`${n} ${ten}`);
       } else {
         const n = clamp(m.n | 0 || 1, 1, 20);
-        for (let i = 0; i < n; i++) if (!vaoTui(h, { k: x.k, ...(loai === "leBao" ? { n: 1, con: x.dung.so } : {}), ...(m.het > 0 ? { het: Math.floor(+m.het) } : {}), ...kb, u: ++h.uN })) loi("Hành trang không đủ chỗ");
+        for (let i = 0; i < n; i++) {
+          const roll = mantleRoll(x, null, true);
+          if (!vaoTui(h, { k: x.k, ...(roll ? { mantleRoll: roll } : {}), ...(loai === "leBao" ? { n: 1, con: x.dung.so } : {}), ...(m.het > 0 ? { het: Math.floor(+m.het) } : {}), ...kb, u: ++h.uN })) loi("Hành trang không đủ chỗ");
+        }
         ds.push(`${n} ${ten}`);
       }
     }
