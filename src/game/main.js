@@ -3813,7 +3813,28 @@ function quickHud() {
   }));
 }
 // lớp hồi chiêu trên ô T / P và ô dùng nhanh có võ công (World p.cd = lúc hết hồi, p.cdLen = độ dài hồi chiêu)
+let dichChuyen995 = null, nutDichChuyen995 = null;
+function capNhatNutDichChuyen995() {
+  if (!nutDichChuyen995) {
+    nutDichChuyen995 = document.createElement("button");
+    nutDichChuyen995.type = "button";
+    nutDichChuyen995.style.cssText = "position:absolute;top:72px;left:50%;transform:translateX(-50%);z-index:20;pointer-events:auto";
+    nutDichChuyen995.addEventListener("click", () => {
+      const w = world, b = w && w.player && w.player.buffs.get(997);
+      if (dichChuyen995) dichChuyen995 = null;
+      else if (w && b && w.player.hp > 0 && !zoneLoad && !GW?.holding && w.skLv(995) > 0) dichChuyen995 = { w, b };
+      capNhatNutDichChuyen995();
+    });
+    $("#hud").append(nutDichChuyen995);
+  }
+  const w = world, p = w && w.player, b = p && p.buffs.get(997);
+  if (!w || !p || p.hp <= 0 || zoneLoad || !b || !(w.skLv(995) > 0) || (dichChuyen995 && (dichChuyen995.w !== w || dichChuyen995.b !== b))) dichChuyen995 = null;
+  nutDichChuyen995.hidden = !w || !p || p.hp <= 0 || zoneLoad || !b || !(w.skLv(995) > 0);
+  nutDichChuyen995.textContent = dichChuyen995 ? "Chọn điểm dịch chuyển" : "Huyễn Anh Mê Tung Bộ";
+  nutDichChuyen995.setAttribute("aria-pressed", String(!!dichChuyen995));
+}
 function cooldownHud() {
+  capNhatNutDichChuyen995();
   const p = world.player, O = hero.oChieu || {}, now = world.time;
   const cd = (id) => { const end = id && p.cd[id], len = id && p.cdLen && p.cdLen[id]; return end > now && len ? { k: Math.min(1, (end - now) / len), s: end - now } : null; };
   P.hud.setCooldowns({ left: cd(O.trai), right: cd(O.phai), slots: quick().map((q, i) => (q && q.s && !DuaNgua.oDua(i) ? cd(q.s) : null)) });
@@ -5298,6 +5319,11 @@ function mouseAct(e) {
   const cmd = (keys && keys.cmdOf(name)) || (e.button ? "" : "Mouse_Action()");
   // đang cầm món trên tay, bấm ra ngoài cửa sổ = vứt xuống đất (điện thoại dọc / đang giao dịch: món về chỗ cũ — chạm nhầm cảnh không mất món)
   if (GW && GW.holding && e.button === 0) return (DT && DT.on) || GW.gdMo ? GW.drop() : throwHeld();
+  if (e.button === 0 && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.metaKey && !GW?.holding && !zoneLoad && dichChuyen995) {
+    const arm = dichChuyen995, w = world, p = w && w.player, b = p && p.buffs.get(997);
+    dichChuyen995 = null; capNhatNutDichChuyen995();
+    if (arm.w === w && arm.b === b && p.hp > 0 && w.skLv(995) > 0) { const [x, y] = mouseAt(e); w.castAt(995, null, x, y); return; }
+  }
   // điện thoại dọc: chạm NPC = chạm đất — nói chuyện bằng nút Nói chuyện (dienthoai.js — anh 30/10 "bỏ chạm là đối thoại trên mobile, dễ loạn");
   // chạm vật trên đất cũng = chạm đất — nhặt bằng nút Nhặt (anh 30/10 "đang bấm vào là nó nhặt, nhặt nhầm"). Chỉ với ngón tay: chuột (máy tính
   // kéo cửa sổ hẹp — giao diện điện thoại) bấm NPC / vật như giao diện máy tính

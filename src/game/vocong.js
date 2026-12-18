@@ -30,11 +30,38 @@ import { dirOf } from "../dir.js";
 import { openSpr } from "../jx/spr.js";
 import { laBoss as laBossVc } from "./auto.js"; // đánh boss phải ở gần (anh 16/11 — bùa hại lên boss: misHit)
 import { hitPercent, atkFrames, LUYEN, mobDamageHe, khangThat, ccCong, capChieuTrangBi, skCong, ccTrang } from "./rules.js"; // ccCong / capChieuTrangBi / skCong / ccTrang: +cấp kỹ năng Báo Đáp Ân Sư & trang bị (anh 16/11)
-import { equipStats } from "./itemdb.js";
+import { ItemDB, equipStats } from "./itemdb.js";
 
 const BASE = "assets/web/vocong/";
 const STUN_STATE = 50; // ID trạng thái choáng trong danh sách sprite.
 const TICK = 1 / 18, SCALE = 0.75;
+
+// ponytail: Web grid clipping conservative substitute; native trap/step parity unverified.
+export function mantle995Endpoint(map, x, y, tx, ty, sameRegion = false) {
+  if (![x, y, tx, ty].every(Number.isFinite) || !map.walkable(x, y)) return null;
+  const distance = ldist(x, y, tx, ty);
+  if (!Number.isFinite(distance) || distance <= 20 * SCALE) return null;
+  const fraction = Math.min(1, (425 * SCALE) / distance);
+  const region = sameRegion ? map.vung(x, y) : null;
+  if (sameRegion && (!Number.isInteger(region) || region < 0)) return null;
+  const valid = (t) => {
+    const ex = x + (tx - x) * t, ey = y + (ty - y) * t;
+    return map.walkable(ex, ey) && map.clear(x, y, ex, ey) &&
+      (!sameRegion || map.vung(ex, ey) === region);
+  };
+  let end = fraction;
+  if (!valid(end)) {
+    let low = 0, high = fraction;
+    for (let i = 0; i < 12; i++) {
+      const mid = (low + high) / 2;
+      if (valid(mid)) low = mid;
+      else high = mid;
+    }
+    end = low;
+  }
+  const ex = x + (tx - x) * end, ey = y + (ty - y) * end;
+  return ldist(x, y, ex, ey) > 20 * SCALE && valid(end) ? [ex, ey] : null;
+}
 const CELL = 32 * SCALE;                 // 1 ô bản đồ client (m_nCellWidth / m_nCellHeight = 32 đơn vị) — đơn vị của CollidRange / DmgRange
 // quái mà ô của nó cách ô (x, y) không quá n ô theo cả 2 chiều — engine dò ô vuông quanh đạn (KMissle::CheckCollision / ProcessCollision)
 const inCells = (x, y, e, n) => { const h = (n + 0.5) * CELL; return Math.abs(e.x - x) <= h && Math.abs(e.y - y) * 2 <= h; };
@@ -120,10 +147,22 @@ export const MOT_LAN_DAN = new Set([321]);
 const VAT_HIEU_UNG = new Set([251, 285]);
 
 export class VoCongPack {
+  static CAPE_SKILL_IDS = [993, 994, 995, 996, 997, 998, 999];
   static async load(base = BASE) {
     const r = await fetch(base + "vocong.json");
     if (!r.ok) throw new Error("Không đọc được vocong.json");
     const pack = new VoCongPack(base, await r.json());
+    try {
+      const cape = await fetch("src/game/phi-phong-skills.json");
+      if (cape.ok) {
+        const { skills = {} } = await cape.json();
+        pack.capeSkillDb = Object.fromEntries(VoCongPack.CAPE_SKILL_IDS.flatMap((id) => {
+          const s = skills[id]; if (!s) return [];
+          return [[id, { id, n: s.name, style: s.skillStyle, target: { only: !!s.targetFlags?.TargetOnly, enemy: !!s.targetFlags?.TargetEnemy, ally: !!s.targetFlags?.TargetAlly, self: !!s.targetFlags?.TargetSelf }, lv: s.attrs }]];
+        }));
+        pack.capeSkillStates = Object.fromEntries(VoCongPack.CAPE_SKILL_IDS.flatMap((id) => skills[id] ? [[id, skills[id].stateSpecialId]] : []));
+      }
+    } catch { /* Cape skills optional; keep base combat available. */ }
     const stun = pack.M.st?.[STUN_STATE];
     if (stun?.spr) pack.spr(stun.spr);
     return pack;
@@ -132,7 +171,7 @@ export class VoCongPack {
     this.base = base; this.M = M; this.files = new Map();
     for (const [id, r] of Object.entries(SUA_DAN)) if (M.mi && M.mi[id]) Object.assign(M.mi[id], r);
   }
-  sk(id) { return this.M.sk[id] || null; }
+  sk(id) { return this.M.sk[id] || (this.capeSkillDb?.[id] ? { state: this.capeSkillStates[id], form: id === 995 ? 13 : 7, ev: {} } : null); }
   mi(id) { return this.M.mi[id] || null; }
   st(id) { return this.M.st[id] || null; }
   // hình k: tải + mở lần đầu dùng (khung giải khi vẽ); null khi chưa tải xong / lỗi
@@ -299,6 +338,7 @@ export function addAttrs(B, attrs, hoan = false) {
       case "attackratingenhance_p": B.arPct += x; break;
       case "attackratingenhance_v": B.ar += x; break;
       case "deadlystrikeenhance_p": B.crit += x; break;
+      case "fatallystrikeres_p": B.fatalStrikeResist = (B.fatalStrikeResist || 0) + x; break;
       case "adddefense_v": B.def += x; break;
       case "lifemax_p": case "lifemax_yan_p": B.lifePct += x; break;
       case "lifemax_v": case "lifemax_yan_v": B.life += x; break;
@@ -416,13 +456,20 @@ export function installVoCong(World) {
     // cấp đang học của chiêu id (0 = chưa học); anh 16/11 — Báo Đáp Ân Sư + cấp kỹ năng từ trang bị (rules.js ccCong / capChieuTrangBi — chiêu đã học,
     // trừ đòn thường / Khinh công, kẹp theo dữ liệu chiêu). Cấp gốc (cộng điểm, chiêu luyện): this.hero.skills
     skLv(id) {
+      if (+id === 998 || +id === 999) return 0;
+      if (+id === 995) {
+        const buff = this.player.buffs?.get(997);
+        return buff && buff.until > this.time && Array.isArray(buff.attrs?.allskill_v) &&
+          buff.attrs.allskill_v.length === 3 && buff.attrs.allskill_v[0] === 1 &&
+          buff.attrs.allskill_v[1] === 72 && buff.attrs.allskill_v[2] === 995 ? 1 : 0;
+      }
       if (id === KC_ID) return this.hero.fac != null ? 1 : 0;
       const lv = ((this.hero.skills || {})[id]) | 0;
       if (lv < 1) return 0;
       const eq = equipStats(this.hero, this.riding()), c = ccCong(this.hero);
       return capChieuTrangBi(this.skDef(id), id, lv, c, eq);
     },
-    skDef(id) { return (this.P.skillDb || {})[id] || null; },
+    skDef(id) { return (this.P.skillDb || {})[id] || this.P.vc?.capeSkillDb?.[id] || null; },
     // tầm ra chiêu (px logic): skill_attackradius theo cấp, không có thì AttackRadius
     skRange(id, lv) { const s = this.skDef(id), A = lvAttrs(s, lv); return ((A.skill_attackradius && A.skill_attackradius[0]) || (s && s.radius) || 75) * SCALE; },
     // tầm chiêu đánh xa nhất của môn phái mình (đơn vị client — anh 16/11: ô Tiếp cận của Trợ Thủ chỉ điền tới số này): chiêu đánh trong danh sách phái
@@ -498,6 +545,29 @@ export function installVoCong(World) {
     // bắt đầu ra chiêu id (đã đứng trong tầm): động tác đánh / thi pháp, hình vận công + tiếng hô; đạn ra ở HIT_AT của động tác (castFire)
     castStart(id, lv, target, point) {
       const p = this.player, s = this.skDef(id), k = this.P.vc.sk(id);
+      if (+id === 995) {
+        const h = this.hero, map = this.map, zone = this.zone, x = p.x, y = p.y;
+        const blocked = () => !(p.hp > 0) || !this.skCan(995).ok || this.skLv(995) !== 1 || p._mantle995Pending ||
+          p.act === "attack" || p.act === "hurt" || p.cast || p.dash || p.jump || p.sit ||
+          (p.stunUntil || 0) > this.time || (p.hlUntil || 0) > this.time;
+        if (lv !== 1 || target != null || !Array.isArray(point) || point.length < 2 || !map || !map.grid || typeof map.walkable !== "function" ||
+            typeof map.clear !== "function" || typeof map.vung !== "function" || blocked()) return;
+        const tx = point[0], ty = point[1], buff = p.buffs && p.buffs.get(997);
+        if (!mantle995Endpoint(map, x, y, tx, ty, true)) return;
+        const token = {};
+        p._mantle995Pending = token; p.path = null; p.goal = null;
+        this.later(TICK, () => {
+          if (p._mantle995Pending !== token) return;
+          p._mantle995Pending = null;
+          if (this.player !== p || this.hero !== h || this.map !== map || this.zone !== zone || p.x !== x || p.y !== y ||
+              p.goal || p.path?.length || blocked() || (p.buffs && p.buffs.get(997)) !== buff) return;
+          const end = mantle995Endpoint(map, x, y, tx, ty, true);
+          if (!end) return;
+          p.x = end[0]; p.y = end[1]; p.dir = dirOf(end[0] - x, (end[1] - y) * 2);
+          p.path = null; p.goal = null; p.atkT = 0; this.setAct(p, "stand");
+        });
+        return true;
+      }
       p.hideUntil = 0; // ra chiêu là hiện hình
       const spd = s.phys ? p.atkSpeed || 0 : p.castSpeed || 0;
       p.cast = { id, lv, target, point };
@@ -944,7 +1014,11 @@ export function installVoCong(World) {
       // boss (anh 16/11 — soát: trước chỉ chặn đòn trực tiếp, độc / bùa / choáng / hút vẫn dính): mình đứng xa hơn BOSS_TAM thì đạn trúng boss không gây gì cả
       if (e.kind === "mob" && laBossVc(e) && this.ganBoss && !this.ganBoss(p, e)) return;
       if (!Object.keys(A).some((k) => DMG.test(k))) return this.curseOn(e, m.src.id, m.src.lv, A); // bùa hại / chiêu chỉ gây trạng thái
-      const r = this.skDamage(s, A, m.src, e);
+      const heavyEligible = e.kind === "mob" && e.alive && !e.tkn && !e.vaDoi &&
+        m.src.id === 88 && m.src.root === 88 && m.src.depth === 0 && !m.src.ao && !m.src.tkA &&
+        m.src.k?.mis === 3 && m.src.k === this.P.vc.sk(88) && m.d === this.P.vc.mi(3) &&
+        p.hp > 0 && !(p.elem?.poison > 0);
+      const r = this.skDamage(s, A, m.src, e, heavyEligible);
       if (r.miss) return this.hit(p, e, r);
       this.hit(p, e, r);
       // hút sinh lực / nội lực: của võ công bị động mọi chiêu; của đồ (hutSinh / hutNoi) chỉ chiêu ngoại công (engine "Hut ... o ngoai cong");
@@ -1045,6 +1119,31 @@ export function installVoCong(World) {
     // Dòng autoattackskill / autoreplyskill / autorescueskill của chiêu đã học (bị động, hoặc bùa đang bật) = [(mã << 8) + cấp, −1, (vòng hồi
     // << 8) + tỉ lệ %]: đủ tỉ lệ và hết hồi thì tự ra chiêu mã đó. Engine (KNpc::ReceiveDamage): autoreply khi bị địch đánh, autoattack khi đòn
     // của mình có độc / lửa, autorescue khi sinh lực < 25 % (bản máy chủ này để trống lời gọi — làm theo mô tả của chiêu)
+    trigMantleRescue(before, after, threshold) {
+      const pairs = { "mantle:gold:3468": [1, 1620], "mantle:gold:3469": [2, 1440], "mantle:gold:3471": [3, 1260], "mantle:gold:3474": [4, 1080], "mantle:gold:3477": [4, 1080], "mantle:gold:3480": [4, 1080], "mantle:gold:3483": [4, 1080], "mantle:gold:3486": [4, 1080], "mantle:gold:3489": [4, 1080], "mantle:gold:3484": [4, 1080, 993], "mantle:gold:3470": [1, 1620, 993], "mantle:gold:3472": [2, 1440, 993], "mantle:gold:3475": [3, 1260, 993], "mantle:gold:3478": [4, 1080, 993], "mantle:gold:3481": [4, 1080, 993], "mantle:gold:3487": [4, 1080, 993], "mantle:gold:3490": [4, 1080, 993], "mantle:gold:3473": [1, 1620, 998], "mantle:gold:3476": [2, 1440, 998], "mantle:gold:3479": [3, 1260, 998], "mantle:gold:3482": [4, 1080, 998], "mantle:gold:3485": [4, 1080, 998], "mantle:gold:3488": [4, 1080, 998], "mantle:gold:3491": [4, 1080, 998] };
+      const p = this.player, item = this.hero.equip?.Mantle, pair = pairs[item?.k];
+      if (![before, after, threshold].every(Number.isFinite) || before < threshold || after <= 0 || after >= threshold || p.hp !== after || !(p.hp > 0) || !Object.hasOwn(pairs, item?.k) || item.ben === 0) return false;
+      const [level, expectedWait, activeId = 997] = pair;
+      const passiveId = activeId === 997 ? 996 : activeId + 1;
+      const passive = lvAttrs(this.P.vc?.capeSkillDb?.[passiveId], level).autorescueskill;
+      if (!passive || (passive[0] >> 8) !== activeId || (passive[0] & 0xff) !== level || passive[1] !== 1) return false;
+      const wait = passive[2] >> 8, rate = passive[2] & 0xff, skill = this.skDef(activeId), active = lvAttrs(skill, level);
+      if (!skill?.target?.self || skill.target.enemy || !active || active.skill_mintimepercast_v?.[0] !== wait || active.skill_mintimepercastonhorse_v?.[0] !== wait || wait !== expectedWait || rate <= 0 || rate > 100) return false;
+      if (activeId === 997 && JSON.stringify(active.allskill_v) !== JSON.stringify([1, 72, 995])) return false;
+      const heavy = activeId === 998;
+      if (heavy && JSON.stringify(active.enhancehit_rate) !== "[100,72,0]") return false;
+      if ((p.cd?.[activeId] || 0) > this.time || Math.random() * 100 >= rate) return false;
+      const old = p.buffs.get(activeId);
+      this.trigCast(activeId, level, null);
+      const buff = p.buffs.get(activeId);
+      if (!buff || buff === old || !(buff.until > this.time) || (activeId === 997 && this.skLv(995) !== 1)) return false;
+      if (heavy && (buff.until !== this.time + 72 * TICK || JSON.stringify(buff.attrs?.enhancehit_rate) !== "[100,72,0]")) return false;
+      p.cd = p.cd || {};
+      p.cd[activeId] = this.time + wait * TICK;
+      p.cdLen = p.cdLen || {};
+      p.cdLen[activeId] = wait * TICK;
+      return true;
+    },
     trigAuto(key, e) {
       const p = this.player, cd = (p.trigCd = p.trigCd || {});
       for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) { // + cấp Báo Đáp Ân Sư (anh 16/11)
@@ -1163,12 +1262,17 @@ export function installVoCong(World) {
       const ser = (KHAC[se] === e.series ? X : KHAC[e.series] === se ? -X : 0) + (p.vsSeries[e.series] || 0);
       return Math.max(0.1, 1 + ser / 100);
     },
-    skDamage(s, A, src, e) {
+    skDamage(s, A, src, e, heavyEligible = false) {
       const p = this.player, k = this.P.vc.sk(src.id) || {};
       if (k.useAR) {
         const ar = p.ar * (1 + ((A.attackrating_p && A.attackrating_p[0]) || 0) / 100), def = Math.max(0, e.def + this.mobMod(e, "adddefense_v"));
         if (Math.random() * 100 >= hitPercent(ar, def * (1 - Math.min(100, (p.ignoreDef || 0) + ((A.ignoredefense_p && A.ignoredefense_p[0]) || 0)) / 100))) return { miss: true };
       }
+      const b = heavyEligible && p.buffs?.get(998), mantle = heavyEligible && this.hero?.equip?.Mantle, mantleRate = p.mantleHeavyRate;
+      const mantleValid = mantle && ItemDB.item(mantle.k)?.g === "mantle" && (mantle.ben == null || (Number.isFinite(mantle.ben) && mantle.ben > 0)) && (mantle.het == null || (Number.isFinite(mantle.het) && mantle.het > Date.now())) && Number.isSafeInteger(mantleRate) && mantleRate >= 1 && mantleRate <= 6;
+      const buffRate = b && b.until > this.time && b.attrs?.enhancehit_rate?.[0];
+      const rate = (mantleValid ? mantleRate : 0) + (Number.isFinite(buffRate) && buffRate > 0 ? buffRate : 0);
+      const heavy = rate > 0 && Math.random() * 100 < rate;
       let v = 0, cold = 0;
       // "Sát thương vật lý - nội công" của đồ (anh 30/10): cộng vào phần vật lý mỗi đòn của chiêu nội công (engine m_CurrentPhysicsMagicDamageV)
       // + Nội Phổ hoàn (anh 17/11): chỉ chiêu nội công CÓ phần vật lý (Thúy Yên song đao, Thiếu Lâm…); vật lý nội của đồ: mọi chiêu nội công như engine
@@ -1177,10 +1281,13 @@ export function installVoCong(World) {
         let ph = A.physicsenhance_p ? ri(p.dmg[0], p.dmg[1]) * (1 + A.physicsenhance_p[0] / 100) : 0;
         if (A.physicsdamage_v) ph += ri(A.physicsdamage_v[0], A.physicsdamage_v[2] || A.physicsdamage_v[0]);
         ph += vlNoi;
+        // ponytail: native heavy scaling covers only verified physical/cold raw lanes; add other lanes only with native evidence.
+        if (heavy) ph = Math.trunc(ph * 2);
         v += Math.max(0, (ph * (100 - this.mobRes(e, "phys"))) / 100);
       }
       for (const [t, lo, hi] of this.elemOf(s, A)) {
-        const x = Math.max(0, (rnd(lo, hi) * (100 - this.mobRes(e, t))) / 100);
+        const raw = heavy && t === "cold" ? rnd(Math.trunc(lo * 2), Math.trunc(hi * 2)) : rnd(lo, hi);
+        const x = Math.max(0, (raw * (100 - this.mobRes(e, t))) / 100);
         v += x; if (t === "cold") cold = x;
       }
       const sup = this.supDon(src);
@@ -1318,9 +1425,16 @@ export function installVoCong(World) {
       const p = this.player, q = m.src.who, V = (m.src.once && m.src.once.V) || (q && q.vc), C = this.quaiVC; if (!V || !C || p.hp <= 0) return;
       if (q && q.sk && !q.skMinhDanh) return; // siêu boss (anh 18/11): chiêu chỉ trúng người đã đánh nó (bosstg.js daDanh)
       if (m.src.once) { if (m.src.once.done) return; m.src.once.done = true; }
+      // ponytail: Chỉ chặn skill 88 đã xác minh là đạn trực tiếp; mở rộng sau khi xác minh đường packet/child khác.
+      if (q.kind === "mob" && m.src.id === 88) {
+        const b = p.buffs.get(993), rate = b && b.attrs.block_rate?.[0];
+        if (b && b.until > this.time && Number.isFinite(rate) && rate > 0 && Math.random() * 100 < rate) return;
+      }
       // quân Phong Hỏa hạng cao: sát thương chiêu × st (ganChieuDs)
       const d = mobDamageHe(V.st > 0 && V.st !== 1 && q && Array.isArray(q.dmg) ? { ...q, dmg: [q.dmg[0] * V.st, q.dmg[1] * V.st] } : q, p, V.he);
       if (!d.miss) this.guard(q, p, d);
+      // Chỉ dùng tỷ lệ của đạn Ma Diệm Thất Sát đã đối chiếu; không lấy từ chiêu cha.
+      if (q.kind === "mob" && !d.miss && d.v > 0 && m.src.id === 148) d.mantleFatalRate = lvAttrs(this.skDef(m.src.id), m.src.lv).fatallystrike_p?.[0];
       this.hit(q, p, d);
       this.phanDon(q, d, V.he);
       if (d.miss || !(d.v > 0) || p.hp <= 0) return;

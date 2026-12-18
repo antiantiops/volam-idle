@@ -1,0 +1,426 @@
+{
+  "source": {
+    "skills": "Client_QSRpec_Ver5/settings/skills.txt",
+    "script": "Client_QSRpec_Ver5/script/skill/mantle/mantle.lua",
+    "notes": "Client tuples only. Linear interpolation/extrapolation and floor per parameter; missing parameter defaults to zero. Packed values are not durations. Native server combat and skill 995 execution are not established.",
+    "resolver": "Client_QSRpec_Ver5/data/slistcache.pak:script/skill/head.lua:65–125",
+    "packedScript": "Client_QSRpec_Ver5/data/slistcache.pak:script/skill/mantle/mantle.lua",
+    "stateSprites": {
+      "pak": "Client_QSRpec_Ver5/data/updatejx08.pak",
+      "ids": {
+        "167": "格挡.spr",
+        "168": "重击.spr",
+        "169": "瞬移.spr"
+      }
+    }
+  },
+  "skills": {
+    "993": {
+      "skillStyle": 2,
+      "targetFlags": {
+        "TargetOnly": 0,
+        "TargetEnemy": 0,
+        "TargetAlly": 0,
+        "TargetSelf": 1,
+        "TargetOther": 0,
+        "TargetObj": 0,
+        "TargetNoNpc": 0
+      },
+      "stateSpecialId": 167,
+      "icon": "\\spr\\Ui\\技能图标\\pifeng\\格挡.spr",
+      "verifiedFields": {
+        "Param1": 0,
+        "WeaponSkill": 0,
+        "AttackRadius": 0,
+        "LvlSetScript": "\\script\\skill\\mantle\\mantle.lua",
+        "LvlSetting1": "block_rate",
+        "LvlData1": "Block"
+      },
+      "name": "Đại Diệp Khí Tráo",
+      "attrs": {
+        "block_rate": [
+          [
+            100,
+            54,
+            0
+          ],
+          [
+            100,
+            54,
+            0
+          ],
+          [
+            100,
+            54,
+            0
+          ],
+          [
+            100,
+            54,
+            0
+          ]
+        ],
+        "skill_mintimepercast_v": [
+          [
+            1620,
+            0,
+            0
+          ],
+          [
+            1440,
+            0,
+            0
+          ],
+          [
+            1260,
+            0,
+            0
+          ],
+          [
+            1080,
+            0,
+            0
+          ]
+        ],
+        "skill_mintimepercastonhorse_v": [
+          [
+            1620,
+            0,
+            0
+          ],
+          [
+            1440,
+            0,
+            0
+          ],
+          [
+            1260,
+            0,
+            0
+          ],
+          [
+            1080,
+            0,
+            0
+          ]
+        ]
+      },
+      "nativeDiscrepancy": {
+        "field": "block_rate",
+        "looseValue": 100,
+        "packedValue": 600,
+        "durationTicks": 54,
+        "serverValue": null
+      }
+    },
+    "994": {
+      "skillStyle": 3,
+      "targetFlags": {
+        "TargetOnly": 0,
+        "TargetEnemy": 0,
+        "TargetAlly": 0,
+        "TargetSelf": 1,
+        "TargetOther": 0,
+        "TargetObj": 0,
+        "TargetNoNpc": 0
+      },
+      "stateSpecialId": 0,
+      "icon": "\\spr\\Ui\\技能图标\\pifeng\\格挡.spr",
+      "name": "Đại Diệp Khí Tráo (bị động)",
+      "attrs": {
+        "autorescueskill": [
+          [
+            254209,
+            1,
+            414740
+          ],
+          [
+            254210,
+            1,
+            368665
+          ],
+          [
+            254211,
+            1,
+            322590
+          ],
+          [
+            254212,
+            1,
+            276515
+          ]
+        ]
+      }
+    },
+    "995": {
+      "skillStyle": 1,
+      "targetFlags": {
+        "TargetOnly": 0,
+        "TargetEnemy": 0,
+        "TargetAlly": 1,
+        "TargetSelf": 0,
+        "TargetOther": 0,
+        "TargetObj": 0,
+        "TargetNoNpc": 0
+      },
+      "stateSpecialId": 169,
+      "icon": "\\spr\\Ui\\技能图标\\pifeng\\瞬移.spr",
+      "verifiedFields": {
+        "Param1": 425,
+        "WeaponSkill": 0,
+        "AttackRadius": 0,
+        "LvlSetScript": "\\script\\skill\\mantle\\mantle.lua",
+        "LvlSetting18": "execscript",
+        "LvlData18": "",
+        "LevelUpScript": ""
+      },
+      "name": "Huyễn Anh Mê Tung Bộ",
+      "attrs": {},
+      "execution": "unverified"
+    },
+    "996": {
+      "skillStyle": 3,
+      "targetFlags": {
+        "TargetOnly": 0,
+        "TargetEnemy": 0,
+        "TargetAlly": 0,
+        "TargetSelf": 1,
+        "TargetOther": 0,
+        "TargetObj": 0,
+        "TargetNoNpc": 0
+      },
+      "stateSpecialId": 0,
+      "icon": "\\spr\\Ui\\技能图标\\pifeng\\瞬移.spr",
+      "name": "Huyễn Anh Mê Tung Bộ (bị động)",
+      "attrs": {
+        "autorescueskill": [
+          [
+            255233,
+            1,
+            414740
+          ],
+          [
+            255234,
+            1,
+            368665
+          ],
+          [
+            255235,
+            1,
+            322590
+          ],
+          [
+            255236,
+            1,
+            276515
+          ]
+        ]
+      }
+    },
+    "997": {
+      "skillStyle": 2,
+      "targetFlags": {
+        "TargetOnly": 0,
+        "TargetEnemy": 0,
+        "TargetAlly": 0,
+        "TargetSelf": 1,
+        "TargetOther": 0,
+        "TargetObj": 0,
+        "TargetNoNpc": 0
+      },
+      "stateSpecialId": 169,
+      "icon": "\\spr\\Ui\\技能图标\\pifeng\\瞬移.spr",
+      "name": "Huyễn Anh Mê Tung Bộ",
+      "attrs": {
+        "allskill_v": [
+          [
+            1,
+            72,
+            995
+          ],
+          [
+            1,
+            72,
+            995
+          ],
+          [
+            1,
+            72,
+            995
+          ],
+          [
+            1,
+            72,
+            995
+          ]
+        ],
+        "skill_mintimepercast_v": [
+          [
+            1620,
+            0,
+            0
+          ],
+          [
+            1440,
+            0,
+            0
+          ],
+          [
+            1260,
+            0,
+            0
+          ],
+          [
+            1080,
+            0,
+            0
+          ]
+        ],
+        "skill_mintimepercastonhorse_v": [
+          [
+            1620,
+            0,
+            0
+          ],
+          [
+            1440,
+            0,
+            0
+          ],
+          [
+            1260,
+            0,
+            0
+          ],
+          [
+            1080,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "998": {
+      "skillStyle": 2,
+      "targetFlags": {
+        "TargetOnly": 0,
+        "TargetEnemy": 0,
+        "TargetAlly": 0,
+        "TargetSelf": 1,
+        "TargetOther": 0,
+        "TargetObj": 0,
+        "TargetNoNpc": 0
+      },
+      "stateSpecialId": 168,
+      "icon": "\\spr\\Ui\\技能图标\\pifeng\\重击.spr",
+      "name": "Trọng kích tuyệt đối",
+      "attrs": {
+        "enhancehit_rate": [
+          [
+            100,
+            72,
+            0
+          ],
+          [
+            100,
+            72,
+            0
+          ],
+          [
+            100,
+            72,
+            0
+          ],
+          [
+            100,
+            72,
+            0
+          ]
+        ],
+        "skill_mintimepercast_v": [
+          [
+            1620,
+            0,
+            0
+          ],
+          [
+            1440,
+            0,
+            0
+          ],
+          [
+            1260,
+            0,
+            0
+          ],
+          [
+            1080,
+            0,
+            0
+          ]
+        ],
+        "skill_mintimepercastonhorse_v": [
+          [
+            1620,
+            0,
+            0
+          ],
+          [
+            1440,
+            0,
+            0
+          ],
+          [
+            1260,
+            0,
+            0
+          ],
+          [
+            1080,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "999": {
+      "skillStyle": 3,
+      "targetFlags": {
+        "TargetOnly": 0,
+        "TargetEnemy": 0,
+        "TargetAlly": 0,
+        "TargetSelf": 1,
+        "TargetOther": 0,
+        "TargetObj": 0,
+        "TargetNoNpc": 0
+      },
+      "stateSpecialId": 0,
+      "icon": "\\spr\\Ui\\技能图标\\pifeng\\重击.spr",
+      "name": "Công kích tuyệt đối (bị động)",
+      "attrs": {
+        "autorescueskill": [
+          [
+            255489,
+            1,
+            414740
+          ],
+          [
+            255490,
+            1,
+            368665
+          ],
+          [
+            255491,
+            1,
+            322590
+          ],
+          [
+            255492,
+            1,
+            276515
+          ]
+        ]
+      }
+    }
+  }
+}

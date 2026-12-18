@@ -169,9 +169,10 @@ export function itemTipHtml(T, it, hero, opt = {}) {
   // thuộc tính Hoàng Kim (ưu tiên dải gốc g.goldRanges nếu có, fallback g.gold): vàng Gold (độ bền 0: xám DBlue như dòng xanh)
   const pieceAlive = it.ben == null || it.ben > 0;
   const fmtGold = (entry, baseCol) => {
-    const [k, v, s] = entry, kk = ItemDB.serDmg[k] || k;
+    const [k, v, s] = entry, kk = k === "mantle_allskill_v" ? "allskill_v" : ItemDB.serDmg[k] || k;
     if (kk === "block_rate") return { text: `Tỉ lệ đỡ đòn: ${v > 0 ? "+" + v : v}%`, color: baseCol };
     if (kk === "skill_enhance") return { text: `Tăng sát thương kỹ năng: ${v > 0 ? "+" + v : v}%`, color: baseCol };
+    if (k === "mantle_enhancehit_rate") return { text: `Tỷ lệ trọng kích: +${v}%`, color: baseCol };
     if (kk === "allskill_v") {
       const val = v | 0, signed = val > 0 ? "+" + val : String(val), sid = Number.isInteger(s) ? Math.abs(s) : 0;
       if (sid > 0) {
@@ -212,6 +213,14 @@ export function itemTipHtml(T, it, hero, opt = {}) {
         line(span(r.text, r.color));
       }
     }
+  }
+  for (const [key, stat] of [["life", "lifemax_v"], ["mana", "manamax_v"], ["allSkill", "allskill_v"]]) {
+    const range = g.mantleRoll?.[key];
+    if (!range) continue;
+    const [lo, hi] = range, value = it.mantleRoll?.[key], col = it.ben !== 0 ? "Gold" : "DBlue";
+    const r = Number.isSafeInteger(value) && value >= lo && value <= hi ? fmtGold([stat, value], col)
+      : opt.mantleCatalogPreview === true ? fmtGoldRange([stat, lo, hi], col) : null;
+    if (r) line(span(r.text, r.color));
   }
   // dòng xanh: "kỹ năng hệ X" của vũ khí hiện thành sát thương nội công hệ tương ứng (như bản 2 — attr.json serDmg)
   d.forEach(([k, v], i) => line(span(fill(ItemDB.serDmg[k] || k, v), coTacDung(i, opt.kich || 0) && it.ben !== 0 ? "Blue" : "DBlue"))); // độ bền 0: xám hết
