@@ -47,3 +47,20 @@ test('skCan checks learned, riding, MP shortage, and exact MP boundary', () => {
   world.player.mp = 43;
   assert.deepEqual(world.skCan(1372), { ok: true });
 });
+
+test('starter cast pays mana and launches the real catalog projectile', () => {
+  class World {}
+  installVoCong(World);
+  // 1347 uses the Web zero-cost fallback, not a verified native fee.
+  for (const [id, lv, mp] of [[1347, 1, 50], [1347, 20, 50], [1372, 1, 45], [1372, 20, 7]]) {
+    const world = new World();
+    world.P = { skillDb: skills.skills, vc: { sk: (id) => vocong.sk[id], mi: (id) => vocong.mi[id] } };
+    world.player = { x: 100, y: 100, mp: 50, cd: {}, cast: { id, lv, point: [200, 100] } };
+    world.castFire();
+    assert.equal(world.player.mp, mp);
+    assert.equal(world.mis.length, 1);
+    const [m] = world.mis;
+    assert.deepEqual([m.src.id, m.src.lv, m.src.enemy], [id, lv, true]);
+    assert.equal(m.d, vocong.mi[id === 1347 ? 412 : 427]);
+  }
+});
