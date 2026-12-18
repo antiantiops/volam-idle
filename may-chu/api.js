@@ -108,6 +108,7 @@ const HD_XEM = new Set(["mo", "xem", "tt", "info", "gioiThieu", "hoiHuy", "luat"
 const SN_LOAI = { phat: "phát hiện", tham: "tham gia", nsk: "may mắn" };
 const MQ = require("./ma-qua"); // mã kích hoạt — Lễ quan (anh 29/10)
 const DP = require("./doi-phai"); // đổi môn phái bằng Tín vật môn phái — NPC môn phái Ba Lăng (anh 11/11)
+const HS = require("./hoa-son");
 // việc đồ ghi sổ hoạt động từng tài khoản (nhat-ky.js hd): mua / bán / sửa ở cửa hàng NPC, Trợ Thủ về thành, rương chứa đồ, dùng / mở món, Kỳ Trân Các
 const HD_DO = { muaLai: "mua", mua: "mua", ban: "ban", thanh: "mua", sua: "mua", muaKtc: "mua", muaPd: "mua", muaTk: "mua", doiXu: "mua", banXu: "ban", gui: "ruong", rut: "ruong", datR: "ruong", lay: "ruong", chuyenR: "ruong", dung: "dung", vut: "dung", huy: "dung", catDo: "ban" };
 const CHQ = require("./cau-hinh-qt"); // tl của nhịp: bắt cả máy chủ F5 + mã bản trình duyệt (anh 11/11 — F10 → Cấu hình)
@@ -249,7 +250,7 @@ const oCua = (tk, b) => { const o = b.o | 0, h = o >= 0 && o < D.SLOT_N && tk.nv
 
 // batDoiMk: phải đổi mật khẩu đăng nhập trước khi vào game (tài khoản quản trị tạo / đặt lại — may-chu/bao-mat.js); truoc: lần đăng nhập trước { luc, ip }
 // (vào game hiện 1 dòng để người chơi tự thấy có ai vào lén); co2: đã có mật khẩu cấp 2
-const thongTin = (tk) => ({ ten: tk.ten, admin: !!tk.admin, nv: tk.nv.map(nvGui), sv: SV, batDoiMk: tk.batDoiMk ? 1 : 0, truoc: tk.truoc || null, co2: tk.mk2 ? 1 : 0 });
+const thongTin = (tk) => ({ ten: tk.ten, admin: !!tk.admin, nv: tk.nv.map(nvGui), sv: { ...SV, hoaSonPreview: process.env.VOLAM_HOA_SON_PREVIEW === "1" }, batDoiMk: tk.batDoiMk ? 1 : 0, truoc: tk.truoc || null, co2: tk.mk2 ? 1 : 0 });
 function soOnline() {
   const t = Date.now(); let n = 0;
   for (const [k, at] of online) if (t - at < ONLINE_MS) n++; else online.delete(k);
@@ -309,6 +310,7 @@ function dangNhap(req, res, b) {
 function taoNv(res, tk, o, b, trang) {
   if (tk.nv[o]) return loi(res, 409, "Ô này đã có nhân vật");
   const h = b.hero; if (!h || typeof h !== "object" || Array.isArray(h)) return loi(res, 400, "Thiếu nhân vật");
+  if (HS.isHoaSon(h)) return loi(res, 400, "Không thể tạo nhân vật thuộc Hoa Sơn trực tiếp");
   const name = tenNv(h.name); if (!name) return loi(res, 400, "Tên nhân vật 2–14 ký tự, không dùng < > & \" ' ` \\ hay ký tự ẩn / ký tự điều khiển");
   if (!(tk.admin && BM.daMo(tk, trang)) && tenCam(name)) return loi(res, 400, "Tên nhân vật không được có chữ GM, ADMIN hay từ ngữ thô tục — chọn tên khác"); // quản trị: phải mở khóa an toàn
   if (D.tenDaCo(name)) return loi(res, 409, `Tên "${name}" đã có người dùng — chọn tên khác`);
@@ -327,7 +329,9 @@ function luuNv(res, tk, o, b) {
   const cu = tk.nv[o]; if (!cu) return loi(res, 404, "Ô này không có nhân vật");
   const h = b.hero; if (!h || typeof h !== "object" || Array.isArray(h)) return loi(res, 400, "Thiếu nhân vật");
   if (h.name !== cu.name) return loi(res, 409, "Nhân vật không khớp ô lưu — hãy tải lại trang");
+  if (HS.isHoaSon(h) && !HS.isHoaSon(cu)) return loi(res, 400, "Không thể gia nhập Hoa Sơn qua lưu nhân vật");
   const hero = { ...h, v: 1, slot: o, name: cu.name, server: cu.server, created: cu.created, last: Date.now() };
+  if (HS.isHoaSon(cu)) for (const k of ["fac", "facKey", "camp", "rank", "series"]) if (k in cu) hero[k] = cu[k]; else delete hero[k];
   const dpCu = (h.dpV | 0) !== (cu.dpV | 0); // bản lưu gửi trước lần đổi môn phái gần nhất (may-chu/doi-phai.js): phái / hệ / võ công theo bản máy chủ
   for (const k of GIU) if (k in cu) hero[k] = cu[k]; else delete hero[k];
   // + sex: Dị Dung Bí Thuật đổi giới tính cũng tăng dpV (anh 16/11 — do.js dungVat doiGioi): bản lưu gửi trước lúc đổi không ghi đè giới mới
@@ -948,12 +952,20 @@ async function xuLyApi(req, res, p) {
       const h = oCua(tk, body), r = DO.thuongDN(h, tk, body); D.ghiTk(tk);
       return guiJson(res, 200, { ...r, nv: nvCua(h), tui: tuiCua(h) });
     }
-    // Mã kích hoạt (anh 29/10 — Lễ quan Ba Lăng, may-chu/ma-qua.js): { o, ma } -> { ds: quà đã nhận, loi: lời nhắn của quản trị, nv, tui }
+    if (p === "/api/hoa-son/nhap" && m === "POST") {
+      if (process.env.VOLAM_HOA_SON_PREVIEW !== "1") return loi(res, 404, "Không tìm thấy API");
+      if (!Number.isInteger(body.o) || body.o < 0 || body.o >= D.SLOT_N) return loi(res, 400, "Ô nhân vật không hợp lệ");
+      const h = oCua(tk, body), gan = NG.kiemGan(tk.ten, h, "hoaSon");
+      if (!gan.ok || gan.zone !== 53) return loi(res, 400, "Hãy đứng gần Võ sư ở Ba Lăng Huyện", "xa-npc");
+      const hero = HS.join(h); DO.chuan(hero); tk.nv[body.o] = hero; D.ghiTk(tk);
+      return guiJson(res, 200, { hero: nvGui(hero) });
+    }
     // Đổi môn phái (anh 11/11 — may-chu/doi-phai.js): { o, viec: roi | nhap, phai?, chon? } -> { msg, dp, phai (trường nhân vật trình duyệt áp), kn, luyen, tui, nv }
     if (p === "/api/doi-phai" && m === "POST") {
       const h = oCua(tk, body), r = DP.lam(h, body, tk.ten + "|" + (body.o | 0), tk.ten); DO.chuan(h); D.ghiTk(tk);
       return guiJson(res, 200, { ...r, kn: knCua(h), luyen: DO.luyenCua(h), tui: tuiCua(h), nv: nvCua(h) });
     }
+    // Mã kích hoạt (anh 29/10 — Lễ quan Ba Lăng, may-chu/ma-qua.js): { o, ma } -> { ds: quà đã nhận, loi: lời nhắn của quản trị, nv, tui }
     if (p === "/api/ma-qua" && m === "POST") {
       const h = oCua(tk, body), r = MQ.nhap(tk, h, body.ma); D.ghiTk(tk);
       return guiJson(res, 200, { ...r, nv: nvCua(h), tui: tuiCua(h) });

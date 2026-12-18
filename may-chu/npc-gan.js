@@ -57,13 +57,13 @@ function coSale(script) {
 }
 const TEN_VAI = { daTau: "Dã Tẩu", satThu: "Nhiếp Thí Trần", suGia: "Hắc Bạch Sứ Giả", ruong: "Rương chứa đồ", shop: "NPC cửa hàng", leQuan: "Lễ quan", xaPhu: "Xa phu",
   tienTrang: "Chủ tiền trang", thanTai: "Thần Tài", viemDe: "Bình Bình cô nương", bauCua: "Chủ sòng bạc", tayTuy: "Thích Minh", choTroi: "Chủ Chợ Trời", bangHoi: "Người hướng dẫn bang hội", xaPhuBang: "Xa phu khu vực bang hội",
-  loiDai: "Công Bình Tử", duaNgua: "Truy Phong Sứ Giả", voSu: "Võ sư", cungNu: "Chưởng Đăng Cung Nữ", thoRen: "Thợ rèn", thuongNhan: "Thương nhân thần bí" }; // loiDai: Lôi Đài (anh 15/11 — npc-them.json s1:loi-dai, Ba Lăng 53 / Biện Kinh 37); duaNgua: đua ngựa (anh 16/11 — s1:dua-ngua, Ba Lăng 53)
+  loiDai: "Công Bình Tử", duaNgua: "Truy Phong Sứ Giả", voSu: "Võ sư", hoaSon: "Người chiêu mộ Hoa Sơn", cungNu: "Chưởng Đăng Cung Nữ", thoRen: "Thợ rèn", thuongNhan: "Thương nhân thần bí" }; // loiDai: Lôi Đài (anh 15/11 — npc-them.json s1:loi-dai, Ba Lăng 53 / Biện Kinh 37); duaNgua: đua ngựa (anh 16/11 — s1:dua-ngua, Ba Lăng 53)
 // voSu / cungNu: Báo Đáp Ân Sư (anh 16/11) — Võ sư Ba Lăng (NPC client mapnpcs.json, script 巴陵县武师.lua) / Chưởng Đăng Cung Nữ (npc-them.json s1:chuong-dang, Ba Lăng 53)
 // NPC bản đồ client (mapnpcs.json talk) theo script
 function vaiTalk(n) {
   const s = String(n.script || ""), L = [];
   if (/seasonnpc\.lua$/i.test(s)) L.push("daTau");
-  if (/巴陵县武师\.lua$/.test(s)) L.push("voSu"); // Võ sư Ba Lăng — Báo Đáp Ân Sư (anh 16/11): mời Đỗ Khang Tửu / dâng Ngũ Sắc Hương Bao
+  if (/巴陵县武师\.lua$/.test(s)) L.push("voSu", "hoaSon"); // Võ sư Ba Lăng — Báo Đáp Ân Sư (anh 16/11): mời Đỗ Khang Tửu / dâng Ngũ Sắc Hương Bao; recruiter Hoa Sơn
   if (/路人_礼官\.lua$/.test(s)) L.push("leQuan");
   if (/(巴陵县_铁匠对话|汴京_铁匠[12]对话)\.lua$/.test(s)) L.push("thoRen"); // Thợ rèn Ba Lăng / Biện Kinh — khảm nạm Thủy tinh (anh 17/11)
   if (/驿站车夫对话\.lua$/.test(s)) L.push("xaPhu");

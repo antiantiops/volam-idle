@@ -160,7 +160,7 @@ async function taiKhoThat() {
       j("assets/data/phong-hoa.json").catch(() => null), // Phong Hỏa Liên Thành: 3 đường, chỗ sinh quân, đại doanh (cong-cu/dung-phong-hoa.mjs — anh 04/11)
     ].map((p) => L.track(p, 1)));
     if (npcThem && npcDlg) Object.assign(npcDlg.scripts, npcThem.scripts || {});
-    themXaPhuTayTuy(npcDlg); themLeQuan(npcDlg);
+    themXaPhuTayTuy(npcDlg); themLeQuan(npcDlg); themNhapHoaSon(npcDlg);
     BieuCam.nap(bcData);
     P.bossTg = btgData;
     P.phongHoa = phData; PhongHoa.D = phData;
@@ -371,6 +371,14 @@ const CS = { sel: 0, del: -1, slots: [] };
 const facOf = (h) => (h.fac == null ? { n: "Vô Môn Phái", series: h.series } : P.factions.find((x) => x.id === h.fac));
 
 function selectScreen() {
+  // Preview-only faction for NPC and skill panels; keep absent from character creation via nhap.
+  const previewFaction = { id: 10, key: "huashan", n: "Hoa Sơn phái", series: 2, camp: 3, campVi: "trung lập", nhap: 1, skills: [1347, 1372], tiers: { 10: [1347, 1372] }, books: {} };
+  const previewOn = Net.me?.sv?.hoaSonPreview === true;
+  const factionIndex = P.factions.findIndex((f) => f.key === "huashan");
+  let factionChanged = false;
+  if (previewOn && factionIndex < 0) { P.factions.push(previewFaction); factionChanged = true; }
+  else if (!previewOn && factionIndex >= 0) { P.factions.splice(factionIndex, 1); factionChanged = true; }
+  if (factionChanged) datLuyen(P.skillDb, P.factions);
   // ô mật khẩu đăng nhập (trình duyệt có thể tự điền sẵn khi vào thẳng bằng phiên cũ): xóa khi rời màn đăng nhập — khỏi bị Chrome gắn với ô
   // nhập số trong game rồi hỏi "Cập nhật mật khẩu?" (anh 27/10)
   $("#lg-pass").value = "";
@@ -1234,7 +1242,7 @@ function npcApi() {
     // Xa phu "Đưa ta đến bản đồ nhiệm vụ sát thủ": chỉ hiện khi đang nhận nhiệm vụ (anh 03/11); "Đưa ta đến nơi làm nhiệm vụ Dã Tẩu": chỉ khi nhiệm vụ có bãi / NPC bán (anh 11/11)
     // "Khu vực bang hội" (đợt 4): chỉ thành viên bang, khu vực bang đang mở (luat().khuBang.bat)
     // Võ Sư "Hoạt động báo đáp ân sư" (anh 16/11): máy chủ chưa có sự kiện (LUAT không có baoDapAnSu) thì ẩn; có thì luôn hiện (ngoài ngày: báo đã kết thúc / chưa bắt đầu)
-    anOpt: (id) => (id === "BanDoSatThu" && !satNv()) || (id === "NoiDaTau" && !coNoiDt()) || (id === "KhuBangHoi" && (!bhMinhCur || (luat().khuBang || {}).bat === 0)) || (id === "BaoDapAnSu" && !luat().baoDapAnSu) || ((id === "KhamNam" || id === "KhamNamHelp" || id === "KhamNam:hoan") && !luat().khamNam),
+    anOpt: (id) => (id === "NhapHoaSon" && (!(Net.me && Net.me.sv && Net.me.sv.hoaSonPreview === true) || !(Array.isArray(P.factions) && P.factions.some((f) => f.key === "huashan")))) || (id === "BanDoSatThu" && !satNv()) || (id === "NoiDaTau" && !coNoiDt()) || (id === "KhuBangHoi" && (!bhMinhCur || (luat().khuBang || {}).bat === 0)) || (id === "BaoDapAnSu" && !luat().baoDapAnSu) || ((id === "KhamNam" || id === "KhamNamHelp" || id === "KhamNam:hoan") && !luat().khamNam),
     setRank: (n) => { hero.rank = n; save(); },
     // lựa chọn đi bản đồ khác của script (NewWorld): game chưa có bản đồ đó -> báo (TẠM câu báo)
     travel: (id) => { const m = P.maplist.maps[id]; P.hud.msg(`${m ? m.name : "Bản đồ " + id}: chưa có trong game`); },
@@ -2827,6 +2835,13 @@ function themXaPhuTayTuy(D) {
 // -> menu chính cũng là khung Describe có chân dung + tên như các trang Đêm Huy Hoàng; thêm "Kết thúc đối thoại" cuối như DailogClass;
 // "Mở Pass Rương" (ResetBox) chạy thật — moPassRuong
 const LE_QUAN = "<link=image[0,13]:\\spr\\npcres\\passerby\\passerby181\\passerby181_pst.spr>Lễ quan:<link> ";
+function themNhapHoaSon(D) {
+  for (const [k, s] of Object.entries((D && D.scripts) || {})) {
+    if (!/巴陵县武师\.lua$/.test(k)) continue;
+    const o = s.nodes && s.nodes.main && s.nodes.main.opts;
+    if (o && !o.some((x) => x[1] === "NhapHoaSon")) o.splice(Math.max(0, o.length - 1), 0, ["Xin gia nhập Hoa Sơn", "NhapHoaSon"]);
+  }
+}
 function themLeQuan(D) {
   for (const [k, s] of Object.entries((D && D.scripts) || {})) {
     if (!/路人_礼官\.lua$/.test(k)) continue;
@@ -4001,6 +4016,18 @@ function xaPhuFn(id) {
 // lượng mang theo lấy Xu, luat().tienTrang.luongMotXu mỗi Xu). Trả { text, opts } như xaPhuFn
 function chucNangFn(id, npc) {
   const L = luat();
+  if (id === "NhapHoaSon") return { text: "Võ sư: Ngươi muốn gia nhập Hoa Sơn?", opts: [["Xác nhận gia nhập", async () => {
+    const h0 = hero, slot = h0 && (h0.slot | 0), session = Net.me;
+    if (!h0 || !GW || !session || session.sv?.hoaSonPreview !== true || !(Array.isArray(P.factions) && P.factions.some((f) => f.key === "huashan"))) return;
+    try {
+      const r = await Net.call("POST", "hoa-son/nhap", { o: slot }), joined = r && r.hero;
+      if (hero !== h0 || Net.me !== session || !joined) return;
+      for (const key of ["fac", "facKey", "camp", "rank", "series", "skills", "dpV"]) if (key in joined) h0[key] = key === "skills" ? { ...joined.skills } : joined[key];
+      h0.start = P.chr.start.find((s) => s.series === h0.series && s.sex === (h0.sex === "f" ? 1 : 0)) || h0.start;
+      fixPoints(h0); if (world) world.refreshStats(false); skillHud(); if (GW) GW.refresh(true); save();
+      P.hud.msg("Đã gia nhập Hoa Sơn. Mở Võ công để cộng điểm kỹ năng.");
+    } catch (e) { if (hero === h0 && Net.me === session && e.ma !== "het-phien") P.hud.msg(`Gia nhập Hoa Sơn thất bại: ${e.message}`); }
+  }], ["Để sau", null]] };
   if (id === "onFoundry" && THO_REN.test(npc?.script || "")) return { text: "Thợ rèn: Muốn chế tạo, lấy thuộc tính hay khảm nạm?", opts: [["Mở cửa sổ Chế tạo", cheTaoMo], ["Thôi", null]] };
   if (id === "NhapMaKichHoat") { nhapMaKichHoat(); return { close: true }; } // Lễ quan Ba Lăng (anh 29/10)
   if (id === "HuyVatPham") { huyVatPham(); return { close: true }; } // Lễ quan: hủy vật phẩm (anh 05/11)
