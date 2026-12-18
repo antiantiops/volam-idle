@@ -1,0 +1,1526 @@
+{
+  "schema": "1ClickFull.source-manifest/v1",
+  "provenance": {
+    "source": "media/hoa-son-1clickfull/settings/skills.txt",
+    "sha256": "7aad736935d689ead394f5523a97c911261930bb73700da1a779786ca137345b",
+    "encoding": "latin1",
+    "scriptBinding": "\\script\\skill\\huashan.lua"
+  },
+  "scope": "Source manifest only; does not enable unfinished gameplay or assert candidate eligibility.",
+  "skills": [
+    {
+      "skillId": 1347,
+      "fields": {
+        "ReqLevel": "10",
+        "MaxLevel": "20",
+        "SkillStyle": "0",
+        "BaseSkill": "1",
+        "ChildSkillId": "412",
+        "ChildSkillNum": "1",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "1",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "physicsenhance_p",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "seriesdamage_p",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "colddamage_v",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "addskilldamage1",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "addskilldamage2",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "skill_showevent",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "seriesdamage_p",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "skill_eventskilllevel",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "addskilldamage3",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "execscript",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "",
+          "data": "baihong_guanri"
+        },
+        {
+          "setting": "",
+          "data": "baihong_guanri"
+        }
+      ]
+    },
+    {
+      "skillId": 1372,
+      "fields": {
+        "ReqLevel": "10",
+        "MaxLevel": "20",
+        "SkillStyle": "0",
+        "BaseSkill": "1",
+        "ChildSkillId": "427",
+        "ChildSkillNum": "1",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "1",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "seriesdamage_p",
+          "data": "qingfeng_songshuang"
+        },
+        {
+          "setting": "colddamage_v",
+          "data": "qingfeng_songshuang"
+        },
+        {
+          "setting": "addskilldamage1",
+          "data": "qingfeng_songshuang"
+        },
+        {
+          "setting": "skill_cost_v",
+          "data": "qingfeng_songshuang"
+        },
+        {
+          "setting": "",
+          "data": "qingfeng_songshuang"
+        },
+        {
+          "setting": "",
+          "data": "qingfeng_songshuang"
+        },
+        {
+          "setting": "",
+          "data": "qingfeng_songshuang"
+        },
+        {
+          "setting": "",
+          "data": "qingfeng_songshuang"
+        },
+        {
+          "setting": "",
+          "data": "qingfeng_songshuang"
+        },
+        {
+          "setting": "",
+          "data": "qingfeng_songshuang"
+        },
+        {
+          "setting": "",
+          "data": "qingfeng_songshuang"
+        },
+        {
+          "setting": "execscript",
+          "data": ""
+        }
+      ]
+    },
+    {
+      "skillId": 1349,
+      "fields": {
+        "ReqLevel": "10",
+        "MaxLevel": "20",
+        "SkillStyle": "3",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "-2",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "addphysicsdamage_p",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "attackspeed_yan_v",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "attackspeed_v",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "manareplenish_v",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "manareplenish_p",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "lifemax_yan_p",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        },
+        {
+          "setting": "",
+          "data": "jianzong_zongjue"
+        }
+      ]
+    },
+    {
+      "skillId": 1374,
+      "fields": {
+        "ReqLevel": "10",
+        "MaxLevel": "20",
+        "SkillStyle": "3",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "-2",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "manareplenish_v",
+          "data": "longraoshen"
+        },
+        {
+          "setting": "manamax_yan_p",
+          "data": "longraoshen"
+        }
+      ]
+    },
+    {
+      "skillId": 1350,
+      "fields": {
+        "ReqLevel": "10",
+        "MaxLevel": "20",
+        "SkillStyle": "3",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "-2",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "deadlystrikeenhance_p",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "yangwu_jianfa"
+        }
+      ]
+    },
+    {
+      "skillId": 1375,
+      "fields": {
+        "ReqLevel": "20",
+        "MaxLevel": "20",
+        "SkillStyle": "3",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "-2",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "damage2addmana_p",
+          "data": "haina_baichuan"
+        }
+      ]
+    },
+    {
+      "skillId": 1351,
+      "fields": {
+        "ReqLevel": "30",
+        "MaxLevel": "20",
+        "SkillStyle": "0",
+        "BaseSkill": "1",
+        "ChildSkillId": "413",
+        "ChildSkillNum": "3",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "1",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "seriesdamage_p",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "colddamage_v",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "addskilldamage1",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "addskilldamage2",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "skill_attackradius",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "skill_attackradius",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "skill_eventskilllevel",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "physicsenhance_p",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "deadlystrike_p",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "skill_desc",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "execscript",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "",
+          "data": "jinyan_hengkong"
+        },
+        {
+          "setting": "",
+          "data": "jinyan_hengkong"
+        }
+      ]
+    },
+    {
+      "skillId": 1376,
+      "fields": {
+        "ReqLevel": "30",
+        "MaxLevel": "20",
+        "SkillStyle": "0",
+        "BaseSkill": "1",
+        "ChildSkillId": "421",
+        "ChildSkillNum": "1",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "1",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "sorbdamage_yan_p",
+          "data": "longxuan_jianqi1"
+        },
+        {
+          "setting": "anti_do_hurt_p",
+          "data": "longxuan_jianqi1"
+        },
+        {
+          "setting": "skill_cost_v",
+          "data": "longxuan_jianqi1"
+        },
+        {
+          "setting": "addskilldamage1",
+          "data": "longxuan_jianqi1"
+        },
+        {
+          "setting": "lifemax_p",
+          "data": "longxuan_jianqi1"
+        },
+        {
+          "setting": "lifemax_yan_p",
+          "data": "longxuan_jianqi1"
+        },
+        {
+          "setting": "",
+          "data": "longxuan_jianqi1"
+        },
+        {
+          "setting": "",
+          "data": "longxuan_jianqi1"
+        },
+        {
+          "setting": "execscript",
+          "data": ""
+        }
+      ]
+    },
+    {
+      "skillId": 1354,
+      "fields": {
+        "ReqLevel": "40",
+        "MaxLevel": "20",
+        "SkillStyle": "3",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "-2",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "addphysicsdamage_p",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        },
+        {
+          "setting": "",
+          "data": "xiyi_jianfa"
+        }
+      ]
+    },
+    {
+      "skillId": 1378,
+      "fields": {
+        "ReqLevel": "40",
+        "MaxLevel": "20",
+        "SkillStyle": "3",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "-2",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "meleedamagereturnmana_p",
+          "data": "qizhen_shanhe"
+        },
+        {
+          "setting": "rangedamagereturnmana_p",
+          "data": "qizhen_shanhe"
+        }
+      ]
+    },
+    {
+      "skillId": 1355,
+      "fields": {
+        "ReqLevel": "50",
+        "MaxLevel": "20",
+        "SkillStyle": "0",
+        "BaseSkill": "1",
+        "ChildSkillId": "414",
+        "ChildSkillNum": "4",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "1",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "seriesdamage_p",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "colddamage_v",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "addskilldamage1",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "addskilldamage2",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "skill_eventskilllevel",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "deadlystrike_p",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "physicsenhance_p",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "skill_desc",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "execscript",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "",
+          "data": "tianshen_daoxuan"
+        },
+        {
+          "setting": "",
+          "data": "tianshen_daoxuan"
+        }
+      ]
+    },
+    {
+      "skillId": 1379,
+      "fields": {
+        "ReqLevel": "50",
+        "MaxLevel": "20",
+        "SkillStyle": "3",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "-2",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "manatoskill_enhance",
+          "data": "qiguan_changhong"
+        }
+      ]
+    },
+    {
+      "skillId": 1358,
+      "fields": {
+        "ReqLevel": "60",
+        "MaxLevel": "30",
+        "SkillStyle": "2",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "walkrunshadow",
+          "data": "huanyan_yunyan"
+        },
+        {
+          "setting": "addcoldmagic_v",
+          "data": "huanyan_yunyan"
+        },
+        {
+          "setting": "coldenhance_p",
+          "data": "huanyan_yunyan"
+        },
+        {
+          "setting": "lifemax_yan_p",
+          "data": "huanyan_yunyan"
+        },
+        {
+          "setting": "",
+          "data": "huanyan_yunyan"
+        },
+        {
+          "setting": "fastwalkrun_p",
+          "data": "huanyan_yunyan"
+        }
+      ]
+    },
+    {
+      "skillId": 1360,
+      "fields": {
+        "ReqLevel": "60",
+        "MaxLevel": "20",
+        "SkillStyle": "0",
+        "BaseSkill": "1",
+        "ChildSkillId": "415",
+        "ChildSkillNum": "6",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "1",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "seriesdamage_p",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "colddamage_v",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "addskilldamage1",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "addskilldamage2",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "skill_eventskilllevel",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "deadlystrike_p",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "physicsenhance_p",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "skill_desc",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "execscript",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "",
+          "data": "cangsong_yingke"
+        },
+        {
+          "setting": "",
+          "data": "cangsong_yingke"
+        }
+      ]
+    },
+    {
+      "skillId": 1380,
+      "fields": {
+        "ReqLevel": "60",
+        "MaxLevel": "20",
+        "SkillStyle": "0",
+        "BaseSkill": "1",
+        "ChildSkillId": "419",
+        "ChildSkillNum": "1",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "1",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "fastwalkrun_p",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "skill_enhance",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "skill_eventskilllevel",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "skill_showevent",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "skill_cost_v",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "skill_desc",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "addskilldamage1",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao"
+        },
+        {
+          "setting": "execscript",
+          "data": ""
+        }
+      ]
+    },
+    {
+      "skillId": 1364,
+      "fields": {
+        "ReqLevel": "90",
+        "MaxLevel": "20",
+        "SkillStyle": "2",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "-2",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "autoreplyskill",
+          "data": "duoming_start"
+        },
+        {
+          "setting": "manareplenish_v",
+          "data": "duoming_start"
+        },
+        {
+          "setting": "manareplenish_p",
+          "data": "duoming_start"
+        },
+        {
+          "setting": "skill_skillexp_v",
+          "data": "duoming_start"
+        },
+        {
+          "setting": "skill_eventskilllevel",
+          "data": "duoming_start"
+        },
+        {
+          "setting": "skill_showevent",
+          "data": "duoming_start"
+        },
+        {
+          "setting": "",
+          "data": "duoming_start"
+        },
+        {
+          "setting": "",
+          "data": "duoming_start"
+        },
+        {
+          "setting": "",
+          "data": "duoming_start"
+        }
+      ]
+    },
+    {
+      "skillId": 1382,
+      "fields": {
+        "ReqLevel": "90",
+        "MaxLevel": "20",
+        "SkillStyle": "0",
+        "BaseSkill": "1",
+        "ChildSkillId": "426",
+        "ChildSkillNum": "3",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "1",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "seriesdamage_p",
+          "data": "pishi_poyu"
+        },
+        {
+          "setting": "colddamage_v",
+          "data": "pishi_poyu"
+        },
+        {
+          "setting": "skill_skillexp_v",
+          "data": "pishi_poyu"
+        },
+        {
+          "setting": "skill_cost_v",
+          "data": "pishi_poyu"
+        },
+        {
+          "setting": "",
+          "data": "pishi_poyu"
+        },
+        {
+          "setting": "",
+          "data": "pishi_poyu"
+        },
+        {
+          "setting": "",
+          "data": "pishi_poyu"
+        },
+        {
+          "setting": "",
+          "data": "pishi_poyu"
+        },
+        {
+          "setting": "execscript",
+          "data": ""
+        }
+      ]
+    },
+    {
+      "skillId": 1365,
+      "fields": {
+        "ReqLevel": "120",
+        "MaxLevel": "20",
+        "SkillStyle": "3",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "-2",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "autorescueskill",
+          "data": "zixia_jianqi"
+        },
+        {
+          "setting": "skill_skillexp_v",
+          "data": "zixia_jianqi"
+        },
+        {
+          "setting": "skill_desc",
+          "data": "zixia_jianqi"
+        }
+      ]
+    },
+    {
+      "skillId": 1370,
+      "fields": {
+        "ReqLevel": "0",
+        "MaxLevel": "20",
+        "SkillStyle": "3",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "-2",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "addblockrate",
+          "data": "haoran_zhiqi"
+        }
+      ]
+    },
+    {
+      "skillId": 1369,
+      "fields": {
+        "ReqLevel": "150",
+        "MaxLevel": "20",
+        "SkillStyle": "2",
+        "BaseSkill": "0",
+        "ChildSkillId": "0",
+        "ChildSkillNum": "0",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "-2",
+        "HorseLimit": "0",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "autoattackskill",
+          "data": "jiujian_start"
+        },
+        {
+          "setting": "manareplenish_v",
+          "data": "jiujian_start"
+        },
+        {
+          "setting": "manareplenish_p",
+          "data": "jiujian_start"
+        },
+        {
+          "setting": "skill_skillexp_v",
+          "data": "jiujian_start"
+        },
+        {
+          "setting": "skill_desc",
+          "data": "jiujian_start"
+        },
+        {
+          "setting": "skill_eventskilllevel",
+          "data": "jiujian_start"
+        },
+        {
+          "setting": "skill_showevent",
+          "data": "jiujian_start"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_start"
+        }
+      ]
+    },
+    {
+      "skillId": 1384,
+      "fields": {
+        "ReqLevel": "150",
+        "MaxLevel": "20",
+        "SkillStyle": "0",
+        "BaseSkill": "1",
+        "ChildSkillId": "425",
+        "ChildSkillNum": "1",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "1",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "candetonate1",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "candetonate2",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "skill_cost_v",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "skill_desc",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "skill_skillexp_v",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "",
+          "data": "shenguang_xuanrao1"
+        },
+        {
+          "setting": "execscript",
+          "data": ""
+        }
+      ]
+    },
+    {
+      "skillId": 1363,
+      "fields": {
+        "ReqLevel": "90",
+        "MaxLevel": "20",
+        "SkillStyle": "0",
+        "BaseSkill": "1",
+        "ChildSkillId": "418",
+        "ChildSkillNum": "3",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "1",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "physicsenhance_p",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "seriesdamage_p",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "colddamage_v",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "deadlystrike_p",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "addskilldamage1",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "skill_skillexp_v",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "execscript",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        },
+        {
+          "setting": "",
+          "data": "duoming_lianhuan"
+        }
+      ]
+    },
+    {
+      "skillId": 1368,
+      "fields": {
+        "ReqLevel": "150",
+        "MaxLevel": "20",
+        "SkillStyle": "0",
+        "BaseSkill": "1",
+        "ChildSkillId": "418",
+        "ChildSkillNum": "9",
+        "SkillCostType": "0",
+        "CostValue": "0",
+        "EqtLimit": "0",
+        "HorseLimit": "1",
+        "LvlSetScript": "\\script\\skill\\huashan.lua"
+      },
+      "lvlPairs": [
+        {
+          "setting": "fatallystrike_p",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "physicsenhance_p",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "seriesdamage_p",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "colddamage_v",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "deadlystrike_p",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "skill_skillexp_v",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "skill_misslenum_v",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "execscript",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        },
+        {
+          "setting": "",
+          "data": "jiujian_heyi"
+        }
+      ]
+    }
+  ],
+  "npcJoinFacts": {
+    "source": "npchuashan.lua",
+    "lines": "49,55-74",
+    "facts": [
+      "Female menu refusal (lines 55-74).",
+      "Menu requires camp=0 (lines 55-74).",
+      "Level 10 guard to go (lines 55-74).",
+      "Sets faction id/key 10/huashan (id corroborated line 49).",
+      "camp=3, series=2, rank=89 (lines 55-74)."
+    ],
+    "separateFromSkillTiers": true
+  }
+}
