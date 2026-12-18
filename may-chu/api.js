@@ -250,7 +250,7 @@ const oCua = (tk, b) => { const o = b.o | 0, h = o >= 0 && o < D.SLOT_N && tk.nv
 
 // batDoiMk: phải đổi mật khẩu đăng nhập trước khi vào game (tài khoản quản trị tạo / đặt lại — may-chu/bao-mat.js); truoc: lần đăng nhập trước { luc, ip }
 // (vào game hiện 1 dòng để người chơi tự thấy có ai vào lén); co2: đã có mật khẩu cấp 2
-const thongTin = (tk) => ({ ten: tk.ten, admin: !!tk.admin, nv: tk.nv.map(nvGui), sv: SV, batDoiMk: tk.batDoiMk ? 1 : 0, truoc: tk.truoc || null, co2: tk.mk2 ? 1 : 0 });
+const thongTin = (tk) => ({ ten: tk.ten, admin: !!tk.admin, nv: tk.nv.map(nvGui), sv: { ...SV, hoaSonPreview: process.env.VOLAM_HOA_SON_PREVIEW === "1" }, batDoiMk: tk.batDoiMk ? 1 : 0, truoc: tk.truoc || null, co2: tk.mk2 ? 1 : 0 });
 function soOnline() {
   const t = Date.now(); let n = 0;
   for (const [k, at] of online) if (t - at < ONLINE_MS) n++; else online.delete(k);
