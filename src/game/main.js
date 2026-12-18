@@ -160,7 +160,7 @@ async function taiKhoThat() {
       j("assets/data/phong-hoa.json").catch(() => null), // Phong Hỏa Liên Thành: 3 đường, chỗ sinh quân, đại doanh (cong-cu/dung-phong-hoa.mjs — anh 04/11)
     ].map((p) => L.track(p, 1)));
     if (npcThem && npcDlg) Object.assign(npcDlg.scripts, npcThem.scripts || {});
-    themXaPhuTayTuy(npcDlg); themLeQuan(npcDlg); themNhapHoaSon(npcDlg);
+    themXaPhuTayTuy(npcDlg); themLeQuan(npcDlg);
     BieuCam.nap(bcData);
     P.bossTg = btgData;
     P.phongHoa = phData; PhongHoa.D = phData;
@@ -1218,7 +1218,7 @@ function zoneNpcs(zone) {
   // bh: Người hướng dẫn bang hội (anh 14/11 — Bang hội đợt 1, npc-them.json cờ bh: 1, mẫu client 1783) — main.js bangHoiNpc
   // bhVai: NPC khu vực bang (đợt 4 — khuNpc); nhà / cột lọc theo cấp tác phường / cấp bang của bang mình (khuHien)
   // ld: Công Bình Tử (Ba Lăng, Biện Kinh — lôi đài, anh 15/11); ldRa: Trương Tam / Lý Tứ trong sân (hội thoại qua script "s1:loi-dai" / "s1:loi-dai-ra" — loiDaiFn)
-  return [...[...L.talk, ...them.filter(khuHien)].map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.bc ? { bc: 1 } : {}), ...(n.vd ? { vd: 1 } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...(n.bh ? { bh: 1 } : {}), ...(n.viec ? { viec: n.viec } : {}), ...(n.bhVai ? { bhVai: n.bhVai } : {}), ...(n.ld ? { ld: n.ld } : {}), ...(n.ldRa ? { ldRa: 1 } : {}), ...(n.dn ? { dn: n.dn } : {}), ...xy(n) })), // viec "ruong": Thủ khố đảo Tẩy Tủy (lượt 86) mở rương; dn: Truy Phong Sứ Giả / Ông chủ đường đua (đua ngựa — hội thoại qua script "s1:dua-ngua" / "s1:dua-ngua-dich")
+  return [...[...L.talk, ...them.filter((n) => khuHien(n) && (n.script !== "s1:hoa-son" || Net.me?.sv?.hoaSonPreview === true))].map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.bc ? { bc: 1 } : {}), ...(n.vd ? { vd: 1 } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...(n.bh ? { bh: 1 } : {}), ...(n.viec ? { viec: n.viec } : {}), ...(n.bhVai ? { bhVai: n.bhVai } : {}), ...(n.ld ? { ld: n.ld } : {}), ...(n.ldRa ? { ldRa: 1 } : {}), ...(n.dn ? { dn: n.dn } : {}), ...xy(n) })), // viec "ruong": Thủ khố đảo Tẩy Tủy (lượt 86) mở rương; dn: Truy Phong Sứ Giả / Ông chủ đường đua (đua ngựa — hội thoại qua script "s1:dua-ngua" / "s1:dua-ngua-dich")
     ...vat.map((o) => ({ obj: o.id, viec: o.viec, script: o.script, name: o.ten, role: "talk", ...xy(o) }))];
 }
 // việc của script khi nhập phái (SetFaction / SetCamp / SetRank…, src/game/npcdlg.js) -> nhân vật
@@ -2836,13 +2836,6 @@ function themXaPhuTayTuy(D) {
 // -> menu chính cũng là khung Describe có chân dung + tên như các trang Đêm Huy Hoàng; thêm "Kết thúc đối thoại" cuối như DailogClass;
 // "Mở Pass Rương" (ResetBox) chạy thật — moPassRuong
 const LE_QUAN = "<link=image[0,13]:\\spr\\npcres\\passerby\\passerby181\\passerby181_pst.spr>Lễ quan:<link> ";
-function themNhapHoaSon(D) {
-  for (const [k, s] of Object.entries((D && D.scripts) || {})) {
-    if (!/巴陵县武师\.lua$/.test(k)) continue;
-    const o = s.nodes && s.nodes.main && s.nodes.main.opts;
-    if (o && !o.some((x) => x[1] === "NhapHoaSon")) o.splice(Math.max(0, o.length - 1), 0, ["Xin gia nhập Hoa Sơn", "NhapHoaSon"]);
-  }
-}
 function themLeQuan(D) {
   for (const [k, s] of Object.entries((D && D.scripts) || {})) {
     if (!/路人_礼官\.lua$/.test(k)) continue;
@@ -4017,7 +4010,7 @@ function xaPhuFn(id) {
 // lượng mang theo lấy Xu, luat().tienTrang.luongMotXu mỗi Xu). Trả { text, opts } như xaPhuFn
 function chucNangFn(id, npc) {
   const L = luat();
-  if (id === "NhapHoaSon") return { text: "Võ sư: Ngươi muốn gia nhập Hoa Sơn?", opts: [["Xác nhận gia nhập", async () => {
+  if (id === "NhapHoaSon") return { text: "Hoa Sơn Đệ Tử: Ngươi muốn gia nhập Hoa Sơn?", opts: [["Xác nhận gia nhập", async () => {
     const h0 = hero, slot = h0 && (h0.slot | 0), session = Net.me;
     if (!h0 || !GW || !session || session.sv?.hoaSonPreview !== true || !(Array.isArray(P.factions) && P.factions.some((f) => f.key === "huashan"))) return;
     try {
