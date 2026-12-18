@@ -364,6 +364,7 @@ export function addAttrs(B, attrs, hoan = false) {
       case "lifereplenish_p": B.lifeRegenPct += x; break;
       case "steallife_p": B.lifeSteal += x; break;
       case "stealmana_p": B.manaSteal += x; break;
+      case "damage2addmana_p": B.dmg2mana += x; break;
       case "manashield_p": B.manaShield += x; break;
       case "dynamicmagicshield_v": B.noiHoThan += x; break; // "Nội lực hộ thân +N điểm" (Côn Lôn Huyền Thiên Vô Cực — anh 09/11; World.hit)
       case "sorbdamage_yan_p": B.sorb += x; break;
@@ -383,7 +384,7 @@ export function addAttrs(B, attrs, hoan = false) {
 // B trống (cùng trường rules.NO_BONUS) + cộng 2 B (đồ + võ công)
 export const emptyB = () => ({ str: 0, dex: 0, vit: 0, eng: 0, life: 0, mana: 0, stamina: 0, res: {}, resAll: 0, resMax: {}, wdmg: null, dmgAdd: 0, dmgPct: 0,
   elem: {}, elemMagic: {}, hoanElem: {}, hoanMagic: {}, enh: {}, atkSpeed: 0, castSpeed: 0, moveSpeed: 0, ar: 0, arPct: 0, def: 0, lifeRegen: 0, manaRegen: 0, lifeSteal: 0, manaSteal: 0,
-  thorns: 0, thornsPct: 0, rangeReturnPct: 0, poisonRetPct: 0, phanBua: 0, lifeRegenPct: 0, luck: 0, ignoreDef: 0, crit: 0, lifePct: 0, manaPct: 0, manaShield: 0, noiHoThan: 0, sorb: 0, vsSeries: {}, fromSeries: {},
+  thorns: 0, thornsPct: 0, rangeReturnPct: 0, poisonRetPct: 0, phanBua: 0, lifeRegenPct: 0, luck: 0, ignoreDef: 0, crit: 0, lifePct: 0, manaPct: 0, manaShield: 0, dmg2mana: 0, noiHoThan: 0, sorb: 0, vsSeries: {}, fromSeries: {},
   tgph: 0, tglc: 0, tgc: 0, tgtd: 0, boQuaDoc: 0, allSkill: 0, skillAdd: Object.create(null) });
 export function mergeB(a, b) {
   const o = emptyB();
