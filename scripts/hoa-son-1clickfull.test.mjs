@@ -7,6 +7,7 @@ const vocong = JSON.parse(await readFile(new URL('../assets/web/vocong/vocong.js
 const skills = JSON.parse(await readFile(new URL('../assets/web/skill/skills.json', import.meta.url), 'utf8'));
 const skill1347 = skills.skills[1347];
 const skill1372 = skills.skills[1372];
+const skill1382 = skills.skills[1382];
 
 test('Hoa Sơn 1ClickFull starter skills match runtime acceptance', () => {
   assert.equal(vocong.sk[1347].mis, 412);
@@ -23,6 +24,26 @@ test('Hoa Sơn 1ClickFull starter skills match runtime acceptance', () => {
   assert.equal(lvAttrs(skill1372, 20).skill_cost_v[0], 43);
   assert.equal(lvAttrs(skill1347, 1).skill_cost_v?.[0] ?? 0, 0, 'Web fallback fee; not native parity');
   assert.equal(skills.factions.some((f) => f.key === 'huashan'), false);
+});
+
+test('skill 1382 runtime data and cast match staged Hoa Son behavior', () => {
+  class World {}
+  installVoCong(World);
+  assert.equal(kindOf(skill1382, skills.skills), 'attack');
+  for (const [rank, cold] of [[1, [36, 0, 46]], [15, [480, 0, 624]], [20, [1200, 0, 1560]]]) {
+    assert.deepEqual(lvAttrs(skill1382, rank).colddamage_v, cold);
+  }
+  assert.equal(skills.factions.some((f) => f.key === 'huashan'), false);
+
+  const world = new World();
+  world.P = { skillDb: skills.skills, vc: { sk: (id) => vocong.sk[id], mi: (id) => vocong.mi[id] } };
+  world.player = { x: 100, y: 100, mp: 100, cd: {}, cast: { id: 1382, lv: 20, point: [200, 100] } };
+  world.castFire();
+  assert.equal(world.player.mp, 35);
+  assert.equal(world.mis.length, 3);
+  assert.deepEqual(world.mis.map((m) => m.src.id), [1382, 1382, 1382]);
+  for (const m of world.mis) assert.equal(m.d, vocong.mi[426]);
+  assert.deepEqual(world.mis.map((m) => m.t + 0), [0, -5, -10]);
 });
 
 test('skCan checks learned, riding, MP shortage, and exact MP boundary', () => {
