@@ -371,6 +371,14 @@ const CS = { sel: 0, del: -1, slots: [] };
 const facOf = (h) => (h.fac == null ? { n: "Vô Môn Phái", series: h.series } : P.factions.find((x) => x.id === h.fac));
 
 function selectScreen() {
+  // Preview-only faction for NPC and skill panels; keep absent from character creation via nhap.
+  const previewFaction = { id: 10, key: "huashan", n: "Hoa Sơn phái", series: 2, camp: 3, campVi: "trung lập", nhap: 1, skills: [1347, 1372], tiers: { 10: [1347, 1372] }, books: {} };
+  const previewOn = Net.me?.sv?.hoaSonPreview === true;
+  const factionIndex = P.factions.findIndex((f) => f.key === "huashan");
+  let factionChanged = false;
+  if (previewOn && factionIndex < 0) { P.factions.push(previewFaction); factionChanged = true; }
+  else if (!previewOn && factionIndex >= 0) { P.factions.splice(factionIndex, 1); factionChanged = true; }
+  if (factionChanged) datLuyen(P.skillDb, P.factions);
   // ô mật khẩu đăng nhập (trình duyệt có thể tự điền sẵn khi vào thẳng bằng phiên cũ): xóa khi rời màn đăng nhập — khỏi bị Chrome gắn với ô
   // nhập số trong game rồi hỏi "Cập nhật mật khẩu?" (anh 27/10)
   $("#lg-pass").value = "";
