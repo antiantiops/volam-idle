@@ -372,7 +372,7 @@ const facOf = (h) => (h.fac == null ? { n: "Vô Môn Phái", series: h.series } 
 
 function selectScreen() {
   // Preview-only faction for NPC and skill panels; keep absent from character creation via nhap.
-  const previewFaction = { id: 10, key: "huashan", n: "Hoa Sơn phái", series: 2, camp: 3, campVi: "trung lập", nhap: 1, skills: [1347, 1372], tiers: { 10: [1347, 1372] }, books: {} };
+  const previewFaction = { id: 10, key: "huashan", n: "Hoa Sơn phái", series: 2, camp: 3, campVi: "trung lập", nhap: 1, skills: [1347, 1372, 1375], tiers: { 10: [1347, 1372], 30: [1375] }, books: {} };
   const previewOn = Net.me?.sv?.hoaSonPreview === true;
   const hasHoaSon = previewOn || Object.values(Net.me?.nv || {}).some((h) => h && (h.fac === 10 || h.facKey === "huashan"));
   const factionIndex = P.factions.findIndex((f) => f.key === "huashan");

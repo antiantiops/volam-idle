@@ -260,6 +260,13 @@ for (const f of SK.factions || []) for (const [t, ids] of Object.entries(f.tiers
 function hamChieu(h) {
   const sk = h.skills || {}, min = h.skMin || {}, lv = h.lvl || 1;
   for (const [id, c] of Object.entries(sk)) {
+    if (+id === 1375) {
+      if (h.fac !== 10 || h.facKey !== 'huashan' || !Number.isInteger(lv) || lv < 20) { delete sk[id]; continue; }
+      const cap1375 = Math.min(20, lv - 19);
+      if (!Number.isInteger(c) || c <= 0) { delete sk[id]; continue; }
+      sk[id] = Math.min(c, cap1375);
+      continue;
+    }
     const s = SK.skills[id]; if (!s || laLuyen(id)) continue; // chiêu luyện: cấp theo độ luyện (luyen*), không theo cấp nhân vật
     const cap = Math.max(min[id] | 0, lv < (MOC.get(+id) || 0) ? 0 : Math.min(s.max || 20, lv - (s.req || 0) + 1));
     if ((c | 0) > cap) { if (cap > 0) sk[id] = cap; else delete sk[id]; }
