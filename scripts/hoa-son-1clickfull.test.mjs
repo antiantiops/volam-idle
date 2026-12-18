@@ -86,7 +86,7 @@ test('starter cast pays mana and launches the real catalog projectile', () => {
   }
 });
 
-test('starter Web projectiles move, route collision, and play staged hit audio', () => {
+test('starter Web projectiles move, call real misHit, and apply skDamage (audio stubbed)', () => {
   class World {}
   installVoCong(World);
   for (const [id, snd] of [[1347, '8de8aac92e'], [1372, 'ac2e1c129c'], [1382, 'ac2e1c129c']]) {
@@ -94,17 +94,22 @@ test('starter Web projectiles move, route collision, and play staged hit audio',
     const sounds = [];
     world.P = { skillDb: skills.skills, audio: { play: () => {} }, vc: { ...structuredClone(vocong), sk: (key) => vocong.sk[key], mi: (key) => vocong.mi[key], sound: (key) => { sounds.push(key); return key; } } };
     world.map = { w: 1000, h: 1000 };
-    const target = { x: 120, y: 100, alive: true };
+    const target = { x: 120, y: 100, alive: true, hp: 10000, def: 0, series: 0, res: {}, curse: [] };
     world.mobs = [target];
-    world.player = { x: 100, y: 100, mp: 100, cd: {}, cast: { id, lv: 1, point: [200, 100] } };
+    world.player = { x: 100, y: 100, mp: 100, cd: {}, vsSeries: [], dmg: [0, 0], enh: {}, elem: {}, elemMagic: {}, hoanMagic: {}, cast: { id, lv: 1, point: [200, 100] } };
     world.castFire();
     const [m] = world.mis;
     const startX = m.x;
-    let hits = 0;
-    world.misHit = (projectile, enemy) => { assert.equal(enemy, target); hits++; };
+    const damage = [];
+    world.hit = (_attacker, enemy, result) => {
+      assert.equal(enemy, target);
+      if (result.v > 0) { damage.push(result.v); enemy.hp -= result.v; }
+    };
     world.misStep(m, 1);
     assert.notEqual(m.x, startX);
-    assert.equal(hits, 1);
+    assert.equal(damage.length, 1, `skill ${id} should apply one damage result`);
+    assert.ok(damage[0] > 0, `skill ${id} should deal positive damage`);
+    assert.equal(target.hp, 10000 - damage[0]);
     assert.equal(Boolean(m.done), id === 1347 || id === 1372);
     assert.ok(sounds.includes(snd), `skill ${id} should play ${snd}`);
   }
