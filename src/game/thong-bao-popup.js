@@ -15,7 +15,15 @@ export function capNhatThongBao(announcement, account) {
     parent.append(el);
     return el;
   };
-  add('p', 'TIN MỚI').className = 'thong-bao-kicker';
+  const top1 = announcement.title === 'THIÊN HẠ ĐỆ NHẤT — PHI PHONG VINH DANH';
+  if (top1) dialog.classList.add('thong-bao-top1');
+  add('p', top1 ? 'VINH DANH · TOP 1' : 'TIN MỚI').className = 'thong-bao-kicker';
+  if (top1) {
+    const img = add('img', '');
+    img.className = 'thong-bao-cape';
+    img.src = '/assets/web/jxchar/wing/wing-09.png';
+    img.alt = 'Phi Phong Top 1';
+  }
   add('h2', announcement.title).id = 'thong-bao-popup-title';
   dialog.setAttribute('aria-labelledby', 'thong-bao-popup-title');
   add('p', announcement.body);

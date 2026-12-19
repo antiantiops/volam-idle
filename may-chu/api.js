@@ -828,6 +828,7 @@ async function xuLyApi(req, res, p) {
       if (body.viec === "nhan" && r.state === "eligible") {
         h.phiPhongTop = PPT.ky(now).id;
         D.ghiTk(tk);
+        TG.thongBao(`Chúc mừng ${MT.ten(h.name)} đã nhận ${MT.thuong("Phi Phong Top 1")}!`, true);
         return guiJson(res, 200, { state: "claimed", expire: r.expire });
       }
       return guiJson(res, 200, r);
