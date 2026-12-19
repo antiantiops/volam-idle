@@ -983,7 +983,7 @@ function renderPhiPhongPanel({ accounts, ten = '', slot = null, token = '', stat
     }).join('');
     return `<details class="pp-quality"><summary>${heading}</summary><div class="pp-grid">${rows}</div></details>`;
   }).join('');
-  const gallery = wings ? catalog.map((item) => { const id = /^wing:(\d{2})$/.exec(item.k)?.[1]; if (!id) return ''; const radio = slot ? `<input type="radio" name="model" value="${escapeHtml(item.k)}" required>` : ''; return `<label class="pp-card wing-card">${radio}<img src="/assets/web/jxchar/wing/wing-${id}.png" width="160" height="140" alt="${escapeHtml(item.n)}"><span>${escapeHtml(item.n)}</span></label>`; }).join('') : Array.from({ length: 11 }, (_, i) => {
+  const gallery = wings ? catalog.map((item) => { const id = /^wing:(\d{2})$/.exec(item.k)?.[1]; if (!id) return ''; const radio = slot ? `<input type="radio" name="model" value="${escapeHtml(item.k)}" required>` : ''; return `<label class="pp-card wing-card">${radio}<img src="/assets/web/jxchar/wing/wing-${String(item.baseWing || id).padStart(2, '0')}.png" width="160" height="140" alt="${escapeHtml(item.n)}"><span>${escapeHtml(item.n)}</span></label>`; }).join('') : Array.from({ length: 11 }, (_, i) => {
     const id = String(i + 1).padStart(2, '0');
     const radio = slot ? `<input type="radio" name="model" value="${id}" required>` : '';
     return `<label class="pp-card">${radio}<img src="/assets/web/jxchar/preview/cape-${id}.png" width="232" height="95" alt="Phi Phong ${id}, Nam bên trái, Nữ bên phải"><span>Phi Phong ${id}</span></label>`;
@@ -2736,15 +2736,16 @@ if (require.main === module) {
           assert.equal(wingPanel.status, 200);
           assert.match(wingPanel.body, /Cấp cánh/);
           const staticWings = wingPanel.body.match(/<img src="\/assets\/web\/jxchar\/wing\/wing-\d{2}\.png"/g) || [];
-          assert.equal(staticWings.length, 16);
+          assert.equal(staticWings.length, 21);
           assert.doesNotMatch(wingPanel.body, /<input type="radio"/);
           assert.match(wingPanel.body, /name="ten" value="player1"/);
           assert.match(wingPanel.body, /<option value="0">/);
           const selected = await request({ reqPath: `${lookup.headers.location}&slot=0`, headers });
           assert.equal(selected.status, 200);
           const selectedWingValues = [...selected.body.matchAll(/<input type="radio" name="model" value="(wing:\d{2})" required>/g)].map((match) => match[1]);
-          assert.equal(selectedWingValues.length, 16);
-          assert.equal(new Set(selectedWingValues).size, 16);
+          assert.equal(selectedWingValues.length, 21);
+          assert.equal(new Set(selectedWingValues).size, 21);
+          for (const id of [12, 13, 14, 15, 16]) assert.ok(selectedWingValues.includes(`wing:${id}`));
           assert.doesNotMatch(selected.body, /<input type="radio"[^>]*checked/);
           assert.match(selected.body, /wing:02/);
           assert.match(selected.body, /action="[^"]*muc=cap-canh[^"]*"/);
