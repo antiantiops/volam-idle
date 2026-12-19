@@ -219,7 +219,7 @@ const ADMIN_CSS =
   '.hk-attr-gold-list{color:var(--gold-hi)}' +
   '.hk-attr-ext-list{color:#a8ead7}' +
   '.hk-missing{margin:0;font-size:.84rem;color:#f3a8a8;overflow-wrap:anywhere}' +
-  '.pp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));gap:.7rem}.pp-card{display:grid;gap:.35rem;padding:.5rem;border:1px solid var(--line);border-radius:.6rem;cursor:pointer}.pp-card:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.pp-card img{width:100%;height:auto}.pp-card input{width:max-content}.pp-card:not(:has(input)){cursor:default}.pp-slot-picker{margin-top:1rem}.pp-static{margin-top:1rem}.pp-static h3,.pp-slot-picker h3{margin:.5rem 0}.pp-card{min-width:0}.wing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:.7rem}.wing-card{min-width:0;align-content:start;justify-items:center}.wing-card:focus-within{outline:2px solid var(--gold);outline-offset:2px}.wing-card img{width:160px;height:140px;max-width:100%;object-fit:none;object-position:left top;background:#eee}@media(min-width:400px){.wing-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}}@media(max-width:374px){.wing-grid{grid-template-columns:1fr}}@media(max-width:399px){.wing-card img{zoom:.75}}fieldset{min-inline-size:0}' +
+  '.pp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));gap:.7rem}.pp-card{display:grid;gap:.35rem;padding:.5rem;border:1px solid var(--line);border-radius:.6rem;cursor:pointer}.pp-card:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.pp-card img{width:100%;height:auto}.pp-card input{width:max-content}.pp-card:not(:has(input)){cursor:default}.pp-slot-picker{margin-top:1rem}.pp-static{margin-top:1rem}.pp-static h3,.pp-slot-picker h3{margin:.5rem 0}.pp-card{min-width:0}.wing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:.7rem}.wing-card{min-width:0;align-content:start;justify-items:center}.wing-card:focus-within{outline:2px solid var(--gold);outline-offset:2px}.wing-card img{width:160px;height:140px;max-width:100%;object-fit:contain;background:#18232f}@media(min-width:400px){.wing-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}}@media(max-width:374px){.wing-grid{grid-template-columns:1fr}}@media(max-width:399px){.wing-card img{zoom:.75}}fieldset{min-inline-size:0}' +
   '@media (min-width:600px){body{padding:1.25rem}.nav-list{grid-template-columns:repeat(5,minmax(0,1fr))}.nav-list>li:last-child:nth-child(odd):not(.nav-gear){grid-column:auto}.panel{padding:1.15rem}.lookup-form{grid-template-columns:minmax(0,1fr) auto;align-items:end}.lookup-form .btn-jade{width:auto;min-width:140px}}' +
   '@media (min-width:900px){.portal-layout{grid-template-columns:220px minmax(0,1fr);gap:1.1rem}.portal-nav{position:sticky;top:1rem;padding:.7rem}.nav-list{grid-template-columns:minmax(0,1fr);gap:.45rem}.nav-gear{grid-column:auto}.nav-gear>details>.nav-list{grid-template-columns:minmax(0,1fr)}.nav-link{justify-content:flex-start;text-align:left;padding:.6rem .85rem}.nav-link[aria-current="page"]{border-left:3px solid var(--gold)}.char-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}';
 
@@ -983,7 +983,7 @@ function renderPhiPhongPanel({ accounts, ten = '', slot = null, token = '', stat
     }).join('');
     return `<details class="pp-quality"><summary>${heading}</summary><div class="pp-grid">${rows}</div></details>`;
   }).join('');
-  const gallery = wings ? catalog.map((item) => { const id = /^wing:(\d{2})$/.exec(item.k)?.[1]; if (!id) return ''; const radio = slot ? `<input type="radio" name="model" value="${escapeHtml(item.k)}" required>` : ''; return `<label class="pp-card wing-card">${radio}<img src="/assets/web/jxchar/wing/wing-${id}.png" width="160" height="140" alt="${escapeHtml(item.n)}"><span>${escapeHtml(item.n)}</span></label>`; }).join('') : Array.from({ length: 11 }, (_, i) => {
+  const gallery = wings ? catalog.map((item) => { const id = /^wing:(\d{2})$/.exec(item.k)?.[1]; if (!id) return ''; const radio = slot ? `<input type="radio" name="model" value="${escapeHtml(item.k)}" required>` : ''; return `<label class="pp-card wing-card">${radio}<img src="/assets/web/jxchar/preview/wing-${id}.png" width="160" height="140" alt="${escapeHtml(item.n)}"><span>${escapeHtml(item.n)}</span></label>`; }).join('') : Array.from({ length: 11 }, (_, i) => {
     const id = String(i + 1).padStart(2, '0');
     const radio = slot ? `<input type="radio" name="model" value="${id}" required>` : '';
     return `<label class="pp-card">${radio}<img src="/assets/web/jxchar/preview/cape-${id}.png" width="232" height="95" alt="Phi Phong ${id}, Nam bên trái, Nữ bên phải"><span>Phi Phong ${id}</span></label>`;
@@ -2735,16 +2735,19 @@ if (require.main === module) {
           const wingPanel = await request({ reqPath: lookup.headers.location, headers });
           assert.equal(wingPanel.status, 200);
           assert.match(wingPanel.body, /Cấp cánh/);
-          const staticWings = wingPanel.body.match(/<img src="\/assets\/web\/jxchar\/wing\/wing-\d{2}\.png"/g) || [];
-          assert.equal(staticWings.length, 16);
+          const staticWings = wingPanel.body.match(/<img src="\/assets\/web\/jxchar\/preview\/wing-\d{2}\.png"/g) || [];
+          assert.equal(staticWings.length, 21);
+          assert.equal(new Set(staticWings).size, 21);
+          for (const id of [12, 13, 14, 15, 16]) assert.ok(staticWings.some((path) => path.includes(`wing-${id}.png`)));
           assert.doesNotMatch(wingPanel.body, /<input type="radio"/);
           assert.match(wingPanel.body, /name="ten" value="player1"/);
           assert.match(wingPanel.body, /<option value="0">/);
           const selected = await request({ reqPath: `${lookup.headers.location}&slot=0`, headers });
           assert.equal(selected.status, 200);
           const selectedWingValues = [...selected.body.matchAll(/<input type="radio" name="model" value="(wing:\d{2})" required>/g)].map((match) => match[1]);
-          assert.equal(selectedWingValues.length, 16);
-          assert.equal(new Set(selectedWingValues).size, 16);
+          assert.equal(selectedWingValues.length, 21);
+          assert.equal(new Set(selectedWingValues).size, 21);
+          for (const id of [12, 13, 14, 15, 16]) assert.ok(selectedWingValues.includes(`wing:${id}`));
           assert.doesNotMatch(selected.body, /<input type="radio"[^>]*checked/);
           assert.match(selected.body, /wing:02/);
           assert.match(selected.body, /action="[^"]*muc=cap-canh[^"]*"/);
