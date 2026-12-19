@@ -86,7 +86,8 @@
     "durationMs": 333,
     "anchor": "bone_0_Bone01",
     "scale": 0.3562231759656652,
-    "xDeg": 270
+    "xDeg": 270,
+    "revision": "23df6b934653"
   },
   "50": {
     "frames": 1,
@@ -123,7 +124,8 @@
     "durationMs": 292,
     "anchor": "bone_0_Bone01",
     "scale": 0.23118279569892472,
-    "xDeg": 270
+    "xDeg": 270,
+    "revision": "3f155a3967d6"
   },
   "01": {
     "frames": 8,
@@ -246,7 +248,8 @@
     "durationMs": 333,
     "anchor": "bone_0_Bone01",
     "scale": 0.3218884120171674,
-    "xDeg": 270
+    "xDeg": 270,
+    "revision": "59c347f66a2d"
   },
   "09": {
     "frames": 9,
