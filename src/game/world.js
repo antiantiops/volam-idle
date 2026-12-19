@@ -1521,6 +1521,10 @@ export class World {
     if (dmg.miss) { this.text(dst, "Né", "#cfd8dc"); return; }
     if (dmg.none) return;
     if (dst.unreachN && src === this.player) dst.unreachN = 0; // đánh trúng được: thôi tính bỏ qua dài (boMuc)
+    if (dst.kind === "hero" && dmg.v > 0) {
+      const sorb = Math.max(0, ...[...(dst.buffs || new Map())].filter(([id, buff]) => (id === 1376 || id === 1381) && buff.until > this.time).flatMap(([, buff]) => [buff.attrs?.sorbdamage_yan_p?.[0], buff.attrs?.sorbdamage_p?.[0]]).filter(Number.isFinite));
+      dmg = { ...dmg, v: Math.max(0, dmg.v - Math.trunc(dmg.v * Math.min(sorb, 500) / 1000)) };
+    }
     if (dst.kind === "hero" && this.P.vc && dmg.v > 0) dmg = { ...dmg, v: this.shieldTake(dmg.v) }; // Lưỡng Nghi Chân Khí: nội lực đỡ đòn
     // "Nội lực hộ thân +N điểm" (dòng dynamicmagicshield_v — Côn Lôn Huyền Thiên Vô Cực; anh 09/11 "côn lôn còn 1 chiêu này nữa, em xem có bỏ sót hay k"): engine KNpc — mỗi đòn
     // bớt N / 5 điểm, tối đa 40 % đòn; đòn PK nhân hệ số sát thương PK của trận. Độc không tính

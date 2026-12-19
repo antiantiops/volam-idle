@@ -191,6 +191,13 @@ const PHAI_SACH = new Map(SK.factions.map((f) => [f.id, f.books || {}]));
 // phe của phái (factions[].camp — 1 chính phái, 2 tà phái, 3 trung lập; chưa vào phái 0): màu tên + vòng sáng (the-gioi.js pheNay)
 const PHAI_CAMP = new Map(SK.factions.map((f) => [f.id, f.camp | 0]));
 const CHIEU_SACH = new Set(SK.factions.flatMap((f) => Object.values(f.books || {}).flat()));
+// Hoa Sơn chiêu EXP thử nghiệm: dùng bảng cấp gốc, chỉ nhận đủ 20 mốc hợp lệ.
+const HOA_SON_EXP = new Map([1364,1382,1365,1369,1384].flatMap((id) => {
+  const rows = SK.skills[id] && SK.skills[id].lv && SK.skills[id].lv.skill_skillexp_v;
+  const ranks = Array.isArray(rows) ? rows.map((r) => Array.isArray(r) ? r[0] : r) : [];
+  return ranks.length === 20 && ranks.every((n) => Number.isInteger(n) && n > 0) ? [[id, ranks]] : [];
+}));
+for (const id of HOA_SON_EXP.keys()) CHIEU_SACH.add(id);
 // ---------- luyện kỹ năng (anh 29/10: "cơ chế luyện kĩ năng 90, mức độ luyện chứ không phải tăng điểm, 90 + 120 đều như nhau") ----------
 // Như engine: chiêu sách có cờ IsExpSkill (skills.json exp = 1 — đa số chiêu 90 đánh quái, mọi chiêu 120, 150) không cộng điểm kỹ năng, lên cấp
 // bằng độ luyện theo bảng client (assets/data/luyen-ky-nang.json — settings/npc/player/magic_level_exp.txt: độ luyện cần ở mỗi cấp), tới cấp tối
@@ -201,10 +208,12 @@ const CHIEU_SACH = new Set(SK.factions.flatMap((f) => Object.values(f.books || {
 //     Skill120Rate). Ủy thác không luyện
 // h.luyen = { mã: độ luyện đã có ở cấp đang có } (máy chủ giữ — api.js GIU); cấp ở h.skills[mã], máy chủ quyết (api.js luuNv lấy bản máy chủ)
 const LK = (() => { try { return doc("assets/data/luyen-ky-nang.json").ky || {}; } catch { return {}; } })();
+for (const [id, ranks] of HOA_SON_EXP) LK[id] = ranks;
 const LUYEN = new Set([...CHIEU_SACH].filter((id) => (SK.skills[id] || {}).exp === 1 && LK[id]));
 const laLuyen = (id) => LUYEN.has(+id);
 // chiêu sách (90 / 120 / 150) của từng phái — api.js luuNv bỏ chiêu sách không thuộc phái đang ở (anh 10/11)
 const SACH_PHAI = new Map(SK.factions.map((f) => [f.id, new Set(Object.values(f.books || {}).flat().map(Number))]));
+SACH_PHAI.set(10, new Set([...(SACH_PHAI.get(10) || []), ...HOA_SON_EXP.keys()]));
 const sachPhai = (fac, id) => !!(SACH_PHAI.get(fac) && SACH_PHAI.get(fac).has(+id));
 const danhQuai = (id) => { const s = SK.skills[id]; return !!(s && s.target && s.target.enemy); };
 const LKC = () => CFG.luyenKyNang || {};
@@ -257,14 +266,40 @@ const diemDaDung = (h) => Object.entries(h.skills || {}).reduce((t, [id, v]) => 
 // nhóm T của skills_table.lua có từ cấp T − 10 (nhóm 10 từ cấp 10) — nhiệm vụ môn phái cấp N của client phát nhóm N + 10
 const MOC = new Map(), mocCua = (t) => (+t >= 20 ? +t - 10 : +t);
 for (const f of SK.factions || []) for (const [t, ids] of Object.entries(f.tiers || {})) for (const id of ids) MOC.set(+id, mocCua(t));
+const HOA_SON_NATIVE = new Set([1347,1349,1350,1351,1352,1354,1355,1356,1358,1360,1361,1362,1363,1364,1365,1366,1368,1369,1370,1372,1374,1375,1376,1377,1378,1379,1380,1381,1382,1384,1410,1411,1420,1421]);
+const HOA_SON_REGULAR = new Set([1347,1349,1350,1351,1354,1355,1358,1360,1372,1374,1375,1376,1380]);
+function chuanHoaHoaSonExp(h) {
+  h.skills = h.skills || {};
+  h.books = Array.isArray(h.books) ? h.books : [];
+  h.luyen = h.luyen || {};
+  h.skMin = h.skMin || {};
+  const dung = h.fac === 10 && h.facKey === 'huashan' && Number.isInteger(h.lvl);
+  for (const [id, ranks] of HOA_SON_EXP) {
+    const req = +SK.skills[id]?.req;
+    if (!dung || !Number.isInteger(req) || h.lvl < req) {
+      delete h.skills[id]; delete h.skMin[id]; delete h.luyen[id];
+      h.books = h.books.filter((book) => +book !== id);
+      continue;
+    }
+    const rank = h.skills[id];
+    h.skills[id] = Number.isInteger(rank) && rank > 0 ? Math.min(rank, ranks.length) : 1;
+    h.books.push(id);
+  }
+  h.books = [...new Set(h.books)];
+}
 function hamChieu(h) {
   const sk = h.skills || {}, min = h.skMin || {}, lv = h.lvl || 1;
   for (const [id, c] of Object.entries(sk)) {
-    if (+id === 1375) {
-      if (h.fac !== 10 || h.facKey !== 'huashan' || !Number.isInteger(lv) || lv < 20) { delete sk[id]; continue; }
-      const cap1375 = Math.min(20, lv - 19);
-      if (!Number.isInteger(c) || c <= 0) { delete sk[id]; continue; }
-      sk[id] = Math.min(c, cap1375);
+    if (HOA_SON_EXP.has(+id)) {
+      const s = SK.skills[id], req = +s?.req;
+      if (h.fac !== 10 || h.facKey !== 'huashan' || !Number.isInteger(lv) || !Number.isInteger(req) || lv < req || !Number.isInteger(c) || c <= 0) { delete sk[id]; continue; }
+      sk[id] = Math.min(c, HOA_SON_EXP.get(+id).length);
+      continue;
+    }
+    if (HOA_SON_NATIVE.has(+id)) {
+      const s = SK.skills[id];
+      if (h.fac !== 10 || h.facKey !== 'huashan' || !HOA_SON_REGULAR.has(+id) || !s || !Number.isInteger(lv) || !Number.isInteger(s.req) || lv < s.req || !Number.isInteger(c) || c <= 0) { delete sk[id]; continue; }
+      sk[id] = Math.min(c, s.max, lv - s.req + 1);
       continue;
     }
     const s = SK.skills[id]; if (!s || laLuyen(id)) continue; // chiêu luyện: cấp theo độ luyện (luyen*), không theo cấp nhân vật
@@ -832,7 +867,7 @@ function buffDem(h, key, ghiSap) {
 
 function chuan(h) {
   if (!h) return false;
-  const truoc = JSON.stringify([h.bag, h.equip, h.looks, h.uN, h.ruong, h.tienRuong, h.ruongPhu, h.books, h.sachV, h.tuiTM, h.chongV]);
+  const truoc = JSON.stringify([h.bag, h.equip, h.looks, h.uN, h.ruong, h.tienRuong, h.ruongPhu, h.books, h.sachV, h.tuiTM, h.chongV, h.skills]);
   h.uN = h.uN | 0;
   const seen = new Set(), t0 = Date.now(), moKhoa = []; // moKhoa: tên món khóa có hạn vừa hết giờ (KBH_TAM)
   // nguồn gốc món (anh 18/11 tối): nhân vật chuẩn hóa lần đầu sau bản này (chưa có ngV) -> trang bị chưa có mã là đồ cũ ("cu"); đã có ngV mà vẫn gặp món
@@ -904,6 +939,7 @@ function chuan(h) {
   // sách võ công (anh 27/10): chiêu 90 / 120 / 150 chỉ học bằng sách (h.books — máy chủ giữ). Nhân vật có trước: chiêu sách đã cộng điểm coi
   // như đã đọc sách (1 lần — sachV)
   if (!h.sachV) { const B = new Set(h.books || []); for (const [id, lv] of Object.entries(h.skills || {})) if ((lv | 0) > 0 && CHIEU_SACH.has(+id)) B.add(+id); h.books = [...B]; h.sachV = 1; }
+  chuanHoaHoaSonExp(h);
   if (h.tuiTM) { // túi tử mẫu: như rương
     const L = h.tuiTM.map(mon).filter((o) => o && !o.tk), R = []; // thuốc Tống Kim không ở túi tử mẫu (phòng hờ)
     for (const it of L.filter((o) => o.x != null)) { const { x, y } = it; delete it.x; delete it.y; vaoO(R, it, x, y); }
@@ -916,7 +952,7 @@ function chuan(h) {
   if ((h.chongV | 0) < 3) { for (const L of [h.bag, h.ruong, ...(h.ruongPhu || []), ...(h.tuiTM ? [h.tuiTM] : [])]) for (const k of new Set(L.map((o) => o.k))) if (chongRieng(k)) donChongL(L, k); h.chongV = 3; }
   if (moKhoa.length) h.kbhMoTin = [...(Array.isArray(h.kbhMoTin) ? h.kbhMoTin : []), ...moKhoa].slice(-20); // nhịp (api.js) báo + gửi túi mới rồi xóa
   const ngMoi = !h.ngV; h.ngV = 1; // nguồn gốc món: đã gắn "cu" cho đồ có từ trước
-  return ngMoi || JSON.stringify([h.bag, h.equip, h.looks, h.uN, h.ruong, h.tienRuong, h.ruongPhu, h.books, h.sachV, h.tuiTM, h.chongV]) !== truoc;
+  return ngMoi || JSON.stringify([h.bag, h.equip, h.looks, h.uN, h.ruong, h.tienRuong, h.ruongPhu, h.books, h.sachV, h.tuiTM, h.chongV, h.skills]) !== truoc;
 }
 
 // ---------- vật trên đất (25/10, anh: nhân vật phải đi tới chỗ rơi nhặt mới có — tự đánh thì tự đi nhặt) ----------
@@ -1034,6 +1070,7 @@ function lenCap(h) {
   let up = 0;
   while (h.lvl < MAX_LEVEL && h.exp >= need(h.lvl)) { h.exp -= need(h.lvl); h.lvl++; up++; }
   if (h.lvl >= MAX_LEVEL) h.exp = Math.min(h.exp, need(h.lvl) - 1);
+  if (up) chuanHoaHoaSonExp(h);
   return up;
 }
 

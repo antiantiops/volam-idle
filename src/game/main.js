@@ -174,7 +174,9 @@ async function taiKhoThat() {
     }
     maps.zones = maps.zones.filter((z) => !removedMapIds.has(z.id));
     if (skillTip) setTextColors(skillTip.colors); // tên màu <color=…> của chữ client = bảng màu engine
-    Object.assign(P, { jx, npc, maps, mons: mons.mons, reach: mons.reach, chr, only: (pack && pack.server) || null, factions: skills.factions, skillDb: noiCapChieu(suaVoCong(skills.skills)),skillIcon: skIcons.skills, skillTip, npcDlg, mapNpcs, vatBanDo, trangThai, npcThem, pld: pldData, satThu: satData, vuotAi: vaData, tayTuy: ttData, luyenKy: (lkData && lkData.ky) || {}, tin: (tinData && tinData.tin) || [], ungHo: (tinData && tinData.ungHo) || null, audio, ui, hud, win, mobstats, fx, roi, vc, revive, maplist, settings: loadSettings(), dev: { speed: 1 } });
+    const skillDb = noiCapChieu(suaVoCong(skills.skills));
+    const hoaSonLuyenKy = Object.fromEntries([1364, 1382, 1365, 1369, 1384].map((id) => [id, skillDb[id]?.lv?.skill_skillexp_v?.map(([exp]) => exp) || []]).filter(([, exp]) => exp.length === 20 && exp.every((n) => Number.isInteger(n) && n > 0)));
+    Object.assign(P, { jx, npc, maps, mons: mons.mons, reach: mons.reach, chr, only: (pack && pack.server) || null, factions: skills.factions, skillDb, skillIcon: skIcons.skills, skillTip, npcDlg, mapNpcs, vatBanDo, trangThai, npcThem, pld: pldData, satThu: satData, vuotAi: vaData, tayTuy: ttData, luyenKy: { ...(lkData && lkData.ky) || {}, ...hoaSonLuyenKy }, tin: (tinData && tinData.tin) || [], ungHo: (tinData && tinData.ungHo) || null, audio, ui, hud, win, mobstats, fx, roi, vc, revive, maplist, settings: loadSettings(), dev: { speed: 1 } });
     datLuyen(P.skillDb, P.factions); // chiêu luyện (sách 90 / 120 có cờ luyện) — rules.js LUYEN
     P.audio.setVolume("music", P.settings.music / 100); P.audio.setVolume("sfx", P.settings.sound / 100); if (P.settings.muted) P.audio.setMuted(true); applyBright();
     // con trỏ chuột của client (assets/ui/hud/cursor) cho cả trang; trên quái đổi sang con trỏ tấn công
@@ -372,7 +374,7 @@ const facOf = (h) => (h.fac == null ? { n: "Vô Môn Phái", series: h.series } 
 
 function selectScreen() {
   // Preview-only faction for NPC and skill panels; keep absent from character creation via nhap.
-  const previewFaction = { id: 10, key: "huashan", n: "Hoa Sơn phái", series: 2, camp: 3, campVi: "trung lập", nhap: 1, skills: [1347, 1372, 1375], tiers: { 10: [1347, 1372], 30: [1375] }, books: {} };
+  const previewFaction = { id: 10, key: "huashan", n: "Hoa Sơn phái", series: 2, camp: 3, campVi: "trung lập", nhap: 1, skills: [1347, 1349, 1350, 1372, 1374, 1375, 1351, 1376, 1354, 1355, 1358, 1360, 1380, 1364, 1382, 1365, 1369, 1384], tiers: { 10: [1347, 1349, 1350, 1372, 1374], 20: [1375], 30: [1351, 1376], 40: [1354], 50: [1355], 60: [1358, 1360, 1380] }, books: { 90: [1364, 1382], 120: [1365], 150: [1369, 1384] } };
   const previewOn = Net.me?.sv?.hoaSonPreview === true;
   const hasHoaSon = previewOn || Object.values(Net.me?.nv || {}).some((h) => h && (h.fac === 10 || h.facKey === "huashan"));
   const factionIndex = P.factions.findIndex((f) => f.key === "huashan");
@@ -1589,6 +1591,10 @@ function applyServer(j, at) {
     hero.luyen = j.luyen.exp || {}; hero.skills = hero.skills || {};
     let doiCap = false;
     for (const [id, lv] of Object.entries(j.luyen.lv || {})) if ((hero.skills[id] | 0) !== lv) { hero.skills[id] = lv; doiCap = true; }
+    if (hero.fac === 10 && hero.facKey === "huashan") {
+      hero.books = Array.isArray(hero.books) ? hero.books : [];
+      for (const id of [1364, 1382, 1365, 1369, 1384]) if ((j.luyen.lv?.[id] | 0) > 0 && !hero.books.includes(id)) { hero.books.push(id); doiCap = true; }
+    }
     if (doiCap) { if (world) world.refreshStats(false); skillHud(); if (GW) GW.refresh(true); }
   }
   for (const [id, cu, moi] of j.luyenLen || []) P.hud.msg(`${((P.skillDb[id] || {}).n || "Kỹ năng").trim()} luyện thành công: cấp ${cu} → ${moi}`, MAU_TIN.kn);
