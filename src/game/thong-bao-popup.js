@@ -21,8 +21,8 @@ export function capNhatThongBao(announcement, account) {
   if (top1) {
     const img = add('img', '');
     img.className = 'thong-bao-cape';
-    img.src = '/assets/web/jxchar/wing/wing-09.png';
-    img.alt = 'Phi Phong Top 1';
+    img.src = '/src/game/top1-cape-pair.png';
+    img.alt = 'Phi Phong Vô Cực nam và nữ';
   }
   add('h2', announcement.title).id = 'thong-bao-popup-title';
   dialog.setAttribute('aria-labelledby', 'thong-bao-popup-title');
