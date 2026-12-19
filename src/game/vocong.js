@@ -1230,6 +1230,13 @@ export function installVoCong(World) {
     // luật riêng S1 (anh 29/10 "Nội công tăng sát thương nội công" — engine không có: Nội công chỉ cộng nội lực): chiêu nội công (không
     // IsPhysical) × (1 + Nội công × noiCong %), cả độc; chiêu ngoại công giữ như engine (Sức mạnh / 5 cộng vào sát thương vũ khí)
     noiK(s) { return s && !s.phys && this.noiCong > 0 ? 1 + ((this.player.eng || 0) * this.noiCong) / 100 : 1; },
+    // ponytail: Web approximation from native attribute 274; exact engine mana scaling is not available.
+    hoaK(s, src) {
+      const p = this.player;
+      if (this.hero?.fac !== 10 || this.hero.facKey !== "huashan" || s.phys || ![1372, 1376, 1380, 1382, 1384].includes(+(src.root || src.id)) || !Number.isFinite(p.mp) || !Number.isFinite(p.mpMax) || p.mp <= 0 || p.mpMax <= 0) return 1;
+      const rate = lvAttrs(this.skDef(1379), this.skLv(1379)).manatoskill_enhance?.[0] || 0;
+      return 1 + rate * Math.min(1, p.mp / p.mpMax) / 100;
+    },
     // thông số kỹ năng từng phái do quản trị chỉnh (anh 11/11 — cau-hinh.json kyNangPhai, F10 → Cấu hình → Kỹ năng phái): % của phái chiêu thuộc về × % của
     // chiêu (chiêu con tính theo chiêu gốc src.root / src.id); không có -> 1
     kyK(s, src) {
@@ -1257,7 +1264,7 @@ export function installVoCong(World) {
       if (A.physicsdamage_v) { lo += A.physicsdamage_v[0]; hi += A.physicsdamage_v[2] || A.physicsdamage_v[0]; }
       if (!s.phys && (A.physicsenhance_p || A.physicsdamage_v)) { const vn = ((p.elemMagic && p.elemMagic.physics) || 0) + ((p.hoanMagic && p.hoanMagic.physics) || 0); lo += vn; hi += vn; } // vật lý nội công của đồ + hoàn (skDamage)
       for (const [, l, h] of this.elemOf(s, A)) { lo += l; hi += h; }
-      const kk = this.kyK(s, { root: id }); lo *= sup * this.noiK(s) * kk; hi *= sup * this.noiK(s) * kk;
+      const kk = this.kyK(s, { root: id }) * this.hoaK(s, { root: id }); lo *= sup * this.noiK(s) * kk; hi *= sup * this.noiK(s) * kk;
       if (A.poisondamage_v) { const po = this.poisonOf(s, A, { root: id }), tot = po.v * Math.floor(po.dur / po.every); lo += tot; hi += tot; }
       return [Math.floor(lo), Math.floor(hi)];
     },
@@ -1322,11 +1329,11 @@ export function installVoCong(World) {
       // Chiêu con (Thiên Vương: 405, 327…) không ghi tương khắc / hệ -> lấy của chiêu chính (src.root, cấp đang học) — bản đầu đọc ở chiêu
       // con nên chiêu Thiên Vương không có tương khắc
       // nhân riêng: (1 + hỗ trợ) × (1 ± tương khắc) — cộng chung với "Hỗ trợ từ các kỹ năng khác" (vd 195 %) thì −60 % gần như mất tác dụng
-      v *= (1 + sup / 100) * this.serK(s, A, src, e) * this.noiK(s) * this.kyK(s, src);
+      v *= (1 + sup / 100) * this.serK(s, A, src, e) * this.noiK(s) * this.kyK(s, src) * this.hoaK(s, src);
       const crit = Math.random() * 100 < ((A.deadlystrike_p && A.deadlystrike_p[0]) || 0) + (p.crit || 0);
       if (crit) v *= 2;
       if (!v) return { v: 0, none: true }; // chỉ có độc: không hiện số (bản đầu hiện "1"), độc gắn sau ở misHit
-      return { v: Math.max(1, Math.floor(v)), crit, cold, hurt: k.doHurt || 0 };
+      return { v: Math.max(1, Math.floor(v)), crit, cold, hurt: k.doHurt || 0, noi: s.phys === 0, xa: !s.melee };
     },
     // bùa hại lên quái: dòng của chiêu (âm) trong p2 vòng (dài nhất); cùng chiêu thì thay
     curseOn(e, id, lv, A) {
@@ -1460,7 +1467,8 @@ export function installVoCong(World) {
       if (!d.miss) this.guard(q, p, d);
       // Chỉ dùng tỷ lệ của đạn Ma Diệm Thất Sát đã đối chiếu; không lấy từ chiêu cha.
       if (q.kind === "mob" && !d.miss && d.v > 0 && m.src.id === 148) d.mantleFatalRate = lvAttrs(this.skDef(m.src.id), m.src.lv).fatallystrike_p?.[0];
-      this.hit(q, p, d);
+      const sd = this.skDef(V.id);
+      this.hit(q, p, { ...d, noi: sd?.phys === 0, xa: !sd?.melee });
       this.phanDon(q, d, V.he);
       if (d.miss || !(d.v > 0) || p.hp <= 0) return;
       // chậm / độc / choáng quái gây ra kéo dài tối đa hieuUngToiDa nhịp (anh 01/11 "giảm thời gian hiệu quả quái gây ra cho nhân vật, đồng loạt

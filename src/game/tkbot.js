@@ -1161,7 +1161,7 @@ export function installTkBot(World) {
       this.tkGhiDon(t.ref || t.tu || "");
       // gói 0 sát thương = chỉ độc / bùa hại (vòng sáng Vô Hình Độc, chiêu độc, bùa — anh 12/11): không hiện "Né"
       const st = t.st || {}, ke = this.tkThucThe(t.ref || t.tu || ""); // ke: bản chọn mục tiêu / bot của người đánh — hệ ngũ hành cho "giảm sát thương từ hệ" (rà soát 12/11)
-      if (d.v > 0) { this.guard({ series: ke && ke.series != null ? ke.series | 0 : -1, curse: [] }, p, d); this.hit({ tkRef: t.ref || t.tu || "" }, p, d); }
+      if (d.v > 0) { this.guard({ series: ke && ke.series != null ? ke.series | 0 : -1, curse: [] }, p, d); this.hit({ tkRef: t.ref || t.tu || "" }, p, { ...d, noi: st.k != null && !(st.k & 1), xa: !(st.k & 2), ...(st.ph ? { reflect: true } : {}) }); }
       if (Array.isArray(st.bua) && p.hp > 0) { // bùa hại của người phe kia (máy họ quyết trúng — tkTrungNguoi)
         const sd = this.skDef(st.bua[0]);
         if (sd && p.phanBua > 0 && Math.random() * 100 < p.phanBua) this.tkPhanBua({ src: { id: st.bua[0], lv: st.bua[1] } }, lvAttrs(sd, st.bua[1]), t.ref || t.tu || "", cap);
