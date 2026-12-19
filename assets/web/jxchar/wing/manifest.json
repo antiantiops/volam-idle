@@ -264,6 +264,7 @@
     "durationMs": 333,
     "anchor": "bone_0_Bone01",
     "scale": 0.3547008547008547,
-    "xDeg": 270
+    "xDeg": 270,
+    "revision": "923fc9bd5d9d"
   }
 }
