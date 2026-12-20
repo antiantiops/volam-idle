@@ -268,7 +268,7 @@ function chiaDiem(P, h, fac, L) {
 }
 const capRes = (p) => Object.fromEntries(Object.keys(p.res).map((k) => [k, R.khangThat(p.res[k], p.resCap ? p.resCap[k] ?? 75 : 75)])); // dư trần 10 % -> +1 % (rules.js, anh 13/11)
 // dòng bất lợi của bùa hại (giảm kháng / tốc / phòng thủ…, như mục neg của tkTrung) — gắn bùa của người lên người (anh 12/11 "bùa của ngũ độc k có tác dụng")
-export const buaAm = (A) => Object.fromEntries(Object.entries(A || {}).filter(([key, v]) => !DMG.test(key) && v[1] > 0 && v[0] < 0 && !/^(skill_|missle_|addskill|seriesdamage|stun_p|deadlystrike)/.test(key)));
+export const buaAm = (A, id) => Object.fromEntries(Object.entries(A || {}).filter(([key, v]) => !DMG.test(key) && v[1] > 0 && v[0] < 0 && (!/^(skill_|missle_|addskill|seriesdamage|stun_p|deadlystrike)/.test(key) || (id === 1380 && key === "skill_enhance"))));
 const KHANG_KEY = { phys: "physicsres", cold: "coldres", fire: "fireres", light: "lightingres", poison: "poisonres" };
 export const KHANG_5 = ["phys", "cold", "fire", "light", "poison"]; // thứ tự kháng của kd (tkKhangPhat -> tongkim.js dongBo)
 const rr = (a) => a[0] + Math.random() * (a[1] - a[0]);
@@ -359,7 +359,7 @@ export function installTkBot(World) {
     tkBuaMinh(id, lv) {
       const p = this.player; if (!this.tk || p.hp <= 0 || this.giaiXau() > 1) return;
       const sd = this.skDef(id); if (!sd) return;
-      const A = lvAttrs(sd, lv), neg = buaAm(A), dur = Math.max(0, ...Object.values(A).map((v) => (v[1] > 0 ? v[1] : 0)));
+      const A = lvAttrs(sd, lv), neg = buaAm(A, id), dur = Math.max(0, ...Object.values(A).map((v) => (v[1] > 0 ? v[1] : 0)));
       if (A.poison2decmana_p) this.heroMatNoi(A.poison2decmana_p);
       // Thiên Nhẫn 120 Ma Âm Phệ Phách -> chiêu phụ 723 hoảng loạn (randmove [1, 72 khung]): không đi, không xuất chiêu (anh 13/11 "bùa 120 của thiên nhẫn k tác dụng lên
       // người khác") — dòng randmove không phải dòng âm nên buaAm bỏ qua
@@ -387,7 +387,7 @@ export function installTkBot(World) {
       const giu = (cu || []).filter((c) => c.until > this.time && !c.xa);
       for (const [id, lv, ms] of Array.isArray(bc) ? bc : []) {
         const sd = this.skDef(id); if (!sd) continue;
-        const A = buaAm(lvAttrs(sd, lv)); if (!Object.keys(A).length) continue;
+        const A = buaAm(lvAttrs(sd, lv), id); if (!Object.keys(A).length) continue;
         const until = this.time + ms / 1000, i = giu.findIndex((c) => c.id === id);
         if (i >= 0) { giu[i] = { ...giu[i], until }; continue; } // bùa mình gắn tạm (tkTrungNguoi) được máy họ xác nhận: theo thời gian thật của họ
         const k = this.P.vc && this.P.vc.sk(id);
@@ -1161,7 +1161,7 @@ export function installTkBot(World) {
       this.tkGhiDon(t.ref || t.tu || "");
       // gói 0 sát thương = chỉ độc / bùa hại (vòng sáng Vô Hình Độc, chiêu độc, bùa — anh 12/11): không hiện "Né"
       const st = t.st || {}, ke = this.tkThucThe(t.ref || t.tu || ""); // ke: bản chọn mục tiêu / bot của người đánh — hệ ngũ hành cho "giảm sát thương từ hệ" (rà soát 12/11)
-      if (d.v > 0) { this.guard({ series: ke && ke.series != null ? ke.series | 0 : -1, curse: [] }, p, d); this.hit({ tkRef: t.ref || t.tu || "" }, p, d); }
+      if (d.v > 0) { this.guard({ series: ke && ke.series != null ? ke.series | 0 : -1, curse: [] }, p, d); this.hit({ tkRef: t.ref || t.tu || "" }, p, { ...d, noi: st.k != null && !(st.k & 1), xa: !(st.k & 2), ...(st.ph ? { reflect: true } : {}) }); }
       if (Array.isArray(st.bua) && p.hp > 0) { // bùa hại của người phe kia (máy họ quyết trúng — tkTrungNguoi)
         const sd = this.skDef(st.bua[0]);
         if (sd && p.phanBua > 0 && Math.random() * 100 < p.phanBua) this.tkPhanBua({ src: { id: st.bua[0], lv: st.bua[1] } }, lvAttrs(sd, st.bua[1]), t.ref || t.tu || "", cap);
@@ -1260,7 +1260,7 @@ export function installTkBot(World) {
         if (!this.tkHlLuot(m, A)) return 0; // trượt / đạn đã đủ missle_hitcount mục tiêu (soát 13/11)
         st.bua = [m.src.id, m.src.lv]; this.text(e, "Hoảng loạn", "#e0a8ff");
       }
-      if (!co) { const neg = buaAm(A); if (Object.keys(neg).length || A.poison2decmana_p) { st.bua = [m.src.id, m.src.lv]; if (Object.keys(neg).length) { const c = this.curseOn(e, m.src.id, m.src.lv, neg); if (c) c.until = Math.min(c.until, this.time + 2.5); } } }
+      if (!co) { const neg = buaAm(A, m.src.id); if (Object.keys(neg).length || A.poison2decmana_p) { st.bua = [m.src.id, m.src.lv]; if (Object.keys(neg).length) { const c = this.curseOn(e, m.src.id, m.src.lv, neg); if (c) c.until = Math.min(c.until, this.time + 2.5); } } }
       const v = r.none ? 0 : r.v | 0;
       if (v > 0) st.k = (s.phys ? 1 : 0) | (s.melee ? 2 : 0); // loại đòn cho phản đòn của máy họ (như tkTrungMinh trước: ngoại / nội, cận / xa)
       if (!(v > 0) && !st.doc && !st.bua && !st.cg && !st.cm) return 0; // bùa chỉ choáng / chậm (Khí Tâm phù…) vẫn gửi (rà soát 12/11)

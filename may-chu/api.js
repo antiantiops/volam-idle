@@ -346,11 +346,14 @@ function luuNv(res, tk, o, b) {
   // bỏ (anh 27/10 "phải đọc sách như client"); cấp tối thiểu từ sách / Đại Thành (skMin) giữ lại
   const a = hero.attr || {};
   if (ATTR.reduce((t, k) => t + (a[k] | 0), 0) > 5 * ((hero.lvl || 1) - 1) + (hero.tiemNangThem | 0)) hero.attr = { str: 0, dex: 0, vit: 0, eng: 0 };
-  hero.skills = hero.skills && typeof hero.skills === "object" ? hero.skills : {};
+  if (!hero.skills || typeof hero.skills !== "object" || Array.isArray(hero.skills)) hero.skills = {};
   for (const id of Object.keys(hero.skills)) if (DO.CHIEU_SACH.has(+id) && !(hero.books || []).includes(+id)) delete hero.skills[id];
   // chiêu luyện (do.js laLuyen — sách 90 / 120 / 150 có cờ luyện, anh 29/10): cấp theo độ luyện, máy chủ giữ -> lấy của bản máy chủ
   for (const id of new Set([...Object.keys(hero.skills), ...Object.keys(cu.skills || {})])) if (DO.laLuyen(id)) { const v = (cu.skills || {})[id] | 0; if (v > 0) hero.skills[id] = v; else delete hero.skills[id]; }
-  // điểm kỹ năng (29/10): được (cấp − 1) + Võ Lâm Mật Tịch, đã dùng = phần trên cấp cho không (skMin) của chiêu không luyện; quá thì trả lại hết
+  const hoaSon = hero.fac === 10 && hero.facKey === "huashan";
+  const skMin = { ...(hero.skMin || {}) };
+  if (hoaSon) for (const id of [1347,1349,1350,1351,1352,1354,1355,1356,1358,1360,1361,1362,1363,1364,1365,1366,1368,1369,1370,1372,1374,1375,1376,1377,1378,1379,1380,1381,1382,1384,1410,1411,1420,1421]) delete skMin[id];
+  if (hoaSon) { hero.skMin = skMin; DO.hamChieu(hero); } // không khôi phục cấp miễn phí Hoa Sơn sau kiểm tra điểm
   if (DO.diemDaDung(hero) > (hero.lvl || 1) - 1 + (hero.mt | 0)) for (const id of Object.keys(hero.skills)) if (!DO.laLuyen(id)) delete hero.skills[id];
   for (const [id, m] of Object.entries(hero.skMin || {})) if ((hero.skills[id] | 0) < m) hero.skills[id] = m;
   // chiêu sách không thuộc phái đang ở: bỏ (anh 10/11 "đường môn đánh mà có hiệu ứng chiêu 12x của ngũ độc" — đổi phái bằng công cụ thử F10 chỉ xóa ở trình duyệt, cấp chiêu luyện /

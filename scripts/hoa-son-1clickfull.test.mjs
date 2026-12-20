@@ -92,7 +92,7 @@ test('starter Web projectiles move, call real misHit, and apply skDamage (audio 
   for (const [id, snd] of [[1347, '8de8aac92e'], [1372, 'ac2e1c129c'], [1382, 'ac2e1c129c']]) {
     const world = new World();
     const sounds = [];
-    world.P = { skillDb: skills.skills, audio: { play: () => {} }, vc: { ...structuredClone(vocong), sk: (key) => vocong.sk[key], mi: (key) => vocong.mi[key], sound: (key) => { sounds.push(key); return key; } } };
+    world.P = { skillDb: skills.skills, audio: { play: () => {} }, vc: { ...structuredClone(vocong), M: { spr: {} }, sk: (key) => vocong.sk[key], mi: (key) => vocong.mi[key], sound: (key) => { sounds.push(key); return key; } } };
     world.map = { w: 1000, h: 1000 };
     const target = { x: 120, y: 100, alive: true, hp: 10000, def: 0, series: 0, res: {}, curse: [] };
     world.mobs = [target];
