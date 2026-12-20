@@ -46,10 +46,10 @@ import { webRawDefs, webOreDefs } from './kham-tim-web-catalog.js';
 export const ItemDB = {
   pack: null, by: null, ktc: { the: [], buff: {}, bua: { hieu: {}, mon: {} } }, _bd: new Map(), goc: null, serDmg: {}, shops: {}, _text: null, _p: null, _pt: null,
   vuKhi: null, // độ bền + giá gốc vũ khí theo cấp đồ (máy chủ gửi: luat().vuKhi — cau-hinh.json doBen.vuKhi; main.js đặt lúc vào game)
-  load() {
+  load(readJson = json) {
     // vat-pham.json (cong-cu/dung-tap-hoa.js): Thổ Địa Phù + hàng Tạp hóa Ba Lăng (shops[38] = [{ k, gia, s }]); thuốc: shops[39] = [khóa]
-    return (this._p = this._p || Promise.all([json(BASE + "items.json"), json("assets/data/do-goc.json"), json("assets/data/attr.json"), json("assets/data/thuoc.json"), json("assets/data/vat-pham.json").catch(() => ({ items: {}, shops: {} })),
-      json("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), json("src/game/hoang-kim.json"), json("src/game/thang-su-kien.json"), json("src/game/kham-tim-items.json"), json("assets/data/dong-xanh.json"), json("src/game/ky-tran-cac-hang.json").catch(() => []), json("src/game/mu-wing-items.json"), json("src/game/phi-phong-items.json")]).then(([p, g, attr, th, vp, ktc, hk, tsk, kt, dx, ktcHangExtra, wings, mantles]) => {
+    return (this._p = this._p || Promise.all([readJson(BASE + "items.json"), readJson("assets/data/do-goc.json"), readJson("assets/data/attr.json"), readJson("assets/data/thuoc.json"), readJson("assets/data/vat-pham.json").catch(() => ({ items: {}, shops: {} })),
+      readJson("assets/data/ky-tran-cac.json").catch(() => ({ items: {}, the: [], buff: {} })), readJson("src/game/hoang-kim.json"), readJson("src/game/thang-su-kien.json"), readJson("src/game/kham-tim-items.json"), readJson("assets/data/dong-xanh.json"), readJson("src/game/ky-tran-cac-hang.json").catch(() => []), readJson("src/game/mu-wing-items.json"), readJson("src/game/phi-phong-items.json")]).then(([p, g, attr, th, vp, ktc, hk, tsk, kt, dx, ktcHangExtra, wings, mantles]) => {
       this.pack = p; this.by = new Map([...p.items, ...hk.items, ...wings].map((x) => [x.k, x]));
       // Phi Phong catalog: expose non-test client items and supported combat attributes.
       for (const x of mantles) if (!x.test) this.by.set(x.k, { k: x.k, n: x.n, t: 12, g: "mantle", id: x.id, ic: "item/obj_item_mantle.png", w: 1, h: 1, intro: x.desc, gr: ({ platinum: "Bạch Kim", gold: "Hoàng Kim" })[x.quality] });

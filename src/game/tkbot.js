@@ -466,7 +466,10 @@ export function installTkBot(World) {
         if (e.t < e.atkDur) return;
         this.setAct(e, "stand");
         // ra chiêu xong: nhấp nhả — thỉnh thoảng bước ngang vòng quanh mục tiêu (vẫn trong tầm); cận chiến bị chen (đồng đội sát bên — tkDanh đặt lach)
-        if (B.muc && (B.lach || Math.random() < NHAP[tri])) { B.lach = false; this.tkBuocNgang(e, B.muc); }
+        if (B.muc) {
+          if (B.lach || Math.random() < NHAP[tri]) { B.lach = false; this.tkBuocNgang(e, B.muc); }
+          else if (T.loai === "ld" && T.canSuc && tri >= 2 && t >= (B.canSucNgangT || 0) && Math.random() < 0.25) { B.canSucNgangT = t + 2; this.tkBuocNgang(e, B.muc); }
+        }
       }
       if (e.act === "hurt" && e.t < 0.25) return;
       if (t >= B.nghiT) { B.nghiT = t + rr(PHAN_XA[tri]) * (B.muc ? 1 : 1 + DAU_SAI); this.tkNghi(e); }
@@ -521,7 +524,7 @@ export function installTkBot(World) {
       const B = e.B, T = this.tk, tri = T.tri || 3, t = this.time;
       if (B.che === "ve" || B.che === "mua" || B.luiDen) return;
       if (T.tran && this.tkTrongHau(e)) { if (B.muc) { B.muc = null; T._demT = -1; } return; } // trận thật ở hậu doanh: ra cổng trước (tkRaHau)
-      if (e.hp < e.hpMax * 0.3 && B.binh <= 0) { B.che = "ve"; B.muc = null; e.path = null; return; } // hết thuốc, máu thấp: về doanh
+      if (T.loai !== "ld" && e.hp < e.hpMax * 0.3 && B.binh <= 0) { B.che = "ve"; B.muc = null; e.path = null; return; } // hết thuốc, máu thấp: về doanh
       if (B.boQua.size > 30) for (const [k, het] of B.boQua) if (het <= t) B.boQua.delete(k);
       const dem = this.tkDemDuoi(), cu = B.muc, soai = T.tran ? this.tkSoaiNguy(e.tkPhe) : null;
       let best = null, bs = -Infinity, sCu = null, duPhong = null, dpD = Infinity;
@@ -668,7 +671,9 @@ export function installTkBot(World) {
       const ok = m && (m === this.player ? m.hp > 0 : m.alive), pt = ok ? [m.x, m.y] : [e.x + 1, e.y];
       if (this.P.vc.warm) this.P.vc.warm(c.id);
       this.fire(c.id, c.lv, { root: c.id, x: e.x, y: e.y, tgt: ok ? m : null, pt, goc: e, ptA: e, tkA: { phe: e.tkPhe, ref: "#" + e.tkb } });
-      const T = this.tk; if (T && T.guiChieu) T.guiChieu("#" + e.tkb, c.id, c.lv, e.x, e.y, pt[0], pt[1], !ok ? "" : m === this.player ? this.hero.name : m.tkn || (m.tkb ? "#" + m.tkb : ""));
+      const T = this.tk;
+      if (T && T.loai === "ld" && typeof T.onBotChieu === "function") T.onBotChieu(e.tkb, c.id, c.lv, pt);
+      if (T && T.guiChieu) T.guiChieu("#" + e.tkb, c.id, c.lv, e.x, e.y, pt[0], pt[1], !ok ? "" : m === this.player ? this.hero.name : m.tkn || (m.tkb ? "#" + m.tkb : ""));
     },
     // đòn thường của bot (không chiêu / hết nội lực): như World.land, không hút sinh lực
     tkDonThuong(e, m) {
@@ -1201,7 +1206,9 @@ export function installTkBot(World) {
       if (!dst.alive) return;
       if (minh) this.text(dst, String(dmg.v), dmg.reflect ? "#ffa94d" : dmg.poison ? "#8bff6a" : dmg.crit ? "#ffd54a" : "#ffffff", dmg.crit);
       if (dst.tkq && dst.binh === 5 && T && T.soaiNguy) T.soaiNguy[dst.tkPhe] = this.time; // Nguyên soái bị đánh: bot phe đó về giữ (tkDiNhom)
-      dst.hp = Math.max(1, dst.hp - dmg.v);
+      const ld = T && T.loai === "ld";
+      dst.hp = Math.max(ld ? 0 : 1, dst.hp - dmg.v);
+      if (ld && dst.hp <= 0) { dst.alive = false; dst.deadT = 0; this.setAct(dst, "die"); }
       if (T && T.danhBot) T.danhBot(dst.tkb, dmg.v, ref);
       if (src === this.player) this.P.audio.missile(1, 1, 0.55);
     },

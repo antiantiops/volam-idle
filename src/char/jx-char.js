@@ -23,6 +23,9 @@ import { layTep } from "../tai-tep.js"; // tải có hạn "khựng 15 giây th�
 const RETRY_MS = 2000;
 const LOGICAL_ALIAS = { JumpFly: "JunpFly" };
 const WING_ATLAS_PLACEMENT = { 1: [1, 6], 2: [1, 3], 3: [1, 6], 6: [2, 4], 7: [1, 2], 8: [2, 0], 9: [1, 3], 10: [0, 3], 11: [1, 3], 42: [1, 6], 43: [1, 3], 44: [2, 2], 50: [0, 6], 51: [0, 3] };
+// MU Season 6 effect variants: use the reviewed base atlas and its exact draw order.
+// 2D adaptation of OpenMu wings.ts (39bced3), not a bone-level simulation.
+const WING_EFFECTS = { 12: [7, "#bb70ff", "flare"], 13: [8, "#ffa34c", "storm"], 14: [11, "#c9aaff", "pulse"], 15: [43, "#ffd778", "chrome"], 16: [44, "#b9e7ff", "chrome"] };
 const WING06_BEFORE = [[0, 1], [0], [0], [], [], [], [1], [1]];
 const WING06_AFTER = [[], [1], [1], [0, 1], [1, 0], [1, 0], [0], [0]];
 const WING06_HINGES = [[80, 74], [78, 73], [77.166, 72.399], [77.9955, 71.397], [80, 71], [82.0045, 71.397], [82.834, 72.399], [82, 73]];
@@ -123,6 +126,7 @@ export class JxChar {
     return this._wings;
   }
   _wingImage(id) {
+    id = WING_EFFECTS[id]?.[0] ?? id;
     const key = String(id).padStart(2, "0");
     if (!this._wingImages.has(key)) {
       const record = { loaded: null };
@@ -150,6 +154,51 @@ export class JxChar {
       }).catch(() => {});
     }
     return this._wingImages.get(key);
+  }
+  _paintWingEffect(ctx, source, frame, dir, x, y, scale, effect, ms) {
+    if (typeof OffscreenCanvas === "undefined") return;
+    const canvas = this._wingEffectCanvas ??= new OffscreenCanvas(160, 140);
+    const c = canvas.getContext("2d");
+    if (!c?.createLinearGradient) return;
+    const [, color, kind] = effect;
+    // Mask both sweep and highlights to this anatomical layer, including split-wing poses.
+    c.globalCompositeOperation = "source-over";
+    c.clearRect(0, 0, 160, 140);
+    c.drawImage(source, frame * 160, dir * 140, 160, 140, 0, 0, 160, 140);
+    c.globalCompositeOperation = "source-in";
+    c.fillStyle = color;
+    c.globalAlpha = 0.12 + 0.20 * (1 + Math.sin(ms * .008)) / 2;
+    c.fillRect(0, 0, 160, 140);
+    c.globalAlpha = 1;
+    // Make a separate moving highlight, then mask it with the same source cell.
+    const spark = this._wingSparkCanvas ??= new OffscreenCanvas(160, 140);
+    const g = spark.getContext("2d");
+    g.globalCompositeOperation = "source-over";
+    g.clearRect(0, 0, 160, 140);
+    const center = (ms / 9 % 220 + 220) % 220 - 30;
+    const stripe = g.createLinearGradient(center - 15, 0, center + 15, 40);
+    stripe.addColorStop(0, "transparent"); stripe.addColorStop(.5, kind === "storm" ? "#ffbd65" : "#ffffff"); stripe.addColorStop(1, "transparent");
+    g.fillStyle = stripe; g.globalAlpha = kind === "chrome" ? .55 : .25; g.fillRect(0, 0, 160, 140);
+    for (let i = 0; i < (kind === "storm" ? 20 : 12); i++) {
+      const sx = 24 + (i * 53 % 112), sy = 12 + (i * 37 % 112);
+      const a = Math.max(0, Math.sin(ms * .006 + i * 2.4)) ** 4;
+      g.globalAlpha = a * .9;
+      g.fillStyle = kind === "storm" && i % 3 === 0 ? "#a6caff" : color;
+      g.fillRect(sx - 2, sy, 5, 1); g.fillRect(sx, sy - 2, 1, 5);
+      g.fillStyle = "white"; g.fillRect(sx, sy, 1, 1);
+    }
+    // Short blue lightning accents on the storm variant, clipped to the wing.
+    if (kind === "storm") {
+      g.globalAlpha = Math.max(0, Math.sin(ms * .009)) ** 3 * .85;
+      g.strokeStyle = "#a5c8ff"; g.lineWidth = 1;
+      for (const side of [-1, 1]) { g.beginPath(); g.moveTo(80, 61); g.lineTo(80 + side * 12, 49); g.lineTo(80 + side * 7, 43); g.lineTo(80 + side * 34, 29); g.stroke(); }
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = "destination-in";
+    g.drawImage(source, frame * 160, dir * 140, 160, 140, 0, 0, 160, 140);
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    ctx.drawImage(canvas, x, y, 160 * scale, 140 * scale);
+    ctx.drawImage(spark, x, y, 160 * scale, 140 * scale);
+    ctx.restore();
   }
   _wingFrame(entry, clockMs) {
     const n = entry.frames, times = entry.timesMs;
@@ -234,6 +283,8 @@ export class JxChar {
   //        orderFn(sex, ai, dir, g, k) -> [mã] (chỉ để trang xem so cách đọc khác; game không dùng) }
   // Trả về { act, frame, n, top, missing } hoặc null nếu chưa tải xong bộ phận chuẩn.
   draw(ctx, look, opt) {
+    const effect = WING_EFFECTS[look.wing];
+    if (effect) look = { ...look, wing: effect[0] };
     const ai = this.actIndex(look, opt.act);
     if (ai < 0) return null;
     const name = this.meta.acts[ai], main = this.mainPart(look, ai);
@@ -396,7 +447,9 @@ export class JxChar {
       const f = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
       const paint = (layer, dx = 0, dy = 0) => {
         const src = opt.loc ? anhLoc(layer, opt.loc) : layer.canvas;
-        ctx.drawImage(src, f * 160, dir * 140, 160, 140, Math.round(x + dx * sc), Math.round(y + dy * sc), 160 * sc, 140 * sc);
+        const px = Math.round(x + dx * sc), py = Math.round(y + dy * sc);
+        ctx.drawImage(src, f * 160, dir * 140, 160, 140, px, py, 160 * sc, 140 * sc);
+        if (effect && !opt.loc) this._paintWingEffect(ctx, layer.canvas, f, dir, px, py, sc, effect, opt.wingMs ?? performance.now());
       };
       if (split && look.wing === 8) return pass => paint(split[pass === "far" ? 0 : 1], -2, 0);
       if (!split) return pass => {

@@ -48,12 +48,14 @@ export class GameMap {
   static async load(meta, key, base = "assets/web/map/", onp = null) {
     const m = meta.maps[key];
     if (!m) throw new Error(`Không có bản đồ ${key}`);
+    const napVat = async (map, dir) => {
+      if (!m.objects) return;
+      const j = await thuLai(async () => { const { r, keo } = await layCoHan(base + m.objects); try { if (!r.ok) throw new Error("Không tải được lớp vật " + m.objects); return await r.json(); } finally { keo(true); } });
+      map.setObjects(j, dir);
+    };
     if (m.tiles) {
       const map = new GameMap(key, m, m.jmo ? meta.jmo[m.jmo] : null, null, meta, base);
-      if (m.objects) {
-        const j = await thuLai(async () => { const { r, keo } = await layCoHan(base + m.objects); try { if (!r.ok) throw new Error("Không tải được lớp vật " + m.objects); return await r.json(); } finally { keo(true); } });
-        map.setObjects(j, base + m.tiles.dir);
-      }
+      await napVat(map, base + m.tiles.dir);
       if (onp) onp(1); // ô ảnh: tải theo khung nhìn (warm)
       return map;
     }
@@ -80,7 +82,9 @@ export class GameMap {
         await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 2000))]);
       } finally { if (blob) URL.revokeObjectURL(src); } // ảnh đã nạp xong, giữ trong thẻ img
     });
-    return new GameMap(key, m, m.jmo ? meta.jmo[m.jmo] : null, img, meta);
+    const map = new GameMap(key, m, m.jmo ? meta.jmo[m.jmo] : null, img, meta);
+    await napVat(map, base);
+    return map;
   }
 
   // bản đồ ô ảnh: tải sẵn các ô + hình vật trong khung nhìn (cam, vw × vh) — màn chờ đợi xong mới mở, vào là thấy nền ngay, không đen.

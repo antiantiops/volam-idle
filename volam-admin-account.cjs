@@ -122,6 +122,7 @@ function parseActiveMuc(reqUrl) {
 
 const ADMIN_CSS =
   ".thong-bao-popup{width:min(38rem,calc(100% - 1.5rem));max-height:85dvh;box-sizing:border-box;overflow:auto;margin:1rem auto;padding:1.5rem;color:#f4e7d4;background:#19141f;border:2px solid #a48251;border-radius:.65rem;text-align:center;overflow-wrap:anywhere}.thong-bao-popup h2{color:#dfaee9;margin:.4rem 0}.thong-bao-popup .thong-bao-kicker{color:#dbbe90;letter-spacing:.2em;font-size:.8rem;font-weight:bold}.thong-bao-popup ol{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;padding:0;list-style:none;counter-reset:step}.thong-bao-popup li{padding:.45rem .7rem;background:#302438;border:1px solid #735674;border-radius:.3rem;counter-increment:step}.thong-bao-popup li::before{content:counter(step) '. ';color:#dbbe90}.thong-bao-popup button,.thong-bao-popup .thong-bao-ok{display:inline-block;padding:.5rem 1rem;background:#403047;border:1px solid #ac8397;border-radius:.3rem;color:#fff0d8;font-weight:bold}" +
+  ".thong-bao-popup.thong-bao-top1{background:radial-gradient(ellipse at 50% 12%,#304b68 0%,#1b2439 38%,#171321 80%);border:2px solid #e0b96b;box-shadow:0 0 32px #d5a14a44,inset 0 0 22px #d5a14a22;padding:clamp(1rem,4vw,1.8rem)}.thong-bao-top1 h2{color:#ffe099;font-size:clamp(1.1rem,4vw,1.6rem);text-shadow:0 2px 10px #d6a24966}.thong-bao-top1 .thong-bao-cape{display:block;width:135px;height:auto;max-width:100%;object-fit:contain;margin:0 auto;filter:drop-shadow(0 0 9px #e6ba5977)}.thong-bao-top1 li{background:#242d40;border-color:#ab8a54}.thong-bao-top1 button,.thong-bao-top1 .thong-bao-ok{background:linear-gradient(#e6c67c,#b68c42);color:#20180e;border-color:#fbe3a4}" +
   '.thong-bao-editor label{display:grid;gap:.25rem;margin:.7rem 0}.thong-bao-editor textarea{width:100%;font:inherit;color:inherit;background:var(--box);border:1px solid var(--line);border-radius:6px;padding:.5rem}.thong-bao-editor form+form{margin-top:.75rem}' +
   ':root{color-scheme:dark;--bg:#0b111a;--panel:#131d2c;--card:#0f1724;--box:#0c131e;--line:#25364e;--line-strong:#354c6b;--text:#eef2f7;--muted:#a8b8cd;--jade:#176652;--jade-hi:#1f7e66;--jade-line:#2e9a7e;--gold:#d4a84f;--gold-hi:#e2bb67;--gold-ink:#0b111a;--err-bg:#2a1318;--err-line:#cf565f;--err-text:#ffd8dc;--ok-bg:#102922;--ok-line:#2ea080;--ok-text:#cef6e8}' +
   '*,*::before,*::after{box-sizing:border-box}' +
@@ -219,7 +220,7 @@ const ADMIN_CSS =
   '.hk-attr-gold-list{color:var(--gold-hi)}' +
   '.hk-attr-ext-list{color:#a8ead7}' +
   '.hk-missing{margin:0;font-size:.84rem;color:#f3a8a8;overflow-wrap:anywhere}' +
-  '.pp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));gap:.7rem}.pp-card{display:grid;gap:.35rem;padding:.5rem;border:1px solid var(--line);border-radius:.6rem;cursor:pointer}.pp-card:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.pp-card img{width:100%;height:auto}.pp-card input{width:max-content}.pp-card:not(:has(input)){cursor:default}.pp-slot-picker{margin-top:1rem}.pp-static{margin-top:1rem}.pp-static h3,.pp-slot-picker h3{margin:.5rem 0}.pp-card{min-width:0}.wing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:.7rem}.wing-card{min-width:0;align-content:start;justify-items:center}.wing-card:focus-within{outline:2px solid var(--gold);outline-offset:2px}.wing-card img{width:160px;height:140px;max-width:100%;object-fit:none;object-position:left top;background:#eee}@media(min-width:400px){.wing-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}}@media(max-width:374px){.wing-grid{grid-template-columns:1fr}}@media(max-width:399px){.wing-card img{zoom:.75}}fieldset{min-inline-size:0}' +
+  '.pp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));gap:.7rem}.pp-card{display:grid;gap:.35rem;padding:.5rem;border:1px solid var(--line);border-radius:.6rem;cursor:pointer}.pp-card:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.pp-card img{width:100%;height:auto}.pp-card input{width:max-content}.pp-card:not(:has(input)){cursor:default}.pp-slot-picker{margin-top:1rem}.pp-static{margin-top:1rem}.pp-static h3,.pp-slot-picker h3{margin:.5rem 0}.pp-card{min-width:0}.wing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:.7rem}.wing-card{min-width:0;align-content:start;justify-items:center}.wing-card:focus-within{outline:2px solid var(--gold);outline-offset:2px}.wing-card img{width:160px;height:140px;max-width:100%;object-fit:contain;background:#18232f}@media(min-width:400px){.wing-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}}@media(max-width:374px){.wing-grid{grid-template-columns:1fr}}@media(max-width:399px){.wing-card img{zoom:.75}}fieldset{min-inline-size:0}' +
   '@media (min-width:600px){body{padding:1.25rem}.nav-list{grid-template-columns:repeat(5,minmax(0,1fr))}.nav-list>li:last-child:nth-child(odd):not(.nav-gear){grid-column:auto}.panel{padding:1.15rem}.lookup-form{grid-template-columns:minmax(0,1fr) auto;align-items:end}.lookup-form .btn-jade{width:auto;min-width:140px}}' +
   '@media (min-width:900px){.portal-layout{grid-template-columns:220px minmax(0,1fr);gap:1.1rem}.portal-nav{position:sticky;top:1rem;padding:.7rem}.nav-list{grid-template-columns:minmax(0,1fr);gap:.45rem}.nav-gear{grid-column:auto}.nav-gear>details>.nav-list{grid-template-columns:minmax(0,1fr)}.nav-link{justify-content:flex-start;text-align:left;padding:.6rem .85rem}.nav-link[aria-current="page"]{border-left:3px solid var(--gold)}.char-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}';
 
@@ -983,7 +984,7 @@ function renderPhiPhongPanel({ accounts, ten = '', slot = null, token = '', stat
     }).join('');
     return `<details class="pp-quality"><summary>${heading}</summary><div class="pp-grid">${rows}</div></details>`;
   }).join('');
-  const gallery = wings ? catalog.map((item) => { const id = /^wing:(\d{2})$/.exec(item.k)?.[1]; if (!id) return ''; const radio = slot ? `<input type="radio" name="model" value="${escapeHtml(item.k)}" required>` : ''; return `<label class="pp-card wing-card">${radio}<img src="/assets/web/jxchar/wing/wing-${id}.png" width="160" height="140" alt="${escapeHtml(item.n)}"><span>${escapeHtml(item.n)}</span></label>`; }).join('') : Array.from({ length: 11 }, (_, i) => {
+  const gallery = wings ? catalog.map((item) => { const id = /^wing:(\d{2})$/.exec(item.k)?.[1]; if (!id) return ''; const radio = slot ? `<input type="radio" name="model" value="${escapeHtml(item.k)}" required>` : ''; return `<label class="pp-card wing-card">${radio}<img src="/assets/web/jxchar/preview/wing-${id}.png" width="160" height="140" alt="${escapeHtml(item.n)}"><span>${escapeHtml(item.n)}</span></label>`; }).join('') : Array.from({ length: 11 }, (_, i) => {
     const id = String(i + 1).padStart(2, '0');
     const radio = slot ? `<input type="radio" name="model" value="${id}" required>` : '';
     return `<label class="pp-card">${radio}<img src="/assets/web/jxchar/preview/cape-${id}.png" width="232" height="95" alt="Phi Phong ${id}, Nam bên trái, Nữ bên phải"><span>Phi Phong ${id}</span></label>`;
@@ -1139,6 +1140,7 @@ const POPUP_ROUTE = `${ROUTE_PATH}?muc=thong-bao`;
 function renderPopupPanel(saved, draft = saved, preview = false) {
   const e = escapeHtml;
   const active = Boolean(saved.id);
+  const top1 = draft.title === 'THIÊN HẠ ĐỆ NHẤT — PHI PHONG VINH DANH';
   return `<section class="panel thong-bao-editor"><h2>Thông báo</h2>
     <p>Trạng thái: <strong>${active ? 'Đang bật' : 'Đang tắt'}</strong></p>
     <p>${active ? 'Tắt thông báo trước khi lưu bản nháp mới.' : 'Lưu bản nháp không phát cho người chơi.'}</p>
@@ -1155,7 +1157,7 @@ function renderPopupPanel(saved, draft = saved, preview = false) {
       <button type="submit" name="action" value="${active ? 'off' : 'on'}">${active ? 'Tắt thông báo' : 'Bật bản đã lưu cho người chơi'}</button>
     </form>
     ${preview ? `<section aria-label="Bản xem thử"><h3>Xem thử — không phát cho người chơi</h3>
-      <div class="thong-bao-popup"><p class="thong-bao-kicker">TIN MỚI</p><h2>${e(draft.title)}</h2><p>${e(draft.body)}</p>
+      <div class="thong-bao-popup${top1 ? ' thong-bao-top1' : ''}"><p class="thong-bao-kicker">${top1 ? 'VINH DANH · TOP 1' : 'TIN MỚI'}</p>${top1 ? '<img class="thong-bao-cape" src="/src/game/top1-cape-pair.png" alt="Phi Phong Vô Cực nam và nữ">' : ''}<h2>${e(draft.title)}</h2><p>${e(draft.body)}</p>
       ${draft.steps.length ? `<ol>${draft.steps.map(s => `<li>${e(s)}</li>`).join('')}</ol>` : ''}<span class="thong-bao-ok">Đã hiểu</span></div></section>` : ''}</section>`;
 }
 
@@ -1850,7 +1852,7 @@ function createHandler(deps) {
     if (queryMuc === 'thong-bao') {
       if (!getGameAdmin(API, req)) return sendHtml(res, 403, VIEW_TITLES[queryMuc], '<p>Cần đăng nhập quản trị.</p>');
       const render = (extra, popupPanel) => renderFormPage({ ...extra, activeMuc: queryMuc, popupPanel });
-      const send = (code, state, panel) => sendHtml(res, code, VIEW_TITLES[queryMuc], render(state, panel));
+      const send = (code, state, panel) => sendHtml(res, code, VIEW_TITLES[queryMuc], render(state, panel), PLAYER_HEADERS);
       const params = req.method === 'POST' ? await parsePostParams(req, res, render, adminConfig.allowedOrigin) : null;
       if (req.method === 'POST' && !params) return;
       let saved;
@@ -2735,16 +2737,19 @@ if (require.main === module) {
           const wingPanel = await request({ reqPath: lookup.headers.location, headers });
           assert.equal(wingPanel.status, 200);
           assert.match(wingPanel.body, /Cấp cánh/);
-          const staticWings = wingPanel.body.match(/<img src="\/assets\/web\/jxchar\/wing\/wing-\d{2}\.png"/g) || [];
-          assert.equal(staticWings.length, 16);
+          const staticWings = wingPanel.body.match(/<img src="\/assets\/web\/jxchar\/preview\/wing-\d{2}\.png"/g) || [];
+          assert.equal(staticWings.length, 21);
+          assert.equal(new Set(staticWings).size, 21);
+          for (const id of [12, 13, 14, 15, 16]) assert.ok(staticWings.some((path) => path.includes(`wing-${id}.png`)));
           assert.doesNotMatch(wingPanel.body, /<input type="radio"/);
           assert.match(wingPanel.body, /name="ten" value="player1"/);
           assert.match(wingPanel.body, /<option value="0">/);
           const selected = await request({ reqPath: `${lookup.headers.location}&slot=0`, headers });
           assert.equal(selected.status, 200);
           const selectedWingValues = [...selected.body.matchAll(/<input type="radio" name="model" value="(wing:\d{2})" required>/g)].map((match) => match[1]);
-          assert.equal(selectedWingValues.length, 16);
-          assert.equal(new Set(selectedWingValues).size, 16);
+          assert.equal(selectedWingValues.length, 21);
+          assert.equal(new Set(selectedWingValues).size, 21);
+          for (const id of [12, 13, 14, 15, 16]) assert.ok(selectedWingValues.includes(`wing:${id}`));
           assert.doesNotMatch(selected.body, /<input type="radio"[^>]*checked/);
           assert.match(selected.body, /wing:02/);
           assert.match(selected.body, /action="[^"]*muc=cap-canh[^"]*"/);

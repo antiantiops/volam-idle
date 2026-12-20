@@ -5,11 +5,30 @@ Gói chạy cục bộ bằng Docker cho máy chủ và giao diện Võ Lâm Idl
 ## Yêu cầu chuẩn bị
 
 - Docker và Docker Compose v2 (`docker compose`).
-- Thư mục `assets/` được lấy cùng mã nguồn khi checkout repository. Docker image riêng lẻ không chứa tài nguyên này.
+- `Dockerfile` không đóng gói `assets/` vào image. Thư mục `assets/` trong Git checkout phục vụ phát triển và kiểm thử; không phải bộ tài nguyên live đầy đủ (bao gồm manifest cánh và các map tile mới).
+
+### Chạy GHCR image với bộ `assets` live thực tế
+
+Không dùng `assets/` từ Git checkout để chạy bản live và **không bao giờ publish/commit** gói `assets` private này.
+
+1. **Trích xuất read-only từ container live được ủy quyền** vào một thư mục private mới:
+   ```bash
+   mkdir -m 0700 assets
+   LIVE_CONTAINER=ten-container-live
+   docker cp "$LIVE_CONTAINER:/game/assets/." ./assets/
+   ```
+   Loại bỏ file lock triển khai (nếu có). Xác minh SHA-256 từng file với cây `/game/assets` nhìn từ bên trong container; nếu `docker cp` không bao gồm một nested mount, xuất lại file hoặc thư mục đó từ chính container rồi kiểm tra lại. Không sao chép `/data`, secret hoặc cấu hình riêng vào gói assets.
+2. **Dùng image sau CI**: chọn đúng `sha-<commit>` tag hoặc `@sha256:<digest>` sau khi CI build xong (chưa khẳng định image mới đã publish sẵn).
+3. **Cấu hình container**:
+   - Mount `./assets` vào `/game/assets` ở chế độ chỉ đọc (`read_only: true`, `create_host_path: false`).
+   - Dùng thư mục `./data` riêng biệt cho `/data`, cấp quyền `UID/GID 1000`.
+   - Có thể mount thêm `cau-hinh.json` private ở chế độ chỉ đọc vào `/game/cau-hinh.json`.
+   - Dùng `VL_ADMIN_MODE=standalone` cho admin cục bộ; nếu chạy sau Kong thì cấp phát secret riêng.
+   - Bật các cờ môi trường `VOLAM_HOA_SON_PREVIEW=1`, `VL_BOT_LUYEN_CONG=1`, `VOLAM_LIEN_DAU_PREVIEW=1` (lưu ý nguồn chế độ ranked đang tắt).
 
 ## Cấu trúc thư mục `assets`
 
-Sau khi checkout repository, thư mục `assets/` đã nằm cạnh `compose.yaml`. Nếu bạn chỉ có Docker image, hãy lấy thư mục `assets/` từ một checkout hợp lệ và đặt cạnh `compose.yaml` trước khi khởi động:
+Sau khi checkout repository, thư mục `assets/` đã nằm cạnh `compose.yaml`. Dùng bộ tài nguyên Git để phát triển/kiểm thử; để tái dựng live, thay bằng bộ assets hiệu lực đã xác minh ở mục trên:
 
 ```text
 .
@@ -42,26 +61,23 @@ docker compose up -d --build
 
 ### Chạy GHCR image
 
-Image dưới đây được pin theo commit `dd1ffb4d506c5f81193a388e2eb44fecda525f70` (Linux/amd64). Image không chứa `assets/`, nên lấy thư mục này từ đúng commit:
+Image dưới đây dùng tag `sha-<commit-sha>` hoặc digest sau khi CI hoàn tất (Linux/amd64). Image không chứa `assets/`; với môi trường live cần dùng bộ `assets/` trích xuất từ container live ở mục trên (không dùng checkout `assets/`).
 
-```bash
-git clone https://github.com/antiantiops/volam-idle.git
-cd volam-idle
-git switch --detach dd1ffb4d506c5f81193a388e2eb44fecda525f70
-```
-
-Tạo `compose.image.yaml` cạnh `assets/` với nội dung sau:
+Tạo `compose.image.yaml` cạnh `assets/` với nội dung sau (thay `<commit-sha>` bằng commit SHA thực tế sau CI; nếu dùng digest, thay toàn bộ giá trị `image` bằng `ghcr.io/antiantiops/volam-idle@sha256:<digest>`):
 
 ```yaml
 services:
   game:
-    image: ghcr.io/antiantiops/volam-idle:sha-dd1ffb4d506c5f81193a388e2eb44fecda525f70
+    image: ghcr.io/antiantiops/volam-idle:sha-<commit-sha>
     platform: linux/amd64
     ports:
       - "127.0.0.1:8101:8101"
     environment:
       VL_DU_LIEU: /data
       VL_ADMIN_MODE: standalone
+      VOLAM_HOA_SON_PREVIEW: "1"
+      VL_BOT_LUYEN_CONG: "1"
+      VOLAM_LIEN_DAU_PREVIEW: "1"
     volumes:
       - type: bind
         source: ./data
@@ -165,7 +181,7 @@ Ví dụ Linux: chuyển `/data` từ named volume hoặc bind mount cũ sang `.
 )
 ```
 
-Trước khi start, xác nhận `data/` có dữ liệu cũ, `assets/` khớp commit image và không còn writer nào khác. Sau đó start bằng lệnh GHCR ở trên; đăng nhập bằng tài khoản cũ, kiểm tra nhân vật cũ và tài nguyên trong game. Giữ bản sao lưu/archive tới khi xác minh xong. Nếu nguồn mount riêng `cau-hinh.json`, sao chép file đó qua kênh riêng và thêm bind chỉ đọc vào `/game/cau-hinh.json` trước khi chạy; file này không nằm trong `/data`. Không commit cấu hình riêng hay secret.
+Trước khi start, xác nhận `data/` có dữ liệu cũ, `assets/` khớp bộ tài nguyên hiệu lực của phiên bản live cần tái dựng và không còn writer nào khác. Sau đó start bằng lệnh GHCR ở trên; đăng nhập bằng tài khoản cũ, kiểm tra nhân vật cũ và tài nguyên trong game. Giữ bản sao lưu/archive tới khi xác minh xong. Nếu nguồn mount riêng `cau-hinh.json`, sao chép file đó qua kênh riêng và thêm bind chỉ đọc vào `/game/cau-hinh.json` trước khi chạy; file này không nằm trong `/data`. Không commit cấu hình riêng hay secret.
 
 Rollback: dừng target trước; khởi động lại nguồn từ dữ liệu cũ chỉ khi chưa có write mới ở target. Nếu target đã nhận write, không chuyển ngược bằng cách chép đè; cần reconcile/restore có kiểm chứng để tránh mất dữ liệu.
 

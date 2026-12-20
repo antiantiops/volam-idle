@@ -268,6 +268,11 @@ export class Hud {
       if (!e.ctrlKey && !document.body.classList.contains("dt")) return;
       e.stopPropagation(); e.preventDefault(); this.datMat(s.dataset.ten);
     }, true);
+    addEventListener("click", (e) => {
+      const b = e.target && e.target.closest ? e.target.closest("button.jx-lien-dau-link") : null;
+      if (!b || !b.closest(".jx-chat, .dt-chat, .dt-clist")) return;
+      e.stopPropagation(); e.preventDefault(); this.cb.onNhiemVu?.("npc:lien-dau");
+    }, true);
     this._setChannel(this.channel);
     this._renderChat();
 
@@ -869,7 +874,7 @@ export class Hud {
   chatHtml(tab) {
     const C = this.M.chat, f = TAB_FILTER[tab] || TAB_FILTER["Tất cả"];
     return this.msgs.filter(f).map((m) => {
-      if (m.ch === "TIN") return `<div style="color:${rgb(m.mau || C.sys.color)};${border([0, 0, 0])}">${m.parts ? m.parts.map(([t, c]) => (c ? `<span style="color:${rgb(c)}">${esc(t)}</span>` : esc(t))).join("") : esc(m.text)}</div>`;
+      if (m.ch === "TIN") return `<div style="color:${rgb(m.mau || C.sys.color)};${border([0, 0, 0])}">${m.lienDau ? `<button type="button" class="jx-lien-dau-link" style="background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;text-align:left">${esc(m.text)}</button>` : m.parts ? m.parts.map(([t, c]) => (c ? `<span style="color:${rgb(c)}">${esc(t)}</span>` : esc(t))).join("") : esc(m.text)}</div>`;
       const c = m.ch === "PRIVATE" ? (m.self ? C.self : C.stranger) : C.channels[m.ch] || C.channels.CH_NEARBY;
       const ic = m.ch === "PRIVATE" ? c.img : m.self && C.self.img && m.ch === "CH_NEARBY" ? C.self.img : c.textImg;
       // chữ chat: mã biểu cảm (":)", "(kl)"…) thành hình động như client (bieucam.js)
