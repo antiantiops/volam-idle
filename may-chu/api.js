@@ -96,7 +96,7 @@ function nvDangLienDau(tk, o, ten) {
   return d?.o === o && d.name === ten && trongGame.get(tk) === ten;
 }
 const { buildThiDau } = require("./lien-dau-build");
-const lienDauEnabled = process.env.VOLAM_LIEN_DAU_PREVIEW === "1";
+const lienDauEnabled = false; // ponytail: restore practice-only; re-enable matchmaking only after review.
 const lienDauBang = lienDauEnabled
   ? require("./lien-dau-xep-hang").taoBang(path.resolve(D.ROOT, "lien-dau-xep-hang.json"))
   : null;
