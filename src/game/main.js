@@ -651,7 +651,6 @@ function stopGame() {
   zoom = 1; fpsEl.textContent = "";
   if (dev) dev.toggle(false);
   qt.toggle(false);
-  if (nutLienDau) nutLienDau.hidden = true;
   ldMoCho = false;
   Net.wsDong(); BossTG.thoat(); SanNhim.thoat(); QuaiCanh.thoat(); VaDoi.thoat(); VdDoi.thoat(); LoiDai.thoat(); DuaNgua.thoat(); // kênh tức thời + bảng boss thế giới + phòng Vượt Ải tổ đội + thanh tỉ số lôi đài + thanh đua ngựa
   if (HD) { HD.dong(); HD.L = null; HD.api.chamDo(false); } // Hướng dẫn hoạt động: lịch của nhân vật cũ
@@ -2219,18 +2218,7 @@ function tkQuanY(n) {
 const CBT = "<link=image[0,14]:\\spr\\npcres\\passerby\\passerby094\\passerby094_pst.spr>Công Bình Tử:<link> ";
 // vào sân (máy chủ đã nhận — tuyển thủ / người xem): như tkVaoTran — dừng việc Trợ Thủ đang làm ở thành; trình duyệt thiếu vùng (map.json cũ) -> F5; đang tải dở bản đồ khác
 // thì tải xong rồi đi. Nhớ thành vừa đi (chỗ về dự phòng)
-let nutLienDau = null, ldMoCho = false;
-function capNhatNutLienDau() {
-  if (!nutLienDau) {
-    nutLienDau = document.createElement("button");
-    nutLienDau.type = "button";
-    nutLienDau.textContent = "Liên Đấu";
-    nutLienDau.style.cssText = "position:absolute;top:118px;left:12px;z-index:20;pointer-events:auto;padding:3px 8px;border-radius:4px;border:1px solid #d4a64a;background:rgba(24,18,10,0.88);color:#ffe69b;font:12px/1.2 sans-serif;cursor:pointer";
-    nutLienDau.addEventListener("click", () => moLienDauRieng());
-    $("#hud").append(nutLienDau);
-  }
-  nutLienDau.hidden = !world || !hero || !Net.me || laLd(world.zone);
-}
+let ldMoCho = false;
 function moLienDauRieng() {
   if (!world || !hero || !Net.me || !NPCD) return;
   if (!TOWN_KINDS.has(world.zone.kind)) return P.hud.canh("Chỉ có thể vào Liên Đấu khi ở thành thị hoặc thôn trấn");
@@ -3917,7 +3905,6 @@ function capNhatNutDichChuyen995() {
 }
 function cooldownHud() {
   capNhatNutDichChuyen995();
-  capNhatNutLienDau();
   const p = world.player, O = hero.oChieu || {}, now = world.time;
   const cd = (id) => { const end = id && p.cd[id], len = id && p.cdLen && p.cdLen[id]; return end > now && len ? { k: Math.min(1, (end - now) / len), s: end - now } : null; };
   P.hud.setCooldowns({ left: cd(O.trai), right: cd(O.phai), slots: quick().map((q, i) => (q && q.s && !DuaNgua.oDua(i) ? cd(q.s) : null)) });
