@@ -5611,7 +5611,7 @@ function holdTick(now) {
 const JOY_R = 120, JOY_DI = 150, JOY_DOAN = [1, 0.6, 0.3], JOY_GOC = [0, 0.26, -0.26, 0.52, -0.52, 0.79, -0.79, 1.05, -1.05, 1.31, -1.31, 1.57, -1.57];
 function joyMove(d) {
   if (!world) return;
-  if (!d) { if (hold && hold.id === "joy") { holdEnd(); const p = world.player; p.goal = null; p.path = null; } return; }
+  if (!d) { if (hold && hold.id === "joy") { if (LoiDai.st?.ldRoom && LoiDai.w === world) world.ldDung?.(); holdEnd(); const p = world.player; p.goal = null; p.path = null; } return; }
   if (!hold || hold.id !== "joy") { holdEnd(); hold = { id: "joy", at: 0 }; world.holdMove = true; }
   const p = world.player, M = world.map;
   hold.cx = (p.x - cam.x) * zoom + d[0] * JOY_R; hold.cy = (p.y - cam.y) * zoom + d[1] * JOY_R; hold.thang = false;
@@ -5626,7 +5626,7 @@ function joyMove(d) {
   for (const f of JOY_DOAN) for (const a of JOY_GOC) {
     if (f < 1 && Math.abs(a) > 1.06) continue; // đoạn ngắn: chỉ lệch tới 60° (lệch 75–90° chỉ khi đoạn dài — trượt dọc tường)
     const c = Math.cos(a), s = Math.sin(a), ux = d[0] * c - d[1] * s, uy = d[0] * s + d[1] * c, k = (JOY_DI * f) / (Math.hypot(ux, 2 * uy) || 1), x = p.x + ux * k, y = p.y + uy * k;
-    if (M.walkable(x, y) && M.clear(p.x, p.y, x, y)) { p.talkTo = null; p.target = null; p.loot = null; p.goal = [x, y]; p.path = [[x, y]]; p.manual = true; hold.thang = true; return; }
+    if (M.walkable(x, y) && M.clear(p.x, p.y, x, y)) { if (LoiDai.st?.ldRoom && LoiDai.w === world) { world.clickGround(x, y); hold.thang = true; return; } p.talkTo = null; p.target = null; p.loot = null; p.goal = [x, y]; p.path = [[x, y]]; p.manual = true; hold.thang = true; return; }
   }
 }
 cv.addEventListener("pointerup", (e) => { if (chamNguoiXong(e)) return; if (hold && e.pointerId === hold.id) holdEnd(); });

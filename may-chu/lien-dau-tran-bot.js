@@ -2,7 +2,13 @@
 
 function taoTranBot({ World: WorldCtor, map, zone, P }, build, seed = 42) {
   if (!WorldCtor || !map || !zone || !P || !build) throw new TypeError("World, map, zone, P, build required");
-  const w = new WorldCtor(P, map, zone, structuredClone(build), { at: [1176, 1344], suKien: true, quaiVC: { bat: true, hieuUngToiDa: 27 } });
+  let spell = null, spellN = 0;
+  const w = new WorldCtor(P, map, zone, structuredClone(build), {
+    at: [1176, 1344],
+    suKien: true,
+    quaiVC: { bat: true, hieuUngToiDa: 27 },
+  });
+  w.onChieu = (id, lv, _ox, _oy, [x, y]) => { spell = { n: ++spellN, id, lv, x, y }; };
   w.tk = { loai: "ld", chu: true, hoa: false, phe: 0, tri: 3, hs: 0.2, khongDh: true, bots: new Map(), nguoi: new Map(), nhom: new Map(), local: true, canSuc: true, mauBot: [structuredClone(build)] };
   w.refreshStats(false);
   const T = w.tk;
@@ -27,7 +33,21 @@ function taoTranBot({ World: WorldCtor, map, zone, P }, build, seed = 42) {
       return true;
     }
     if (a.viec === "danh") return danh(a.id);
+    if (a.viec === "dung") {
+      if (p.hp <= 0) return false;
+      p.path = [];
+      p.goal = null;
+      return true;
+    }
     if (a.viec === "chieu" && Number.isSafeInteger(a.id) && a.id > 0 && w.skLv(a.id) > 0 && b.alive && p.hp > 0) {
+      if (a.dich !== undefined && typeof a.dich !== "boolean") return false;
+      if (a.dich === true) return w.castAt(a.id, b, b.x, b.y) === true;
+      const hasX = a.x !== undefined, hasY = a.y !== undefined;
+      if (hasX || hasY) {
+        if (!hasX || !hasY || !Number.isFinite(a.x) || !Number.isFinite(a.y) || Math.abs(a.x) > 1e6 || Math.abs(a.y) > 1e6) return false;
+        return w.castAt(a.id, null, a.x, a.y) === true;
+      }
+      if (a.dich === false) return false;
       return w.castAt(a.id, b, b.x, b.y) === true;
     }
     return false;
@@ -45,8 +65,8 @@ function taoTranBot({ World: WorldCtor, map, zone, P }, build, seed = 42) {
   }
   function xem() {
     const p = w.player;
-    const dto = (e, hp, hpMax, mp, mpMax, ten) => ({ x: e.x, y: e.y, dir: e.dir, act: e.act, hp, hpMax, mp, mpMax, ten });
-    return { xong, thang, doi: [dto(p, p.hp, p.hpMax, p.mp, p.mpMax, build.name || build.ten || "Người chơi"), dto(b, b.hp, b.hpMax, b.mp, b.mpMax, b.name)] };
+    const dto = (e, hp, hpMax, mp, mpMax, ten) => ({ x: e.x, y: e.y, dir: e.dir, act: e.act, attack: e.attack, atkN: e.atkN, atkDur: e.cast ? e.castDur : e.atkDur, hp, hpMax, mp, mpMax, ten });
+    return { xong, thang, doi: [{ ...dto(p, p.hp, p.hpMax, p.mp, p.mpMax, build.name || build.ten || "Người chơi"), spell }, dto(b, b.hp, b.hpMax, b.mp, b.mpMax, b.name)] };
   }
   return { buoc, lenh, xem };
 }

@@ -10,8 +10,11 @@ function taoTranNguoi({ World: WorldCtor, map, zone, P }, builds) {
 
   const names = builds.map((b, i) => b.name || b.ten || `Người chơi ${i + 1}`);
   const queues = [[], []];
+  const spells = [null, null];
+  const spellSeq = [0, 0];
   const worlds = builds.map((b, i) => {
     const w = new WorldCtor(P, map, zone, structuredClone(b), { at: SPAWNS[i], suKien: true, quaiVC: { bat: true, hieuUngToiDa: 27 } });
+    w.onChieu = (id, lv, _ox, _oy, [x, y]) => { spells[i] = { n: ++spellSeq[i], id, lv, x, y }; };
     const ownName = w.player.name || names[i];
     names[i] = ownName;
     w.tk = {
@@ -87,7 +90,19 @@ function taoTranNguoi({ World: WorldCtor, map, zone, P }, builds) {
       w.clickMob(proxy);
       return true;
     }
+    if (a.viec === "dung") {
+      if (p.hp <= 0) return false;
+      p.path = [];
+      p.goal = null;
+      return true;
+    }
     if (a.viec === "chieu" && Number.isSafeInteger(a.id) && a.id > 0 && w.skLv(a.id) > 0 && proxy.alive && p.hp > 0) {
+      if (a.dich !== undefined && typeof a.dich !== "boolean") return false;
+      if (a.dich === true) return w.castAt(a.id, proxy, proxy.x, proxy.y) === true;
+      if (a.x !== undefined || a.y !== undefined) {
+        if (!Number.isFinite(a.x) || !Number.isFinite(a.y) || Math.abs(a.x) > 1e6 || Math.abs(a.y) > 1e6) return false;
+        return w.castAt(a.id, null, a.x, a.y) === true;
+      }
       return w.castAt(a.id, proxy, proxy.x, proxy.y) === true;
     }
     return false;
@@ -116,7 +131,21 @@ function taoTranNguoi({ World: WorldCtor, map, zone, P }, builds) {
   function xem() {
     const dto = (i) => {
       const p = worlds[i].player;
-      return { x: p.x, y: p.y, dir: p.dir, act: p.act, hp: p.hp, hpMax: p.hpMax, mp: p.mp, mpMax: p.mpMax, ten: names[i] };
+      return {
+        x: p.x,
+        y: p.y,
+        dir: p.dir,
+        act: p.act,
+        hp: p.hp,
+        hpMax: p.hpMax,
+        mp: p.mp,
+        mpMax: p.mpMax,
+        ten: names[i],
+        attack: p.attack,
+        atkN: p.atkN,
+        atkDur: p.cast ? p.castDur : p.atkDur,
+        spell: spells[i]
+      };
     };
     return { xong, thang, doi: [dto(0), dto(1)] };
   }

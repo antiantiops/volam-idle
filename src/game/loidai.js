@@ -121,13 +121,19 @@ export const LoiDai = {
       const room = st.vao.lienDau;
       const tran = st.vao.tran;
       const adapter = ganLienDau(w, tran, (a) => {
-        if (this.st === st && !st.daVe && st.pha !== "xong") st.ldCho = a;
+        if (this.st === st && !st.daVe && st.pha !== "xong" && a) {
+          if (a.viec === "di" || a.viec === "dung") st.ldChoDi = a;
+          else {
+            st.ldCho = a;
+            st.ldChoDi = null;
+          }
+        }
       });
       if (tran.ben != null) st.ben = tran.ben ? 1 : 0;
       st.ldRoom = room;
       st.ld = adapter;
       st.ldTinhHang = ldLaTinhHang(tran, st.vao);
-      st.ldCho = null;
+      st.ldCho = st.ldChoDi = null;
       st.ldDang = false;
       st.ldLan = 0;
       st.ldOkLuc = Date.now();
@@ -202,15 +208,16 @@ export const LoiDai = {
     const room = st.ldRoom;
     if (!room) return;
     if (st.pha !== "xong" && now - st.ldOkLuc > 8000) {
-      st.ldCho = null;
+      st.ldCho = st.ldChoDi = null;
       this._ve("Mất kết nối máy chủ Liên Đấu");
       return;
     }
     if (st.ldDang || now - st.ldLan < 100 || !this.api || !this.api.ldCall) return;
     st.ldDang = true;
     st.ldLan = now;
-    const a = st.pha === "xong" ? null : st.ldCho;
-    if (a) st.ldCho = null;
+    const a = st.pha === "xong" ? null : (st.ldCho || st.ldChoDi);
+    if (st.ldCho) st.ldCho = null;
+    else if (st.ldChoDi) st.ldChoDi = null;
     const body = a
       ? { viec: "lenh", id: room, seq: ++st.seq, a }
       : { viec: "xem", id: room };
@@ -239,7 +246,7 @@ export const LoiDai = {
         const gd = tran.ghiDiem;
         const choGhiDiem = tinhHang && tran.canGhi && gd !== true;
         if (st.pha !== "xong") {
-          st.ldCho = null;
+          st.ldCho = st.ldChoDi = null;
           st.ldGhiDiemCho = choGhiDiem;
           this._ketThuc(tran.thang ?? -1, ldLyDoKetThuc(tran, st.vao));
         } else if (st.ldGhiDiemCho && !choGhiDiem) {
@@ -350,7 +357,7 @@ export const LoiDai = {
     const st = this.st;
     if (!st || st.daVe) return;
     st.daVe = true;
-    st.ldCho = null;
+    st.ldCho = st.ldChoDi = null;
     const ve = st.ve;
     const ldRoom = st.ldRoom;
     this._xoaHud();
