@@ -521,7 +521,7 @@ export function installTkBot(World) {
       const B = e.B, T = this.tk, tri = T.tri || 3, t = this.time;
       if (B.che === "ve" || B.che === "mua" || B.luiDen) return;
       if (T.tran && this.tkTrongHau(e)) { if (B.muc) { B.muc = null; T._demT = -1; } return; } // trận thật ở hậu doanh: ra cổng trước (tkRaHau)
-      if (e.hp < e.hpMax * 0.3 && B.binh <= 0) { B.che = "ve"; B.muc = null; e.path = null; return; } // hết thuốc, máu thấp: về doanh
+      if (T.loai !== "ld" && e.hp < e.hpMax * 0.3 && B.binh <= 0) { B.che = "ve"; B.muc = null; e.path = null; return; } // hết thuốc, máu thấp: về doanh
       if (B.boQua.size > 30) for (const [k, het] of B.boQua) if (het <= t) B.boQua.delete(k);
       const dem = this.tkDemDuoi(), cu = B.muc, soai = T.tran ? this.tkSoaiNguy(e.tkPhe) : null;
       let best = null, bs = -Infinity, sCu = null, duPhong = null, dpD = Infinity;
@@ -1201,7 +1201,9 @@ export function installTkBot(World) {
       if (!dst.alive) return;
       if (minh) this.text(dst, String(dmg.v), dmg.reflect ? "#ffa94d" : dmg.poison ? "#8bff6a" : dmg.crit ? "#ffd54a" : "#ffffff", dmg.crit);
       if (dst.tkq && dst.binh === 5 && T && T.soaiNguy) T.soaiNguy[dst.tkPhe] = this.time; // Nguyên soái bị đánh: bot phe đó về giữ (tkDiNhom)
-      dst.hp = Math.max(1, dst.hp - dmg.v);
+      const ld = T && T.loai === "ld";
+      dst.hp = Math.max(ld ? 0 : 1, dst.hp - dmg.v);
+      if (ld && dst.hp <= 0) { dst.alive = false; dst.deadT = 0; this.setAct(dst, "die"); }
       if (T && T.danhBot) T.danhBot(dst.tkb, dmg.v, ref);
       if (src === this.player) this.P.audio.missile(1, 1, 0.55);
     },
