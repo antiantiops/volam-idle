@@ -671,7 +671,9 @@ export function installTkBot(World) {
       const ok = m && (m === this.player ? m.hp > 0 : m.alive), pt = ok ? [m.x, m.y] : [e.x + 1, e.y];
       if (this.P.vc.warm) this.P.vc.warm(c.id);
       this.fire(c.id, c.lv, { root: c.id, x: e.x, y: e.y, tgt: ok ? m : null, pt, goc: e, ptA: e, tkA: { phe: e.tkPhe, ref: "#" + e.tkb } });
-      const T = this.tk; if (T && T.guiChieu) T.guiChieu("#" + e.tkb, c.id, c.lv, e.x, e.y, pt[0], pt[1], !ok ? "" : m === this.player ? this.hero.name : m.tkn || (m.tkb ? "#" + m.tkb : ""));
+      const T = this.tk;
+      if (T && T.loai === "ld" && typeof T.onBotChieu === "function") T.onBotChieu(e.tkb, c.id, c.lv, pt);
+      if (T && T.guiChieu) T.guiChieu("#" + e.tkb, c.id, c.lv, e.x, e.y, pt[0], pt[1], !ok ? "" : m === this.player ? this.hero.name : m.tkn || (m.tkb ? "#" + m.tkb : ""));
     },
     // đòn thường của bot (không chiêu / hết nội lực): như World.land, không hút sinh lực
     tkDonThuong(e, m) {

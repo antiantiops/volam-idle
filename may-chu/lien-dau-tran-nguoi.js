@@ -78,9 +78,14 @@ function taoTranNguoi({ World: WorldCtor, map, zone, P }, builds) {
 
   let xong = false, thang = null;
 
-  function lenh(ben, a) {
+  function lenh(ben, a, onUong) {
     if (xong || (ben !== 0 && ben !== 1) || !a || typeof a !== "object") return false;
     const w = worlds[ben], p = w.player, proxy = proxies[ben];
+    if (a.viec === "uong") {
+      if (p.hp <= 0 || typeof onUong !== "function") return false;
+      const x = onUong(a.u);
+      return x ? w.drink(x) === true : false;
+    }
     if (a.viec === "di" && Number.isFinite(a.x) && Number.isFinite(a.y) && map.walkable(a.x, a.y)) {
       w.clickGround(a.x, a.y);
       return true;

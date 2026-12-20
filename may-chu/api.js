@@ -1069,10 +1069,30 @@ async function xuLyApi(req, res, p) {
         if (typeof body.id !== "string" || !body.id) return loi(res, 400, "Thiếu mã phòng");
         if (!Number.isSafeInteger(body.seq) || body.seq <= 0) return loi(res, 400, "Thiếu hoặc sai seq");
         if (!body.a || typeof body.a !== "object" || Array.isArray(body.a)) return loi(res, 400, "Lệnh không hợp lệ");
-        if (!lienDauRuntime || !lienDauRuntime.lenh(body.id, tk.ten, o, body.seq, body.a, Date.now())) {
+        let uongRes = null;
+        let onUong;
+        if (body.a.viec === "uong") {
+          const u = body.a.u;
+          if (!Number.isSafeInteger(u) || u <= 0 || u > 0x7fffffff) return loi(res, 400, "Lệnh không hợp lệ");
+          onUong = () => {
+            const it = Array.isArray(h.bag) ? h.bag.find((x) => x && x.u === u) : null;
+            if (!it || (it.n | 0) <= 0 || it.tk || typeof it.k !== "string") return null;
+            const thuoc = require("../assets/data/thuoc.json").items;
+            const x = Object.prototype.hasOwnProperty.call(thuoc, it.k) ? thuoc[it.k] : null;
+            if (!x || (!x.hp && !x.mp)) return null;
+            const n = Math.max(0, (it.n | 0) - 1);
+            if (!DO.uong(h, [[u, 1]])) return null;
+            D.ghiTk(tk);
+            uongRes = { u, n };
+            return x;
+          };
+        }
+        if (!lienDauRuntime || !lienDauRuntime.lenh(body.id, tk.ten, o, body.seq, body.a, Date.now(), onUong)) {
           return loi(res, 409, "Lệnh bị từ chối");
         }
-        return guiJson(res, 200, { ok: 1, tran: lienDauRuntime.xem(body.id, tk.ten, o) });
+        const out = { ok: 1, tran: lienDauRuntime.xem(body.id, tk.ten, o) };
+        if (uongRes) out.uong = uongRes;
+        return guiJson(res, 200, out);
       }
       if (body.che !== undefined) return loi(res, 400, "Chế độ không hợp lệ");
       if (!NG.kiemGan(tk.ten, h, "lienDau").ok) return loi(res, 400, "Hãy đứng gần NPC Liên Đấu", "xa-npc");

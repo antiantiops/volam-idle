@@ -133,8 +133,9 @@ export const LoiDai = {
       st.ldRoom = room;
       st.ld = adapter;
       st.ldTinhHang = ldLaTinhHang(tran, st.vao);
-      st.ldCho = st.ldChoDi = null;
+      st.ldCho = st.ldChoDi = st.ldChoUong = null;
       st.ldDang = false;
+      st.ldUongDang = false;
       st.ldLan = 0;
       st.ldOkLuc = Date.now();
       st.ldGhiDiemCho = false;
@@ -204,28 +205,55 @@ export const LoiDai = {
     });
   },
 
+  uong(u) {
+    const st = this.st;
+    if (!st || !this.w || st.daVe || !st.ldRoom || st.pha !== "dau") return false;
+    if (!Number.isInteger(u) || u < 0) return false;
+    if (st.ldChoUong || st.ldUongDang) return false;
+    st.ldChoUong = { viec: "uong", u };
+    return true;
+  },
+
+  _canhUong(st, msg) {
+    const now = Date.now();
+    if (now - (st.ldUongCanhLuc || 0) < 1500) return;
+    st.ldUongCanhLuc = now;
+    if (this.api && this.api.canh) this.api.canh(msg || "Không thể uống thuốc lúc này");
+  },
+
   _pollLienDau(st, w, now) {
     const room = st.ldRoom;
     if (!room) return;
     if (st.pha !== "xong" && now - st.ldOkLuc > 8000) {
-      st.ldCho = st.ldChoDi = null;
+      st.ldCho = st.ldChoDi = st.ldChoUong = null;
+      st.ldUongDang = false;
       this._ve("Mất kết nối máy chủ Liên Đấu");
       return;
     }
     if (st.ldDang || now - st.ldLan < 100 || !this.api || !this.api.ldCall) return;
     st.ldDang = true;
     st.ldLan = now;
-    const a = st.pha === "xong" ? null : (st.ldCho || st.ldChoDi);
-    if (st.ldCho) st.ldCho = null;
-    else if (st.ldChoDi) st.ldChoDi = null;
+    const a = st.pha === "xong" ? null : (st.ldChoUong || st.ldCho || st.ldChoDi);
+    if (a && a === st.ldChoUong) {
+      st.ldChoUong = null;
+      st.ldUongDang = true;
+    } else if (a && a === st.ldCho) {
+      st.ldCho = null;
+    } else if (a && a === st.ldChoDi) {
+      st.ldChoDi = null;
+    }
     const body = a
       ? { viec: "lenh", id: room, seq: ++st.seq, a }
       : { viec: "xem", id: room };
     Promise.resolve(this.api.ldCall(body)).then((res) => {
       st.ldDang = false;
+      if (a && a.viec === "uong") st.ldUongDang = false;
       if (this.st !== st || this.w !== w || st.daVe) return;
       if (!res) return;
-      if (res.status === 409 || res.code === 409) return;
+      if (res.status === 409 || res.code === 409) {
+        if (a && a.viec === "uong") this._canhUong(st, res.msg || res.error);
+        return;
+      }
       if (!a && res.cho === null && !res.tran) {
         this._ve("Phòng Liên Đấu đã đóng");
         return;
@@ -246,7 +274,8 @@ export const LoiDai = {
         const gd = tran.ghiDiem;
         const choGhiDiem = tinhHang && tran.canGhi && gd !== true;
         if (st.pha !== "xong") {
-          st.ldCho = st.ldChoDi = null;
+          st.ldCho = st.ldChoDi = st.ldChoUong = null;
+          st.ldUongDang = false;
           st.ldGhiDiemCho = choGhiDiem;
           this._ketThuc(tran.thang ?? -1, ldLyDoKetThuc(tran, st.vao));
         } else if (st.ldGhiDiemCho && !choGhiDiem) {
@@ -256,8 +285,12 @@ export const LoiDai = {
       }
     }, (err) => {
       st.ldDang = false;
+      if (a && a.viec === "uong") st.ldUongDang = false;
       if (this.st !== st || this.w !== w || st.daVe) return;
-      if (a && err && (err.status === 409 || err.code === 409)) return;
+      if (a && err && (err.status === 409 || err.code === 409)) {
+        if (a.viec === "uong") this._canhUong(st, err.msg || err.error);
+        return;
+      }
     });
   },
 

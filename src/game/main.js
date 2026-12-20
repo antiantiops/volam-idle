@@ -273,7 +273,21 @@ async function taiKhoThat() {
     apply: (j) => { if (!j) return; applyServer(j); if (GW) GW.refresh(true); }, tenVung: (z) => (P.maps.zones.find((x) => x.id === z) || {}).n || "",
     roi: () => (hero ? Net.loiDai(hero.slot | 0, { viec: "roi" }).catch(() => {}) : Promise.resolve()),
     veVe: (ve, cau) => ldVe(ve, cau), ketQua: (kq, o) => GW && GW.ketQuaLoiDai(kq, { ...o, veTen: ldTenVe(o && o.ve) }),
-    ldCall: (b) => Net.call("POST", "lien-dau", { ...b, o: hero.slot | 0 }, { timeout: 3000, im: true }),
+    ldCall: async (b) => {
+      const h = hero;
+      const res = await Net.call("POST", "lien-dau", { ...b, o: h.slot | 0 }, { timeout: 3000, im: true });
+      if (b && b.viec === "lenh" && b.a && b.a.viec === "uong" && h && hero === h && h.bag && res && res.uong && Number.isInteger(b.a.u) && res.uong.u === b.a.u && Number.isInteger(res.uong.n) && res.uong.n >= 0) {
+        const it = h.bag.find((x) => x.u === res.uong.u);
+        if (it) {
+          if (res.uong.n === 0) h.bag = h.bag.filter((x) => x.u !== res.uong.u);
+          else if (it.n == null || it.n > res.uong.n) it.n = res.uong.n;
+        }
+        P.audio.ui("click");
+        if (GW) GW.refresh(true);
+        if (hudMounted) quickHud();
+      }
+      return res;
+    },
     dongKq: () => { try { if (!P.win || !P.win.M || !P.win.M.ldkq) return; const w = P.win.get("ldkq"); if (w && w.visible) w.hide(); } catch {} } }; // vào sân mới: đóng bảng kết quả trận trước (soát E2E 15/11; cửa sổ chỉ có sau lần kết quả đầu)
   // đua ngựa (anh 16/11 — duangua.js): tin (chuỗi | [[chữ, rgb]]), khung hỏi của game, hình NPC (hộp / bẫy), áp kết quả máy chủ (nv / túi / tin / vào đường đua / về)
   DuaNgua.api = { msg: (t, mau) => P.hud.msg(t, Array.isArray(mau) ? mau : undefined), canh: (t) => P.hud.canh(t), ten: () => (hero ? hero.name : ""), o: () => (hero ? hero.slot | 0 : 0),
@@ -792,7 +806,8 @@ async function loadZone(zone, opt, L) {
     if (hudMounted && (w.auto || (dau && hero.auto.thuoc.some((t) => t.on)))) P.hud.canh("Lôi đài: Trợ Thủ không hoạt động trong sân — đánh tay");
     // anh 17/11: trong sân không dùng thuốc / hoàn; hoàn đang có tạm mất tác dụng (world.js bonus — giờ dừng, rời sân có tác dụng lại) — báo 1 lần lúc vào nếu đang có
     if (hudMounted && dau) { const co = Object.keys(hero.buff || {}).filter((k) => hero.buff[k] > 0 && ItemDB.buffDef(k)).map((k) => String(ItemDB.buffDef(k).n || "").trim()).filter(Boolean);
-      P.hud.msg(`Sân Công Bình Tử: không dùng được thuốc, hoàn${co.length ? ` — ${co.join(", ")} tạm mất tác dụng (dừng giờ), rời sân có tác dụng lại` : ""}`, [255, 213, 74]); }
+      const laLienDau = !!(LoiDai.st && (LoiDai.st.ldRoom || LoiDai.st.vao?.lienDau));
+      P.hud.msg(laLienDau ? `Liên Đấu: không dùng được hoàn${co.length ? ` — ${co.join(", ")} tạm mất tác dụng (dừng giờ), rời sân có tác dụng lại` : ""}` : `Sân Công Bình Tử: không dùng được thuốc, hoàn${co.length ? ` — ${co.join(", ")} tạm mất tác dụng (dừng giờ), rời sân có tác dụng lại` : ""}`, [255, 213, 74]); }
     w.auto = false; if (hudMounted) P.hud.setAuto(false);
   } else if (LoiDai.autoTruoc != null) {
     const bat = LoiDai.autoTruoc && !!world && !w.auto; LoiDai.autoTruoc = null;
@@ -3779,6 +3794,10 @@ function ldCamDung() {
 function drink(it) {
   const x = it && ItemDB.item(it.k);
   if (!world || !x || !x.thuoc || !(it.n > 0) || xepBay) return false; // đang sắp xếp hành trang (xepTui): chờ máy chủ trả túi mới
+  if (laLd(world.zone) && LoiDai.st?.ldRoom) {
+    if (laVatTk(it.k)) { const t = performance.now(); if (t - ldCamLuc >= 1500) { ldCamLuc = t; P.hud.canh("Vật phẩm Tống Kim không dùng được trong Liên Đấu"); } return false; }
+    return !!LoiDai.uong(it.u);
+  }
   if (laLd(world.zone)) { ldCamDung(); return false; } // Lôi Đài Công Bình Tử (anh 17/11): trong sân không dùng được thuốc
   if (!world.drink(x)) return false;
   pending.uong.set(it.u, (pending.uong.get(it.u) || 0) + 1);
@@ -3989,7 +4008,7 @@ function quickTip(i, e) {
   const n = potCount(q.k), pct = quickPct(i);
   if (x.phu) return GW._showTip({ k: q.k, n }, e, [`Còn ${n} tấm`, `Phím ${i + 1} / bấm: dùng (về thành) · chuột phải: gỡ khỏi ô · kéo: đổi ô`]);
   if (laDungNhanh(q.k)) return GW._showTip({ k: q.k, n }, e, [`Còn ${n}`, `Phím ${i + 1} / bấm: dùng · chuột phải: gỡ khỏi ô · kéo: đổi ô`]);
-  GW._showTip({ k: q.k, n }, e, GW._potHint(x, n, [`Phím ${i + 1} / bấm: uống · chuột phải: gỡ khỏi ô · kéo: đổi ô`, world && laLd(world.zone) ? "Trong sân Công Bình Tử không dùng được thuốc" : `Tự uống: ${pct ? `khi dưới ${pct}%` : "tắt"} (Trợ Thủ → Thuốc)`]));
+  GW._showTip({ k: q.k, n }, e, GW._potHint(x, n, [`Phím ${i + 1} / bấm: uống · chuột phải: gỡ khỏi ô · kéo: đổi ô`, world && laLd(world.zone) ? (LoiDai.st && (LoiDai.st.ldRoom || LoiDai.st.vao?.lienDau) ? "Liên Đấu: bấm / phím để uống (tắt tự uống)" : "Trong sân Công Bình Tử không dùng được thuốc") : `Tự uống: ${pct ? `khi dưới ${pct}%` : "tắt"} (Trợ Thủ → Thuốc)`]));
 }
 function quickHud() {
   P.hud.setQuick(quick().map((q, i) => {

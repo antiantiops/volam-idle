@@ -200,7 +200,7 @@ function taoRuntime({ duLieu, docNv, bang, dangChoi, taoTranNguoi, taoTranBot })
     return phongs.delete(id);
   }
 
-  function lenh(id, tk, o, seq, a, now) {
+  function lenh(id, tk, o, seq, a, now, onUong) {
     const p = phongs.get(id);
     if (!p || p.dong || p.xong) return false;
     const ben = timBen(p.doi, tk, o);
@@ -208,12 +208,12 @@ function taoRuntime({ duLieu, docNv, bang, dangChoi, taoTranNguoi, taoTranBot })
     if (!Number.isSafeInteger(seq) || seq <= 0 || seq <= p.seq[ben]) return false;
     if (!Number.isFinite(now) || now - p.lenhLuc[ben] < GIOI_HAN_LENH_MS) return false;
 
-    const ok = p.che === "bot1" ? p.ctrl.lenh(a) === true : p.ctrl.lenh(ben, a) === true;
+    const ok = p.che === "bot1" ? p.ctrl.lenh(a, onUong) === true : p.ctrl.lenh(ben, a, onUong) === true;
     if (!ok) return false;
 
     p.seq[ben] = seq;
     p.lenhLuc[ben] = now;
-    p.daLenh[ben] = true;
+    if (a.viec !== "uong") p.daLenh[ben] = true;
     return true;
   }
 

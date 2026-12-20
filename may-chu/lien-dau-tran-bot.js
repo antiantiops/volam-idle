@@ -2,14 +2,14 @@
 
 function taoTranBot({ World: WorldCtor, map, zone, P }, build, seed = 42) {
   if (!WorldCtor || !map || !zone || !P || !build) throw new TypeError("World, map, zone, P, build required");
-  let spell = null, spellN = 0;
+  let spell = null, spellN = 0, botSpell = null, botSpellN = 0;
   const w = new WorldCtor(P, map, zone, structuredClone(build), {
     at: [1176, 1344],
     suKien: true,
     quaiVC: { bat: true, hieuUngToiDa: 27 },
   });
   w.onChieu = (id, lv, _ox, _oy, [x, y]) => { spell = { n: ++spellN, id, lv, x, y }; };
-  w.tk = { loai: "ld", chu: true, hoa: false, phe: 0, tri: 3, hs: 0.2, khongDh: true, bots: new Map(), nguoi: new Map(), nhom: new Map(), local: true, canSuc: true, mauBot: [structuredClone(build)] };
+  w.tk = { loai: "ld", chu: true, hoa: false, phe: 0, tri: 3, hs: 0.2, khongDh: true, bots: new Map(), nguoi: new Map(), nhom: new Map(), local: true, canSuc: true, mauBot: [structuredClone(build)], onBotChieu: (botId, id, lv, [x, y]) => { if (botId === 1) botSpell = { n: ++botSpellN, id, lv, x, y }; } };
   w.refreshStats(false);
   const T = w.tk;
   const b = w.tkTaoBot([1, "Đệ tử Công Bình · Bot", 1, build.facKey, build.sex, build.lvl, seed, w.player.hpMax, 0], require("../assets/data/dong-xanh.json"), 1512, 1344);
@@ -25,9 +25,14 @@ function taoTranBot({ World: WorldCtor, map, zone, P }, build, seed = 42) {
     w.clickMob(b);
     return true;
   }
-  function lenh(a) {
+  function lenh(a, onUong) {
     if (xong || !a || typeof a !== "object") return false;
     const p = w.player;
+    if (a.viec === "uong") {
+      if (p.hp <= 0 || typeof onUong !== "function") return false;
+      const x = onUong(a.u);
+      return x ? w.drink(x) === true : false;
+    }
     if (a.viec === "di" && Number.isFinite(a.x) && Number.isFinite(a.y) && map.walkable(a.x, a.y)) {
       w.clickGround(a.x, a.y);
       return true;
@@ -66,7 +71,7 @@ function taoTranBot({ World: WorldCtor, map, zone, P }, build, seed = 42) {
   function xem() {
     const p = w.player;
     const dto = (e, hp, hpMax, mp, mpMax, ten) => ({ x: e.x, y: e.y, dir: e.dir, act: e.act, attack: e.attack, atkN: e.atkN, atkDur: e.cast ? e.castDur : e.atkDur, hp, hpMax, mp, mpMax, ten });
-    return { xong, thang, doi: [{ ...dto(p, p.hp, p.hpMax, p.mp, p.mpMax, build.name || build.ten || "Người chơi"), spell }, dto(b, b.hp, b.hpMax, b.mp, b.mpMax, b.name)] };
+    return { xong, thang, doi: [{ ...dto(p, p.hp, p.hpMax, p.mp, p.mpMax, build.name || build.ten || "Người chơi"), spell }, { ...dto(b, b.hp, b.hpMax, b.mp, b.mpMax, b.name), spell: botSpell }] };
   }
   return { buoc, lenh, xem };
 }
