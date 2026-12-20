@@ -1219,13 +1219,21 @@ export function installVoCong(World) {
       }
       return out;
     },
+    skEnhK(src) {
+      if (!src || src.id == null) return 1;
+      const list = src.who ? src.who.curse : src.ptA ? (src.ptA.tkb ? src.ptA.curse : null) : src.tkA?.ref ? null : this.player?.tkBua;
+      if (!list) return 1;
+      let v = 0;
+      for (const c of list) if (+c.id === 1380 && c.until > this.time && c.attrs?.skill_enhance?.[0] < 0) v += c.attrs.skill_enhance[0];
+      return v < 0 ? Math.max(0, (100 + v) / 100) : 1;
+    },
     // độc 1 lần trúng (dòng poisondamage_v [điểm, thời gian, nhịp] của chiêu s): như engine KNpc::AppendSkillEffect — điểm của chiêu ×
     // (1 + "Hỗ trợ từ các kỹ năng khác") + độc cộng từ đồ / trấn phái (không nhân hỗ trợ). Bản đầu không nhân hỗ trợ nên chiêu độc cao
     // cấp (Âm Phong Thực Cốt +65 %, Huyền Âm Trảm +120 % ở cấp 20) yếu hơn game thật (anh 26/10). -> { v: điểm / nhịp, every, dur (vòng) }
     poisonOf(s, A, src) {
       const p = this.player, [v0, tm, every] = A.poisondamage_v, add = (s.phys ? p.elem.poison || 0 : p.elemMagic.poison || 0) + (((s.phys ? p.hoanElem : p.hoanMagic) || {}).poison || 0); // + hoàn Độc (chiêu có độc)
       const sup = this.supDon(src);
-      return { v: (v0 * (1 + sup / 100) + add) * this.noiK(s) * this.kyK(s, src), every: Math.max(1, every || 9), dur: (tm || 54) * (1 + (p.enh.poison || 0) / 100) };
+      return { v: (v0 * (1 + sup / 100) + add) * this.noiK(s) * this.kyK(s, src) * this.skEnhK(src), every: Math.max(1, every || 9), dur: (tm || 54) * (1 + (p.enh.poison || 0) / 100) };
     },
     // luật riêng S1 (anh 29/10 "Nội công tăng sát thương nội công" — engine không có: Nội công chỉ cộng nội lực): chiêu nội công (không
     // IsPhysical) × (1 + Nội công × noiCong %), cả độc; chiêu ngoại công giữ như engine (Sức mạnh / 5 cộng vào sát thương vũ khí)
@@ -1333,6 +1341,7 @@ export function installVoCong(World) {
       const crit = Math.random() * 100 < ((A.deadlystrike_p && A.deadlystrike_p[0]) || 0) + (p.crit || 0);
       if (crit) v *= 2;
       if (!v) return { v: 0, none: true }; // chỉ có độc: không hiện số (bản đầu hiện "1"), độc gắn sau ở misHit
+      v *= this.skEnhK(src);
       return { v: Math.max(1, Math.floor(v)), crit, cold, hurt: k.doHurt || 0, noi: s.phys === 0, xa: !s.melee };
     },
     // bùa hại lên quái: dòng của chiêu (âm) trong p2 vòng (dài nhất); cùng chiêu thì thay
@@ -1464,6 +1473,7 @@ export function installVoCong(World) {
       }
       // quân Phong Hỏa hạng cao: sát thương chiêu × st (ganChieuDs)
       const d = mobDamageHe(V.st > 0 && V.st !== 1 && q && Array.isArray(q.dmg) ? { ...q, dmg: [q.dmg[0] * V.st, q.dmg[1] * V.st] } : q, p, V.he);
+      if (!d.miss && d.v > 0) { const k1380 = this.skEnhK(m.src); if (k1380 < 1) d.v = Math.max(1, Math.floor(d.v * k1380)); }
       if (!d.miss) this.guard(q, p, d);
       // Chỉ dùng tỷ lệ của đạn Ma Diệm Thất Sát đã đối chiếu; không lấy từ chiêu cha.
       if (q.kind === "mob" && !d.miss && d.v > 0 && m.src.id === 148) d.mantleFatalRate = lvAttrs(this.skDef(m.src.id), m.src.lv).fatallystrike_p?.[0];

@@ -120,6 +120,7 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
       // #d3" mà số thứ 3 của script luôn 0 -> in "cấp 0"; engine chạy chiêu ghép ở min((cấp chiêu + cấp đã học) / 2, cấp chiêu) -> cao nhất =
       // cấp chiêu này (L)
       if (k === "skill_appendskill") { for (const v of [p, ...(sk.lvGhep || []).map((g) => g[L - 1])]) if (!zero(v)) dst.push(fill(T.magic[k], [v[0], v[1], L])); return; }
+      if (sk.id === 1380 && k === "skill_enhance" && p[0] < 0) return dst.push(`Giảm công kích kỹ năng đối phương: ${-p[0]}%`);
       if (T.magic[k]) dst.push(fill(T.magic[k], p));
     };
     if (!layer) for (const k of G1) if (keys.includes(k)) one(k, g1);
@@ -138,10 +139,17 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
     const se = at(s, "skill_showevent", L), el = at(s, "skill_eventskilllevel", L);
     let n = 0;
     if (se && se[0]) for (const [bit, k] of [[1, "start"], [2, "fly"], [4, "collide"], [8, "vanish"]]) {
-      if (!(se[0] & bit)) continue;
-      const es = skills[(s.subLv && s.subLv[k]) || (s.sub && s.sub[k])]; if (!es) continue;
+      const es = skills[(s.subLv && s.subLv[k]) || (s.sub && s.sub[k])];
+      const extraVanish = id === 1380 && k === "vanish" && el && el[0] > 0 && es && es.id === 1411;
+      if (!(se[0] & bit) && !extraVanish) continue;
+      if (!es) continue;
       const E = el && el[0] > 0 ? el[0] : L, r = stats(es, E, true), lap = LAP_LAI[es.id] ? LAP_LAI[es.id](E) : 1;
-      n++; lines.push(`${cf(T.str["G_Skills_" + (50 + n)])}<color=Blue>${es.n}${cf(T.str.G_ITEM_22, E)}<color>`, ...r.g1, ...r.g2);
+      if (id === 1380 && k === "vanish" && es.id === 1411) {
+        lines.push(`Khi khí trường tan: <color=Blue>Vụ nổ Vô Cực Kiếm Khí${cf(T.str.G_ITEM_22, E)}<color>`, ...r.g1, ...r.g2);
+      } else {
+        const esName = id === 1380 && es.id === 1381 ? "Vô Cực Kiếm Khí" : es.n;
+        n++; lines.push(`${cf(T.str["G_Skills_" + (50 + n)])}<color=Blue>${esName}${cf(T.str.G_ITEM_22, E)}<color>`, ...r.g1, ...r.g2);
+      }
       if (lap > 1) lines.push(`Số lần nổ: ${lap}`); // chỉnh riêng của bản mình (vocong.js LAP_LAI) — ghi rõ cho người chơi
     }
     // giới hạn đòn mỗi mục tiêu mỗi lần ra chiêu (chỉnh riêng của bản mình — vocong.js GIOI_HAN_DON, anh 11/11): ghi rõ cho người chơi
@@ -162,7 +170,8 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
   for (const para of String(T.desc[id] ?? s.desc ?? "").split(/<enter>|\n/i)) for (const l of splitDesc(para)) push(l);
   // mô tả · 2 dòng trống · lưu phái · 1 dòng trống · cấp (3/3 ảnh game thật 24/10 đo theo dòng 13 điểm ảnh — TẠM: cả 3 ảnh là nhân vật cấp 1)
   blank(); blank();
-  if (T.attrib[s.attrib]) push(T.attrib[s.attrib]);
+  if (id === 1380) push("Khí Tông · Nội công · Kiếm");
+  else if (T.attrib[s.attrib]) push(T.attrib[s.attrib]);
   blank();
   // opt.lvGoc: cấp đã học khi đang được cộng cấp (Báo Đáp Ân Sư — Nhất Kỷ / Càn khôn, anh 16/11 "đưa chuột vào thì hiện 20+3, đúng bài") -> "20+3"
   push(cf(T.str.G_Skills_37, opt.lvGoc > 0 && lv > opt.lvGoc ? `${opt.lvGoc}+${lv - opt.lvGoc}` : lv));
