@@ -880,6 +880,7 @@ async function loadZone(zone, opt, L) {
     if (n.mc) return n.mc === "su" ? minhChu({ viec: "mo" }) : n.mc === "thu" ? minhChu({ viec: "nguoi", ai: n.name }, n.name) : haiCay(n); // nhiệm vụ Võ Lâm Minh Chủ (anh 03/11)
     if (n.tay) return tayTuy({ viec: "mo" }); // Thích Minh — đảo Tẩy Tủy (anh 28/10 — may-chu/tay-tuy.js)
     if (n.bh) return bangHoiNpc(n); // Người hướng dẫn bang hội — Ba Lăng / Biện Kinh (anh 14/11 — Bang hội đợt 1)
+    if (n.script === "s1:lien-dau") return NPCD.choose("describe", "MessageList", richText("Luyện tập không tính hạng.", hero.name, n.name), [["Đấu tập 1v1 với bot (không tính hạng)", moLienDauRieng], ["Kết thúc đối thoại", null]], n.name);
     if (!NPCD || !NPCD.open(n)) P.hud.msg(`${n.name}: hội thoại chưa làm`);
   }; // TẠM câu báo (script chưa giải được)
   // giết quái / trọng thương: gom lại, nhịp sau gửi máy chủ tính (kinh nghiệm, ngân lượng, rơi đồ, phạt — applyServer báo kết quả)
