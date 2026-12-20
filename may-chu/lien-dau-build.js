@@ -97,6 +97,7 @@ function buildThiDau(h, chr, SK = DEFAULT_SK) {
     skills,
     equip: h.equip ? structuredClone(h.equip) : {},
     looks: h.looks ? structuredClone(h.looks) : {},
+    rideOff: h.rideOff === true,
   };
 }
 
