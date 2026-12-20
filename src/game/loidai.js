@@ -1,5 +1,5 @@
 // Lôi Đài Công Bình Tử — chế độ đấu tập 1vs1 cục bộ với bot (không gửi mạng trận đấu).
-import { napDong } from "./do-toc-do.js";
+import { LO, napDong } from "./do-toc-do.js";
 import { ganLienDau } from "./lien-dau-client.js";
 
 export const laLd = (z) => !!z && z.id === 3397;
@@ -10,7 +10,10 @@ const fmtSec = (ms) => {
 };
 
 function chonPhai(w, vao) {
-  const facs = (w.P.factions || []).map((f) => f.key);
+  const raw = (w.P.factions || []).map((f) => f.key).filter(Boolean);
+  const pool = vao.khacFac ? raw.filter((k) => Object.hasOwn(LO, k)) : raw;
+  const khac = vao.khacFac && w.hero && w.hero.facKey ? pool.filter((k) => k !== w.hero.facKey) : pool;
+  const facs = khac.length ? khac : pool;
   const fac = vao.fac && (!facs.length || facs.includes(vao.fac))
     ? vao.fac
     : facs.length ? facs[Math.abs(vao.seed | 0) % facs.length] : "shaolin";
@@ -163,26 +166,15 @@ export const LoiDai = {
     };
     w.tk = T;
     w.refreshStats(false);
-    const h = T.canSuc ? w.hero : null;
-    const mau = h ? JSON.parse(JSON.stringify({ lvl: h.lvl, sex: h.sex, series: h.series, fac: h.fac, facKey: h.facKey, start: h.start, attr: h.attr, skills: h.skills, equip: h.equip, looks: h.looks || {}, oChieu: h.oChieu, danh: h.auto && h.auto.danh })) : null;
-    const mauHp = mau && Number.isFinite(w.player && w.player.hpMax) && w.player.hpMax > 0 ? w.player.hpMax : 0;
     this._veHud();
 
     napDong().then((DX) => {
       if (!this.st || this.st !== st || this.w !== w || w.tk !== T || !laLd(w.zone) || st.pha === "xong" || st.bot) return;
-      const cap = Math.max(1, ((mau && mau.lvl) | 0) || (st.vao.cap | 0) || (w.hero && w.hero.lvl) || 1);
+      const cap = Math.max(1, (T.canSuc ? ((w.hero && w.hero.lvl) | 0) : (st.vao.cap | 0)) || (st.vao.cap | 0) || (w.hero && w.hero.lvl) || 1);
       const seed = st.vao.seed != null ? st.vao.seed : (Date.now() & 0x7fffffff);
-      const fb = chonPhai(w, { ...st.vao, fac: (mau && mau.facKey) || st.vao.fac, seed });
-      const fac = mau ? mau.facKey : fb.fac;
-      const sex = mau ? (mau.sex === "f" ? "f" : "m") : fb.sex;
+      const { fac, sex } = chonPhai(w, { ...st.vao, fac: T.canSuc ? undefined : st.vao.fac, khacFac: T.canSuc, seed });
       const ten = (w.P.factions.find((f) => f.key && f.key === fac)?.n || "Đệ tử Công Bình") + " · Bot";
-      let bot;
-      if (mau) T.mauBot = [mau];
-      try {
-        bot = w.tkTaoBot([1, ten, 1 - st.ben, fac, sex, cap, seed, mauHp, mau ? 0 : -1], DX, 1512, 1344);
-      } finally {
-        if (mau) delete T.mauBot;
-      }
+      const bot = w.tkTaoBot([1, ten, 1 - st.ben, fac, sex, cap, seed, 0, -1], DX, 1512, 1344);
       bot.B.binh = bot.B.binhNl = bot.B.hoanT = 0;
       bot.toc = w.tkTocBot(bot);
       w.mobs.push(bot);
