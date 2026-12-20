@@ -57,7 +57,7 @@ function coSale(script) {
 }
 const TEN_VAI = { daTau: "Dã Tẩu", satThu: "Nhiếp Thí Trần", suGia: "Hắc Bạch Sứ Giả", ruong: "Rương chứa đồ", shop: "NPC cửa hàng", leQuan: "Lễ quan", xaPhu: "Xa phu",
   tienTrang: "Chủ tiền trang", thanTai: "Thần Tài", viemDe: "Bình Bình cô nương", bauCua: "Chủ sòng bạc", tayTuy: "Thích Minh", choTroi: "Chủ Chợ Trời", bangHoi: "Người hướng dẫn bang hội", xaPhuBang: "Xa phu khu vực bang hội",
-  loiDai: "Công Bình Tử", duaNgua: "Truy Phong Sứ Giả", voSu: "Võ sư", hoaSon: "Hoa Sơn Đệ Tử", cungNu: "Chưởng Đăng Cung Nữ", thoRen: "Thợ rèn", thuongNhan: "Thương nhân thần bí" }; // loiDai: Lôi Đài (anh 15/11 — npc-them.json s1:loi-dai, Ba Lăng 53 / Biện Kinh 37); duaNgua: đua ngựa (anh 16/11 — s1:dua-ngua, Ba Lăng 53)
+  loiDai: "Công Bình Tử", duaNgua: "Truy Phong Sứ Giả", voSu: "Võ sư", hoaSon: "Hoa Sơn Đệ Tử", cungNu: "Chưởng Đăng Cung Nữ", thoRen: "Thợ rèn", thuongNhan: "Thương nhân thần bí", lienDau: "Sứ Giả Liên Đấu" }; // loiDai: Lôi Đài (anh 15/11 — npc-them.json s1:loi-dai, Ba Lăng 53 / Biện Kinh 37); duaNgua: đua ngựa (anh 16/11 — s1:dua-ngua, Ba Lăng 53)
 // voSu / cungNu: Báo Đáp Ân Sư (anh 16/11) — Võ sư Ba Lăng (NPC client mapnpcs.json, script 巴陵县武师.lua) / Chưởng Đăng Cung Nữ (npc-them.json s1:chuong-dang, Ba Lăng 53)
 // NPC bản đồ client (mapnpcs.json talk) theo script
 function vaiTalk(n) {
@@ -74,7 +74,7 @@ function vaiTalk(n) {
 // NPC game thêm (npc-them.json) theo cờ / script
 const vaiThem = (n) => [n.script === "s1:hoa-son" && "hoaSon", n.sat && "satThu", n.mc === "su" && "suGia", n.pq && "thanTai", n.vd && "viemDe", n.bc && "bauCua", n.tay && "tayTuy", n.viec === "ruong" && "ruong",
   n.script === "s1:tien-trang" && "tienTrang", n.script === "s1:cho-troi" && "choTroi", n.script === "s1:duoc-dao" && "shop", n.bh && "bangHoi", n.bhVai === "xaPhu" && "xaPhuBang",
-  n.script === "s1:loi-dai" && "loiDai", n.script === "s1:dua-ngua" && "duaNgua", n.script === "s1:chuong-dang" && "cungNu", n.script === "s1:thuong-nhan" && "thuongNhan"].filter(Boolean); // s1:thuong-nhan: Thương nhân thần bí (khảm nạm — anh 17/11) // s1:chuong-dang: Chưởng Đăng Cung Nữ (Báo Đáp Ân Sư — anh 16/11) // bh: Người hướng dẫn bang hội (anh 14/11); bhVai xaPhu: Xa phu khu vực bang (đợt 4); s1:loi-dai: Công Bình Tử (Lôi Đài — anh 15/11)
+  n.script === "s1:loi-dai" && "loiDai", n.script === "s1:dua-ngua" && "duaNgua", n.script === "s1:chuong-dang" && "cungNu", n.script === "s1:thuong-nhan" && "thuongNhan", n.script === "s1:lien-dau" && "lienDau"].filter(Boolean); // s1:thuong-nhan: Thương nhân thần bí (khảm nạm — anh 17/11) // s1:chuong-dang: Chưởng Đăng Cung Nữ (Báo Đáp Ân Sư — anh 16/11) // bh: Người hướng dẫn bang hội (anh 14/11); bhVai xaPhu: Xa phu khu vực bang (đợt 4); s1:loi-dai: Công Bình Tử (Lôi Đài — anh 15/11)
 
 const CACHE = new Map(); // mã bãi -> [{ x, y, ten, vai }]
 function dung(z) {

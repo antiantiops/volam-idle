@@ -2284,7 +2284,7 @@ export class GameWindows {
     for (const [el, s] of [[idx, I], [msg, M]]) { el.classList.add("jw-list"); el.style.color = c(s.color || s.msgColor || [255, 255, 255]); }
     const cuon = [ganCuon(this.W, w, "IndexList", "IndexScroll"), ganCuon(this.W, w, "MessageList", "MessageScroll")].filter(Boolean);
     w.on("BtnClose", () => w.hide());
-    this._xh = { ds: null, luc: 0, chon: 0 };
+    this._xh = { ds: null, lienDau: null, luc: 0, chon: 0 };
     // cột: Hạng · Tên · Cấp · Môn phái (Tài phú: Hạng · Tên · Ngân lượng); tên phái gọn (bỏ "phái / Bang / Giáo / môn") cho vừa cột
     const phai = (id) => this._tenPhai(id).replace(/\s+(phái|Bang|Giáo|môn)$/i, "").replace(/^Vô$/, "Vô môn phái");
     // mục Bang hội (anh 14/11 — Bang hội đợt 1): /api/xep-hang trả thêm bang [{ ten, chu, cap, n, tongCap }] (vòng quét 5 phút của may-chu/xep-hang.js) — máy chủ
@@ -2292,13 +2292,14 @@ export class GameWindows {
     const muc = () => [{ n: "Cấp độ", loc: () => true, cot: ["Cấp", "Môn phái"], gt: (r) => [r.lvl, phai(r.fac)] },
       { n: "Tài phú", loc: () => true, cot: ["Ngân lượng"], gt: (r) => [fmtMoney(r.tien)], xep: (a, b) => b.tien - a.tien },
       ...(Array.isArray(this._xh.bang) ? [{ n: "Bang hội", bang: 1, loc: () => true, cot: ["Cấp", "Nhân số"], gt: (r) => [r.cap | 0, `${r.n | 0} người`], xep: (a, b) => (b.cap | 0) - (a.cap | 0) || (b.kt || 0) - (a.kt || 0) || (b.tongCap | 0) - (a.tongCap | 0) || (b.n | 0) - (a.n | 0) }] : []), // thứ tự như máy chủ: cấp -> kiến thiết tích lũy (kt vạn — đợt 2) -> tổng cấp -> số người (soát 14/11)
+      ...(Array.isArray(this._xh.lienDau) ? [{ n: "Liên Đấu", ds: "lienDau", loc: () => true, cot: ["Điểm", "T/H/B"], gt: (r) => [r.diem ?? 0, `${r.thang ?? 0}/${r.hoa ?? 0}/${r.thua ?? 0}`] }] : []),
       ...(api.P.factions || []).map((f) => ({ n: f.n, loc: (r) => r.fac === f.id, cot: ["Cấp"], gt: (r) => [r.lvl] }))];
     const o = (t, w, can = "left", them = "") => `<span style="display:inline-block;width:${w}px;text-align:${can};overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:top;${them}">${esc(t)}</span>`;
     const dong = (m, hang, ten, gt, mau) => `<div style="height:16px;line-height:16px;white-space:nowrap;${mau ? `color:${mau}` : ""}">${o(hang, 28, "right")}${o(ten, 112, "left", "padding-left:8px")}${m.cot.length === 2 ? o(gt[0], 30, "right") + o(gt[1], 82, "left", "padding-left:8px") : o(gt[0], 112, "right")}</div>`;
     const ve = () => {
       const M0 = muc(), k = Math.min(this._xh.chon, M0.length - 1), m = M0[k], ten = (api.hero() || {}).name;
       idx.innerHTML = M0.map((x, i) => `<div data-i="${i}" style="height:16px;line-height:16px;padding-left:4px;cursor:pointer;white-space:nowrap;${i === k ? `color:${c(I.selColor)};background:${c(I.selItemBgColor)};text-shadow:1px 0 ${c(I.selBorderColor)},-1px 0 ${c(I.selBorderColor)},0 1px ${c(I.selBorderColor)},0 -1px ${c(I.selBorderColor)}` : ""}">${esc(x.n)}</div>`).join("");
-      const L = ((m.bang ? this._xh.bang : this._xh.ds) || []).filter(m.loc), bm = m.bang && api.bhMinh ? (api.bhMinh() || {}).ten : null;
+      const L = (this._xh[m.ds || (m.bang ? "bang" : "ds")] || []).filter(m.loc), bm = m.bang && api.bhMinh ? (api.bhMinh() || {}).ten : null;
       if (m.xep) L.sort(m.xep);
       msg.innerHTML = dong(m, "Hạng", m.bang ? "Bang hội" : "Tên", m.cot, c(I.selColor)) + (!this._xh.ds ? `<div style="padding:4px">Đang tải…</div>`
         : !L.length ? `<div style="padding:4px">${m.bang ? "Chưa có bang hội nào" : "Chưa có ai"}</div>`
@@ -2310,7 +2311,7 @@ export class GameWindows {
     w.cb.show = () => {
       ve();
       if (this._xh.ds && Date.now() - this._xh.luc < 30000) return;
-      api.xepHang().then((j) => { this._xh.ds = j.ds || []; this._xh.bang = Array.isArray(j.bang) ? j.bang : null; this._xh.luc = Date.now(); if (w.visible) ve(); }).catch((e) => api.msg("Xếp hạng: " + e.message));
+      api.xepHang().then((j) => { this._xh.ds = j.ds || []; this._xh.bang = Array.isArray(j.bang) ? j.bang : null; this._xh.lienDau = Array.isArray(j.lienDau) ? j.lienDau : null; this._xh.luc = Date.now(); if (w.visible) ve(); }).catch((e) => api.msg("Xếp hạng: " + e.message));
     };
   }
   _tenPhai(id) { const f = id == null ? null : (this.api.P.factions || []).find((x) => x.id === id); return f ? f.n : "Vô môn phái"; }

@@ -154,14 +154,7 @@ export class VoCongPack {
     const pack = new VoCongPack(base, await r.json());
     try {
       const cape = await fetch("src/game/phi-phong-skills.json");
-      if (cape.ok) {
-        const { skills = {} } = await cape.json();
-        pack.capeSkillDb = Object.fromEntries(VoCongPack.CAPE_SKILL_IDS.flatMap((id) => {
-          const s = skills[id]; if (!s) return [];
-          return [[id, { id, n: s.name, style: s.skillStyle, target: { only: !!s.targetFlags?.TargetOnly, enemy: !!s.targetFlags?.TargetEnemy, ally: !!s.targetFlags?.TargetAlly, self: !!s.targetFlags?.TargetSelf }, lv: s.attrs }]];
-        }));
-        pack.capeSkillStates = Object.fromEntries(VoCongPack.CAPE_SKILL_IDS.flatMap((id) => skills[id] ? [[id, skills[id].stateSpecialId]] : []));
-      }
+      if (cape.ok) pack.napPhiPhong(await cape.json());
     } catch { /* Cape skills optional; keep base combat available. */ }
     const stun = pack.M.st?.[STUN_STATE];
     if (stun?.spr) pack.spr(stun.spr);
@@ -170,6 +163,13 @@ export class VoCongPack {
   constructor(base, M) {
     this.base = base; this.M = M; this.files = new Map();
     for (const [id, r] of Object.entries(SUA_DAN)) if (M.mi && M.mi[id]) Object.assign(M.mi[id], r);
+  }
+  napPhiPhong({ skills = {} } = {}) {
+    this.capeSkillDb = Object.fromEntries(VoCongPack.CAPE_SKILL_IDS.flatMap((id) => {
+      const s = skills[id]; if (!s) return [];
+      return [[id, { id, n: s.name, style: s.skillStyle, target: { only: !!s.targetFlags?.TargetOnly, enemy: !!s.targetFlags?.TargetEnemy, ally: !!s.targetFlags?.TargetAlly, self: !!s.targetFlags?.TargetSelf }, lv: s.attrs }]];
+    }));
+    this.capeSkillStates = Object.fromEntries(VoCongPack.CAPE_SKILL_IDS.flatMap((id) => skills[id] ? [[id, skills[id].stateSpecialId]] : []));
   }
   sk(id) { return this.M.sk[id] || (this.capeSkillDb?.[id] ? { state: this.capeSkillStates[id], form: id === 995 ? 13 : 7, ev: {} } : null); }
   mi(id) { return this.M.mi[id] || null; }

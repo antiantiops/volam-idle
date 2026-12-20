@@ -273,6 +273,7 @@ async function taiKhoThat() {
     apply: (j) => { if (!j) return; applyServer(j); if (GW) GW.refresh(true); }, tenVung: (z) => (P.maps.zones.find((x) => x.id === z) || {}).n || "",
     roi: () => (hero ? Net.loiDai(hero.slot | 0, { viec: "roi" }).catch(() => {}) : Promise.resolve()),
     veVe: (ve, cau) => ldVe(ve, cau), ketQua: (kq, o) => GW && GW.ketQuaLoiDai(kq, { ...o, veTen: ldTenVe(o && o.ve) }),
+    ldCall: (b) => Net.call("POST", "lien-dau", { ...b, o: hero.slot | 0 }, { timeout: 3000, im: true }),
     dongKq: () => { try { if (!P.win || !P.win.M || !P.win.M.ldkq) return; const w = P.win.get("ldkq"); if (w && w.visible) w.hide(); } catch {} } }; // vào sân mới: đóng bảng kết quả trận trước (soát E2E 15/11; cửa sổ chỉ có sau lần kết quả đầu)
   // đua ngựa (anh 16/11 — duangua.js): tin (chuỗi | [[chữ, rgb]]), khung hỏi của game, hình NPC (hộp / bẫy), áp kết quả máy chủ (nv / túi / tin / vào đường đua / về)
   DuaNgua.api = { msg: (t, mau) => P.hud.msg(t, Array.isArray(mau) ? mau : undefined), canh: (t) => P.hud.canh(t), ten: () => (hero ? hero.name : ""), o: () => (hero ? hero.slot | 0 : 0),
@@ -651,8 +652,8 @@ function stopGame() {
   zoom = 1; fpsEl.textContent = "";
   if (dev) dev.toggle(false);
   qt.toggle(false);
-  if (nutLienDau) nutLienDau.hidden = true;
   ldMoCho = false;
+  ldDongCho(true);
   Net.wsDong(); BossTG.thoat(); SanNhim.thoat(); QuaiCanh.thoat(); VaDoi.thoat(); VdDoi.thoat(); LoiDai.thoat(); DuaNgua.thoat(); // kênh tức thời + bảng boss thế giới + phòng Vượt Ải tổ đội + thanh tỉ số lôi đài + thanh đua ngựa
   if (HD) { HD.dong(); HD.L = null; HD.api.chamDo(false); } // Hướng dẫn hoạt động: lịch của nhân vật cũ
   if (mocNhan) mocNhan.update(null); // bảng mộc nhân Ba Lăng: không còn ở lại màn đăng nhập / chọn nhân vật
@@ -880,6 +881,9 @@ async function loadZone(zone, opt, L) {
     if (n.mc) return n.mc === "su" ? minhChu({ viec: "mo" }) : n.mc === "thu" ? minhChu({ viec: "nguoi", ai: n.name }, n.name) : haiCay(n); // nhiệm vụ Võ Lâm Minh Chủ (anh 03/11)
     if (n.tay) return tayTuy({ viec: "mo" }); // Thích Minh — đảo Tẩy Tủy (anh 28/10 — may-chu/tay-tuy.js)
     if (n.bh) return bangHoiNpc(n); // Người hướng dẫn bang hội — Ba Lăng / Biện Kinh (anh 14/11 — Bang hội đợt 1)
+    if (n.script === "s1:lien-dau") return Net.me?.sv?.lienDauPreview
+      ? NPCD.choose("describe", "MessageList", richText("Liên Đấu.", hero.name, n.name), [["Báo danh", moLienDauCho], ["Kết thúc đối thoại", null]], n.name)
+      : NPCD.choose("describe", "MessageList", richText("Luyện tập không tính hạng.", hero.name, n.name), [["Đấu tập 1v1 (không tính hạng)", moLienDauRieng], ["Kết thúc đối thoại", null]], n.name);
     if (!NPCD || !NPCD.open(n)) P.hud.msg(`${n.name}: hội thoại chưa làm`);
   }; // TẠM câu báo (script chưa giải được)
   // giết quái / trọng thương: gom lại, nhịp sau gửi máy chủ tính (kinh nghiệm, ngân lượng, rơi đồ, phạt — applyServer báo kết quả)
@@ -1425,6 +1429,7 @@ let vtCuoi = "", vtLuc = -1e9, mocCuoiT = -1; // mocCuoiT: đồng hồ mốc gh
 const trail = [];
 const ptTrail = new Map(); // Phân Thân (anh 05/11): mốc của từng phân thân đang theo (mã -> mốc) — gửi kèm nhịp s.pt, người cùng bãi thấy (may-chu/the-gioi.js)
 let pulsing = false, nhipLuc = -1e9, bossLuc = -1e9;
+const lienDauDaBao = new Set();
 henGio(async () => {
   if (!world || !hero || !Net.me) { trail.length = 0; capNhatThongBao(null); return; }
   const bay = performance.now();
@@ -1478,6 +1483,15 @@ henGio(async () => {
     if (j.cho && world === w && w.zone.id === zn) { Object.assign(choV, { w, z: zn, v: j.cho.v }); sapNhan(w, j.cho.ds); }
     if (j.dat && world === w && w.zone.id === bai) for (const v of j.dat) w.drop(v.x, v.y, { g: v.g, tuoi: v.tuoi || 0.01, ...(v.tien ? { gold: v.tien } : { item: v }) });
     if (hudMounted) for (const m of j.tin) { P.hud.chat(m.ch, m.name, m.text, false, m.it ? khoeThem(m.it) : null); if (m.qt && daNhan) loaThongBao(m.text); } // qt: thông báo của quản trị (bảng quản trị); it: món khoe
+    if (world === w && Net.me === popupAccount && hudMounted && j.lienDauSuat && j.lienDauSuat.suat) {
+      const ldSuat = String(j.lienDauSuat.suat), ldKey = `${popupAccount.ten || ""}:${ldSuat}`;
+      if (!lienDauDaBao.has(ldKey)) {
+        lienDauDaBao.add(ldKey);
+        const ldNpc = ((P.npcThem && P.npcThem.maps && P.npcThem.maps[53]) || []).find((v) => v.script === "s1:lien-dau");
+        const ldToa = ldNpc ? ` (${Math.floor(ldNpc.x / 256)}/${Math.floor(ldNpc.y / 512)})` : "";
+        P.hud.chat("TIN", "", `Suất Liên Đấu ${ldSuat} · Sứ Giả ở Ba Lăng huyện${ldToa}`, false, { lienDau: true });
+      }
+    }
     if (P.hud.setBauCua) P.hud.setBauCua(j.bcua || null); if (DT) DT.setBauCua(j.bcua || null); // biểu tượng Bầu Cua (anh 10/11 lần 3 — may-chu/bau-cua.js nhipCon)
     if (j.km && KAT) KAT.capNhat(j.km); // ổ khóa an toàn: máy chủ khởi động lại / khóa lại ở thẻ khác -> trang này khóa lại (may-chu/bao-mat.js trangThai)
     applyServer(j, extra && extra.at);
@@ -2218,56 +2232,142 @@ function tkQuanY(n) {
 const CBT = "<link=image[0,14]:\\spr\\npcres\\passerby\\passerby094\\passerby094_pst.spr>Công Bình Tử:<link> ";
 // vào sân (máy chủ đã nhận — tuyển thủ / người xem): như tkVaoTran — dừng việc Trợ Thủ đang làm ở thành; trình duyệt thiếu vùng (map.json cũ) -> F5; đang tải dở bản đồ khác
 // thì tải xong rồi đi. Nhớ thành vừa đi (chỗ về dự phòng)
-let nutLienDau = null, ldMoCho = false;
-function capNhatNutLienDau() {
-  if (!nutLienDau) {
-    nutLienDau = document.createElement("button");
-    nutLienDau.type = "button";
-    nutLienDau.textContent = "Liên Đấu";
-    nutLienDau.style.cssText = "position:absolute;top:118px;left:12px;z-index:20;pointer-events:auto;padding:3px 8px;border-radius:4px;border:1px solid #d4a64a;background:rgba(24,18,10,0.88);color:#ffe69b;font:12px/1.2 sans-serif;cursor:pointer";
-    nutLienDau.addEventListener("click", () => moLienDauRieng());
-    $("#hud").append(nutLienDau);
-  }
-  nutLienDau.hidden = !world || !hero || !Net.me || laLd(world.zone);
-}
+let ldMoCho = false;
 function moLienDauRieng() {
-  if (!world || !hero || !Net.me || !NPCD) return;
+  if (!world || !hero || !Net.me) return;
   if (!TOWN_KINDS.has(world.zone.kind)) return P.hud.canh("Chỉ có thể vào Liên Đấu khi ở thành thị hoặc thôn trấn");
   if (!world.player || world.player.hp <= 0) return P.hud.canh("Nhân vật đang trọng thương, không thể vào Liên Đấu");
   if (zoneLoad) return P.hud.canh("Đang chuyển bản đồ, vui lòng đợi");
   if (ldMoCho) return;
   if (world.player.poison && world.player.poison.until > world.time) return P.hud.canh("Chờ hết trúng độc trước khi vào Liên Đấu");
-  const facs = (P.factions || []).filter((f) => f && f.key && f.n);
-  if (!facs.length) return P.hud.canh("Chưa có dữ liệu môn phái");
-  const chonTri = (facKey, facName) => {
-    const chon = (tri) => {
-      if (ldMoCho || zoneLoad || !world || !hero || !world.player || world.player.hp <= 0 || !TOWN_KINDS.has(world.zone.kind)) return;
-      if (world.player.poison && world.player.poison.until > world.time) return P.hud.canh("Chờ hết trúng độc trước khi vào Liên Đấu");
-      const w0 = world, h0 = hero;
-      ldMoCho = true;
-      Net.loiDai(hero.slot | 0, { viec: "tapLuyen", fac: facKey, tri, cap: hero.lvl | 0 })
-        .then((j) => {
-          if (!j || hero !== h0) return;
-          if (world !== w0 || zoneLoad || world.player.hp <= 0 || (world.player.poison && world.player.poison.until > world.time)) { if (j.vao) Net.loiDai(h0.slot | 0, { viec: "roi" }).catch(() => {}); return; }
-          applyServer(j);
-          if (GW) GW.refresh(true);
-          if (j.vao) ldVaoTran(j.vao);
-          else if (j.msg) P.hud.msg(j.msg);
-        })
-        .catch((e) => { if (e && e.ma !== "het-phien") P.hud.canh("Không mở được Liên Đấu: " + (e.message || e)); })
-        .finally(() => { ldMoCho = false; });
-    };
-    NPCD.choose("msgsel", "InfoText", richText("Chọn độ khó đối thủ (<color=yellow>" + facName + "<color>):", hero.name, "Công Bình Tử"), [
-      ["Dễ (Trí 1)", () => chon(1)],
-      ["Trung bình (Trí 2)", () => chon(2)],
-      ["Khó (Trí 3)", () => chon(3)],
-      ["Đóng", null],
-    ]);
+  const w0 = world, h0 = hero;
+  ldMoCho = true;
+  Net.loiDai(hero.slot | 0, { viec: "tapLuyen" })
+    .then((j) => {
+      if (!j || hero !== h0) return;
+      if (world !== w0 || zoneLoad || world.player.hp <= 0 || (world.player.poison && world.player.poison.until > world.time)) { if (j.vao) Net.loiDai(h0.slot | 0, { viec: "roi" }).catch(() => {}); return; }
+      applyServer(j);
+      if (GW) GW.refresh(true);
+      if (j.vao) ldVaoTran({ ...j.vao, canSuc: true });
+      else if (j.msg) P.hud.msg(j.msg);
+    })
+    .catch((e) => { if (e && e.ma !== "het-phien") P.hud.canh("Không mở được Liên Đấu: " + (e.message || e)); })
+    .finally(() => { ldMoCho = false; });
+}
+let ldCho = null, ldChoTok = 0;
+function ldDongCho(guiRoi) {
+  ldChoTok++;
+  const st = ldCho;
+  ldCho = null;
+  if (!st) return;
+  if (st.timer) clearTimeout(st.timer);
+  st.el?.remove();
+  if (guiRoi && st.daVao && !st.daRoi) {
+    st.daRoi = true;
+    Net.call("POST", "lien-dau", { viec: "roi", o: st.slot }, { timeout: 3000, im: true }).catch(() => {});
+  }
+}
+async function moLienDauCho() {
+  if (!world || !hero || !Net.me) return;
+  if (!TOWN_KINDS.has(world.zone.kind)) return P.hud.canh("Chỉ có thể vào Liên Đấu khi ở thành thị hoặc thôn trấn");
+  if (!world.player || world.player.hp <= 0) return P.hud.canh("Nhân vật đang trọng thương, không thể vào Liên Đấu");
+  if (zoneLoad) return P.hud.canh("Đang chuyển bản đồ, vui lòng đợi");
+  if (ldCho || ldMoCho) return;
+  const w0 = world, h0 = hero, slot0 = h0.slot | 0, tok = ++ldChoTok;
+  const st = { slot: slot0, daVao: false, daRoi: false, busy: true, timer: 0, el: null, cho: null, lastOk: Date.now() };
+  ldCho = st;
+  const conHopLe = () => tok === ldChoTok && ldCho === st && !!Net.me && hero === h0 && world === w0 && !zoneLoad && !!world?.player && world.player.hp > 0;
+  const vaoTran = (cho, tran) => {
+    ldDongCho(false);
+    ldVaoTran({ zone: 3397, at: [tran.doi[tran.ben].x, tran.doi[tran.ben].y], ben: tran.ben, lienDau: cho.id, tran });
   };
-  NPCD.choose("msgsel", "InfoText", richText("Chọn môn phái đối thủ cho trận Liên Đấu riêng:", hero.name, "Công Bình Tử"), [
-    ...facs.map((f) => [f.n, () => chonTri(f.key, f.n)]),
-    ["Đóng", null],
-  ]);
+  const el = document.createElement("div");
+  el.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;width:300px;background:rgba(16,18,24,.94);color:#f2e6c9;border:1px solid #8a6d3b;border-radius:6px;padding:10px 12px;font:13px/1.4 sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.6)";
+  const tEl = document.createElement("div"); tEl.style.fontWeight = "bold";
+  const sEl = document.createElement("div"); sEl.style.cssText = "color:#cbb88c;font-size:12px;margin-top:2px";
+  const oEl = document.createElement("div"); oEl.style.marginTop = "4px";
+  const bWrap = document.createElement("div"); bWrap.style.cssText = "display:flex;gap:8px;margin-top:8px;justify-content:flex-end";
+  const bReady = document.createElement("button"); bReady.type = "button"; bReady.textContent = "Sẵn sàng";
+  const bCancel = document.createElement("button"); bCancel.type = "button"; bCancel.textContent = "Hủy";
+  bWrap.append(bReady, bCancel); el.append(tEl, sEl, oEl, bWrap);
+  st.el = el;
+  const vePanel = () => {
+    const c = st.cho;
+    if (!c) { tEl.textContent = "Liên Đấu — Đang báo danh..."; sEl.textContent = ""; oEl.textContent = ""; bReady.disabled = true; return; }
+    const opp = c.doi?.[1 - c.ben]?.[0];
+    const ownReady = !!c.doi?.[c.ben]?.[0]?.sanSang;
+    tEl.textContent = c.pha === "hang" ? "Liên Đấu — Đang chờ ghép" : "Liên Đấu — Phòng chờ";
+    if (c.suat !== null && c.suat !== undefined) {
+      const d = new Date(c.suat);
+      sEl.textContent = "Suất: " + (isNaN(d.getTime()) ? String(c.suat) : d.toLocaleString("vi-VN"));
+    } else sEl.textContent = "Đấu tự do";
+    oEl.textContent = opp ? "Đối thủ: " + (opp.bot ? "Bot" : (opp.ten || opp.name || "Đối thủ")) : "Đang tìm đối thủ...";
+    bReady.textContent = ownReady ? "Đã sẵn sàng" : "Sẵn sàng";
+    bReady.disabled = st.busy || ownReady || !opp;
+  };
+  bCancel.onclick = () => { if (ldCho === st) ldDongCho(true); };
+  bReady.onclick = async () => {
+    if (ldCho !== st || st.busy || !st.cho) return;
+    st.busy = true; vePanel();
+    try {
+      const j = await LoiDai.api.ldCall({ viec: "sanSang", id: st.cho.id });
+      if (!conHopLe()) { if (ldCho === st) ldDongCho(true); return; }
+      if (j?.cho?.pha === "song" && j.tran) return vaoTran(j.cho, j.tran);
+      if (j?.cho) st.cho = j.cho;
+    } catch (e) {
+      if (e && e.ma !== "het-phien") P.hud.canh(e.message || String(e));
+    } finally {
+      if (ldCho === st) { st.busy = false; vePanel(); }
+    }
+  };
+  document.body.appendChild(el);
+  vePanel();
+  try {
+    save();
+    await Net.flush();
+    const t0 = Date.now();
+    while ((Net._busy || Net._dirty.size) && Date.now() - t0 < 5000) {
+      if (!conHopLe()) { if (ldCho === st) ldDongCho(false); return; }
+      if (!Net._busy && Net._dirty.size) await Net.flush();
+      else await new Promise((r) => setTimeout(r, 50));
+    }
+    if (!conHopLe()) { if (ldCho === st) ldDongCho(false); return; }
+    if (Net._busy || Net._dirty.size) { ldDongCho(false); return P.hud.canh("Chưa lưu được nhân vật, vui lòng thử lại"); }
+    const j = await LoiDai.api.ldCall({ viec: "baoDanh" });
+    if (!conHopLe()) {
+      if (j?.cho) Net.call("POST", "lien-dau", { viec: "roi", o: slot0 }, { timeout: 3000, im: true }).catch(() => {});
+      if (ldCho === st) ldDongCho(false); return;
+    }
+    if (!j?.cho) { ldDongCho(false); return P.hud.canh(j?.msg || "Không báo danh được Liên Đấu"); }
+    st.daVao = true; st.lastOk = Date.now();
+    if (j.cho.pha === "song" && j.tran) return vaoTran(j.cho, j.tran);
+    st.cho = j.cho; st.busy = false; vePanel();
+    const poll = async () => {
+      if (!conHopLe()) { if (ldCho === st) ldDongCho(true); return; }
+      try {
+        if (st.busy) { st.timer = setTimeout(poll, 1000); return; }
+        st.busy = true; vePanel();
+        const r = await LoiDai.api.ldCall({ viec: "xem", id: st.cho.id });
+        if (!conHopLe()) { if (ldCho === st) ldDongCho(true); return; }
+        st.lastOk = Date.now();
+        if (!r?.cho) { ldDongCho(false); return P.hud.canh(r?.msg || "Phòng chờ Liên Đấu đã đóng"); }
+        if (r.cho.pha === "song" && r.tran) return vaoTran(r.cho, r.tran);
+        st.cho = r.cho; vePanel();
+      } catch (e) {
+        if (ldCho !== st) return;
+        if (e?.ma === "het-phien") { ldDongCho(false); return; }
+        if (!e?.net) { ldDongCho(false); return P.hud.canh(e.message || "Phòng chờ Liên Đấu đã đóng"); }
+        if (Date.now() - st.lastOk > 8000) { ldDongCho(false); return P.hud.canh("Mất kết nối phòng chờ Liên Đấu"); }
+      }
+      if (ldCho === st) { st.busy = false; vePanel(); st.timer = setTimeout(poll, 1000); }
+    };
+    st.timer = setTimeout(poll, 1000);
+  } catch (e) {
+    if (ldCho === st) {
+      ldDongCho(st.daVao);
+      if (e && e.ma !== "het-phien") P.hud.canh("Không báo danh được Liên Đấu: " + (e.message || e));
+    }
+  }
 }
 function ldVaoTran(vao) {
   const z = vao && P.maps.zones.find((x) => x.id === vao.zone && laLd(x));
@@ -3596,6 +3696,11 @@ function bamNhiemVu(k) {
     if (n) { world.clickNpc(n); return P.hud.msg("Tìm đường tới Hắc Bạch Sứ Giả"); }
     return P.hud.msg("Hắc Bạch Sứ Giả ở Biện Kinh và Ba Lăng huyện — về thành rồi bấm lại");
   }
+  if (loai === "npc" && a === "lien-dau") {
+    const n = world.zone.id === 53 && world.npcs.find((v) => v.script === "s1:lien-dau");
+    if (n) { world.clickNpc(n); return P.hud.msg("Tìm đường tới Sứ Giả Liên Đấu"); }
+    return P.hud.msg("Sứ Giả Liên Đấu ở Ba Lăng huyện — về Ba Lăng rồi bấm lại");
+  }
   if (loai === "cay") {
     const p = world.player, L = world.npcs.filter((v) => v.mc && v.mc.loai === +a).sort((u, v) => Math.hypot(u.x - p.x, u.y - p.y) - Math.hypot(v.x - p.x, v.y - p.y));
     if (L.length) { world.clickNpc(L[0]); return P.hud.msg(`Tìm đường tới ${L[0].name}`); }
@@ -3916,7 +4021,6 @@ function capNhatNutDichChuyen995() {
 }
 function cooldownHud() {
   capNhatNutDichChuyen995();
-  capNhatNutLienDau();
   const p = world.player, O = hero.oChieu || {}, now = world.time;
   const cd = (id) => { const end = id && p.cd[id], len = id && p.cdLen && p.cdLen[id]; return end > now && len ? { k: Math.min(1, (end - now) / len), s: end - now } : null; };
   P.hud.setCooldowns({ left: cd(O.trai), right: cd(O.phai), slots: quick().map((q, i) => (q && q.s && !DuaNgua.oDua(i) ? cd(q.s) : null)) });
@@ -5339,7 +5443,7 @@ function tuVeBai(boMoc) { // boMoc: đi luôn dù đứng cạnh mộc nhân (�
 function toggleSound() { const m = !P.audio.muted; P.audio.setMuted(m); P.settings.muted = m; saveSettings(); P.hud.msg("Âm thanh: " + (m ? "Tắt" : "Bật")); }
 addEventListener("keydown", (e) => {
   if (LOADING.on) { e.preventDefault(); return; } // đang chuyển bản đồ: chặn phím (màn chờ đã chặn chuột)
-  if (!world || !keys || document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT") return;
+  if (!world || !keys || document.activeElement.matches("input, select, button.jx-lien-dau-link")) return;
   const plain = !e.ctrlKey && !e.altKey && !e.shiftKey;
   if (e.code === "Space" && plain) { e.preventDefault(); return toggleAuto(); }
   if (e.code === "KeyM" && e.ctrlKey && !e.altKey && !e.shiftKey) { e.preventDefault(); return toggleSound(); }

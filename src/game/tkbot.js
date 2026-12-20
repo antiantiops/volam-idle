@@ -466,7 +466,10 @@ export function installTkBot(World) {
         if (e.t < e.atkDur) return;
         this.setAct(e, "stand");
         // ra chiêu xong: nhấp nhả — thỉnh thoảng bước ngang vòng quanh mục tiêu (vẫn trong tầm); cận chiến bị chen (đồng đội sát bên — tkDanh đặt lach)
-        if (B.muc && (B.lach || Math.random() < NHAP[tri])) { B.lach = false; this.tkBuocNgang(e, B.muc); }
+        if (B.muc) {
+          if (B.lach || Math.random() < NHAP[tri]) { B.lach = false; this.tkBuocNgang(e, B.muc); }
+          else if (T.loai === "ld" && T.canSuc && tri >= 2 && t >= (B.canSucNgangT || 0) && Math.random() < 0.25) { B.canSucNgangT = t + 2; this.tkBuocNgang(e, B.muc); }
+        }
       }
       if (e.act === "hurt" && e.t < 0.25) return;
       if (t >= B.nghiT) { B.nghiT = t + rr(PHAN_XA[tri]) * (B.muc ? 1 : 1 + DAU_SAI); this.tkNghi(e); }

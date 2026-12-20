@@ -90,6 +90,65 @@ const GD = require("./giao-dich"); // giao dịch (anh 30/10)
 const CHO = require("./cho-troi"); // chợ trời — bày bán (anh 02/11)
 const DO = require("./do");
 const XH = require("./xep-hang");
+const { lich: lichLienDau } = require("./lien-dau-lich");
+function nvDangLienDau(tk, o, ten) {
+  const d = TG.dangChoi(tk);
+  return d?.o === o && d.name === ten && trongGame.get(tk) === ten;
+}
+const { buildThiDau } = require("./lien-dau-build");
+const lienDauEnabled = process.env.VOLAM_LIEN_DAU_PREVIEW === "1";
+const lienDauBang = lienDauEnabled
+  ? require("./lien-dau-xep-hang").taoBang(path.resolve(D.ROOT, "lien-dau-xep-hang.json"))
+  : null;
+let lienDauDuLieu = null, lienDauNapPromise = null, lienDauRuntime = null;
+function napLienDau() {
+  if (lienDauDuLieu && lienDauRuntime) return Promise.resolve(lienDauDuLieu);
+  if (!lienDauNapPromise) {
+    lienDauNapPromise = require("./lien-dau-du-lieu").napDuLieu()
+      .then((duLieu) => {
+        lienDauDuLieu = duLieu;
+        if (!lienDauRuntime) {
+          lienDauRuntime = require("./lien-dau-runtime").taoRuntime({
+            duLieu,
+            docNv: (tk, o) => D.docTk(tk)?.nv[o],
+            bang: lienDauBang,
+            dangChoi: nvDangLienDau,
+            taoTranNguoi: require("./lien-dau-tran-nguoi").taoTranNguoi,
+            taoTranBot: require("./lien-dau-tran-bot").taoTranBot,
+          });
+        }
+        return duLieu;
+      })
+      .catch((err) => {
+        lienDauNapPromise = null;
+        throw err;
+      });
+  }
+  return lienDauNapPromise;
+}
+const lienDauCho = lienDauEnabled
+  ? require("./lien-dau-cho").taoCho({
+      dangChoi: nvDangLienDau,
+      batDau(plan, t) {
+        if (!lienDauRuntime) throw new Error("Liên đấu chưa sẵn sàng");
+        lienDauRuntime.batDau(plan, t);
+      },
+      ketThuc(id) {
+        lienDauRuntime?.ketThuc(id);
+      },
+    }) : null;
+if (lienDauCho) {
+  let lienDauTick = 0;
+  setInterval(() => {
+    const now = Date.now();
+    if (lienDauTick++ % 18 === 0) {
+      try { lienDauCho.tick(now); } catch (err) { console.error("[lien-dau] cho.tick:", err?.message || err); }
+    }
+    if (lienDauRuntime) {
+      try { lienDauRuntime.buoc(now); } catch (err) { console.error("[lien-dau] runtime.buoc:", err?.message || err); }
+    }
+  }, Math.round(1000 / 18)).unref();
+}
 const DTau = require("./da-tau"); // Dã Tẩu (anh 27/10)
 const PLD = require("./phong-lang-do"); // Phong Lăng Độ (anh 27/10)
 const SAT = require("./sat-thu"); // Boss Sát thủ — Nhiếp Thí Trần (anh 27/10)
@@ -250,7 +309,7 @@ const oCua = (tk, b) => { const o = b.o | 0, h = o >= 0 && o < D.SLOT_N && tk.nv
 
 // batDoiMk: phải đổi mật khẩu đăng nhập trước khi vào game (tài khoản quản trị tạo / đặt lại — may-chu/bao-mat.js); truoc: lần đăng nhập trước { luc, ip }
 // (vào game hiện 1 dòng để người chơi tự thấy có ai vào lén); co2: đã có mật khẩu cấp 2
-const thongTin = (tk) => ({ ten: tk.ten, admin: !!tk.admin, nv: tk.nv.map(nvGui), sv: { ...SV, hoaSonPreview: process.env.VOLAM_HOA_SON_PREVIEW === "1" }, batDoiMk: tk.batDoiMk ? 1 : 0, truoc: tk.truoc || null, co2: tk.mk2 ? 1 : 0 });
+const thongTin = (tk) => ({ ten: tk.ten, admin: !!tk.admin, nv: tk.nv.map(nvGui), sv: { ...SV, hoaSonPreview: process.env.VOLAM_HOA_SON_PREVIEW === "1", lienDauPreview: lienDauEnabled }, batDoiMk: tk.batDoiMk ? 1 : 0, truoc: tk.truoc || null, co2: tk.mk2 ? 1 : 0 });
 function soOnline() {
   const t = Date.now(); let n = 0;
   for (const [k, at] of online) if (t - at < ONLINE_MS) n++; else online.delete(k);
@@ -372,6 +431,7 @@ function nhip(res, tk, b, trang) {
   if (b.s === null) BM.khoaTrang(tk.ten, trang); // thoát game (về màn chọn nhân vật / đóng trang): khóa an toàn của trang này khóa lại (rà soát 10/11)
   if (h && b.s === null && trongGame.delete(tk.ten)) { NK.ghi("roi", tk.ten, h.name, "Rời game"); GD.roi(tk.ten); }
   if (b.s === null) try { LD.roiGame(tk.ten, o); } catch (e) { console.error("Lôi đài — rời game:", e.message); } // Lôi Đài: thoát game giữa trận = bị loại (soát 16/11: chỉ khi ô o là nhân vật có vai — thẻ khác cùng tài khoản thoát thì thôi)
+  if (lienDauCho && b.s === null && Number.isSafeInteger(b.o) && b.o === o && h) try { lienDauCho.roi(tk.ten, b.o); } catch (e) { console.error("Liên Đấu — rời game:", e.message); }
   if (h && b.bai != null) { ket.dat = DO.datBai(key, b.bai); ket.nv = nvCua(h); } // vào bãi: gửi kèm nhiệm vụ (bảng nhiệm vụ góc trái — đếm trong ngày mới nhất)
   // ủy thác: vừa vắng mặt lúc đang tự đánh -> cày thay khoảng vắng (trước quái của nhịp này)
   let ghi = false;
@@ -448,7 +508,22 @@ function nhip(res, tk, b, trang) {
     // khu vực bang (bang hội đợt 4 — khu-bang.js nhip, O(1)): đang ở bãi bang mà không còn được ở đó (rời / bị đuổi / bang giải tán / đổi lãnh địa / khu đóng) -> lệnh đi kbDi (≤ 1 lần / dayLai giây)
     if (s) { let kd = null; try { kd = KB.nhip(tk.ten, o, h, s.zone); } catch (e) { console.error("Khu vực bang:", e.message); } if (kd) ket.kbDi = kd; }
     // Lôi Đài (may-chu/loi-dai.js nhip, O(1)): đứng ở vùng lôi đài mà không có vai ở sân đó -> lệnh về ldDi { z, at } (≤ 1 lần / 5 giây)
-    if (s) { let ld = null; try { ld = LD.nhip(tk.ten, o, h, s.zone); } catch (e) { console.error("Lôi đài — nhịp:", e.message); } if (ld) ket.ldDi = ld; }
+    if (s) {
+      let dangLienDau = false;
+      if (s.zone === 3397 && lienDauCho && lienDauRuntime) {
+        try {
+          const cho = lienDauCho.xem(tk.ten, o);
+          if (cho && cho.pha === "song" && cho.id && lienDauRuntime.xem(cho.id, tk.ten, o)) {
+            dangLienDau = true;
+          }
+        } catch (e) {
+          console.error("Liên đấu — nhịp:", e.message);
+        }
+      }
+      if (!dangLienDau) {
+        let ld = null; try { ld = LD.nhip(tk.ten, o, h, s.zone); } catch (e) { console.error("Lôi đài — nhịp:", e.message); } if (ld) ket.ldDi = ld;
+      }
+    }
     // tỉ thí (may-chu/ti-thi.js nhip — anh 17/11): chiến thư đang chờ mình trả lời ttMoi (dự phòng kênh tức thời), sân tỉ thí mình chưa vào ttVao
     try { const tt = TT.nhip(tk.ten, o); if (tt) Object.assign(ket, tt); } catch (e) { console.error("Tỉ thí — nhịp:", e.message); }
     // đua ngựa (may-chu/dua-ngua.js nhip, O(1)): đứng ở đường đua 863 mà không còn lượt của mình (đã về đích / đã rời / lượt xong) -> lệnh về Ba Lăng dnDi { z, at } (≤ 1 lần / 5 giây)
@@ -554,6 +629,7 @@ function nhip(res, tk, b, trang) {
     if (Array.isArray(tk.gmTin) && tk.gmTin.length) { ket.gmTin = tk.gmTin; delete tk.gmTin; ghi = true; } // tin riêng của GM (quan-tri.js xu-ly nhan — anh 10/11)
     { const mk0 = tk.mk2Bao, mkb = BM.baoSai(tk, trang); if (mkb) ket.mk2Bao = mkb; if (mkb || tk.mk2Bao !== mk0) ghi = true; } // có người nhập sai mật khẩu ở phiên khác (may-chu/bao-mat.js — anh 10/11)
     if ((h.lvl || 1) > lv0) NK.ghi("cap", tk.ten, h.name, `Lên cấp ${h.lvl}`);
+    if (lienDauEnabled && b.s) { const { suat, khoaLuc } = lichLienDau(); if (suat) ket.lienDauSuat = { suat, khoaLuc }; }
   }
   if (ghi) D.ghiTk(tk);
   // ghim của quản trị ở khung chat (may-chu/quan-tri.js ghim — anh 03/11): b.gh = mã ghim trình duyệt đang có; khác mã hiện tại thì gửi { id, t? }
@@ -673,7 +749,7 @@ async function xuLyApi(req, res, p) {
       const { doi, ...ra } = r;
       return guiJson(res, 200, { ...ra, ...(doi ? { nv: nvCua(h), tui: tuiCua(h) } : {}) });
     }
-    if (p === "/api/xep-hang" && m === "GET") return guiJson(res, 200, { ds: XH.ds(), bang: XH.bangDs() }); // bang: xếp hạng bang hội (anh 14/11 — cùng vòng quét 5 phút)
+    if (p === "/api/xep-hang" && m === "GET") return guiJson(res, 200, { ds: XH.ds(), bang: XH.bangDs(), ...(lienDauBang ? { lienDau: lienDauBang.ds() } : {}) }); // bang: xếp hạng bang hội (anh 14/11 — cùng vòng quét 5 phút)
     if (p === "/api/ung-ho" && m === "GET") return guiJson(res, 200, require("./ung-ho").xem()); // danh sách ủng hộ tác giả (anh 12/11 — Esc → Ủng hộ tác giả)
     // Phân Thân (may-chu/phan-than.js — anh 05/11): { o, viec: "mo" | "thue" | "goi" | "cat", id? } -> { pt, ds?, msg? } (+ túi khi vừa trả phí)
     if (p === "/api/phan-than" && m === "POST") {
@@ -952,6 +1028,73 @@ async function xuLyApi(req, res, p) {
       const h = oCua(tk, body), r = DO.thuongDN(h, tk, body); D.ghiTk(tk);
       return guiJson(res, 200, { ...r, nv: nvCua(h), tui: tuiCua(h) });
     }
+    if (p === "/api/lien-dau" && m === "POST") {
+      if (!lienDauCho) return loi(res, 404, "Không tìm thấy API");
+      const o = body && body.o, viec = body && body.viec;
+      const h = Number.isSafeInteger(o) && o >= 0 && o < D.SLOT_N ? tk.nv[o] : null;
+      if (!h || typeof h.name !== "string" || !h.name.trim()) return loi(res, 400, "Ô nhân vật không hợp lệ");
+      if (viec !== "baoDanh" && viec !== "xem" && viec !== "sanSang" && viec !== "roi" && viec !== "lenh") return loi(res, 400, "Việc không hợp lệ");
+      if (viec !== "roi" && !nvDangLienDau(tk.ten, o, h.name)) return loi(res, 400, "Nhân vật chưa vào game");
+      if (viec === "roi") {
+        lienDauCho.roi(tk.ten, o);
+        return guiJson(res, 200, { cho: null });
+      }
+      if (viec === "xem") {
+        const cho = lienDauCho.xem(tk.ten, o);
+        if (cho && cho.pha === "song") {
+          const tran = lienDauRuntime ? lienDauRuntime.xem(cho.id, tk.ten, o) : null;
+          if (!tran) {
+            lienDauCho.roi(tk.ten, o);
+            return guiJson(res, 200, { cho: null });
+          }
+          return guiJson(res, 200, { cho, tran });
+        }
+        return guiJson(res, 200, { cho });
+      }
+      if (viec === "sanSang") {
+        if (typeof body.id !== "string" || !body.id) return loi(res, 400, "Thiếu mã phòng");
+        const cho = lienDauCho.sanSang(tk.ten, o, body.id);
+        if (!cho) return loi(res, 409, "Phòng không tồn tại hoặc đã hết hạn");
+        if (cho.pha === "song") {
+          const tran = lienDauRuntime ? lienDauRuntime.xem(cho.id, tk.ten, o) : null;
+          if (!tran) {
+            lienDauCho.roi(tk.ten, o);
+            return guiJson(res, 200, { cho: null });
+          }
+          return guiJson(res, 200, { cho, tran });
+        }
+        return guiJson(res, 200, { cho });
+      }
+      if (viec === "lenh") {
+        if (typeof body.id !== "string" || !body.id) return loi(res, 400, "Thiếu mã phòng");
+        if (!Number.isSafeInteger(body.seq) || body.seq <= 0) return loi(res, 400, "Thiếu hoặc sai seq");
+        if (!body.a || typeof body.a !== "object" || Array.isArray(body.a)) return loi(res, 400, "Lệnh không hợp lệ");
+        if (!lienDauRuntime || !lienDauRuntime.lenh(body.id, tk.ten, o, body.seq, body.a, Date.now())) {
+          return loi(res, 409, "Lệnh bị từ chối");
+        }
+        return guiJson(res, 200, { ok: 1, tran: lienDauRuntime.xem(body.id, tk.ten, o) });
+      }
+      if (body.che !== undefined) return loi(res, 400, "Chế độ không hợp lệ");
+      if (!NG.kiemGan(tk.ten, h, "lienDau").ok) return loi(res, 400, "Hãy đứng gần NPC Liên Đấu", "xa-npc");
+      let duLieu;
+      try {
+        duLieu = await napLienDau();
+      } catch (err) {
+        return loi(res, 500, "Không tải được dữ liệu Liên Đấu");
+      }
+      const hMoi = D.docTk(tk.ten)?.nv?.[o];
+      if (!hMoi || typeof hMoi.name !== "string" || hMoi.name !== h.name) return loi(res, 400, "Ô nhân vật không hợp lệ");
+      if (!nvDangLienDau(tk.ten, o, hMoi.name)) return loi(res, 400, "Nhân vật chưa vào game");
+      if (!NG.kiemGan(tk.ten, hMoi, "lienDau").ok) return loi(res, 400, "Hãy đứng gần NPC Liên Đấu", "xa-npc");
+      try {
+        buildThiDau(hMoi, duLieu.P.chr);
+      } catch (err) {
+        return loi(res, 400, err?.message || "Nhân vật không đủ điều kiện thi đấu");
+      }
+      const cho = lienDauCho.baoDanh({ taiKhoan: tk.ten, o, ten: hMoi.name });
+      if (!cho) return loi(res, 409, "Đã báo danh hoặc đang trong phòng");
+      return guiJson(res, 200, { cho });
+    }
     if (p === "/api/hoa-son/nhap" && m === "POST") {
       if (process.env.VOLAM_HOA_SON_PREVIEW !== "1") return loi(res, 404, "Không tìm thấy API");
       if (!Number.isInteger(body.o) || body.o < 0 || body.o >= D.SLOT_N) return loi(res, 400, "Ô nhân vật không hợp lệ");
@@ -999,6 +1142,7 @@ async function xuLyApi(req, res, p) {
     if (p === "/api/dang-xuat" && m === "POST") {
       tk.phien = null; D.ghiTk(tk); online.delete(tk.ten); trongGame.delete(tk.ten); GD.roi(tk.ten); BM.khoaLai(tk.ten);
       try { LD.roiGame(tk.ten); } catch (e) { console.error("Lôi đài — đăng xuất:", e.message); } // Lôi Đài: đăng xuất giữa trận = bị loại
+      if (lienDauCho) try { tk.nv.forEach((h, o) => { if (h) lienDauCho.roi(tk.ten, o); }); } catch (e) { console.error("Liên Đấu — đăng xuất:", e.message); }
       NK.ghi("thoat", tk.ten, null, "Đăng xuất");
       return guiJson(res, 200, { ok: 1 }, { "Set-Cookie": [datCookie(req, "", 0), KTN.xoa(req)] }); // + bỏ phiếu tài nguyên (lượt 61)
     }
