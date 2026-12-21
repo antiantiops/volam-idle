@@ -25,7 +25,7 @@ import { ldist } from "./map.js";
 import { ldObserve, ldPlan, ldMove } from "./ld-pk.js";
 import { dirOf } from "../dir.js";
 import * as R from "./rules.js";
-import { ItemDB, wear, equipStats, weaponKind, syncRanged } from "./itemdb.js";
+import { ItemDB, wear, unwear, equipStats, weaponKind, syncRanged } from "./itemdb.js";
 import { skillB, mergeB, skillSupport, kindOf, auraGhep, lvAttrs, statsOnly, eqtOk, isHeal, ANIM, CAST_T } from "./vocong.js";
 import { LO } from "./do-toc-do.js";
 import { AUTO_DEF, laBoss } from "./auto.js";
@@ -212,7 +212,7 @@ function chonNgua(L, rng) {
   return L2[Math.floor(rng() * L2.length)];
 }
 // nhân vật bot phái fac (khóa skills.json), giới sex ("m" | "f"), cấp L — như nhanVatMau nhưng theo hạt giống, có giới, 2–4 dòng / món, kỹ năng ≤ cấp − cấp học + 1
-export function heroBot(P, DX, fac, sex, L, seed) {
+export function heroBot(P, DX, fac, sex, L, seed, target = null) {
   const rng = rngTu(seed), F = P.factions.find((f) => f.key === fac), lo = LO[fac] || LO.shaolin, series = F ? F.series : 0;
   const st = P.chr.start.find((s) => s.series === series && s.sex === (sex === "f" ? 1 : 0)) || P.chr.start[0];
   const h = { name: "", sex: sex === "f" ? "f" : "m", series, start: { ...st }, lvl: L, exp: 0, gold: 0, attr: { str: 0, dex: 0, vit: 0, eng: 0 }, equip: {}, bag: [], looks: {}, uN: 0,
@@ -229,18 +229,22 @@ export function heroBot(P, DX, fac, sex, L, seed) {
   };
   mac(lo.vk[0], lo.vk[1]);
   for (const [t] of O_DO) mac(t, null);
+  // Sứ Giả: giữ vũ khí đúng phái để chiêu chính dùng được, không sao chép vật phẩm.
+  if (target) for (const slot of Object.keys(h.equip)) {
+    if (slot !== "Weapon" && !target.equip?.[slot]) unwear(h, slot);
+  }
   h.bag = [];
-  if (h.facKey) chiaDiem(P, h, fac, L);
+  const spent = target ? Object.values(target.skills || {}).reduce((n, v) => n + Math.max(0, v | 0), 0) : L - 1;
+  if (h.facKey) chiaDiem(P, h, fac, L, Math.min(L - 1, Math.max(1, spent)));
   // ~85 % bot có ngựa — bộ số ngẫu nhiên riêng (hạt giống khác), làm sau cùng: mọi lượt bốc khác giữ nguyên như bản trước (soát 06/11: máy còn bản cũ
   // trong lúc lên bản mới vẫn dựng ra cùng đồ / điểm, chỉ khác ngựa)
   const rngN = rngTu((seed ^ 0x5bd1e995) >>> 0);
-  if (rngN() < 0.85) { const x = chonNgua(L, rngN); if (x && wear(h, x.k) === "Horse") { h.equip.Horse.u = ++h.uN; h.bag = []; } }
+  if (target ? target.equip?.Horse : rngN() < 0.85) { const x = chonNgua(L, rngN); if (x && wear(h, x.k) === "Horse") { h.equip.Horse.u = ++h.uN; h.bag = []; } }
   return h;
 }
-function chiaDiem(P, h, fac, L) {
+function chiaDiem(P, h, fac, L, con) {
   const db = P.skillDb, F = P.factions.find((f) => f.key === fac), lo = LO[fac] || LO.shaolin, wk = vuKhi(h);
   const coThe = F.skills.filter((id) => db[id] && (db[id].req || 0) <= L && (db[id].req || 0) <= 120);
-  let con = L - 1;
   const sk = h.skills, them = (id, cap = 20) => { if (!id || !db[id] || sk[id] || con <= 0) return; const n = Math.min(cap, db[id].max || 20, con, Math.max(1, L - (db[id].req || 1) + 1)); if (n > 0) { sk[id] = n; con -= n; } };
   const ch = [...lo.chieu].reverse().find(([r]) => r <= L), main = ch ? ch[1] : 0;
   // thứ tự cộng điểm như người chơi (anh 06/11 "bot chưa ổn, nó không buff trấn phái hay sao ấy, tốc đánh chậm rì"): chiêu chính -> kỹ năng tăng tốc
@@ -277,6 +281,17 @@ const rr = (a) => a[0] + Math.random() * (a[1] - a[0]);
 const heSo = (T) => (T && T.hs > 0 ? T.hs : 1);
 const nhanHs = (d, T) => { if (d && d.v > 0) { const k = heSo(T); if (k !== 1) d.v = Math.max(1, Math.round(d.v * k)); } return d; };
 const maDon = (a) => (a === "Attack2" ? 2 : a === "Magic" ? 3 : 1); // động tác -> mã đòn vị trí (the-gioi.js moc)
+
+// So lực chiêu mỗi giây và máu hiệu dụng trên 5 hệ, không sửa chỉ số trong trận.
+// ponytail: lực tay không mô phỏng số đạn trúng, hồi chiêu hay né theo vị trí.
+function ldPower(w, H, p, sup, wk) {
+  const c = w.tkChieu(H, wk);
+  const [lo, hi] = c ? w.voiPhanThan({ H, p, sup, wk }, () => w.handDamage(c.id)) : p.dmg;
+  const frames = c ? R.atkFrames(CAST_T, (c.s.phys ? p.atkSpeed : p.castSpeed) || 0) : R.atkFrames(18, p.atkSpeed || 0);
+  const attack = (lo + hi) / (2 * frames * TICK) * (1 + (p.crit || 0) / 100);
+  const taken = Object.values(capRes(p)).reduce((n, r) => n + 100 - r, 0) / 500;
+  return [attack, p.hpMax / Math.max(0.05, taken), R.hitPercent(w.player.ar, p.def)];
+}
 
 export function installTkBot(World) {
   Object.assign(World.prototype, {
@@ -401,10 +416,29 @@ export function installTkBot(World) {
     // dựng 1 bot từ dòng máy chủ [id, tên, phe, phái, giới, cấp, hạt giống, máu tối đa] (DX = bảng dòng xanh — do-toc-do.js napDong)
     tkTaoBot(row, DX, x, y) {
       const [id, ten, phe, fac, sex, lvl, seed, mauMax, mb] = row;
-      const H = heroBot(this.P, DX, fac, sex, lvl | 0 || 1, seed | 0); H.name = ten;
       // nhân vật mẫu (anh 09/11 — F10 "Làm mẫu bot", máy chủ tong-kim.js MAU_BOT): mặc đồ, kỹ năng, điểm, chiêu dùng y như nhân vật đó
       const M = mb >= 0 && this.tk && this.tk.mauBot && this.tk.mauBot[mb];
+      const target = !M && this.tk?.loai === "ld" && this.tk.local && this.tk.canSuc && this.player ? this.hero : null;
+      const make = (i) => heroBot(this.P, DX, fac, sex, lvl | 0 || 1, ((seed | 0) + Math.imul(i, 0x9e3779b9)) | 0, target);
+      let H = make(0);
       if (M) { const c = JSON.parse(JSON.stringify(M)); Object.assign(H, { lvl: c.lvl, sex: c.sex, series: c.series, fac: c.fac, facKey: c.facKey, start: c.start, attr: c.attr, skills: c.skills, equip: c.equip, looks: c.looks || {}, oChieu: c.oChieu, bag: [] }); if (c.danh) H.auto = { ...H.auto, danh: c.danh }; }
+      if (target) {
+        const goal = ldPower(this, target, this.player, this.vcSupport, weaponKind(target));
+        let best = Infinity;
+        for (let i = 0; i < 6; i++) {
+          const h = i ? make(i) : H;
+          if (i >= 2) {
+            const main = { ngoai: "str", xa: "dex", noi: "eng" }[LO[fac]?.kieu] || "str";
+            const [from, to] = i % 2 ? [main, "vit"] : ["vit", main];
+            const delta = Math.floor(h.attr[from] / 3);
+            h.attr[from] -= delta; h.attr[to] += delta;
+          }
+          const { p, sup, wk } = this.tkChiSo(h);
+          const score = ldPower(this, h, p, sup, wk).reduce((n, v, j) => n + Math.abs(v - goal[j]) / Math.max(1, v, goal[j]), 0);
+          if (score < best) { best = score; H = h; }
+        }
+      }
+      H.name = ten;
       const S = this.tkChiSo(H), p = S.p; p.tkRef = "#" + id;
       const chieu = this.tkChieu(H, S.wk);
       // động tác đánh ở máy không chạy não (updateOther / drawHeroBody: other dùng e.atkDur): độ dài chiêu chính theo tốc đánh / tốc xuất chiêu của bot
