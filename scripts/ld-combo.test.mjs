@@ -159,4 +159,29 @@ test('tkRaDon open -> e.don() -> tkTrungMinh confirms only legit hits and unlock
   assert.equal(e.B.ldCombo.hit, true, 'legit hit must confirm combo');
   const picked = ldComboPick(e, player, w.time, (c) => c.id !== openId);
   assert.equal(picked?.id, followId, 'confirmed opener should unlock distinct follow-up');
+
+  e.mp = 500;
+  const comboState = e.B.ldCombo;
+  e.p.cd[openId] = 0;
+  w.tkRaDon(e, player, false, openSkill);
+  assert.equal(e.mp, 500, 'normal cast should defer mana deduction until hit frame');
+  const beforeOutOfRange = fired.length;
+  player.x = 1000;
+  e.don();
+  assert.equal(e.mp, 500, 'out-of-range hit frame should not deduct mana');
+  assert.equal(fired.length, beforeOutOfRange, 'out-of-range hit frame should not emit skill');
+
+  player.x = 150;
+  e.p.cd[openId] = 0;
+  w.tkRaDon(e, player, false, openSkill);
+  assert.equal(e.B.ldCombo, comboState, 'cast should preserve combo state identity');
+  e.don();
+  assert.equal(e.B.ldCombo, comboState, 'emission should preserve combo state identity');
+  assert.ok(e.mp < 500, 'in-range hit frame should deduct mana');
+  assert.equal(fired.length, beforeOutOfRange + 1, 'in-range hit frame should emit skill');
+
+  e.mp = 500;
+  w.tk.canSuc = false;
+  w.tkRaDon(e, player, false, openSkill);
+  assert.ok(e.mp < 500, 'non-practice cast should retain upfront mana payment');
 });

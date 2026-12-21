@@ -889,20 +889,22 @@ export function installTkBot(World) {
     tkRaDon(e, m, thuong, phu, combo) {
       const c = thuong ? null : phu || e.chieu;
       if (c) {
+        const practice = (e.ldKit || combo) && ldPractice(this.tk) && !this.tk.xem;
         const A = lvAttrs(c.s, c.lv), phi = (A.skill_cost_v && A.skill_cost_v[0]) || 0;
-        const pay = (e.ldKit || combo) && ldPractice(this.tk) && !this.tk.xem ? ldCost(e, c) : { key: "mp", cost: phi, ok: e.mp >= phi };
+        const pay = practice ? ldCost(e, c) : { key: "mp", cost: phi, ok: e.mp >= phi };
         if (pay.ok) {
-          if (!combo) ldPay(e, pay);
+          if (!practice) ldPay(e, pay);
           const spd = c.s.phys ? e.p.atkSpeed || 0 : e.p.castSpeed || 0;
           let dur = R.atkFrames(CAST_T, spd) * TICK, hit = dur * HIT_AT;
           if (c.s.style === 1 && c.k.form === 12 && c.k.genData > 0) { const sw = this.manyGap(c.id, c.k) * TICK; dur = Math.max(1, c.k.num || 1) * sw; hit = HIT_AT * sw; }
           const ak = this.P.vc ? this.mobAtkK(e) : 1; dur /= ak; hit /= ak; // bị làm chậm: ra chiêu chậm như quái
           e.attack = c.s.phys ? (c.k.anim === 9 || c.k.anim === 10 ? ANIM[c.k.anim] : e.attack === "Attack1" ? "Attack2" : "Attack1") : ANIM[c.k.anim] || "Magic";
           e.atkDur = dur; e.hitAt = hit; e.don = () => {
-            if (!combo) return this.tkBan(e, m, c);
+            if (!practice) return this.tkBan(e, m, c);
             const p = ldCost(e, c), t = this.time;
             if (!p.ok || !ldPractice(this.tk) || this.tk.xem || this.tk.hoa || (e.p.cd[c.id] || 0) > t || (e.ngua && c.s.horse === 1) || m.hp <= 0 || m.hideUntil > t || this.tkAnToan(m, m === this.player ? this.tk.phe : m.tkPhe) || ldist(e.x, e.y, m.x, m.y) > this.tkTamChieu(c) + (m.radius || 14) || !this.map.clear(e.x, e.y, m.x, m.y)) return;
             ldPay(e, p);
+            if (!combo) return this.tkBan(e, m, c);
             // ponytail: wait up to 2.5s for opener projectiles; longer-lived fields fall back to normal combat.
             const st = combo === "open" ? { target: m, id: c.id, until: t + 2.5, hit: false } : null;
             e.B.ldCombo = st;
