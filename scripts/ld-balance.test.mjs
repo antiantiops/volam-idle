@@ -5,7 +5,7 @@ import { World } from '../src/game/world.js';
 import { ItemDB } from '../src/game/itemdb.js';
 import { heroBot } from '../src/game/tkbot.js';
 import { LO } from '../src/game/do-toc-do.js';
-import { lvAttrs } from '../src/game/vocong.js';
+import { eqtOk, lvAttrs } from '../src/game/vocong.js';
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 
@@ -157,4 +157,85 @@ test('attribute and skill budgets at level boundaries', () => {
       if(level>=10) assert.ok(b.chieu,`${fac} ${level}`);
     }
   }
+});
+
+test('tkTaoBot builds legal opener and distinct follow-up ldKit in practice across all ten factions', () => {
+  const w = makeWorld(true);
+  w.hero = heroBot(w.P, DX, 'kunlun', 'm', 120, 123);
+  w.player = w.tkChiSo(w.hero).p;
+  const heroSpent = sumSkills(w.hero.skills);
+
+  for (const fac of Object.keys(LO)) {
+    const sex = fac === 'emei' || fac === 'cuiyan' ? 'f' : 'm';
+    const b = w.tkTaoBot([1, 'test', 1, fac, sex, 120, 44, 0, -1], DX, 0, 0);
+    assert.ok(b.ldKit && Array.isArray(b.ldKit.open) && Array.isArray(b.ldKit.secondary), `${fac} ldKit`);
+    assert.ok(b.ldKit.open.length > 0, `${fac} opener`);
+    assert.ok(b.ldKit.secondary.length > 0, `${fac} follow-up`);
+
+    const openIds = new Set(b.ldKit.open.map((x) => x.id));
+    const secIds = new Set(b.ldKit.secondary.map((x) => x.id));
+    assert.equal(openIds.size, b.ldKit.open.length, `${fac} unique open`);
+    assert.equal(secIds.size, b.ldKit.secondary.length, `${fac} unique secondary`);
+    for (const id of openIds) assert.ok(!secIds.has(id), `${fac} distinct companion ${id}`);
+
+    for (const entry of [...b.ldKit.open, ...b.ldKit.secondary]) {
+      assert.ok(entry.id > 0 && entry.lv > 0 && entry.s && entry.k, `${fac} entry shape`);
+      assert.equal(entry.lv, b.H.skills[entry.id], `${fac} learned lv ${entry.id}`);
+      assert.ok(eqtOk(entry.s, b.wk), `${fac} legal eqt ${entry.id}`);
+    }
+    assert.ok(sumSkills(b.H.skills) <= heroSpent && sumSkills(b.H.skills) <= 119, `${fac} budget`);
+  }
+
+  for (const mode of [{ loai: 'tk' }, { loai: 'ld', local: false }, { loai: 'ld', local: true, canSuc: false }]) {
+    Object.assign(w.tk, mode);
+    const b = w.tkTaoBot([1, 'test', 1, 'kunlun', 'm', 120, 44, 0, -1], DX, 0, 0);
+    assert.equal(b.ldKit ?? null, null, `${mode.loai} local=${mode.local} canSuc=${mode.canSuc} no ldKit`);
+  }
+});
+
+test('tkLdBuff applies timed HP-cost buff on hit frame without stacking and restores stats on expiry', () => {
+  const w = makeWorld(true);
+  w.map = { clear: () => true };
+  w.vfxAt = () => {};
+
+  const b = w.tkTaoBot([1, 'test', 1, 'tianwang', 'm', 120, 44, 0, -1], DX, 0, 0);
+  const buff = (b.ldBuffs || []).find((x) => x.id === 42 || x.id === 33);
+  assert.ok(buff, 'tianwang learned buff 42 or 33');
+  b.ldBuffs = [buff];
+
+  b.hp = b.hpMax;
+  b.mp = b.mpMax;
+  const origP = b.p;
+  const origCd = b.p.cd;
+  const origDef = b.def;
+  const origRes = { ...b.res };
+  const hpBefore = b.hp;
+  const mpBefore = b.mp;
+  const target = { x: b.x + 400, y: b.y, hp: 1000, tkPhe: b.tkPhe === 0 ? 1 : 0, hideUntil: 0 };
+
+  assert.equal(w.tkLdBuff(b, target), true, 'starts casting timed buff');
+  assert.equal(b.p.buffs.size, 0, 'no buffs before hit frame e.don()');
+  assert.equal(b.bl ?? null, null, 'no bl before e.don()');
+  assert.equal(b.hp, hpBefore, 'HP unchanged before e.don()');
+  assert.equal(b.mp, mpBefore, 'MP unchanged before e.don()');
+
+  b.don();
+  assert.ok(b.hp < hpBefore, 'HP cost paid at hit frame');
+  assert.equal(b.mp, mpBefore, 'MP not spent for HP-cost buff');
+  assert.equal(b.p.buffs.size, 1, 'buff active after e.don()');
+  assert.deepEqual(b.bl, [buff.id], 'bl reflects active buff');
+  assert.equal(b.p, origP, 'original p identity preserved');
+  assert.equal(b.p.cd, origCd, 'original CD identity preserved');
+
+  assert.equal(w.tkLdBuff(b, target), false, 'active buff not re-selected');
+  assert.equal(b.p.buffs.size, 1, 'buff does not stack');
+
+  w.time = b.B.buaHet[buff.id];
+  w.tkLdBuffStats(b);
+  assert.equal(b.p.buffs.size, 0, 'buff removed on expiry');
+  assert.equal(b.bl ?? null, null, 'bl cleared on expiry');
+  assert.equal(b.p, origP, 'original p identity preserved after expiry');
+  assert.equal(b.p.cd, origCd, 'original CD identity preserved after expiry');
+  assert.equal(b.def, origDef, 'def restored after expiry');
+  assert.deepEqual(b.res, origRes, 'res restored after expiry');
 });
