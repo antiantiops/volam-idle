@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World } from '../src/game/world.js';
-import { ldObserve, ldPlan, ldMove } from '../src/game/ld-pk.js';
+import { ldProfile, ldObserve, ldPlan, ldMove } from '../src/game/ld-pk.js';
 
 function makeWorld(tkOverrides = {}) {
   const w = Object.create(World.prototype);
@@ -169,4 +169,37 @@ test('visible attacker beyond acquisition range: escape even without target, ign
     w.tkNao(e,.05);
     assert.equal(e.y === 0,hidden);
   }
+});
+
+test('ldProfile selects expected branch IDs for catalog skill/equipment variants', () => {
+  const cases = [
+    [{ fac: 'tangmen', xa: true, tam: 220, chieu: { id: 339, s: { eqt: 101 } } }, 'tangmen_phidao'],
+    [{ fac: 'tangmen', xa: true, tam: 220, chieu: { id: 302, s: { eqt: 102 } } }, 'tangmen_tutien'],
+    [{ fac: 'tangmen', xa: true, tam: 220, chieu: { id: 342, s: { eqt: 100 } } }, 'tangmen_phitieu'],
+    [{ fac: 'wudang', xa: true, tam: 220, chieu: { id: 368, s: { eqt: 0, phys: true } } }, 'wudang_sword'],
+    [{ fac: 'wudang', xa: true, tam: 220, chieu: { id: 365, s: { eqt: 4, phys: false } } }, 'wudang_qi'],
+    [{ fac: 'shaolin', xa: false, tam: 120, nguaDanh: true, chieu: { id: 321, s: { eqt: 2, phys: true } } }, 'shaolin_mobile'],
+    [{ fac: 'shaolin', xa: false, tam: 65, nguaDanh: false, chieu: { id: 319, s: { eqt: 1, phys: true } } }, 'shaolin_press'],
+    [{ fac: 'tianren', xa: false, tam: 80, chieu: { id: 361, s: { eqt: 3, phys: true } } }, 'tianren_spear'],
+    [{ fac: 'tianren', xa: true, tam: 220, chieu: { id: 362, s: { eqt: 1, phys: false } } }, 'tianren_fire'],
+  ];
+  for (const [patch, expectedId] of cases) {
+    const e = { ...makeEntity(), ...patch };
+    assert.equal(ldProfile(e).id, expectedId);
+  }
+  assert.equal(ldProfile({ fac: 'wudu', xa: true, tam: 220 }).poisonKite, true);
+});
+
+test('ldPlan kites on active poison and attacks once poison expires', () => {
+  const w = makeWorld(), e = makeEntity();
+  e.fac = 'wudu';
+  e.hp = 70;
+  w.player.x = 170;
+  w.player.poison = { until: 1.0 };
+  const p = ldObserve(e, 0);
+  p.style = 'aggressive';
+  p.stepEvery = 99;
+  assert.equal(ldPlan(e, w.player, 0.5), 'kite');
+  p.nextDec = 0;
+  assert.equal(ldPlan(e, w.player, 1.5), 'attack');
 });

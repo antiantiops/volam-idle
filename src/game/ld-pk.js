@@ -1,16 +1,52 @@
 // Quyết định chiến thuật cho bot luyện tập (thuần JS, không import)
-const FAC = {
-  shaolin:  { agg: 0.78, bait: 0.22, kite: 0.10 },
-  tianwang: { agg: 0.85, bait: 0.15, kite: 0.05 },
-  tangmen:  { agg: 0.45, bait: 0.40, kite: 0.85 },
-  wudu:     { agg: 0.55, bait: 0.48, kite: 0.70 },
-  emei:     { agg: 0.40, bait: 0.30, kite: 0.65 },
-  cuiyan:   { agg: 0.72, bait: 0.45, kite: 0.40 },
-  gaibang:  { agg: 0.76, bait: 0.32, kite: 0.28 },
-  tianren:  { agg: 0.65, bait: 0.42, kite: 0.45 },
-  wudang:   { agg: 0.50, bait: 0.35, kite: 0.75 },
-  kunlun:   { agg: 0.55, bait: 0.44, kite: 0.70 }
-};
+export function ldProfile(e) {
+  const fac = e?.fac || 'shaolin';
+  const s = e?.chieu?.s;
+  const eqt = s?.eqt;
+  const phys = !!s?.phys;
+  const tam = e?.tam || 65;
+  const mobile = !!(e?.nguaDanh || e?.xa || tam >= 120);
+  switch (fac) {
+    case 'shaolin':
+      return mobile
+        ? { id: 'shaolin_mobile', agg: 0.74, bait: 0.28, kite: 0.25, holdDist: 0, burst: 0.10 }
+        : { id: 'shaolin_press', agg: 0.84, bait: 0.18, kite: 0.05, holdDist: 0, burst: 0.12 };
+    case 'tianwang':
+      return tam >= 110
+        ? { id: 'tianwang_reach', agg: 0.82, bait: 0.24, kite: 0.18, holdDist: 0, burst: 0.12 }
+        : { id: 'tianwang_press', agg: 0.90, bait: 0.14, kite: 0.04, holdDist: 0, burst: 0.15 };
+    case 'tangmen':
+      if (eqt === 101) return { id: 'tangmen_phidao', agg: 0.62, bait: 0.42, kite: 0.62, holdDist: 0.42, burst: 0.18 };
+      if (eqt === 102) return { id: 'tangmen_tutien', agg: 0.42, bait: 0.36, kite: 0.90, holdDist: 0.65, burst: 0.08 };
+      return { id: 'tangmen_phitieu', agg: 0.50, bait: 0.40, kite: 0.78, holdDist: 0.52, burst: 0.12 };
+    case 'wudu':
+      return { id: 'wudu_poison', agg: 0.54, bait: 0.48, kite: 0.74, holdDist: 0.55, burst: 0.10, poisonKite: true };
+    case 'emei':
+      return eqt === 0
+        ? { id: 'emei_sword', agg: 0.52, bait: 0.34, kite: 0.55, holdDist: 0.38, burst: 0.10 }
+        : { id: 'emei_palm', agg: 0.40, bait: 0.30, kite: 0.72, holdDist: 0.58, burst: 0.06 };
+    case 'cuiyan':
+      return { id: 'cuiyan_burst', agg: 0.74, bait: 0.46, kite: 0.48, holdDist: 0.35, burst: 0.22 };
+    case 'gaibang':
+      return eqt === 2
+        ? { id: 'gaibang_staff', agg: 0.80, bait: 0.34, kite: 0.24, holdDist: 0.20, burst: 0.16 }
+        : { id: 'gaibang_palm', agg: 0.70, bait: 0.32, kite: 0.44, holdDist: 0.42, burst: 0.14 };
+    case 'tianren':
+      return eqt === 3 || (phys && eqt !== 1)
+        ? { id: 'tianren_spear', agg: 0.76, bait: 0.36, kite: 0.28, holdDist: 0.22, burst: 0.18 }
+        : { id: 'tianren_fire', agg: 0.60, bait: 0.45, kite: 0.56, holdDist: 0.48, burst: 0.10 };
+    case 'wudang':
+      return eqt === 0 || phys
+        ? { id: 'wudang_sword', agg: 0.64, bait: 0.40, kite: 0.52, holdDist: 0.35, burst: 0.15 }
+        : { id: 'wudang_qi', agg: 0.46, bait: 0.35, kite: 0.80, holdDist: 0.60, burst: 0.08 };
+    case 'kunlun':
+      return eqt === 1 || phys
+        ? { id: 'kunlun_blade', agg: 0.66, bait: 0.42, kite: 0.54, holdDist: 0.38, burst: 0.16 }
+        : { id: 'kunlun_sword', agg: 0.50, bait: 0.44, kite: 0.76, holdDist: 0.58, burst: 0.10 };
+    default:
+      return { id: 'default', agg: 0.78, bait: 0.22, kite: 0.10, holdDist: 0, burst: 0 };
+  }
+}
 
 function pickStyle() {
   const r = Math.random();
@@ -37,7 +73,7 @@ export function ldObserve(e, t) {
       lastHp: e.hp, drops: [],
       emg: null, dodgeCd: 0,
       nextDec: 0, lastAct: 'chase',
-      mAct: '', punishUntil: 0,
+      mAct: '', punishUntil: 0, stepCd: 0,
       stepAtkN: e.atkN || 0, stepEvery: randInt(1, 3)
     };
   }
@@ -80,24 +116,33 @@ export function ldPlan(e, m, t) {
   p.mx = m.x; p.my = m.y; p.mt = t;
   if (p.mAct === 'attack' && m.act !== 'attack') p.punishUntil = t + .45;
   p.mAct = m.act;
-  const f = FAC[e.fac] || FAC.shaolin;
+  const f = ldProfile(e);
   const dx = m.x - e.x, dy = 2 * (m.y - e.y), d = Math.hypot(dx, dy) || 1;
   const range = e.tam + (m.radius || 14), near = d <= range;
   const closing = -(p.vx * dx + 2 * p.vy * dy) / d;
   const hp = e.hp / e.hpMax, weak = m.hp <= m.hpMax * .2;
+  const c = e.chieu, costs = c?.s?.lv?.skill_cost_v;
+  const cost = costs?.[Math.min(costs.length, c.lv) - 1]?.[0] || 0;
+  const ready = !c || ((e.p?.cd?.[c.id] || 0) <= t && (!cost || e.mp >= cost));
+  const inMelee = !e.xa && near;
+  const poisoned = !!(m.poison && m.poison.until > t);
   const caution = hp < .2 ? .35 : hp < .4 ? .23 : hp < .6 ? .12 : hp < .8 ? .05 : 0;
   const pressure = f.agg + (p.style === 'aggressive' ? .2 : p.style === 'defensive' ? -.15 : 0) - caution;
   const n = e.atkN || 0;
+  const commit = (ready ? .12 + (f.burst || 0) : -.08);
+  const enemyCast = m.act === 'attack' && d < range * 1.25 && t >= (p.stepCd || 0);
+  const kiteRange = range * Math.max(.35 + .42 * f.kite, f.holdDist || 0);
   const scores = {
-    attack: near ? .55 + pressure * .35 : 0,
+    attack: near ? .55 + pressure * .35 + (ready ? .08 : 0) : 0,
     chase: near ? 0 : .8,
-    finish: weak && near ? 1.2 : 0,
-    counter: t < p.punishUntil && near ? 1 : 0,
+    finish: weak && near ? 1.2 + (ready ? .15 : 0) : 0,
+    counter: t < p.punishUntil && near ? 1 + commit : 0,
     retreat: hp < .2 && near && !weak ? .88 : 0,
-    step: near && n - p.stepAtkN >= p.stepEvery ? .91 : 0,
-    dodge: m.act === 'attack' && d < range * 1.2 && Math.random() > pressure ? .84 : 0,
-    kite: e.xa && d < range * (.35 + .42 * f.kite) ? .28 + .55 * f.kite + caution + (closing > 50 ? .16 : 0) : 0,
-    bait: !weak && d > range * .65 && d < range * 1.15 && Math.random() < f.bait * (p.style === 'tricky' ? .6 : .18) ? .86 : 0
+    // Cận chiến đã vào tầm: đánh trước, không tự lách khỏi tầm khi còn chiêu.
+    step: near && !(inMelee && ready) && n - p.stepAtkN >= p.stepEvery ? .91 : 0,
+    dodge: enemyCast && !weak && !(inMelee && ready) && Math.random() > pressure * .75 ? .84 + (ready ? 0 : .10) : 0,
+    kite: e.xa && (d < kiteRange || (f.poisonKite && poisoned && !weak && d < range * .82)) ? .28 + .55 * f.kite + caution + (closing > 50 ? .16 : 0) + (f.poisonKite && poisoned ? .22 : 0) + (!ready && f.burst ? .14 : 0) : 0,
+    bait: !weak && !(inMelee && ready) && d > range * .65 && d < range * 1.15 && Math.random() < f.bait * (p.style === 'tricky' ? .6 : .18) ? .86 : 0
   };
   let best = 'attack';
   for (const k in scores) if (scores[k] > scores[best]) best = k;
@@ -129,6 +174,7 @@ export function ldMove(w, e, m, act) {
       p.mustStrike = true;
       p.stepAtkN = e.atkN || 0;
       p.stepEvery = randInt(1, 3);
+      if (act === 'dodge' || act === 'step') p.stepCd = t + 1.1;
     }
     p.lastAct = 'attack';
     return true;
