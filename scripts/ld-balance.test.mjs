@@ -240,7 +240,7 @@ test('tkLdBuff applies timed HP-cost buff on hit frame without stacking and rest
   assert.deepEqual(b.res, origRes, 'res restored after expiry');
 });
 
-test('kunlun lvl121 vs emei lvl121: scripted fire/misStep/skDamage baseline, evasion reduction, +25% HP, and opt-out scope', (t) => {
+test('kunlun lvl121 vs emei lvl121: scripted fire/misStep/skDamage baseline, evasion reduction, 80% player HP, and opt-out scope', (t) => {
   t.mock.method(Math, 'random', () => 0.01);
   const dt = 1 / 18;
 
@@ -325,6 +325,7 @@ test('kunlun lvl121 vs emei lvl121: scripted fire/misStep/skDamage baseline, eva
       distMoved: Math.hypot(b.x - x0, (b.y - y0) * 2),
       sawTkADefault, preHitEvade,
       hpMax: b.hpMax, startHp,
+      playerHpMax: w.player.hpMax,
       baseHpMax: w.tkChiSo(b.H, false).p.hpMax,
     };
   };
@@ -339,7 +340,7 @@ test('kunlun lvl121 vs emei lvl121: scripted fire/misStep/skDamage baseline, eva
   assert.ok(evade.distMoved > 10, 'evasion must move bot trajectory');
   assert.ok(evade.hits < base.hits, 'evasion must reduce hit count');
   assert.ok(evade.damage < base.damage, 'evasion must reduce HP loss');
-  assert.equal(base.hpMax, Math.round(base.baseHpMax * 1.25), 'practice ld bot must have +25% HP');
+  assert.equal(base.hpMax, Math.max(1, Math.round(base.playerHpMax * 0.8)), 'practice ld bot must have 80% player hpMax');
 
   assert.equal(base.startHp, base.hpMax);
   const areaBase = runScripted(false, 182, [504, 424], [0]);
@@ -373,6 +374,29 @@ test('kunlun lvl121 vs emei lvl121: scripted fire/misStep/skDamage baseline, eva
   const pinned = setupMatch({}, 2300).b;
   assert.equal(pinned.hpMax, 2300);
   assert.equal(pinned.hp, 2300);
+
+  w.player.hpMax = 20000;
+  w.player.hp = 5000;
+  const wounded20k = w.tkTaoBot([2, 'emei-20k', 1, 'emei', 'f', 121, 44, 0, -1], DX, 560, 400);
+  assert.equal(wounded20k.hpMax, 16000, '20k wounded player creates 16k bot');
+  assert.equal(wounded20k.hp, 16000);
+  w.player.hpMax = 5000;
+  assert.equal(wounded20k.hpMax, 16000, 'bot hpMax snapshot stays fixed when player hpMax changes');
+  assert.equal(wounded20k.hp, 16000);
+
+  for (const [playerMax, expected] of [[1, 1], [3, 2]]) {
+    w.player.hpMax = playerMax;
+    const rounded = w.tkTaoBot([3, `emei-r-${playerMax}`, 1, 'emei', 'f', 121, 44, 0, -1], DX, 560, 400);
+    assert.equal(rounded.hpMax, expected, `player hpMax=${playerMax} rounds to ${expected}`);
+  }
+
+  for (const badMax of [0, -100, Number.NaN]) {
+    w.player.hpMax = badMax;
+    const fallback = w.tkTaoBot([4, 'emei-fallback', 1, 'emei', 'f', 121, 44, 0, -1], DX, 560, 400);
+    const fallbackBase = w.tkChiSo(fallback.H, false).p.hpMax;
+    assert.equal(fallback.hpMax, Math.round(fallbackBase * 1.25), `invalid player hpMax=${badMax} falls back to +25% HP`);
+    assert.equal(fallback.hp, fallback.hpMax);
+  }
 
   for (const mode of [{ loai: 'tk' }, { loai: 'ld', local: false }, { loai: 'ld', local: true, canSuc: false }]) {
     const { w, b } = setupMatch(mode);

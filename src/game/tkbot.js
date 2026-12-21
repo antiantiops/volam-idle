@@ -482,7 +482,12 @@ export function installTkBot(World) {
       const coNgua = !!(H.equip && H.equip.Horse), nguaDanh = coNgua && (!chieu || (chieu.s.horse | 0) !== 1);
       const tocNgua = coNgua ? equipStats(H, true).moveSpeed - equipStats(H, false).moveSpeed : 0;
       const lookBo = this.P.jx.look({ sex: H.sex, ...H.looks, horse: 0 }), lookNgua = coNgua ? this.P.jx.look({ sex: H.sex, ...H.looks }) : lookBo;
-      const hp = mauMax > 0 ? mauMax : practice && !this.tk.xem ? Math.round(p.hpMax * 1.25) : p.hpMax;
+      let hp = p.hpMax;
+      if (mauMax > 0) hp = mauMax;
+      else if (practice && !this.tk.xem) {
+        const pHp = this.player?.hpMax;
+        hp = Number.isFinite(pHp) && pHp > 0 ? Math.max(1, Math.round(pHp * 0.8)) : Math.round(p.hpMax * 1.25);
+      }
       const e = { kind: "mob", tkb: id, uid: 1e7 + id, id: 0, type: null, name: ten, lvl, boss: false, alive: true, x, y, home: [x, y], dir: 4, act: "stand", t: 0, atkDur, atkDur0: atkDur,
         series: H.series, hpMax: hp, hp, mpMax: p.mpMax, mp: p.mpMax, res: capRes(p), def: p.def, ar: p.ar, dmg: p.dmg,
         radius: 14, hitRecover: 0, curse: [], aggro: false, atkT: 0, path: null, repath: 0, deadT: 0, cp: 10 + (phe | 0),
