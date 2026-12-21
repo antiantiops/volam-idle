@@ -26,7 +26,7 @@ import { ldObserve, ldPlan, ldMove } from "./ld-pk.js";
 import { dirOf } from "../dir.js";
 import * as R from "./rules.js";
 import { ItemDB, wear, unwear, equipStats, weaponKind, syncRanged } from "./itemdb.js";
-import { skillB, mergeB, skillSupport, kindOf, auraGhep, lvAttrs, statsOnly, eqtOk, isHeal, ANIM, CAST_T, KC_PHI } from "./vocong.js";
+import { skillB, mergeB, skillSupport, kindOf, auraGhep, lvAttrs, statsOnly, eqtOk, isHeal, ANIM, CAST_T, KC_PHI, MOT_LAN_DAN } from "./vocong.js";
 import { LO } from "./do-toc-do.js";
 import { AUTO_DEF, laBoss } from "./auto.js";
 
@@ -482,8 +482,9 @@ export function installTkBot(World) {
       const coNgua = !!(H.equip && H.equip.Horse), nguaDanh = coNgua && (!chieu || (chieu.s.horse | 0) !== 1);
       const tocNgua = coNgua ? equipStats(H, true).moveSpeed - equipStats(H, false).moveSpeed : 0;
       const lookBo = this.P.jx.look({ sex: H.sex, ...H.looks, horse: 0 }), lookNgua = coNgua ? this.P.jx.look({ sex: H.sex, ...H.looks }) : lookBo;
+      const hp = mauMax > 0 ? mauMax : practice && !this.tk.xem ? Math.round(p.hpMax * 1.25) : p.hpMax;
       const e = { kind: "mob", tkb: id, uid: 1e7 + id, id: 0, type: null, name: ten, lvl, boss: false, alive: true, x, y, home: [x, y], dir: 4, act: "stand", t: 0, atkDur, atkDur0: atkDur,
-        series: H.series, hpMax: mauMax > 0 ? mauMax : p.hpMax, hp: mauMax > 0 ? mauMax : p.hpMax, mpMax: p.mpMax, mp: p.mpMax, res: capRes(p), def: p.def, ar: p.ar, dmg: p.dmg,
+        series: H.series, hpMax: hp, hp, mpMax: p.mpMax, mp: p.mpMax, res: capRes(p), def: p.def, ar: p.ar, dmg: p.dmg,
         radius: 14, hitRecover: 0, curse: [], aggro: false, atkT: 0, path: null, repath: 0, deadT: 0, cp: 10 + (phe | 0),
         sex: H.sex, look: lookBo, lookBo, lookNgua, coNgua, nguaDanh, tocNgua, ngua: false, attack: "Attack1", fight: false, buf: [], gap: 0.1, lag: 0.3, off: 0,
         H, p, wk: S.wk, sup: S.sup, vs: S.vs.length ? S.vs : null, bl: S.bl.length ? S.bl : null, buaDs: S.bl.length ? S.bl : null, hoi: S.hoi, chieu, phu: this.tkChieuPhu(H, S.wk, chieu), tam: chieu ? this.tkTamChieu(chieu) : p.reach,
@@ -552,7 +553,7 @@ export function installTkBot(World) {
       if (escape && e.jump && e.alive) {
         if (e.act !== "jump") { this.setAct(e, "jump"); e.t = e.jump.t; }
         this.jumpTick(e, dt);
-        if (!e.jump) { e.jumpN = 0; B.ldRet = null; }
+        if (!e.jump) { e.jumpN = 0; if (!B.ldRet?.queued) B.ldRet = null; }
         return;
       }
       if (locked) { if (e.act === "attack") { e.don = null; this.setAct(e, "stand"); } return; }
@@ -566,6 +567,10 @@ export function installTkBot(World) {
         }
       }
       this.tkThuocBot(e, dt);
+      if (!(e.act === "hurt" && e.t < 0.25)) {
+        if (B.ldRet && this.tkLdRetreat(e, dt)) return;
+        if (escape && this.tkLdEvade(e, dt)) return;
+      }
       if (e.act === "attack") {
         if (!e.hitDone && e.t >= e.hitAt) { e.hitDone = true; const f = e.don; e.don = null; if (f) f(); }
         if (e.t < e.atkDur) return;
@@ -576,7 +581,6 @@ export function installTkBot(World) {
         }
       }
       if (e.act === "hurt" && e.t < 0.25) return;
-      if (B.ldRet && this.tkLdRetreat(e, dt)) return;
       if (t >= B.nghiT) { B.nghiT = t + rr(PHAN_XA[tri]) * (B.muc ? 1 : 1 + DAU_SAI); this.tkNghi(e); }
       if (B.che === "ve") return this.tkVe(e, dt);
       if (B.che === "mua") { this.setAct(e, "stand"); if (t >= B.muaT) { B.binh = BINH; B.binhNl = BINH_NL; B.che = "di"; B.hoanT = t + 180; e.toc = this.tkTocBot(e); } return; }
@@ -708,6 +712,44 @@ export function installTkBot(World) {
     },
     // bot cùng phe đứng sát bên (< GIAN) — cận chiến bị chen thì lách sang chỗ của mình
     tkChen(e) { for (const b of this.tk.bots.values()) if (b !== e && b.alive && b.tkPhe === e.tkPhe && ldist(e.x, e.y, b.x, b.y) < GIAN * 0.7) return true; return false; },
+    tkLdEvade(e, dt) {
+      const B = e.B, t = this.time;
+      if (e.dash || e.tkPhe === this.tk.phe || this.player.hp <= 0 || this.tkAnToan(e, e.tkPhe) || t < (B.ldEvadeAt || 0)) return false;
+      let danger = null;
+      // ponytail: short forecast for straight shots and stationary pulses; homing and falling shots use hit reaction.
+      for (const m of this.mis || []) {
+        const { src, d } = m;
+        if (m.done || !(m.life > m.t) || !src?.enemy || src.ao || src.k?.show || src.who || src.ptA ||
+          (src.tkA && (src.tkA.ref !== "" || src.tkA.phe !== this.tk.phe)) || m.fall || m.lob || m.orbit || !d) continue;
+        const line = d.move === 1 && m.speed > 0, stationary = d.move === 0 && d.range;
+        if (!line && !stationary) continue;
+        const area = stationary && !d.colVanish;
+        const last = m.hit?.get(e);
+        if (last != null && (!d.dmgInt || MOT_LAN_DAN.has(src.root))) continue;
+        const r = Math.max(1, d.dmgR || 1), cells = area ? Math.max(Math.floor(r / 2), Math.min(r, VUNG_TOI)) : Math.max(1, d.colR || 1);
+        const h = (cells + 0.5) * O_VUNG + (area ? e.radius || 0 : 0);
+        const first = Math.max(1, Math.ceil(-m.t));
+        const vx = line ? Math.cos(m.a) * m.speed : 0, vy = line ? Math.sin(m.a) * m.speed : 0;
+        for (let k = first; k <= 9 && k * TICK < (danger?.eta ?? Infinity); k++) {
+          // misStep consumes the delay, then advances one active tick on the same frame.
+          const t0 = m.t + k - (m.t >= 0 ? 1 : 0);
+          if (t0 >= m.life || (last != null && t0 + 1 - last < d.dmgInt)) continue;
+          if (area && t0 > 0 && (!d.dmgInt || Math.floor((t0 + 1) / d.dmgInt) === Math.floor(t0 / d.dmgInt))) continue;
+          const n = k - first + 1, x = m.x + vx * n, y = m.y + vy * n / 2;
+          if (Math.abs(e.x - x) > h || Math.abs(e.y - y) * 2 > h) continue;
+          const a = line ? m.a + Math.PI / 2 : Math.atan2((e.y - y) * 2, e.x - x);
+          danger = { x, y, a, h, eta: k * TICK };
+          break;
+        }
+      }
+      if (!danger) return false;
+      B.ldEvadeAt = t + 0.25;
+      B.ldRet = { queued: true, danger };
+      if (!this.tkLdRetreat(e, dt)) return false;
+      B.ldEvadeAt = t + 1.2;
+      e.don = null; e.goal = null; B.ldCombo = null; B.tranhDang = false;
+      return true;
+    },
     tkLdRetreat(e, dt) {
       const B = e.B, R0 = B.ldRet, t = this.time, T = this.tk, M = this.map, p = this.player;
       if (!R0 || !ldPractice(T) || T.xem || !e.ldKit || p.hp <= 0) { B.ldRet = null; return false; }
@@ -719,8 +761,28 @@ export function installTkBot(World) {
       }
       R0.queued = false; R0.until = t + 1;
       const d0 = ldist(e.x, e.y, p.x, p.y), adx = e.x - p.x, ady = (e.y - p.y) * 2;
-      const base = Math.hypot(adx, ady) >= 1 ? Math.atan2(ady, adx) : 0, s = Math.random() < 0.5 ? 1 : -1;
-      const angs = [0.96 * s, -0.96 * s, 1.35 * s, -1.35 * s, 0.55 * s, -0.55 * s, 0, Math.PI * 0.5 * s, -Math.PI * 0.5 * s];
+      const D = R0.danger;
+      const base = D?.a ?? (Math.hypot(adx, ady) >= 1 ? Math.atan2(ady, adx) : 0), s = Math.random() < 0.5 ? 1 : -1;
+      const angs = D ? [0, Math.PI, 0.45 * s, -0.45 * s, Math.PI + 0.45 * s, Math.PI - 0.45 * s] :
+        [0.96 * s, -0.96 * s, 1.35 * s, -1.35 * s, 0.55 * s, -0.55 * s, 0, Math.PI * 0.5 * s, -Math.PI * 0.5 * s];
+      const clearThreat = (px, py, speed) => {
+        if (!D) return true;
+        const q = Math.min(1, D.eta * speed / ldist(e.x, e.y, px, py));
+        const x = e.x + (px - e.x) * q, y = e.y + (py - e.y) * q;
+        return Math.abs(x - D.x) > D.h + 4 || Math.abs(y - D.y) * 2 > D.h + 4;
+      };
+      const run = () => {
+        const speed = e.toc * (this.P.vc ? this.mobSpeedK(e) : 1);
+        for (const r of [144, 108, 72]) for (const da of angs) {
+          const a = base + da, px = e.x + Math.cos(a) * r, py = e.y + (Math.sin(a) * r) / 2;
+          if (!M.walkable(px, py) || !M.clear(e.x, e.y, px, py) || (D ? !clearThreat(px, py, speed) : ldist(px, py, p.x, p.y) <= d0) || this.tkTrongVung(px, py, e.tkPhe)) continue;
+          B.buoc = [px, py]; B.buocT = R0.until; R0.mode = "run";
+          this.tkDiBuoc(e, dt);
+          return true;
+        }
+        return false;
+      };
+      if (D && run()) return true;
       if (!e.ngua && (e.st ?? e.p.stMax) >= KC_PHI && !e.jump && !e.dash) {
         const V = 12 * SCALE, vung = M.vung(e.x, e.y), maxN = 16;
         for (const da of angs) {
@@ -731,9 +793,9 @@ export function installTkBot(World) {
             if (!M.nhayQua(tx, ty)) break;
             if (M.walkable(tx, ty) && (vung < 0 || M.vung(tx, ty) === vung)) ok = i;
           }
-          if (ok < 8 || Math.abs(Math.sin(da)) * V * ok < 45) continue;
+          if (ok < 8 || (!D && Math.abs(Math.sin(da)) * V * ok < 45)) continue;
           const lx = e.x + ux * V * ok, ly = e.y + (uy * V * ok) / 2;
-          if (ldist(lx, ly, p.x, p.y) <= d0 + 16 || this.tkTrongVung(lx, ly, e.tkPhe)) continue;
+          if ((D ? !clearThreat(lx, ly, V * 18) : ldist(lx, ly, p.x, p.y) <= d0 + 16) || this.tkTrongVung(lx, ly, e.tkPhe)) continue;
           e.st = Math.max(0, (e.st ?? e.p.stMax) - KC_PHI);
           e.path = null; e.goal = null; B.buoc = null; e.dir = dirOf(ux, uy);
           e.jumpN = ok;
@@ -744,14 +806,7 @@ export function installTkBot(World) {
           return true;
         }
       }
-      for (const r of [144, 108, 72]) for (const da of angs) {
-        const a = base + da, px = e.x + Math.cos(a) * r, py = e.y + (Math.sin(a) * r) / 2;
-        if (!M.walkable(px, py) || !M.clear(e.x, e.y, px, py)) continue;
-        if (ldist(px, py, p.x, p.y) <= d0 || this.tkTrongVung(px, py, e.tkPhe)) continue;
-        B.buoc = [px, py]; B.buocT = R0.until; R0.mode = "run";
-        this.tkDiBuoc(e, dt);
-        return true;
-      }
+      if (!D && run()) return true;
       B.ldRet = null;
       return false;
     },
@@ -1454,7 +1509,7 @@ export function installTkBot(World) {
       const prevHp = dst.hp;
       dst.hp = Math.max(ld ? 0 : 1, dst.hp - dmg.v);
       if (!scoped && ldPractice(T) && dst.B) ldObserve(dst, this.time);
-      if (scoped && minh && !dmg.poison && !dmg.reflect && prevHp > dst.hp && dst.hp > 0 && !dst.B.ldRet) {
+      if (scoped && minh && !dmg.poison && !dmg.reflect && prevHp > dst.hp && dst.hp > 0 && (!dst.B.ldRet || dst.B.ldRet.danger)) {
         if (dst.act === "attack") { dst.don = null; this.setAct(dst, "stand"); }
         dst.path = null; dst.goal = null; dst.B.buoc = null; dst.B.tranhDang = false; dst.B.ldCombo = null;
         dst.B.ldRet = { queued: true, until: 0, mode: null };

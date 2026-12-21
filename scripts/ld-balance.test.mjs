@@ -239,3 +239,155 @@ test('tkLdBuff applies timed HP-cost buff on hit frame without stacking and rest
   assert.equal(b.def, origDef, 'def restored after expiry');
   assert.deepEqual(b.res, origRes, 'res restored after expiry');
 });
+
+test('kunlun lvl121 vs emei lvl121: scripted fire/misStep/skDamage baseline, evasion reduction, +25% HP, and opt-out scope', (t) => {
+  t.mock.method(Math, 'random', () => 0.01);
+  const dt = 1 / 18;
+
+  const setupMatch = (tkOverrides = {}, maxHp = 0, sample = -1) => {
+    const w = makeWorld(true);
+    Object.assign(w.tk, {
+      loai: 'ld',
+      local: true,
+      canSuc: true,
+      chu: true,
+      xem: false,
+      phe: 0,
+      hs: 1,
+      tri: 3,
+      bots: new Map(),
+      nguoi: new Map(),
+      ...tkOverrides,
+    });
+    w.P = {
+      ...baseP,
+      vc: { ...baseP.vc, sound: () => null },
+      audio: { play() {}, missile() {} },
+    };
+    w.map = {
+      w: 2000,
+      h: 2000,
+      walkable: () => true,
+      clear: () => true,
+      nhayQua: () => true,
+      vung: () => 0,
+      path: (_x, _y, x, y) => [[x, y]],
+    };
+    w.dev = {};
+    w.vfxAt = () => {};
+    w.text = () => {};
+    w.setAct = (e, act) => { if (e.act !== act) { e.act = act; e.t = 0; } };
+    w.mis = [];
+
+    w.hero = heroBot(w.P, DX, 'kunlun', 'm', 121, 123);
+    w.hero.skills[169] = w.hero.skills[182] = 20;
+    const chi = w.tkChiSo(w.hero);
+    w.player = Object.assign(chi.p, { x: 400, y: 400, hp: chi.p.hpMax, alive: true, radius: 14 });
+    w.vcSupport = chi.sup;
+    w.wk = chi.wk;
+
+    const b = w.tkTaoBot([1, 'emei-121', 1, 'emei', 'f', 121, 44, maxHp, sample], DX, 560, 400);
+    w.tk.bots.set(b.tkb, b);
+    return { w, b };
+  };
+
+  const runScripted = (proactive, id = 169, pt = [560, 400], fireTimes = [0, 12, 24]) => {
+    const { w, b } = setupMatch();
+    if (!proactive) w.tkLdEvade = () => false;
+    const x0 = b.x;
+    const y0 = b.y;
+    let hits = 0, damage = 0;
+    let sawTkADefault = false, preHitEvade = false;
+    const startHp = b.hp;
+
+    for (let frame = 0; frame < 60; frame++) {
+      w.time += dt;
+      if (fireTimes.includes(frame)) {
+        w.fire(id, 20, { root: id, x: w.player.x, y: w.player.y, tgt: b, pt });
+        const last = w.mis[w.mis.length - 1];
+        if (last?.src?.tkA && last.src.tkA.phe === w.tk.phe && last.src.tkA.ref === '') {
+          sawTkADefault = true;
+        }
+      }
+      b.t += dt;
+      w.tkNao(b, dt);
+      if (frame < (fireTimes[1] ?? 60) && !hits && b.B.ldRet?.danger && (b.x !== x0 || b.y !== y0)) preHitEvade = true;
+      const hpBefore = b.hp;
+      for (const m of w.mis) w.misStep(m, 1);
+      w.mis = w.mis.filter((m) => !m.done);
+      if (b.hp < hpBefore) { hits++; damage += hpBefore - b.hp; }
+
+    }
+
+    return {
+      hits,
+      damage,
+      distMoved: Math.hypot(b.x - x0, (b.y - y0) * 2),
+      sawTkADefault, preHitEvade,
+      hpMax: b.hpMax, startHp,
+      baseHpMax: w.tkChiSo(b.H, false).p.hpMax,
+    };
+  };
+
+  const base = runScripted(false);
+  const evade = runScripted(true);
+
+  assert.equal(base.sawTkADefault, true, 'fire() must default src.tkA to { phe, ref: "" }');
+  assert.ok(base.hits > 0 && base.damage > 0, 'baseline without evade must land real hits');
+  assert.equal(evade.preHitEvade, true, 'bot must move before first HP loss');
+  console.log('Kunlun 121 vs Emei 121 (reactive only vs proactive)', {base, evade});
+  assert.ok(evade.distMoved > 10, 'evasion must move bot trajectory');
+  assert.ok(evade.hits < base.hits, 'evasion must reduce hit count');
+  assert.ok(evade.damage < base.damage, 'evasion must reduce HP loss');
+  assert.equal(base.hpMax, Math.round(base.baseHpMax * 1.25), 'practice ld bot must have +25% HP');
+
+  assert.equal(base.startHp, base.hpMax);
+  const areaBase = runScripted(false, 182, [504, 424], [0]);
+  const areaEvade = runScripted(true, 182, [504, 424], [0]);
+  console.log('Ngũ Lôi Chánh Pháp', { areaBase, areaEvade });
+  assert.ok(areaBase.hits > 0 && areaBase.damage > 0, 'delayed lightning hits without proactive escape');
+  assert.equal(areaEvade.preHitEvade, true, 'bot exits before delayed lightning connects');
+  assert.equal(areaEvade.hits, 0);
+
+  const { w, b } = setupMatch();
+  w.fire(169, 20, { root: 169, x: w.player.x, y: w.player.y, tgt: b, pt: [b.x, b.y] });
+  const shot = w.mis[0], ownSide = shot.src.tkA.phe;
+  shot.src.tkA.phe = b.tkPhe;
+  assert.equal(w.tkLdEvade(b, dt), false, 'ignore friendly shots');
+  shot.src.tkA.phe = ownSide;
+  shot.hit.set(b, 0);
+  assert.equal(w.tkLdEvade(b, dt), false, 'ignore spent single-hit shots');
+  shot.hit.clear();
+  w.map.clear = w.map.nhayQua = () => false;
+  const don = () => {};
+  b.don = don;
+  assert.equal(w.tkLdEvade(b, dt), false, 'no traversable escape');
+  assert.equal(b.don, don, 'unreachable escape does not cancel attack');
+  for (let i = 0; i < 12 && !b.B.ldRet; i++) w.misStep(shot, 1);
+  assert.ok(b.hp < b.hpMax && b.B.ldRet?.queued && !b.B.ldRet.danger, 'real hit still queues reactive retreat');
+
+  const spectator = setupMatch({ xem: true }).b;
+  assert.equal(spectator.hpMax, spectator.p.hpMax);
+  const sample = setupMatch({ mauBot: [heroBot(baseP, DX, 'emei', 'f', 121, 44)] }, 0, 0).b;
+  assert.equal(sample.hpMax, sample.p.hpMax);
+  const pinned = setupMatch({}, 2300).b;
+  assert.equal(pinned.hpMax, 2300);
+  assert.equal(pinned.hp, 2300);
+
+  for (const mode of [{ loai: 'tk' }, { loai: 'ld', local: false }, { loai: 'ld', local: true, canSuc: false }]) {
+    const { w, b } = setupMatch(mode);
+    const baseHpMax = w.tkChiSo(b.H, false).p.hpMax;
+    assert.equal(b.ldKit ?? null, null, `${mode.loai} local=${mode.local} canSuc=${mode.canSuc} no ldKit`);
+    assert.equal(b.hpMax, baseHpMax, `${mode.loai} local=${mode.local} canSuc=${mode.canSuc} no +25% HP`);
+    w.fire(85, 20, { root: 85, x: w.player.x, y: w.player.y, tgt: b, pt: [b.x, b.y] });
+    for (let frame = 0; frame < 20; frame++) {
+      w.time += dt;
+      for (const m of w.mis) w.misStep(m, 1);
+      w.mis = w.mis.filter((m) => !m.done);
+      b.t += dt;
+      w.tkNao(b, dt);
+    }
+    assert.equal(b.B.ldRet ?? null, null, `${mode.loai} local=${mode.local} canSuc=${mode.canSuc} no ldRet`);
+    assert.equal(b.jump ?? null, null, `${mode.loai} local=${mode.local} canSuc=${mode.canSuc} no jump`);
+  }
+});
