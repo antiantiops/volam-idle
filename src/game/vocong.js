@@ -742,9 +742,11 @@ export function installVoCong(World) {
     },
     // lướt trúng quái: trúng bằng chiêu con (đạn giả để dùng chung misHit: sát thương, choáng, hút máu…) + hình trúng của vũ khí
     dashHit(id, lv, kid, kl, e) {
+      const p = this.player;
+      if (this.map.key === "ld397" && !this.map.clear(p.x, p.y, e.x, e.y)) return;
       const k = this.P.vc.sk(kid) || {}, d = (k.mis && this.P.vc.mi(k.mis)) || { a: [], b: [], snd: [] };
       this.misHit({ src: { id: kid, lv: kl, root: id, k, enemy: true, depth: 1 }, d, hit: new Map(), t: 0 }, e);
-      const p = this.player; if (p.atkFx) { this.spawnFx(p.atkFx, e); const snd = this.P.fx && this.P.fx.sound(p.atkFx); if (snd) this.P.audio.play(snd, 0.6); }
+      if (p.atkFx) { this.spawnFx(p.atkFx, e); const snd = this.P.fx && this.P.fx.sound(p.atkFx); if (snd) this.P.audio.play(snd, 0.6); }
     },
     later(sec, fn) { (this.vcLater = this.vcLater || []).push({ at: this.time + sec, fn }); },
     // phát đạn của chiêu id theo kiểu bắn
@@ -761,6 +763,7 @@ export function installVoCong(World) {
       // lần 3: Phá Thiên Trảm 1 nhát ra 3 đạn xếp hàng, cả 3 trúng 1 con thành 3 số sát thương — "vô địch quá"; Truy Phong Quyết 3 đạn xòe cũng vậy)
       const rk = this.P.vc.sk(o.root), chung = rk && rk.style === 1 && rk.form === 12 ? new Map() : null;
       const mk = (x, y, a, delay = 0) => {
+        if (this.map.key === "ld397" && src.enemy && !this.map.clear(o.x, o.y, x, y)) return;
         const m = { src, d, x, y, x0: x, y0: y, a, speed, life, t: -delay, tgt: o.tgt || null, hit: chung || new Map(o.skip && d.move !== 0 ? [[o.skip, Infinity]] : []), n: 0 };
         // bay vòng quanh người ra chiêu (MoveKind 3 — Ngũ Độc Bách Độc Xuyên Tâm): bán kính Param3 của đạn (64), bắt đầu ở góc a
         if (d.move === 3) m.orbit = { R: (((d.p && d.p[2]) || 64) * SCALE), ang: a, w: ORBIT_W * (d.p && d.p[0] ? 1 : -1) };
@@ -853,7 +856,7 @@ export function installVoCong(World) {
         const lv = this.skLv(au), R = this.skRange(au, lv) * VONG_TAM, k = this.P.vc.sk(au) || {}, ck = k.kid ? this.P.vc.sk(k.kid) : null;
         if (ck) {
           const d = (ck.mis && this.P.vc.mi(ck.mis)) || { a: [], b: [], snd: [] }, kl = k.kidLv > 0 ? k.kidLv : lv;
-          for (const e of this.mobs) if (e.alive && ldist(p.x, p.y, e.x, e.y) <= R) this.misHit({ src: { id: k.kid, lv: kl, root: au, k: ck, enemy: true, depth: 1 }, d, hit: new Map(), t: 0 }, e);
+          for (const e of this.mobs) if (e.alive && ldist(p.x, p.y, e.x, e.y) <= R && (this.map.key !== "ld397" || this.map.clear(p.x, p.y, e.x, e.y))) this.misHit({ src: { id: k.kid, lv: kl, root: au, k: ck, enemy: true, depth: 1 }, d, hit: new Map(), t: 0 }, e);
         } else if (this.mobs.some((e) => e.alive && ldist(p.x, p.y, e.x, e.y) <= R)) this.fire(au, lv, { root: au, x: p.x, y: p.y, tgt: null, pt: null });
       }
       // chiêu lướt (MisslesForm 11 — Thiên Vương Đoạn Hồn Thích): lao về mục tiêu / điểm nhắm DASH_V mỗi vòng; tới sát mục tiêu, vướng vật
@@ -864,7 +867,7 @@ export function installVoCong(World) {
         const step = Math.min(D.speed * Math.min(dt, Math.max(0, D.left)) * 18, Math.max(0, dd - stop));
         D.left -= dt;
         const nx = dd > 0 ? p.x + (dx / dd) * step : p.x, ny = dd > 0 ? p.y + ((dy / dd) * step) / 2 : p.y;
-        const blocked = step > 0 && !this.map.walkable(nx, ny);
+        const blocked = step > 0 && (!this.map.walkable(nx, ny) || (this.map.key === "ld397" && !this.map.clear(p.x, p.y, nx, ny)));
         if (!blocked) { p.x = nx; p.y = ny; }
         if (dd - step <= stop + 0.5 || blocked || D.left <= 0 || p.hp <= 0) {
           p.dash = null;
@@ -907,10 +910,12 @@ export function installVoCong(World) {
         }
       }
       const high = m.fall && m.fall.h > FALL_COL_H;
+      const px = m.x, py = m.y;
       // bay
       if (m.lob) {
         const L = m.lob, k = Math.min(1, m.t / L.T);
         m.x = L.x0 + (L.x1 - L.x0) * k; m.y = L.y0 + (L.y1 - L.y0) * k; m.z = 4 * L.top * k * (1 - k); m.a = Math.atan2((L.y1 - L.y0) * 2, L.x1 - L.x0);
+        if (this.map.key === "ld397" && m.src.enemy && !this.map.clear(px, py, m.x, m.y)) { m.done = true; return; }
         if (k >= 1) { if (m.src.enemy && !m.src.k.show && !m.src.ao) { if (d.range) this.misArea(m, m.x, m.y); this.misSnd(d, 3, m); if (d.a[3] && !d.range) this.vfxAt(d.a[3].spr, d.a[3], { x: m.x, y: m.y }, d.h); } return this.misEnd(m, false); }
         return; // đang bay trên không: không va chạm
       }
@@ -925,6 +930,7 @@ export function installVoCong(World) {
         m.x += Math.cos(m.a) * m.speed * dk; m.y += (Math.sin(m.a) * m.speed * dk) / 2;
       }
       else if (d.move === 100) { const G = m.src.goc || m.src.who || this.player, back = m.t > m.life / 2, a = back ? Math.atan2((G.y - m.y) * 2, G.x - m.x) : m.a; m.x += Math.cos(a) * m.speed * dk; m.y += (Math.sin(a) * m.speed * dk) / 2; }
+      if (this.map.key === "ld397" && m.src.enemy && !this.map.clear(px, py, m.x, m.y)) { m.done = true; return; }
       const moving = d.move !== 0 && m.speed > 0;
       // đạn bay QUA vật cản (cây, đá, nhà…), chỉ tan khi ra khỏi bản đồ (anh báo 26/10: chiêu mất khi quái đứng sát gốc cây). Vật cản của
       // client chia loại (file vùng: 4 bit cao = hình ô, 4 bit thấp = loại 1 / 2 / 4 — gần hết là loại 1 thường); lưới đi của gói chỉ còn
@@ -971,14 +977,17 @@ export function installVoCong(World) {
     },
     vcNearMob(x, y, R) { let best = null, bd = R; for (const e of this.mobs) { if (!e.alive || e.an) continue; const k = ldist(x, y, e.x, e.y); if (k < bd) { bd = k; best = e; } } return best; },
     // mục tiêu đạn có thể trúng: đạn người chơi -> quái; đạn của quái có võ công (m.src.who) -> người chơi; đạn Tống Kim (tkA) -> theo phe (tkbot.js tkDich)
-    vcDich(m) { if (m.src.tkA && this.tk) return this.tkDich(m.src.tkA); return m.src.who ? (this.player.hp > 0 ? [this.player] : []) : this.mobs; },
+    vcDich(m) {
+      const ds = m.src.tkA && this.tk ? this.tkDich(m.src.tkA) : m.src.who ? (this.player.hp > 0 ? [this.player] : []) : this.mobs;
+      return this.map.key === "ld397" ? ds.filter((e) => this.map.clear(m.x, m.y, e.x, e.y)) : ds;
+    },
     evLv(m) { const A = lvAttrs(this.skDef(m.src.id), m.src.lv); return (A.skill_eventskilllevel && A.skill_eventskilllevel[0]) || m.src.lv; },
     // sát thương vùng: ±DmgRange ô quanh tâm tới mép thân quái (vungO / inVung). 26/10 đã thu về đúng cỡ engine ±DmgRange/2 ô ("phạm vi cho
     // chính xác") -> 27/10 anh thấy chiêu vùng gần như đánh đơn (quái ở đây đứng thưa hơn client) nên nới lại
     misArea(m, x, y) {
       const n = vungO(m.d.dmgR);
       for (const e of this.vcDich(m)) {
-        if (!e.alive || !inVung(x, y, e, n)) continue;
+        if (!e.alive || !inVung(x, y, e, n) || (this.map.key === "ld397" && !this.map.clear(x, y, e.x, e.y))) continue;
         const last = m.hit.get(e); if (last != null && !(m.d.dmgInt > 0 && !MOT_LAN_DAN.has(m.src.root) && m.t - last >= m.d.dmgInt)) continue;
         m.hit.set(e, m.t); this.misHit(m, e);
       }

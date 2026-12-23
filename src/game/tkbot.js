@@ -833,6 +833,7 @@ export function installTkBot(World) {
       const B = e.B, T = this.tk, t = this.time, tri = T.tri || 3;
       const song = m === this.player ? m.hp > 0 : m.alive, bo = () => { B.muc = null; T._demT = -1; }; // bỏ mục tiêu: đếm lại số bot nhắm từng con (tkDemDuoi)
       if (!song || this.tkAnToan(m, m === this.player ? T.phe : m.tkPhe)) return bo();
+      if (this.map.key === 'ld397' && !this.map.clear(e.x, e.y, m.x, m.y)) return this.tkChay(e, m.x, m.y, dt);
       const d = ldist(e.x, e.y, m.x, m.y), tam = e.tam + (m.radius || 14), trongDoanh = this.tkAnToan(e, e.tkPhe);
       if (this.tkLdCombo(e, m)) return;
       const follow = B.ldCombo?.target === m && B.ldCombo.until >= t && B.ldCombo.hit;
