@@ -842,7 +842,7 @@ export function installVoCong(World) {
       const buaK = p.tkBua && p.tkBua.length ? p.tkBua.filter((c) => c.until > this.time).map((c) => `${c.id}:${c.lv}:${c.until}`).join(",") : "";
       if (buaK !== (p.buaK || "")) { p.buaK = buaK; this.refreshStats(false); }
       if (p.manaRegen > 0 && p.hp > 0 && p.mp < p.mpMax) p.mp = Math.min(p.mpMax, p.mp + p.manaRegen * 2 * dt);
-      else if (p.manaRegen < 0 && p.hp > 0 && (buaK || (this.hero.fac === 10 && this.hero.facKey === "huashan" && (this.skLv(1349) > 0 || [1364, 1369].some(id => p.buffs.get(id)?.until > this.time))))) p.mp = Math.max(0, p.mp + p.manaRegen * 2 * dt); // bùa giảm hồi nội lực quá mức hồi (Bắc Minh Đáo Hải…): nội lực tụt dần
+      else if (p.manaRegen < 0 && p.hp > 0 && buaK) p.mp = Math.max(0, p.mp + p.manaRegen * 2 * dt); // bùa giảm hồi nội lực quá mức hồi (Bắc Minh Đáo Hải…): nội lực tụt dần
       // vòng sáng (anh 29/10 đồng đội, 03/11 xoay vòng Nga My + vòng vừa đổi còn tác dụng): Trợ Thủ đổi vòng ở ô tay phải, giữ hạn vòng của mình
       // mỗi bước; mỗi 0,5 giây xem vòng đồng đội / vòng hết hạn -> tính lại chỉ số + vòng người khác đang được hưởng (World.vongKiem)
       this.xoayVong(); this.vongCapNhat();
