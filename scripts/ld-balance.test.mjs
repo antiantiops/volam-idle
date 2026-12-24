@@ -340,7 +340,7 @@ test('kunlun lvl121 vs emei lvl121: scripted fire/misStep/skDamage baseline, eva
   assert.ok(evade.distMoved > 10, 'evasion must move bot trajectory');
   assert.ok(evade.hits < base.hits, 'evasion must reduce hit count');
   assert.ok(evade.damage < base.damage, 'evasion must reduce HP loss');
-  assert.equal(base.hpMax, Math.max(1, Math.round(base.playerHpMax * 0.8)), 'practice ld bot must have 80% player hpMax');
+  assert.equal(base.hpMax, Math.max(1, Math.round(base.playerHpMax * 1.5)), 'practice ld bot must have 150% player hpMax');
 
   assert.equal(base.startHp, base.hpMax);
   const areaBase = runScripted(false, 182, [504, 424], [0]);
@@ -378,13 +378,13 @@ test('kunlun lvl121 vs emei lvl121: scripted fire/misStep/skDamage baseline, eva
   w.player.hpMax = 20000;
   w.player.hp = 5000;
   const wounded20k = w.tkTaoBot([2, 'emei-20k', 1, 'emei', 'f', 121, 44, 0, -1], DX, 560, 400);
-  assert.equal(wounded20k.hpMax, 16000, '20k wounded player creates 16k bot');
-  assert.equal(wounded20k.hp, 16000);
+  assert.equal(wounded20k.hpMax, 30000, '20k wounded player creates 30k bot');
+  assert.equal(wounded20k.hp, 30000);
   w.player.hpMax = 5000;
-  assert.equal(wounded20k.hpMax, 16000, 'bot hpMax snapshot stays fixed when player hpMax changes');
-  assert.equal(wounded20k.hp, 16000);
+  assert.equal(wounded20k.hpMax, 30000, 'bot hpMax snapshot stays fixed when player hpMax changes');
+  assert.equal(wounded20k.hp, 30000);
 
-  for (const [playerMax, expected] of [[1, 1], [3, 2]]) {
+  for (const [playerMax, expected] of [[1, 2], [3, 5]]) {
     w.player.hpMax = playerMax;
     const rounded = w.tkTaoBot([3, `emei-r-${playerMax}`, 1, 'emei', 'f', 121, 44, 0, -1], DX, 560, 400);
     assert.equal(rounded.hpMax, expected, `player hpMax=${playerMax} rounds to ${expected}`);

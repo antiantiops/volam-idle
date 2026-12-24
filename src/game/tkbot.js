@@ -486,7 +486,7 @@ export function installTkBot(World) {
       if (mauMax > 0) hp = mauMax;
       else if (practice && !this.tk.xem) {
         const pHp = this.player?.hpMax;
-        hp = Number.isFinite(pHp) && pHp > 0 ? Math.max(1, Math.round(pHp * 0.8)) : Math.round(p.hpMax * 1.25);
+        hp = Number.isFinite(pHp) && pHp > 0 ? Math.max(1, Math.round(pHp * 1.5)) : Math.round(p.hpMax * 1.25);
       }
       const e = { kind: "mob", tkb: id, uid: 1e7 + id, id: 0, type: null, name: ten, lvl, boss: false, alive: true, x, y, home: [x, y], dir: 4, act: "stand", t: 0, atkDur, atkDur0: atkDur,
         series: H.series, hpMax: hp, hp, mpMax: p.mpMax, mp: p.mpMax, res: capRes(p), def: p.def, ar: p.ar, dmg: p.dmg,
