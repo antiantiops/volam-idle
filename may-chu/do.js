@@ -2487,13 +2487,18 @@ function dungVat(h, it, b, key, qt = false) {
     }
     case "daiThanh": { // dachengmiji_90 / 120.lua: chọn 1 chiêu 90 / 120 đã học chưa tới cấp 20 -> cấp 20 (không tốn điểm)
       if (h.fac == null) loi("Hình như quyển sách này miêu tả võ công cao cấp của các đại môn phái, ngươi không thể hiểu sự huyền diệu của nó.");
-      const ds = ((PHAI_SACH.get(h.fac) || {})[D.moc] || []).filter((c) => (h.books || []).includes(c) && ((h.skills || {})[c] | 0) < 20);
+      // Hoa Sơn tự học hai chiêu EXP ở cấp 90, không đi qua danh mục sách của các phái cũ.
+      const hoaSon90 = h.fac === 10 && h.facKey === 'huashan' && D.moc === 90;
+      const ds = hoaSon90
+        ? [1364, 1382].filter((c) => lv >= 90 && HOA_SON_EXP.has(c) && Number.isInteger(h.skills?.[c]) && h.skills[c] > 0 && h.skills[c] < 20)
+        : ((PHAI_SACH.get(h.fac) || {})[D.moc] || []).filter((c) => (h.books || []).includes(c) && ((h.skills || {})[c] | 0) < 20);
       if (!ds.length) loi("Kỹ năng đã đạt đến cấp cao nhất hoặc vẫn chưa học.");
       const id = b.chon | 0;
       if (!id) return { chon: ds.map((c) => [c, tenChieu(c), (h.skills || {})[c] | 0]) };
       if (!ds.includes(id)) loi("Kỹ năng đã đạt đến cấp cao nhất hoặc vẫn chưa học.");
       bot(); h.skills = h.skills || {}; const cu = h.skills[id] | 0;
       h.skills[id] = 20; h.kyNangThem = (h.kyNangThem | 0) + 20 - cu; h.skMin = { ...(h.skMin || {}), [id]: 20 };
+      if (hoaSon90 && h.luyen) h.luyen[id] = 0;
       return { msg: `${tenChieu(id)} đã lên đẳng cấp 20`, kn: 1 };
     }
     case "hieuUng": { // Pháo Hoa / Hoa hồng (anh 03/11 — magicscript cột kỹ năng: 251 bắn pháo hoa, 285 mưa hoa hồng): trình duyệt vẽ hiệu ứng
