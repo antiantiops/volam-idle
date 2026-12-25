@@ -331,7 +331,7 @@ export class JxChar {
       if (!S) return;
       const F = this.file(bodyFile), r = S.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
       if (!r?.w || !r.h) return;
-      if (split06 || (look.wing === 6 && (wing.entry.revision === "d3687df1c264" || new06))) {
+      if (split06) {
         const frame = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
         const ax = F.length > 4 ? F[4] : this.meta.anchor[0], ay = F.length > 5 ? F[5] : this.meta.anchor[1];
         const row = Math.max(0, Math.min(r.h - 1, Math.round(r.h * 0.15)));
@@ -396,11 +396,6 @@ export class JxChar {
         const shoulder = span[0] + (span[1] - span[0]) * fraction;
         const x = front06 ? Math.round(originX + (r.w / 2 + 5 * Math.sin(dir * Math.PI / 4) + (dir === 1 ? 1 : -1) - hx) * sc) : Math.round(originX + shoulder * sc - hx * sc), y = front06 ? Math.round(originY + (r.h * .23 - 2 * Math.cos(dir * Math.PI / 4) - 1 - hy) * sc) : Math.round(originY + row * sc - hy * sc);
         return indices => {
-          if (!split06) {
-            const src = opt.loc ? anhLoc(wing, opt.loc) : wing.canvas;
-            ctx.drawImage(src, frame * 160, dir * 140, 160, 140, x, y, 160 * sc, 140 * sc);
-            return;
-          }
           for (const i of indices) {
             const layer = split06[i], src = opt.loc ? anhLoc(layer, opt.loc) : layer.canvas;
             ctx.drawImage(src, frame * 160, dir * 140, 160, 140, x, y, 160 * sc, 140 * sc);

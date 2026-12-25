@@ -6,7 +6,7 @@ Gói chạy cục bộ bằng Docker cho máy chủ và giao diện Võ Lâm Idl
 
 - Docker và Docker Compose v2 (`docker compose`).
 - Image đóng gói `assets/` có trong checkout, không cần bind tài nguyên để khởi động. Dùng checkout sạch, đầy đủ (không sparse). Không thêm secret, dữ liệu người chơi hoặc tài nguyên private vào build context.
-- Bộ public chưa tương đương live: thiếu các tile training110/119, giá vũ khí, icon, cánh và sprite Hoa Sơn. Để tái dựng đầy đủ cần bộ tài nguyên được phép phân phối. Không publish gói private. Nếu có bộ đầy đủ được cấp quyền, có thể mount riêng vào `/game/assets` chỉ đọc.
+- Checkout đầy đủ bao gồm tile training110/119, giá vũ khí, icon, cánh và sprite Hoa Sơn. Dữ liệu người chơi lưu riêng tại `/data`.
 - Cờ mặc định: `VOLAM_HOA_SON_PREVIEW=1`, `VL_BOT_LUYEN_CONG=1`, `VOLAM_LIEN_DAU_PREVIEW=1`. Compose dùng admin standalone trên loopback; không mở trực tiếp ra Internet.
 
 
