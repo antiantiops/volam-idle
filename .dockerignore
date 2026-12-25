@@ -8,3 +8,15 @@
 !src/**
 !may-chu
 !may-chu/**
+!assets
+!assets/**
+
+**/.env*
+**/*.key
+**/*.pem
+**/*.lock
+**/credentials/**
+**/.git/**
+**/*.bak
+**/*.tar*
+**/*.zip

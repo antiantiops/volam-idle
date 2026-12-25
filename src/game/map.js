@@ -130,6 +130,24 @@ export class GameMap {
     const b = Uint8Array.from(atob(j.obs), (c) => c.charCodeAt(0));
     const n = j.gw * j.gh, free = new Uint8Array(n);
     for (let i = 0; i < n; i++) free[i] = (b[i >> 3] >> (i & 7)) & 1 ? 0 : 1;
+    if (key === "ld397") {
+      if (!this.nhayBits) this.nhayBits = new Uint8Array((n + 7) >> 3);
+      // Chân 18 giá: [x trái, y nền, hướng]. Dài 84 px theo x, ±42 theo y; chỉ ô nền mới cho nhảy qua.
+      const racks = [[1364,936,1],[1255,960,-1],[598,1447,1],[431,1370,-1],[883,1303,-1],[883,1331,1],[1371,1069,1],[1262,1108,-1],[1699,1237,1],[1707,1345,-1],[1831,1169,1],[2102,1303,1],[2149,1379,-1],[1003,1647,1],[1400,1755,-1],[1353,1534,-1],[1249,1507,1],[1701,1603,-1]];
+      for (const [x1, y1, s] of racks) {
+        const ly1 = y1 * 2, dy = s * 84, y2 = y1 + s * 42;
+        const x0 = Math.max(0, Math.floor((x1 - 19) / this.cw)), x3 = Math.min(j.gw - 1, Math.floor((x1 + 103) / this.cw));
+        const cy0 = Math.max(0, Math.floor((Math.min(y1, y2) - 9.5) / this.ch)), cy1 = Math.min(j.gh - 1, Math.floor((Math.max(y1, y2) + 9.5) / this.ch));
+        for (let cy = cy0; cy <= cy1; cy++) for (let cx = x0; cx <= x3; cx++) {
+          const px = (cx + 0.5) * this.cw, lpy = (cy + 0.5) * this.ch * 2;
+          const t = Math.max(0, Math.min(1, ((px - x1) * 84 + (lpy - ly1) * dy) / 14112));
+          if (Math.hypot(px - (x1 + t * 84), lpy - (ly1 + t * dy)) <= 19) {
+            const i = cy * j.gw + cx;
+            if (free[i]) { free[i] = 0; this.nhayBits[i >> 3] |= 1 << (i & 7); }
+          }
+        }
+      }
+    }
     // thành phần liên thông (8 hướng, chéo khi 2 ô kề cạnh trống)
     const comp = new Int32Array(n).fill(-1), sizes = [];
     const q = new Int32Array(n);

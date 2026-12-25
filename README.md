@@ -5,45 +5,10 @@ Gói chạy cục bộ bằng Docker cho máy chủ và giao diện Võ Lâm Idl
 ## Yêu cầu chuẩn bị
 
 - Docker và Docker Compose v2 (`docker compose`).
-- `Dockerfile` không đóng gói `assets/` vào image. Thư mục `assets/` trong Git checkout phục vụ phát triển và kiểm thử; không phải bộ tài nguyên live đầy đủ (bao gồm manifest cánh và các map tile mới).
+- Image đóng gói `assets/` có trong checkout, không cần bind tài nguyên để khởi động. Dùng checkout sạch, đầy đủ (không sparse). Không thêm secret, dữ liệu người chơi hoặc tài nguyên private vào build context.
+- Bộ public chưa tương đương live: thiếu các tile training110/119, giá vũ khí, icon, cánh và sprite Hoa Sơn. Để tái dựng đầy đủ cần bộ tài nguyên được phép phân phối. Không publish gói private. Nếu có bộ đầy đủ được cấp quyền, có thể mount riêng vào `/game/assets` chỉ đọc.
+- Cờ mặc định: `VOLAM_HOA_SON_PREVIEW=1`, `VL_BOT_LUYEN_CONG=1`, `VOLAM_LIEN_DAU_PREVIEW=1`. Compose dùng admin standalone trên loopback; không mở trực tiếp ra Internet.
 
-### Chạy GHCR image với bộ `assets` live thực tế
-
-Không dùng `assets/` từ Git checkout để chạy bản live và **không bao giờ publish/commit** gói `assets` private này.
-
-1. **Trích xuất read-only từ container live được ủy quyền** vào một thư mục private mới:
-   ```bash
-   mkdir -m 0700 assets
-   LIVE_CONTAINER=ten-container-live
-   docker cp "$LIVE_CONTAINER:/game/assets/." ./assets/
-   ```
-   Loại bỏ file lock triển khai (nếu có). Xác minh SHA-256 từng file với cây `/game/assets` nhìn từ bên trong container; nếu `docker cp` không bao gồm một nested mount, xuất lại file hoặc thư mục đó từ chính container rồi kiểm tra lại. Không sao chép `/data`, secret hoặc cấu hình riêng vào gói assets.
-2. **Dùng image sau CI**: chọn đúng `sha-<commit>` tag hoặc `@sha256:<digest>` sau khi CI build xong (chưa khẳng định image mới đã publish sẵn).
-3. **Cấu hình container**:
-   - Mount `./assets` vào `/game/assets` ở chế độ chỉ đọc (`read_only: true`, `create_host_path: false`).
-   - Dùng thư mục `./data` riêng biệt cho `/data`, cấp quyền `UID/GID 1000`.
-   - Có thể mount thêm `cau-hinh.json` private ở chế độ chỉ đọc vào `/game/cau-hinh.json`.
-   - Dùng `VL_ADMIN_MODE=standalone` cho admin cục bộ; nếu chạy sau Kong thì cấp phát secret riêng.
-   - Bật các cờ môi trường `VOLAM_HOA_SON_PREVIEW=1`, `VL_BOT_LUYEN_CONG=1`, `VOLAM_LIEN_DAU_PREVIEW=1` (lưu ý nguồn chế độ ranked đang tắt).
-
-## Cấu trúc thư mục `assets`
-
-Sau khi checkout repository, thư mục `assets/` đã nằm cạnh `compose.yaml`. Dùng bộ tài nguyên Git để phát triển/kiểm thử; để tái dựng live, thay bằng bộ assets hiệu lực đã xác minh ở mục trên:
-
-```text
-.
-├── assets/          # Tài nguyên đi kèm checkout; không nằm trong Docker image
-├── cau-hinh.json
-├── chay-game.js
-├── compose.yaml
-├── Dockerfile
-├── game.html
-├── may-chu/
-├── quan-tri.js
-└── src/
-```
-
-`compose.yaml` mount `./assets` vào `/game/assets` ở chế độ chỉ đọc (`read_only: true`) với `create_host_path: false`, vì vậy checkout phải có `./assets` trên máy host trước khi chạy.
 
 ## Cài mới bằng mã nguồn hoặc GHCR image
 
@@ -61,9 +26,10 @@ docker compose up -d --build
 
 ### Chạy GHCR image
 
-Image dưới đây dùng tag `sha-<commit-sha>` hoặc digest sau khi CI hoàn tất (Linux/amd64). Image không chứa `assets/`; với môi trường live cần dùng bộ `assets/` trích xuất từ container live ở mục trên (không dùng checkout `assets/`).
+Dùng tag `sha-<commit-sha>` đã build thành công sau thay đổi đóng gói tài nguyên (Linux/amd64).
 
-Tạo `compose.image.yaml` cạnh `assets/` với nội dung sau (thay `<commit-sha>` bằng commit SHA thực tế sau CI; nếu dùng digest, thay toàn bộ giá trị `image` bằng `ghcr.io/antiantiops/volam-idle@sha256:<digest>`):
+
+Tạo `compose.image.yaml` trong thư mục mới với nội dung sau (thay `<commit-sha>` bằng commit SHA thực tế sau CI; nếu dùng digest, thay toàn bộ giá trị `image` bằng `ghcr.io/antiantiops/volam-idle@sha256:<digest>`):
 
 ```yaml
 services:
@@ -82,12 +48,6 @@ services:
       - type: bind
         source: ./data
         target: /data
-      - type: bind
-        source: ./assets
-        target: /game/assets
-        read_only: true
-        bind:
-          create_host_path: false
     restart: unless-stopped
 ```
 
@@ -98,7 +58,7 @@ mkdir -m 0750 data
 sudo chown 1000:1000 data
 ```
 
-Chạy từ cùng thư mục; lệnh lỗi nếu thiếu `assets/`, không tự tạo thư mục rỗng:
+Chạy từ cùng thư mục:
 
 ```bash
 docker compose -f compose.image.yaml pull
@@ -168,7 +128,7 @@ Ví dụ Linux: chuyển `/data` từ named volume hoặc bind mount cũ sang `.
 )
 ```
 
-**Máy đích:** chuyển an toàn cả hai file backup. Chuẩn bị `compose.image.yaml` và `assets/` nhưng chưa khởi động đích. Trong thư mục chứa `compose.image.yaml`, thay `/path/to/backup` bằng thư mục backup đã nhận:
+**Máy đích:** chuyển an toàn cả hai file backup. Chuẩn bị `compose.image.yaml` và bộ tài nguyên nếu cần nhưng chưa khởi động đích. Trong thư mục chứa `compose.image.yaml`, thay `/path/to/backup` bằng thư mục backup đã nhận:
 
 ```bash
 (

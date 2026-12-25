@@ -732,7 +732,9 @@
       123,
       124,
       144,
-      152
+      152,
+      917,
+      920
     ],
     "soQuai": [
       10,
@@ -2769,11 +2771,18 @@
     }
   },
   "thangSuKien": {
-    "marchVer5": {
-      "bat": false,
+    "baoLiXi": {
+      "bat": true,
       "drop": {
-        "bat": false
+        "bat": true
       }
+    },
+    "bat": false,
+    "drop": {
+      "bat": false
+    },
+    "noelVer5": {
+      "bat": true
     }
   }
 }

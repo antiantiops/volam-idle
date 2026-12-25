@@ -22,12 +22,31 @@
 //    quân đánh người thật: mình -> trừ ở máy mình (R.mobDamage), người khác -> "tkn" như đòn thường của bot; quân đánh bot / quân -> "tkd" nguồn "#mã".
 //    Hệ số sát thương PK (hs) chỉ cho người / bot đánh người / bot — đòn có quân NPC không nhân (máu / sát thương quân đã theo cấp như quân Phong Hỏa)
 import { ldist } from "./map.js";
+import { ldObserve, ldPlan, ldMove } from "./ld-pk.js";
 import { dirOf } from "../dir.js";
 import * as R from "./rules.js";
-import { ItemDB, wear, equipStats, weaponKind, syncRanged } from "./itemdb.js";
-import { skillB, mergeB, skillSupport, kindOf, auraGhep, lvAttrs, statsOnly, eqtOk, isHeal, ANIM, CAST_T } from "./vocong.js";
+import { ItemDB, wear, unwear, equipStats, weaponKind, syncRanged } from "./itemdb.js";
+import { skillB, mergeB, skillSupport, kindOf, auraGhep, lvAttrs, statsOnly, eqtOk, isHeal, ANIM, CAST_T, KC_PHI, MOT_LAN_DAN } from "./vocong.js";
 import { LO } from "./do-toc-do.js";
 import { AUTO_DEF, laBoss } from "./auto.js";
+
+import { LD_COMBOS, ldComboPick } from "./ld-combo.js";
+import { ldStatBuff, ldBuffPick } from "./ld-buff.js";
+
+const ldPractice = (T) => T?.loai === "ld" && T.local && T.canSuc;
+const ldCombat = (s, db, k) => s && k && !(s.style === 1 && (k.form === 11 || k.form === 13)) && !s.aura && s.horse !== 2 && s.cost?.type !== 1 && ["attack", "curse"].includes(kindOf(s, db));
+const ldCost = (e, c) => {
+  const hp = c.s.cost?.type === 2, cost = Math.max(0, lvAttrs(c.s, c.lv).skill_cost_v?.[0] || 0);
+  return { key: hp ? "hp" : "mp", cost, ok: c.s.cost?.type !== 1 && (hp ? e.hp - 1 : e.mp) >= cost };
+};
+const ldPay = (e, pay) => {
+  e[pay.key] -= pay.cost;
+  if (pay.key === "hp" && e.B?.pk) e.B.pk.lastHp -= pay.cost;
+};
+const ldConfirm = (w, m, target) => {
+  const st = m.src.tkA?.ldCombo;
+  if (ldPractice(w.tk) && !w.tk.xem && st && m.src.ptA?.B?.ldCombo === st && st.target === target && st.id === m.src.root && !st.hit && w.time <= st.until) { st.hit = true; st.until = w.time + 2; }
+};
 
 const TICK = 1 / 18, SCALE = 0.75;
 // độc người lên người (anh 17/11 — sát thương dồn của Ngũ Độc): kéo dài đủ thời gian chiêu, tối đa DOC_MAX khung (60 giây — như may-chu/tong-kim.js), không theo trần khống chế
@@ -211,7 +230,7 @@ function chonNgua(L, rng) {
   return L2[Math.floor(rng() * L2.length)];
 }
 // nhân vật bot phái fac (khóa skills.json), giới sex ("m" | "f"), cấp L — như nhanVatMau nhưng theo hạt giống, có giới, 2–4 dòng / món, kỹ năng ≤ cấp − cấp học + 1
-export function heroBot(P, DX, fac, sex, L, seed) {
+export function heroBot(P, DX, fac, sex, L, seed, target = null, practice = false) {
   const rng = rngTu(seed), F = P.factions.find((f) => f.key === fac), lo = LO[fac] || LO.shaolin, series = F ? F.series : 0;
   const st = P.chr.start.find((s) => s.series === series && s.sex === (sex === "f" ? 1 : 0)) || P.chr.start[0];
   const h = { name: "", sex: sex === "f" ? "f" : "m", series, start: { ...st }, lvl: L, exp: 0, gold: 0, attr: { str: 0, dex: 0, vit: 0, eng: 0 }, equip: {}, bag: [], looks: {}, uN: 0,
@@ -228,24 +247,39 @@ export function heroBot(P, DX, fac, sex, L, seed) {
   };
   mac(lo.vk[0], lo.vk[1]);
   for (const [t] of O_DO) mac(t, null);
+  // Sứ Giả: giữ vũ khí đúng phái để chiêu chính dùng được, không sao chép vật phẩm.
+  if (target) for (const slot of Object.keys(h.equip)) {
+    if (slot !== "Weapon" && !target.equip?.[slot]) unwear(h, slot);
+  }
   h.bag = [];
-  if (h.facKey) chiaDiem(P, h, fac, L);
+  const spent = target ? Object.values(target.skills || {}).reduce((n, v) => n + Math.max(0, v | 0), 0) : L - 1;
+  if (h.facKey) chiaDiem(P, h, fac, L, Math.min(L - 1, Math.max(1, spent)), practice);
   // ~85 % bot có ngựa — bộ số ngẫu nhiên riêng (hạt giống khác), làm sau cùng: mọi lượt bốc khác giữ nguyên như bản trước (soát 06/11: máy còn bản cũ
   // trong lúc lên bản mới vẫn dựng ra cùng đồ / điểm, chỉ khác ngựa)
   const rngN = rngTu((seed ^ 0x5bd1e995) >>> 0);
-  if (rngN() < 0.85) { const x = chonNgua(L, rngN); if (x && wear(h, x.k) === "Horse") { h.equip.Horse.u = ++h.uN; h.bag = []; } }
+  if (target ? target.equip?.Horse : rngN() < 0.85) { const x = chonNgua(L, rngN); if (x && wear(h, x.k) === "Horse") { h.equip.Horse.u = ++h.uN; h.bag = []; } }
   return h;
 }
-function chiaDiem(P, h, fac, L) {
+function chiaDiem(P, h, fac, L, con, practice) {
   const db = P.skillDb, F = P.factions.find((f) => f.key === fac), lo = LO[fac] || LO.shaolin, wk = vuKhi(h);
   const coThe = F.skills.filter((id) => db[id] && (db[id].req || 0) <= L && (db[id].req || 0) <= 120);
-  let con = L - 1;
   const sk = h.skills, them = (id, cap = 20) => { if (!id || !db[id] || sk[id] || con <= 0) return; const n = Math.min(cap, db[id].max || 20, con, Math.max(1, L - (db[id].req || 1) + 1)); if (n > 0) { sk[id] = n; con -= n; } };
   const ch = [...lo.chieu].reverse().find(([r]) => r <= L), main = ch ? ch[1] : 0;
   // thứ tự cộng điểm như người chơi (anh 06/11 "bot chưa ổn, nó không buff trấn phái hay sao ấy, tốc đánh chậm rì"): chiêu chính -> kỹ năng tăng tốc
   // đánh / tốc xuất chiêu của phái (bùa hoặc bị động: Như Lai Thiên Diệp, Tuyết Ảnh, Thiên Ma Giải Thể, Phật Pháp Vô Biên, Thái Cực Thần Công, Tiêu
   // Diêu Công, Sương Ngạo Côn Lôn, Ngũ Độc Kỳ Kinh, Tâm Nhãn) -> vòng sáng -> bùa lợi -> hồi máu -> chiêu hỗ trợ chiêu chính -> bị động. Bản trước
   // cộng hỗ trợ + bị động trước: tới bùa / vòng thì hết điểm — cấp 90–120 gần như mọi bot không có bùa, không vòng sáng, không tăng tốc
+  const combo = practice && LD_COMBOS[fac];
+  if (combo && con >= 3) {
+    const legal = (id) => coThe.includes(id) && ldCombat(db[id], db, P.vc?.sk(id)) && eqtOk(db[id], wk);
+    const pair = [];
+    for (const id of combo.open) {
+      if (!legal(id)) continue;
+      const next = combo.secondary.find((n) => n !== id && legal(n));
+      if (next) { pair.push(id, next); break; }
+    }
+    for (const id of pair) if (id !== main) them(id, 1);
+  }
   them(main);
   const TOC = ["attackspeed_v", "castspeed_v", "attackspeed_yan_v", "castspeed_yan_v"];
   const toc = coThe.filter((id) => { const k = kindOf(db[id], db); if ((k !== "buff" && k !== "passive") || !eqtOk(db[id], wk)) return false; const A = lvAttrs(db[id], 20) || {}; return TOC.some((x) => A[x] && A[x][0] > 0); });
@@ -254,6 +288,9 @@ function chiaDiem(P, h, fac, L) {
   them(vong);
   const bua = coThe.filter((id) => kindOf(db[id], db) === "buff" && !isHeal(db[id], 1) && eqtOk(db[id], wk)).slice(-3);
   for (const id of bua) them(id);
+  if (combo) for (const id of combo.buff) {
+    if (coThe.includes(id) && eqtOk(db[id], wk) && (ldStatBuff(db[id], 1) || isHeal(db[id], 1))) them(id, 1);
+  }
   const hoi = coThe.find((id) => kindOf(db[id], db) === "buff" && isHeal(db[id], 1));
   them(hoi);
   const hoTro = coThe.filter((id) => Object.entries(db[id].lv || {}).some(([k, a]) => /^addskilldamage\d+$/.test(k) && a.some((p) => p && p[0] === main)));
@@ -277,11 +314,22 @@ const heSo = (T) => (T && T.hs > 0 ? T.hs : 1);
 const nhanHs = (d, T) => { if (d && d.v > 0) { const k = heSo(T); if (k !== 1) d.v = Math.max(1, Math.round(d.v * k)); } return d; };
 const maDon = (a) => (a === "Attack2" ? 2 : a === "Magic" ? 3 : 1); // động tác -> mã đòn vị trí (the-gioi.js moc)
 
+// So lực chiêu mỗi giây và máu hiệu dụng trên 5 hệ, không sửa chỉ số trong trận.
+// ponytail: lực tay không mô phỏng số đạn trúng, hồi chiêu hay né theo vị trí.
+function ldPower(w, H, p, sup, wk) {
+  const c = w.tkChieu(H, wk);
+  const [lo, hi] = c ? w.voiPhanThan({ H, p, sup, wk }, () => w.handDamage(c.id)) : p.dmg;
+  const frames = c ? R.atkFrames(CAST_T, (c.s.phys ? p.atkSpeed : p.castSpeed) || 0) : R.atkFrames(18, p.atkSpeed || 0);
+  const attack = (lo + hi) / (2 * frames * TICK) * (1 + (p.crit || 0) / 100);
+  const taken = Object.values(capRes(p)).reduce((n, r) => n + 100 - r, 0) / 500;
+  return [attack, p.hpMax / Math.max(0.05, taken), R.hitPercent(w.player.ar, p.def)];
+}
+
 export function installTkBot(World) {
   Object.assign(World.prototype, {
     // ---------- chỉ số ----------
     // chỉ số từ nhân vật H (bot vừa dựng / bản chụp người chơi khác — may-chu/phan-than.js chup): như Phân Thân dungPhanThan
-    tkChiSo(H) {
+    tkChiSo(H, practice = false) {
       const db = this.P.skillDb; syncRanged(H);
       const D = (H.auto && H.auto.danh) || { chieu: H.danh && H.danh.chieu, bua: (H.danh && H.danh.bua) || [], vong: H.danh && H.danh.vong, xoay: (H.danh && H.danh.xoay) || [], hoi: H.danh && H.danh.hoi };
       const O = H.oChieu || {}, lv = (id) => ((H.skills || {})[id] | 0), sk = (id) => (id ? db[id] : null);
@@ -292,7 +340,7 @@ export function installTkBot(World) {
       for (const id of chon) { themV(id, lv(id)); for (const [g, gl] of auraGhep(db[id], lv(id), H.skills)) themV(g, gl); }
       const laBua = (id) => { const s = sk(id); return !!s && lv(id) > 0 && kindOf(s, db) === "buff"; };
       const buaIds = [...new Set([...(D.bua || []).filter(laBua), ...Object.keys(H.skills || {}).filter((id) => laBua(id) && db[id].target && db[id].target.ally)].map(Number))];
-      const luon = buaIds.filter((id) => !isHeal(db[id], lv(id)));
+      const luon = practice ? [] : buaIds.filter((id) => !isHeal(db[id], lv(id)));
       const buffs = new Map(luon.map((id) => [id, { id, lv: lv(id), attrs: statsOnly(lvAttrs(db[id], lv(id))), until: Infinity }]));
       const laHoi = (id) => { const s = sk(id); return !!s && !s.aura && s.target && s.target.ally && lv(id) > 0 && isHeal(s, lv(id)); };
       let hoiId = D.hoi && laHoi(D.hoi.id) ? +D.hoi.id : 0;
@@ -400,11 +448,31 @@ export function installTkBot(World) {
     // dựng 1 bot từ dòng máy chủ [id, tên, phe, phái, giới, cấp, hạt giống, máu tối đa] (DX = bảng dòng xanh — do-toc-do.js napDong)
     tkTaoBot(row, DX, x, y) {
       const [id, ten, phe, fac, sex, lvl, seed, mauMax, mb] = row;
-      const H = heroBot(this.P, DX, fac, sex, lvl | 0 || 1, seed | 0); H.name = ten;
       // nhân vật mẫu (anh 09/11 — F10 "Làm mẫu bot", máy chủ tong-kim.js MAU_BOT): mặc đồ, kỹ năng, điểm, chiêu dùng y như nhân vật đó
       const M = mb >= 0 && this.tk && this.tk.mauBot && this.tk.mauBot[mb];
+      const target = !M && this.tk?.loai === "ld" && this.tk.local && this.tk.canSuc && this.player ? this.hero : null;
+      const make = (i) => heroBot(this.P, DX, fac, sex, lvl | 0 || 1, ((seed | 0) + Math.imul(i, 0x9e3779b9)) | 0, target, !M && ldPractice(this.tk));
+      let H = make(0);
       if (M) { const c = JSON.parse(JSON.stringify(M)); Object.assign(H, { lvl: c.lvl, sex: c.sex, series: c.series, fac: c.fac, facKey: c.facKey, start: c.start, attr: c.attr, skills: c.skills, equip: c.equip, looks: c.looks || {}, oChieu: c.oChieu, bag: [] }); if (c.danh) H.auto = { ...H.auto, danh: c.danh }; }
-      const S = this.tkChiSo(H), p = S.p; p.tkRef = "#" + id;
+      if (target) {
+        const goal = ldPower(this, target, this.player, this.vcSupport, weaponKind(target));
+        let best = Infinity;
+        for (let i = 0; i < 6; i++) {
+          const h = i ? make(i) : H;
+          if (i >= 2) {
+            const main = { ngoai: "str", xa: "dex", noi: "eng" }[LO[fac]?.kieu] || "str";
+            const [from, to] = i % 2 ? [main, "vit"] : ["vit", main];
+            const delta = Math.floor(h.attr[from] / 3);
+            h.attr[from] -= delta; h.attr[to] += delta;
+          }
+          const { p, sup, wk } = this.tkChiSo(h, !!LD_COMBOS[fac]);
+          const score = ldPower(this, h, p, sup, wk).reduce((n, v, j) => n + Math.abs(v - goal[j]) / Math.max(1, v, goal[j]), 0);
+          if (score < best) { best = score; H = h; }
+        }
+      }
+      H.name = ten;
+      const practice = !M && ldPractice(this.tk) && !!LD_COMBOS[fac];
+      const S = this.tkChiSo(H, practice), p = S.p; p.tkRef = "#" + id;
       const chieu = this.tkChieu(H, S.wk);
       // động tác đánh ở máy không chạy não (updateOther / drawHeroBody: other dùng e.atkDur): độ dài chiêu chính theo tốc đánh / tốc xuất chiêu của bot
       // (bản trước: máy khác vẽ mọi đòn của bot 18 khung — chậm hơn bot thật); máy chủ trận đặt lại mỗi đòn (tkRaDon)
@@ -414,12 +482,35 @@ export function installTkBot(World) {
       const coNgua = !!(H.equip && H.equip.Horse), nguaDanh = coNgua && (!chieu || (chieu.s.horse | 0) !== 1);
       const tocNgua = coNgua ? equipStats(H, true).moveSpeed - equipStats(H, false).moveSpeed : 0;
       const lookBo = this.P.jx.look({ sex: H.sex, ...H.looks, horse: 0 }), lookNgua = coNgua ? this.P.jx.look({ sex: H.sex, ...H.looks }) : lookBo;
+      let hp = p.hpMax;
+      if (mauMax > 0) hp = mauMax;
+      else if (practice && !this.tk.xem) {
+        const pHp = this.player?.hpMax;
+        hp = Number.isFinite(pHp) && pHp > 0 ? Math.max(1, Math.round(pHp * 1.5)) : Math.round(p.hpMax * 1.25);
+      }
       const e = { kind: "mob", tkb: id, uid: 1e7 + id, id: 0, type: null, name: ten, lvl, boss: false, alive: true, x, y, home: [x, y], dir: 4, act: "stand", t: 0, atkDur, atkDur0: atkDur,
-        series: H.series, hpMax: mauMax > 0 ? mauMax : p.hpMax, hp: mauMax > 0 ? mauMax : p.hpMax, mpMax: p.mpMax, mp: p.mpMax, res: capRes(p), def: p.def, ar: p.ar, dmg: p.dmg,
+        series: H.series, hpMax: hp, hp, mpMax: p.mpMax, mp: p.mpMax, res: capRes(p), def: p.def, ar: p.ar, dmg: p.dmg,
         radius: 14, hitRecover: 0, curse: [], aggro: false, atkT: 0, path: null, repath: 0, deadT: 0, cp: 10 + (phe | 0),
         sex: H.sex, look: lookBo, lookBo, lookNgua, coNgua, nguaDanh, tocNgua, ngua: false, attack: "Attack1", fight: false, buf: [], gap: 0.1, lag: 0.3, off: 0,
         H, p, wk: S.wk, sup: S.sup, vs: S.vs.length ? S.vs : null, bl: S.bl.length ? S.bl : null, buaDs: S.bl.length ? S.bl : null, hoi: S.hoi, chieu, phu: this.tkChieuPhu(H, S.wk, chieu), tam: chieu ? this.tkTamChieu(chieu) : p.reach,
         toc: RUN * (1 + (p.moveSpeed || 0) / 100), tkPhe: phe | 0, fac, B: null };
+      const combo = practice && LD_COMBOS[fac];
+      if (combo) {
+        const kit = (ids) => ids.flatMap((id) => {
+          const s = this.P.skillDb[id], lv = H.skills[id] | 0, k = lv && this.P.vc?.sk(id);
+          return ldCombat(s, this.P.skillDb, k) && eqtOk(s, e.wk) ? [{ id, lv, s, k }] : [];
+        });
+        e.ldKit = { open: kit(combo.open), secondary: kit(combo.secondary) };
+        const ids = new Set([...combo.buff, ...Object.keys(H.skills).map(Number)]);
+        e.ldBuffs = [...ids].flatMap((id) => {
+          const s = this.P.skillDb[id], lv = H.skills[id] | 0, k = lv && this.P.vc?.sk(id);
+          const b = k && s && s.horse !== 2 && eqtOk(s, e.wk) && ldStatBuff(s, lv, TICK, k.tpc);
+          if (b) return [{ ...b, id, lv, s, k }];
+          if (!k || !s.target?.self || !eqtOk(s, e.wk) || s.horse === 2 || s.cost?.type > 0 || !isHeal(s, lv)) return [];
+          const A = lvAttrs(s, lv), heal = A.lifereplenish_v;
+          return heal[0] > 0 && heal[1] > 0 ? [{ id, lv, s, k, heal: true, dur: heal[1] * TICK, cost: A.skill_cost_v?.[0] || 0, cd: (A.skill_mintimepercast_v?.[0] || k.tpc || 0) * TICK, attrs: { lifereplenish_v: heal } }] : [];
+        });
+      }
       e.xa = e.tam >= 180; // phái đánh xa: đứng mép tầm, lùi khi bị áp sát
       this.tkNaoMoi(e);
       return e;
@@ -432,6 +523,7 @@ export function installTkBot(World) {
       e.ngua = false; e.look = e.lookBo || e.look; // ra trận / hồi sinh: đi bộ, dùng bùa ở doanh rồi mới lên ngựa (tkNao)
       e.toc = this.tkTocBot(e); // cắn Phi Tốc hoàn lúc ra trận (3 phút): chạy nhanh hơn
       e.mp = e.mpMax;
+      if (e.ldKit) { e.st = e.p.stMax; e.jump = null; e.jumpN = 0; }
       e.bl = this.tk && this.tk.chu ? null : e.buaDs;
     },
     // tốc chạy của bot: chỉ số + ngựa (đang cưỡi) + Phi Tốc hoàn (3 phút đầu mỗi lần ra trận)
@@ -446,7 +538,7 @@ export function installTkBot(World) {
     // mỗi bước (World.updateMob): máy chủ trận chạy não; máy khác vẽ theo vị trí báo (updateOther) + độc / bùa của mình gây trên bot (mobTick)
     tkCapNhatBot(e, dt) {
       if (e.tkq) return this.tkCapNhatBinh(e, dt); // quân NPC trận thật (tkNaoBinh)
-      if (!e.alive) { e.deadT += dt; if (e.act !== "die") this.setAct(e, "die"); e.t += dt; return; }
+      if (!e.alive) { e.jump = null; e.jumpN = 0; if (e.B) e.B.ldRet = null; e.deadT += dt; if (e.act !== "die") this.setAct(e, "die"); e.t += dt; return; }
       const T = this.tk;
       if (!T || !T.chu) { e.ngoai = true; if (this.P.vc && (e.poison || (e.curse && e.curse.length))) this.mobTick(e, dt); this.updateOther(e, dt); return; }
       e.ngoai = false; e.t += dt;
@@ -456,19 +548,41 @@ export function installTkBot(World) {
     // ---------- não bot (máy chủ trận) ----------
     tkNao(e, dt) {
       const B = e.B, t = this.time, T = this.tk, tri = T.tri || 3;
-      if (this.P.vc && this.mobTick(e, dt)) { if (e.act === "attack") { e.don = null; this.setAct(e, "stand"); } return; } // độc / bùa hút máu / choáng
-      if (this.P.vc && (this.mobMod(e, "randmove") > 0 || (e.hlUntil || 0) > this.time)) { e.path = null; if (e.act !== "hurt" && e.act !== "attack") this.setAct(e, "stand"); return; } // hoảng loạn
+      const escape = ldPractice(T) && !T.xem && e.ldKit;
+      if (escape && e.p.stRegen > 0 && e.act !== "run") e.st = Math.min(e.p.stMax, e.st + e.p.stRegen * 2 * dt);
+      if (escape && B.pk) B.pk.lastHp = e.hp; // retreat uses direct hits, not HP polling
+      const pk = ldPractice(T) && ldObserve(e, t);
+      if (escape && t >= (B.ldBuffExpiry ?? Infinity)) this.tkLdBuffStats(e);
+      const locked = this.P.vc && this.mobTick(e, dt);
+      if (T.hoa && escape) { B.ldRet = null; e.jump = null; e.jumpN = 0; }
+      if (escape && e.jump && e.alive) {
+        if (e.act !== "jump") { this.setAct(e, "jump"); e.t = e.jump.t; }
+        this.jumpTick(e, dt);
+        if (!e.jump) { e.jumpN = 0; if (!B.ldRet?.queued) B.ldRet = null; }
+        return;
+      }
+      if (locked) { if (e.act === "attack") { e.don = null; this.setAct(e, "stand"); } return; }
+      if (this.P.vc && (this.mobMod(e, "randmove") > 0 || (e.hlUntil || 0) > t)) { e.path = null; if (e.act !== "hurt" && e.act !== "attack") this.setAct(e, "stand"); return; } // hoảng loạn
       // trận thật đang báo danh / đã xong (T.hoa): đứng yên, không nhắm ai
       if (T.hoa) { e.path = null; e.fight = false; e.don = null; B.muc = null; B.buoc = null; if (e.act !== "die") this.setAct(e, "stand"); return; }
+      if (e.ldBuffs && ldPractice(T) && !T.xem) {
+        for (const b of e.p.buffs.values()) {
+          const heal = b.attrs.lifereplenish_v?.[0] || 0;
+          if (heal > 0) e.hp = Math.min(e.hpMax, e.hp + heal * 2 * dt * Math.max(0, 1 - this.mobMod(e, "lifereplenish_p") / 100));
+        }
+      }
       this.tkThuocBot(e, dt);
+      if (!(e.act === "hurt" && e.t < 0.25)) {
+        if (B.ldRet && this.tkLdRetreat(e, dt)) return;
+        if (escape && this.tkLdEvade(e, dt)) return;
+      }
       if (e.act === "attack") {
         if (!e.hitDone && e.t >= e.hitAt) { e.hitDone = true; const f = e.don; e.don = null; if (f) f(); }
         if (e.t < e.atkDur) return;
         this.setAct(e, "stand");
         // ra chiêu xong: nhấp nhả — thỉnh thoảng bước ngang vòng quanh mục tiêu (vẫn trong tầm); cận chiến bị chen (đồng đội sát bên — tkDanh đặt lach)
         if (B.muc) {
-          if (B.lach || Math.random() < NHAP[tri]) { B.lach = false; this.tkBuocNgang(e, B.muc); }
-          else if (T.loai === "ld" && T.canSuc && tri >= 2 && t >= (B.canSucNgangT || 0) && Math.random() < 0.25) { B.canSucNgangT = t + 2; this.tkBuocNgang(e, B.muc); }
+          if (B.lach || (!pk && Math.random() < NHAP[tri])) { B.lach = false; this.tkBuocNgang(e, B.muc); }
         }
       }
       if (e.act === "hurt" && e.t < 0.25) return;
@@ -477,10 +591,19 @@ export function installTkBot(World) {
       if (B.che === "mua") { this.setAct(e, "stand"); if (t >= B.muaT) { B.binh = BINH; B.binhNl = BINH_NL; B.che = "di"; B.hoanT = t + 180; e.toc = this.tkTocBot(e); } return; }
       if (B.hoanT && t > B.hoanT) { B.hoanT = 0; e.toc = this.tkTocBot(e); } // hết Phi Tốc hoàn
       if (tri >= 2 && this.tkTranh(e)) return this.tkDiBuoc(e, dt); // đứng trong vùng lửa / vùng nổ của phe kia: bước ra
+      if (pk && !T.xem && this.player.hp > 0 && !(this.player.hideUntil > t) && (B.muc === this.player || pk.emg)) {
+        if (B.buoc) return this.tkDiBuoc(e, dt);
+        if (pk.emg && t < pk.emg.readyAt) {
+          if (pk.emg.readyAt - t <= .35) { this.setAct(e, "stand"); return; }
+        } else {
+          if (B.muc === this.player && !pk.emg && (!e.xa || (B.ldCombo?.target === this.player && B.ldCombo.hit && B.ldCombo.until >= t)) && this.tkLdCombo(e, this.player)) return;
+          if (ldMove(this, e, this.player, ldPlan(e, this.player, t))) return this.tkDiBuoc(e, dt);
+        }
+      }
       if (tri >= 2 && this.tkLui(e, dt)) return; // máu thấp còn thuốc: chạy hẳn về phía doanh tới khi đủ máu
-      if (this.tkBua(e)) return;
+      if (e.ldKit && ldPractice(T) ? (!T.xem && this.tkLdBuff(e, B.muc || this.player)) : this.tkBua(e)) return;
       if (T.tran && B.che === "di" && this.tkTrongHau(e)) return this.tkRaHau(e, dt); // trận thật: ở hậu doanh (ra trận / hồi sinh / mua thuốc xong) -> ra cổng
-      if (this.tkHoTro(e)) return;
+      if (!(e.ldKit && ldPractice(T)) && this.tkHoTro(e)) return;
       // ngựa: phái đánh trên ngựa được lên ngựa ngay (dùng bùa xong); phái khác không đánh ai ≥ RANH_NGUA giây thì lên ngựa đi (tkDanh xuống ngựa trước khi ra chiêu)
       // xét 2 lần / giây (soát 06/11: tkDichGan mỗi khung cho mọi bot rảnh); vừa xuống ngựa dùng bùa / hồi máu cấm ngựa thì nghỉ NGUA_NGHI giây mới lên lại
       if (e.coNgua && !e.ngua && t >= (B.nguaXet || 0) && t >= (B.nguaNghi || 0)) {
@@ -594,11 +717,133 @@ export function installTkBot(World) {
     },
     // bot cùng phe đứng sát bên (< GIAN) — cận chiến bị chen thì lách sang chỗ của mình
     tkChen(e) { for (const b of this.tk.bots.values()) if (b !== e && b.alive && b.tkPhe === e.tkPhe && ldist(e.x, e.y, b.x, b.y) < GIAN * 0.7) return true; return false; },
+    tkLdEvade(e, dt) {
+      const B = e.B, t = this.time;
+      if (e.dash || e.tkPhe === this.tk.phe || this.player.hp <= 0 || this.tkAnToan(e, e.tkPhe) || t < (B.ldEvadeAt || 0)) return false;
+      let danger = null;
+      // ponytail: short forecast for straight shots and stationary pulses; homing and falling shots use hit reaction.
+      for (const m of this.mis || []) {
+        const { src, d } = m;
+        if (m.done || !(m.life > m.t) || !src?.enemy || src.ao || src.k?.show || src.who || src.ptA ||
+          (src.tkA && (src.tkA.ref !== "" || src.tkA.phe !== this.tk.phe)) || m.fall || m.lob || m.orbit || !d) continue;
+        const line = d.move === 1 && m.speed > 0, stationary = d.move === 0 && d.range;
+        if (!line && !stationary) continue;
+        const area = stationary && !d.colVanish;
+        const last = m.hit?.get(e);
+        if (last != null && (!d.dmgInt || MOT_LAN_DAN.has(src.root))) continue;
+        const r = Math.max(1, d.dmgR || 1), cells = area ? Math.max(Math.floor(r / 2), Math.min(r, VUNG_TOI)) : Math.max(1, d.colR || 1);
+        const h = (cells + 0.5) * O_VUNG + (area ? e.radius || 0 : 0);
+        const first = Math.max(1, Math.ceil(-m.t));
+        const vx = line ? Math.cos(m.a) * m.speed : 0, vy = line ? Math.sin(m.a) * m.speed : 0;
+        for (let k = first; k <= 9 && k * TICK < (danger?.eta ?? Infinity); k++) {
+          // misStep consumes the delay, then advances one active tick on the same frame.
+          const t0 = m.t + k - (m.t >= 0 ? 1 : 0);
+          if (t0 >= m.life || (last != null && t0 + 1 - last < d.dmgInt)) continue;
+          if (area && t0 > 0 && (!d.dmgInt || Math.floor((t0 + 1) / d.dmgInt) === Math.floor(t0 / d.dmgInt))) continue;
+          const n = k - first + 1, x = m.x + vx * n, y = m.y + vy * n / 2;
+          if (Math.abs(e.x - x) > h || Math.abs(e.y - y) * 2 > h) continue;
+          const a = line ? m.a + Math.PI / 2 : Math.atan2((e.y - y) * 2, e.x - x);
+          danger = { x, y, a, h, eta: k * TICK };
+          break;
+        }
+      }
+      if (!danger) return false;
+      B.ldEvadeAt = t + 0.25;
+      B.ldRet = { queued: true, danger };
+      if (!this.tkLdRetreat(e, dt)) return false;
+      B.ldEvadeAt = t + 1.2;
+      e.don = null; e.goal = null; B.ldCombo = null; B.tranhDang = false;
+      return true;
+    },
+    tkLdRetreat(e, dt) {
+      const B = e.B, R0 = B.ldRet, t = this.time, T = this.tk, M = this.map, p = this.player;
+      if (!R0 || !ldPractice(T) || T.xem || !e.ldKit || p.hp <= 0) { B.ldRet = null; return false; }
+      if (!R0.queued) {
+        if (R0.mode === "run" && t < R0.until && B.buoc) { this.tkDiBuoc(e, dt); return true; }
+        B.ldRet = null;
+        if (R0.mode === "run") B.buoc = null;
+        return false;
+      }
+      R0.queued = false; R0.until = t + 1;
+      const d0 = ldist(e.x, e.y, p.x, p.y), adx = e.x - p.x, ady = (e.y - p.y) * 2;
+      const D = R0.danger;
+      const base = D?.a ?? (Math.hypot(adx, ady) >= 1 ? Math.atan2(ady, adx) : 0), s = Math.random() < 0.5 ? 1 : -1;
+      const angs = D ? [0, Math.PI, 0.45 * s, -0.45 * s, Math.PI + 0.45 * s, Math.PI - 0.45 * s] :
+        [0.96 * s, -0.96 * s, 1.35 * s, -1.35 * s, 0.55 * s, -0.55 * s, 0, Math.PI * 0.5 * s, -Math.PI * 0.5 * s];
+      const clearThreat = (px, py, speed) => {
+        if (!D) return true;
+        const q = Math.min(1, D.eta * speed / ldist(e.x, e.y, px, py));
+        const x = e.x + (px - e.x) * q, y = e.y + (py - e.y) * q;
+        return Math.abs(x - D.x) > D.h + 4 || Math.abs(y - D.y) * 2 > D.h + 4;
+      };
+      const run = () => {
+        const speed = e.toc * (this.P.vc ? this.mobSpeedK(e) : 1);
+        for (const r of [144, 108, 72]) for (const da of angs) {
+          const a = base + da, px = e.x + Math.cos(a) * r, py = e.y + (Math.sin(a) * r) / 2;
+          if (!M.walkable(px, py) || !M.clear(e.x, e.y, px, py) || (D ? !clearThreat(px, py, speed) : ldist(px, py, p.x, p.y) <= d0) || this.tkTrongVung(px, py, e.tkPhe)) continue;
+          B.buoc = [px, py]; B.buocT = R0.until; R0.mode = "run";
+          this.tkDiBuoc(e, dt);
+          return true;
+        }
+        return false;
+      };
+      if (D && run()) return true;
+      if (!e.ngua && (e.st ?? e.p.stMax) >= KC_PHI && !e.jump && !e.dash) {
+        const V = 12 * SCALE, vung = M.vung(e.x, e.y), maxN = 16;
+        for (const da of angs) {
+          const a = base + da, ux = Math.cos(a), uy = Math.sin(a);
+          let ok = 0;
+          for (let i = 1; i <= maxN; i++) {
+            const tx = e.x + ux * V * i, ty = e.y + (uy * V * i) / 2;
+            if (!M.nhayQua(tx, ty)) break;
+            if (M.walkable(tx, ty) && (vung < 0 || M.vung(tx, ty) === vung)) ok = i;
+          }
+          if (ok < 8 || (!D && Math.abs(Math.sin(da)) * V * ok < 45)) continue;
+          const lx = e.x + ux * V * ok, ly = e.y + (uy * V * ok) / 2;
+          if ((D ? !clearThreat(lx, ly, V * 18) : ldist(lx, ly, p.x, p.y) <= d0 + 16) || this.tkTrongVung(lx, ly, e.tkPhe)) continue;
+          e.st = Math.max(0, (e.st ?? e.p.stMax) - KC_PHI);
+          e.path = null; e.goal = null; B.buoc = null; e.dir = dirOf(ux, uy);
+          e.jumpN = ok;
+          e.jump = { map: M, x0: e.x, y0: e.y, ux, uy: uy / 2, v: V * 18, n: ok, t: 0, dur: ok / 18 };
+          this.setAct(e, "jump");
+          R0.mode = "jump";
+          this.jumpTick(e, dt);
+          return true;
+        }
+      }
+      if (!D && run()) return true;
+      B.ldRet = null;
+      return false;
+    },
+    tkLdCombo(e, m) {
+      const T = this.tk, B = e.B, t = this.time, d = ldist(e.x, e.y, m.x, m.y);
+      if (ldPractice(T) && !T.xem && e.ldKit && !this.tkAnToan(e, e.tkPhe) && !this.tkAnToan(m, m === this.player ? T.phe : m.tkPhe) && m.hp > 0 && !(m.hideUntil > t) && t >= B.phanXaT && this.map.clear(e.x, e.y, m.x, m.y)) {
+        const c = ldComboPick(e, m, t, (c) => d <= this.tkTamChieu(c) + (m.radius || 14) && (e.p.cd[c.id] || 0) <= t && ldCost(e, c).ok && (!(e.ngua && c.s.horse === 1) || t - (B.nguaT ?? -9) >= NGUA_CHO));
+        if (c) {
+          if (c.s.horse === 1 && e.ngua) { this.tkNgua(e, false); B.nguaNghi = t + NGUA_NGHI; }
+          const next = B.ldCombo?.target === m && B.ldCombo.until >= t && B.ldCombo.hit;
+          this.tkRaDon(e, m, false, c, next ? "follow" : "open");
+          B.duoiT = 0; e.path = null; e.dir = dirOf(m.x - e.x, (m.y - e.y) * 2); e.fight = true; B.danhT = t;
+          return true;
+        }
+      }
+      return false;
+    },
     tkDanh(e, m, dt) {
       const B = e.B, T = this.tk, t = this.time, tri = T.tri || 3;
       const song = m === this.player ? m.hp > 0 : m.alive, bo = () => { B.muc = null; T._demT = -1; }; // bỏ mục tiêu: đếm lại số bot nhắm từng con (tkDemDuoi)
       if (!song || this.tkAnToan(m, m === this.player ? T.phe : m.tkPhe)) return bo();
+      if (this.map.key === 'ld397' && !this.map.clear(e.x, e.y, m.x, m.y)) return this.tkChay(e, m.x, m.y, dt);
       const d = ldist(e.x, e.y, m.x, m.y), tam = e.tam + (m.radius || 14), trongDoanh = this.tkAnToan(e, e.tkPhe);
+      if (this.tkLdCombo(e, m)) return;
+      const follow = B.ldCombo?.target === m && B.ldCombo.until >= t && B.ldCombo.hit;
+      if (e.ldKit && ldPractice(T) && !T.xem && !trongDoanh && !B.pk?.emg && !(m.hideUntil > t) && (follow || !e.xa)) {
+        const next = ldComboPick(e, m, t, (c) => {
+          const reach = this.tkTamChieu(c) + (m.radius || 14);
+          return d > reach && d <= reach + (follow ? 50 : 25) && (e.p.cd[c.id] || 0) <= t && ldCost(e, c).ok;
+        });
+        if (next && this.map.clear(e.x, e.y, m.x, m.y) && !this.tkTrongVung(m.x, m.y, e.tkPhe)) return this.tkChay(e, m.x, m.y, dt);
+      }
       if (d > tam || trongDoanh) {
         // ngoài tầm: dí. Người thật chạy xa quá DUOI_T giây thì bỏ (người đó chạy thoát)
         if (m === this.player || m.tkn) { if ((B.duoiT += dt) > DUOI_T[tri]) { B.boQua.set(m, t + 4); return bo(); } }
@@ -618,7 +863,7 @@ export function installTkBot(World) {
       if (e.ngua && !e.nguaDanh && !this.tkNgua(e, false)) { this.setAct(e, "stand"); return; }
       // phái xa bị áp sát (địch đánh gần trong nửa tầm): lùi ra rồi đánh (nhấp nhả) — xét tối đa 1 lần / 3 giây, 30 % (bản trước 1,5 giây, 60 %: bot
       // lùi suốt, ít ra đòn — anh 06/11 "tốc đánh chậm rì")
-      if (e.xa && tri >= 2 && d < e.tam * 0.45 && !m.xa && t >= B.luiT) { B.luiT = t + 3; if (Math.random() < 0.3) { this.tkBuocLui(e, m, 110); return; } }
+      if (!B.pk && e.xa && tri >= 2 && d < e.tam * 0.45 && !m.xa && t >= B.luiT) { B.luiT = t + 3; if (Math.random() < 0.3) { this.tkBuocLui(e, m, 110); return; } }
       // đứng chen sát đồng đội: lách sang chỗ của mình quanh mục tiêu (vẫn trong tầm) rồi đánh — tối đa 1 lần / 1,2 giây
       if (tri >= 2 && t >= (B.chenT || 0) && this.tkChen(e)) { B.chenT = t + 1.2; if (this.tkVeO(e, m)) return; }
       const c = e.chieu, cd = c ? (e.p.cd[c.id] || 0) - t : 0;
@@ -642,18 +887,30 @@ export function installTkBot(World) {
       e.B.buoc = [x, y]; e.B.buocT = this.time + 0.6; return true;
     },
     // bắt đầu 1 đòn: chiêu (tốn nội lực như người — thiếu thì đòn thường; động tác như castStart) hoặc đòn thường (thuong: chiêu đang hồi lâu)
-    tkRaDon(e, m, thuong, phu) {
+    tkRaDon(e, m, thuong, phu, combo) {
       const c = thuong ? null : phu || e.chieu;
       if (c) {
+        const practice = (e.ldKit || combo) && ldPractice(this.tk) && !this.tk.xem;
         const A = lvAttrs(c.s, c.lv), phi = (A.skill_cost_v && A.skill_cost_v[0]) || 0;
-        if (e.mp >= phi) {
-          e.mp -= phi;
+        const pay = practice ? ldCost(e, c) : { key: "mp", cost: phi, ok: e.mp >= phi };
+        if (pay.ok) {
+          if (!practice) ldPay(e, pay);
           const spd = c.s.phys ? e.p.atkSpeed || 0 : e.p.castSpeed || 0;
           let dur = R.atkFrames(CAST_T, spd) * TICK, hit = dur * HIT_AT;
           if (c.s.style === 1 && c.k.form === 12 && c.k.genData > 0) { const sw = this.manyGap(c.id, c.k) * TICK; dur = Math.max(1, c.k.num || 1) * sw; hit = HIT_AT * sw; }
           const ak = this.P.vc ? this.mobAtkK(e) : 1; dur /= ak; hit /= ak; // bị làm chậm: ra chiêu chậm như quái
           e.attack = c.s.phys ? (c.k.anim === 9 || c.k.anim === 10 ? ANIM[c.k.anim] : e.attack === "Attack1" ? "Attack2" : "Attack1") : ANIM[c.k.anim] || "Magic";
-          e.atkDur = dur; e.hitAt = hit; e.don = () => this.tkBan(e, m, c);
+          e.atkDur = dur; e.hitAt = hit; e.don = () => {
+            if (!practice) return this.tkBan(e, m, c);
+            const p = ldCost(e, c), t = this.time;
+            if (!p.ok || !ldPractice(this.tk) || this.tk.xem || this.tk.hoa || (e.p.cd[c.id] || 0) > t || (e.ngua && c.s.horse === 1) || m.hp <= 0 || m.hideUntil > t || this.tkAnToan(m, m === this.player ? this.tk.phe : m.tkPhe) || ldist(e.x, e.y, m.x, m.y) > this.tkTamChieu(c) + (m.radius || 14) || !this.map.clear(e.x, e.y, m.x, m.y)) return;
+            ldPay(e, p);
+            if (!combo) return this.tkBan(e, m, c);
+            // ponytail: wait up to 2.5s for opener projectiles; longer-lived fields fall back to normal combat.
+            const st = combo === "open" ? { target: m, id: c.id, until: t + 2.5, hit: false } : null;
+            e.B.ldCombo = st;
+            this.tkBan(e, m, c, st);
+          };
           if (c.k.pre) this.vfxAt(c.k.pre, null, e, 0);
           e.act = "attack"; e.t = 0; e.hitDone = false; e.atkN = (e.atkN || 0) + 1;
           return;
@@ -665,12 +922,12 @@ export function installTkBot(World) {
       e.act = "attack"; e.t = 0; e.hitDone = false; e.atkN = (e.atkN || 0) + 1;
     },
     // ra chiêu ở nhịp ra đòn: đạn thật (tkA: phe + mã bot) ở máy chủ trận — trúng bot phe kia / mình; người khác phát lại từ tin "tkc" (chỉ trúng họ)
-    tkBan(e, m, c0) {
+    tkBan(e, m, c0, combo) {
       const c = c0 || e.chieu, A = lvAttrs(c.s, c.lv), cdT = (A.skill_mintimepercast_v && A.skill_mintimepercast_v[0]) || c.k.tpc || 0;
       if (cdT) e.p.cd[c.id] = this.time + cdT * TICK;
       const ok = m && (m === this.player ? m.hp > 0 : m.alive), pt = ok ? [m.x, m.y] : [e.x + 1, e.y];
       if (this.P.vc.warm) this.P.vc.warm(c.id);
-      this.fire(c.id, c.lv, { root: c.id, x: e.x, y: e.y, tgt: ok ? m : null, pt, goc: e, ptA: e, tkA: { phe: e.tkPhe, ref: "#" + e.tkb } });
+      this.fire(c.id, c.lv, { root: c.id, x: e.x, y: e.y, tgt: ok ? m : null, pt, goc: e, ptA: e, tkA: { phe: e.tkPhe, ref: "#" + e.tkb, ...(combo ? { ldCombo: combo } : {}) } });
       const T = this.tk;
       if (T && T.loai === "ld" && typeof T.onBotChieu === "function") T.onBotChieu(e.tkb, c.id, c.lv, pt);
       if (T && T.guiChieu) T.guiChieu("#" + e.tkb, c.id, c.lv, e.x, e.y, pt[0], pt[1], !ok ? "" : m === this.player ? this.hero.name : m.tkn || (m.tkb ? "#" + m.tkb : ""));
@@ -731,6 +988,46 @@ export function installTkBot(World) {
     // bùa lợi (anh 06/11 "nó không buff trấn phái hay sao ấy"): như người — ra trận / hồi sinh thì đứng thi pháp lần lượt từng bùa ở doanh, hết hạn thì
     // dùng lại; động tác thi pháp + hình vận công như người, máy khác thấy hình vận công qua "tkc" (tongkim.js chieu). Chỉ số bùa đã tính sẵn (tkChiSo);
     // hình trạng thái ở máy chủ trận hiện từ lúc dùng (e.bl). Trả true khi vừa bắt đầu thi pháp
+    tkLdBuffStats(e) {
+      const { p, B, H } = e, t = this.time, buffs = p.buffs;
+      let next = Infinity;
+      for (const [id, b] of buffs) {
+        if (b.until <= t) { buffs.delete(id); continue; }
+        b.attrs = Object.fromEntries(Object.entries(b.raw).filter(([, v]) => {
+          const until = b.cast + v[1] * TICK;
+          if (until <= t) return false;
+          next = Math.min(next, until); return true;
+        }));
+      }
+      B.ldBuffExpiry = next;
+      e.bl = buffs.size ? [...buffs.keys()] : null;
+      const stats = mergeB(equipStats(H, false), skillB(H, this.P.skillDb, e.wk, buffs, null, e.vs));
+      Object.assign(p, R.heroStats(H, this.P.chr, stats));
+      p.atkDur = R.atkFrames(18, p.atkSpeed) * TICK;
+      e.atkDur0 = e.chieu ? R.atkFrames(CAST_T, e.chieu.s.phys ? p.atkSpeed || 0 : p.castSpeed || 0) * TICK : p.atkDur;
+      Object.assign(e, { res: capRes(p), def: p.def, ar: p.ar, dmg: p.dmg, toc: this.tkTocBot(e) });
+    },
+    tkLdBuff(e, m) {
+      const t = this.time, T = this.tk, B = e.B;
+      if (!e.ldBuffs?.length || !m || m.hideUntil > t || B.buoc || this.tkAnToan(m, m === this.player ? T.phe : m.tkPhe) || !this.map.clear(e.x, e.y, m.x, m.y)) return false;
+      const b = ldBuffPick(e, m, t);
+      if (!b || (e.ngua && b.s.horse === 1 && !this.tkNgua(e, false))) return false;
+      if (b.s.horse === 1) B.nguaNghi = t + NGUA_NGHI;
+      e.path = null; e.fight = false;
+      e.attack = "Magic"; e.atkDur = R.atkFrames(CAST_T, e.p.castSpeed || 0) * TICK / this.mobAtkK(e); e.hitAt = e.atkDur * HIT_AT;
+      e.don = () => {
+        const now = this.time, pay = ldCost(e, b);
+        if (!pay.ok || e.hp <= 0 || T.hoa || T.xem || (e.ngua && b.s.horse === 1) || (e.p.cd[b.id] || 0) > now) return;
+        ldPay(e, pay);
+        if (b.cd) e.p.cd[b.id] = now + b.cd;
+        B.buaHet[b.id] = now + b.dur;
+        e.p.buffs.set(b.id, { id: b.id, lv: b.lv, raw: b.attrs, cast: now, until: now + b.dur });
+        this.tkLdBuffStats(e);
+      };
+      if (b.k.pre) this.vfxAt(b.k.pre, null, e, 0);
+      e.act = "attack"; e.t = 0; e.hitDone = false; e.atkN = (e.atkN || 0) + 1;
+      return true;
+    },
     tkBua(e) {
       const B = e.B, t = this.time; if (!e.buaDs || e.act === "attack") return false;
       const db = this.P.skillDb, id = e.buaDs.find((i) => (B.buaHet[i] || 0) < t + 1); if (id == null) return false;
@@ -1106,7 +1403,7 @@ export function installTkBot(World) {
       if (e === this.player) return this.tkTrungMinh(m, s, A, co, a, T);
       if (!e.tkb || !e.alive) return;
       if (!a && laBoss(e) && this.ganBoss && !this.ganBoss(this.player, e)) return; // Nguyên soái (anh 16/11 — như misHit): mình đứng ngoài BOSS_TAM thì không bùa / độc / hút / sát thương
-      const bua = (B) => { const c = this.curseOn(e, m.src.id, m.src.lv, B); if (c && a) c.pt = a.p; this.tkTT(e); };
+      const bua = (B) => { const c = this.curseOn(e, m.src.id, m.src.lv, B); if (c && a) c.pt = a.p; if (c) ldConfirm(this, m, e); this.tkTT(e); };
       if (!co) {
         // Thiên Nhẫn 120 -> 723 hoảng loạn lên bot / quân (soát 13/11): trượt theo missle_missrate, mỗi đạn tối đa missle_hitcount mục tiêu (6 — đếm chung với người phe kia,
         // tkTrungNguoi) như client; trước: bot / quân trong vùng dính hết, không trượt
@@ -1114,7 +1411,9 @@ export function installTkBot(World) {
         return bua(A);
       }
       const r = tinh(() => this.skDamage(s, A, m.src, e));
+      const hp0 = e.hp;
       this.hit(a ? a.p : this.player, e, r);
+      if (!r.miss && e.hp < hp0) ldConfirm(this, m, e);
       // chiêu của mình trúng bot / quân: hút sinh lực / nội lực (anh 12/11) — theo sát thương thật đã vào bot (bot: nhân hệ số PK như tkHit; quân NPC: không nhân)
       if (!a && !r.miss && !r.none && r.v > 0 && !this.tkAnToan(e, e.tkPhe) && !this.tkAnToan(this.player, this.tk.phe)) this.hutChieu(s, A, e.tkq ? r.v : nhanHs({ ...r }, this.tk).v);
       if (r.miss || !e.alive) return;
@@ -1126,6 +1425,7 @@ export function installTkBot(World) {
         const po = tinh(() => this.poisonOf(s, A, m.src)), k = tinh(() => this.serK(s, A, m.src, e)), res = this.mobRes(e, "poison") - (tinh(() => this.player.boQuaDoc) || 0), dur = po.dur * (1 - this.mobMod(e, "poisontimereduce_p") / 100);
         const ev = po.every * TICK, layer = { v: Math.max(1, Math.floor(((po.v * (100 - res)) / 100) * k)), until: this.time + Math.max(1, dur) * TICK + ev / 2, ...(a ? { pt: a.p } : {}) };
         const P0 = e.poison && e.poison.until > this.time ? e.poison : null;
+        ldConfirm(this, m, e);
         e.poison = P0 ? { ...P0, list: [...P0.list, layer], every: Math.min(P0.every, ev), until: Math.max(P0.until, layer.until) } : { list: [layer], every: ev, next: this.time + ev, until: layer.until };
       }
       const neg = Object.fromEntries(Object.entries(A).filter(([key, v]) => !DMG.test(key) && v[1] > 0 && v[0] < 0 && !/^(skill_|missle_|addskill|seriesdamage|stun_p|deadlystrike)/.test(key)));
@@ -1141,14 +1441,18 @@ export function installTkBot(World) {
       this.tkGhiDon(ref);
       if (!co) { // bùa hại lên mình: choáng / chậm + dòng bất lợi của bùa (tkBuaMinh — anh 12/11)
         if (p.phanBua > 0 && Math.random() * 100 < p.phanBua) return this.tkPhanBua(m, A, ref, cap); // Đại Thừa Như Lai Chú: bùa bật về người ra chiêu, mình không dính
-        this.tkBuaMinh(m.src.id, m.src.lv); // dòng giảm tốc chạy của bùa vào chỉ số (world.js bonus) — không còn chậm 27 khung thay thế (anh 17/11)
-        if (C && A.stun_p && Math.random() * 100 < A.stun_p[0]) this.heroChoang(Math.min(A.stun_p[1] || 9, cap));
+        const before = p.tkBua;
+        this.tkBuaMinh(m.src.id, m.src.lv);
+        if (p.tkBua !== before) ldConfirm(this, m, p); // dòng giảm tốc chạy của bùa vào chỉ số (world.js bonus) — không còn chậm 27 khung thay thế (anh 17/11)
+        if (C && A.stun_p && Math.random() * 100 < A.stun_p[0]) { const old = p.stunUntil; this.heroChoang(Math.min(A.stun_p[1] || 9, cap)); if (p.stunUntil > (old || 0)) ldConfirm(this, m, p); }
         return;
       }
       const thu = this.tkThu(); // phòng thủ của mình — tính NGOÀI voiPhanThan (trong đó this.player là người ra chiêu — soát 05/11)
       const r = nhanHs(tinh(() => this.skDamage(s, A, m.src, thu)), this.tk);
       if (!r.miss && !r.none) this.guard({ series: a ? a.H.series | 0 : -1, curse: [] }, p, r);
+      const hp0 = p.hp;
       this.hit(src, p, r);
+      if (!r.miss && p.hp < hp0) ldConfirm(this, m, p);
       if (!r.miss && !r.none) this.phanDon(this.tkThucThe(ref), r, s.phys ? "phys" : "mag", !s.melee); // phản đòn lên người / bot phe kia (anh 10/11)
       if (r.miss || p.hp <= 0 || !C) return; // chiêu chỉ có độc (r.none): vẫn gắn độc như misHit
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) this.heroChoang(Math.min(A.stun_p[1] || 9, cap));
@@ -1156,7 +1460,9 @@ export function installTkBot(World) {
       if (A.poisondamage_v) {
         // độc đủ số nhịp như đánh quái (anh 12/11: trước chỉ tính trong hieuUngToiDa khung — 2 / 7 nhịp); anh 17/11 tối: KHÔNG còn dồn vào ≤ cap khung — độc kéo dài đủ thời gian chiêu (DOC_MAX), chồng lớp như đánh quái (trước: chống khống chế liên tục)
         const po = tinh(() => this.poisonOf(s, A, m.src)), res = (thu.res.poison || 0) - (tinh(() => this.player.boQuaDoc) || 0), f = Math.min(po.dur, DOC_MAX), /* bỏ qua độc phòng của người đánh (anh 17/11) */ e = Math.max(1, po.every), nTong = Math.max(1, Math.floor(po.dur / e + 0.5)), ks = tinh(() => this.serK(s, A, m.src, thu));
+        const old = p.poison;
         this.heroDoc(src, ((po.v * (100 - res)) / 100) * ks * nTong * heSo(this.tk), { f, e });
+        if (p.poison !== old) ldConfirm(this, m, p);
       }
     },
     // đòn đánh thẳng vào mình (tin "tkt" — đòn thường của người / bot phe kia): t = { tu, ref, v, crit, st: { cg, cm, doc: [v, f, e] } }
@@ -1206,8 +1512,16 @@ export function installTkBot(World) {
       if (!dst.alive) return;
       if (minh) this.text(dst, String(dmg.v), dmg.reflect ? "#ffa94d" : dmg.poison ? "#8bff6a" : dmg.crit ? "#ffd54a" : "#ffffff", dmg.crit);
       if (dst.tkq && dst.binh === 5 && T && T.soaiNguy) T.soaiNguy[dst.tkPhe] = this.time; // Nguyên soái bị đánh: bot phe đó về giữ (tkDiNhom)
-      const ld = T && T.loai === "ld";
+      const ld = T && T.loai === "ld", scoped = ldPractice(T) && T.chu && !T.xem && dst.ldKit && dst.B;
+      if (!scoped && ldPractice(T) && dst.B) ldObserve(dst, this.time);
+      const prevHp = dst.hp;
       dst.hp = Math.max(ld ? 0 : 1, dst.hp - dmg.v);
+      if (!scoped && ldPractice(T) && dst.B) ldObserve(dst, this.time);
+      if (scoped && minh && !dmg.poison && !dmg.reflect && prevHp > dst.hp && dst.hp > 0 && (!dst.B.ldRet || dst.B.ldRet.danger)) {
+        if (dst.act === "attack") { dst.don = null; this.setAct(dst, "stand"); }
+        dst.path = null; dst.goal = null; dst.B.buoc = null; dst.B.tranhDang = false; dst.B.ldCombo = null;
+        dst.B.ldRet = { queued: true, until: 0, mode: null };
+      }
       if (ld && dst.hp <= 0) { dst.alive = false; dst.deadT = 0; this.setAct(dst, "die"); }
       if (T && T.danhBot) T.danhBot(dst.tkb, dmg.v, ref);
       if (src === this.player) this.P.audio.missile(1, 1, 0.55);

@@ -12,12 +12,6 @@ services:
       - type: volume
         source: game_data
         target: /data
-      - type: bind
-        source: ./assets
-        target: /game/assets
-        read_only: true
-        bind:
-          create_host_path: false
     restart: unless-stopped
 
 volumes:

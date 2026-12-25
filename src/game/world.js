@@ -1113,7 +1113,7 @@ export class World {
       const d = m && m.alive ? ldist(p.x, p.y, m.x, m.y) : Infinity;
       if (d !== Infinity && d <= p.reach + m.radius + 20) {
         if (p.ranged) this.shoot(p, m, p.atkFx);
-        else this.land(p, m, p.atkFx);
+        else if (this.map.key !== 'ld397' || this.map.clear(p.x, p.y, m.x, m.y)) this.land(p, m, p.atkFx);
       }
     }
     if (p.t >= p.atkDur) { this.setAct(p, "stand"); p.atkT = ATK_WAIT; return true; }
@@ -1155,9 +1155,14 @@ export class World {
       s.t += dt;
       if (!s.m.alive) return false;
       const lx = s.m.x - s.x, ly = (s.m.y - s.y) * 2, d = Math.hypot(lx, ly), step = s.speed * dt;
-      if (d <= step + s.m.radius) { this.land(s.from, s.m, s.id); return false; }
+      if (d <= step + s.m.radius) {
+        if (this.map.key === 'ld397' && !this.map.clear(s.x, s.y, s.m.x, s.m.y)) return false;
+        this.land(s.from, s.m, s.id); return false;
+      }
       if (s.t > s.life) return false;
-      s.x += (lx / d) * step; s.y += (ly / d) * step / 2; s.dx = lx; s.dy = ly;
+      const nx = s.x + (lx / d) * step, ny = s.y + (ly / d) * step / 2;
+      if (this.map.key === 'ld397' && !this.map.clear(s.x, s.y, nx, ny)) return false;
+      s.x = nx; s.y = ny; s.dx = lx; s.dy = ly;
       return true;
     });
   }
@@ -1465,15 +1470,19 @@ export class World {
 
   // Đi theo đường; trả true khi tới nơi
   follow(e, path, speed, dt) {
+    const arena = this.map.key === 'ld397';
     let step = speed * dt;
     while (step > 0 && path.length) {
       const [tx, ty] = path[0], d = ldist(e.x, e.y, tx, ty);
       if (d > 0.01) e.dir = dirOf(tx - e.x, (ty - e.y) * 2);
-      if (d <= step) { e.x = tx; e.y = ty; path.shift(); step -= d; continue; }
+      if (d <= step) {
+        if (arena && !this.map.clear(e.x, e.y, tx, ty)) { path.length = 0; return true; }
+        e.x = tx; e.y = ty; path.shift(); step -= d; continue;
+      }
       const k = step / d, nx = e.x + (tx - e.x) * k, ny = e.y + (ty - e.y) * k;
-      if (this.map.walkable(nx, ny)) { e.x = nx; e.y = ny; }
-      else if (this.map.walkable(nx, e.y)) e.x = nx;      // trượt dọc tường
-      else if (this.map.walkable(e.x, ny)) e.y = ny;
+      if (this.map.walkable(nx, ny) && (!arena || this.map.clear(e.x, e.y, nx, ny))) { e.x = nx; e.y = ny; }
+      else if ((!arena || nx !== e.x) && this.map.walkable(nx, e.y) && (!arena || this.map.clear(e.x, e.y, nx, e.y))) e.x = nx;      // trượt dọc tường
+      else if ((!arena || ny !== e.y) && this.map.walkable(e.x, ny) && (!arena || this.map.clear(e.x, e.y, e.x, ny))) e.y = ny;
       else { path.length = 0; return true; }
       step = 0;
     }
