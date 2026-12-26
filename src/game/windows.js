@@ -2510,7 +2510,7 @@ export class GameWindows {
         ...(AB ? { ["AddPointBtn_" + i]: { ...AB, x: s.x + s.w - AB.w, y: s.y + s.h + 1 } } : {}),
       } }, S.el, null);
       Object.assign(S.it, extra);
-      const icon = document.createElement("img"); icon.className = "jw-icon"; icon.alt = ""; icon.style.display = "none"; t.el.appendChild(icon);
+      const icon = document.createElement("img"); icon.className = "jw-icon"; icon.alt = ""; icon.style.display = "none"; icon.width = s.w; icon.height = s.h; icon.style.objectFit = "contain"; t.el.appendChild(icon);
       const slot = { i, t, icon, id: null };
       this.skSlots.push(slot);
       if (extra["AddPointBtn_" + i]) w.on("AddPointBtn_" + i, () => this._addSkill(slot.id), SUB);
