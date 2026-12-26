@@ -168,6 +168,12 @@ const SN_LOAI = { phat: "phát hiện", tham: "tham gia", nsk: "may mắn" };
 const MQ = require("./ma-qua"); // mã kích hoạt — Lễ quan (anh 29/10)
 const DP = require("./doi-phai"); // đổi môn phái bằng Tín vật môn phái — NPC môn phái Ba Lăng (anh 11/11)
 const HS = require("./hoa-son");
+const BL = require("./nhap-ba-lang");
+const blCatalog = require("../assets/web/skill/skills.json");
+function isBL(h) {
+  return [11, 12, 13, 14, "11", "12", "13", "14"].includes(h.fac) ||
+    ["wuhuntang", "wuhun", "xiaoyao", "yangmen", "mingjiao"].includes(h.facKey);
+}
 // việc đồ ghi sổ hoạt động từng tài khoản (nhat-ky.js hd): mua / bán / sửa ở cửa hàng NPC, Trợ Thủ về thành, rương chứa đồ, dùng / mở món, Kỳ Trân Các
 const HD_DO = { muaLai: "mua", mua: "mua", ban: "ban", thanh: "mua", sua: "mua", muaKtc: "mua", muaPd: "mua", muaTk: "mua", doiXu: "mua", banXu: "ban", gui: "ruong", rut: "ruong", datR: "ruong", lay: "ruong", chuyenR: "ruong", dung: "dung", vut: "dung", huy: "dung", catDo: "ban" };
 const CHQ = require("./cau-hinh-qt"); // tl của nhịp: bắt cả máy chủ F5 + mã bản trình duyệt (anh 11/11 — F10 → Cấu hình)
@@ -370,6 +376,7 @@ function taoNv(res, tk, o, b, trang) {
   if (tk.nv[o]) return loi(res, 409, "Ô này đã có nhân vật");
   const h = b.hero; if (!h || typeof h !== "object" || Array.isArray(h)) return loi(res, 400, "Thiếu nhân vật");
   if (HS.isHoaSon(h)) return loi(res, 400, "Không thể tạo nhân vật thuộc Hoa Sơn trực tiếp");
+  if (isBL(h)) return loi(res, 400, "Không thể tạo trực tiếp nhân vật thuộc môn phái Ba Lăng");
   const name = tenNv(h.name); if (!name) return loi(res, 400, "Tên nhân vật 2–14 ký tự, không dùng < > & \" ' ` \\ hay ký tự ẩn / ký tự điều khiển");
   if (!(tk.admin && BM.daMo(tk, trang)) && tenCam(name)) return loi(res, 400, "Tên nhân vật không được có chữ GM, ADMIN hay từ ngữ thô tục — chọn tên khác"); // quản trị: phải mở khóa an toàn
   if (D.tenDaCo(name)) return loi(res, 409, `Tên "${name}" đã có người dùng — chọn tên khác`);
@@ -389,8 +396,9 @@ function luuNv(res, tk, o, b) {
   const h = b.hero; if (!h || typeof h !== "object" || Array.isArray(h)) return loi(res, 400, "Thiếu nhân vật");
   if (h.name !== cu.name) return loi(res, 409, "Nhân vật không khớp ô lưu — hãy tải lại trang");
   if (HS.isHoaSon(h) && !HS.isHoaSon(cu)) return loi(res, 400, "Không thể gia nhập Hoa Sơn qua lưu nhân vật");
+  if (isBL(h) && !isBL(cu)) return loi(res, 400, "Không thể gia nhập môn phái Ba Lăng qua lưu nhân vật");
   const hero = { ...h, v: 1, slot: o, name: cu.name, server: cu.server, created: cu.created, last: Date.now() };
-  if (HS.isHoaSon(cu)) for (const k of ["fac", "facKey", "camp", "rank", "series"]) if (k in cu) hero[k] = cu[k]; else delete hero[k];
+  if (HS.isHoaSon(cu) || isBL(cu)) for (const k of ["fac", "facKey", "camp", "rank", "series"]) if (k in cu) hero[k] = cu[k]; else delete hero[k];
   const dpCu = (h.dpV | 0) !== (cu.dpV | 0); // bản lưu gửi trước lần đổi môn phái gần nhất (may-chu/doi-phai.js): phái / hệ / võ công theo bản máy chủ
   for (const k of GIU) if (k in cu) hero[k] = cu[k]; else delete hero[k];
   // + sex: Dị Dung Bí Thuật đổi giới tính cũng tăng dpV (anh 16/11 — do.js dungVat doiGioi): bản lưu gửi trước lúc đổi không ghi đè giới mới
@@ -1119,6 +1127,15 @@ async function xuLyApi(req, res, p) {
       const cho = lienDauCho.baoDanh({ taiKhoan: tk.ten, o, ten: hMoi.name });
       if (!cho) return loi(res, 409, "Đã báo danh hoặc đang trong phòng");
       return guiJson(res, 200, { cho });
+    }
+    if (p === "/api/ba-lang/nhap" && m === "POST") {
+      if (!Number.isInteger(body.o) || body.o < 0 || body.o >= D.SLOT_N) return loi(res, 400, "Ô nhân vật không hợp lệ");
+      const f = [11, 12, 13, 14].includes(body.id) && blCatalog.factions.find(x => x.id === body.id);
+      if (!f || f.nhap !== 1 || !Array.isArray(f.skills) || !f.skills.length || !f.skills.every(id => Object.hasOwn(blCatalog.skills, id) && blCatalog.skills[id])) return loi(res, 404, "Không tìm thấy môn phái");
+      const h = oCua(tk, body), role = "nhap:" + f.id;
+      const hero = BL.join(h, f, { ...NG.kiemGan(tk.ten, h, role, 120), role });
+      DO.chuan(hero); tk.nv[body.o] = hero; D.ghiTk(tk);
+      return guiJson(res, 200, { hero: nvGui(hero) });
     }
     if (p === "/api/hoa-son/nhap" && m === "POST") {
       if (process.env.VOLAM_HOA_SON_PREVIEW !== "1") return loi(res, 404, "Không tìm thấy API");

@@ -1242,7 +1242,8 @@ function zoneNpcs(zone) {
   // bh: Người hướng dẫn bang hội (anh 14/11 — Bang hội đợt 1, npc-them.json cờ bh: 1, mẫu client 1783) — main.js bangHoiNpc
   // bhVai: NPC khu vực bang (đợt 4 — khuNpc); nhà / cột lọc theo cấp tác phường / cấp bang của bang mình (khuHien)
   // ld: Công Bình Tử (Ba Lăng, Biện Kinh — lôi đài, anh 15/11); ldRa: Trương Tam / Lý Tứ trong sân (hội thoại qua script "s1:loi-dai" / "s1:loi-dai-ra" — loiDaiFn)
-  return [...[...L.talk, ...them.filter((n) => khuHien(n) && (n.script !== "s1:hoa-son" || Net.me?.sv?.hoaSonPreview === true))].map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.bc ? { bc: 1 } : {}), ...(n.vd ? { vd: 1 } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...(n.bh ? { bh: 1 } : {}), ...(n.viec ? { viec: n.viec } : {}), ...(n.bhVai ? { bhVai: n.bhVai } : {}), ...(n.ld ? { ld: n.ld } : {}), ...(n.ldRa ? { ldRa: 1 } : {}), ...(n.dn ? { dn: n.dn } : {}), ...xy(n) })), // viec "ruong": Thủ khố đảo Tẩy Tủy (lượt 86) mở rương; dn: Truy Phong Sứ Giả / Ông chủ đường đua (đua ngựa — hội thoại qua script "s1:dua-ngua" / "s1:dua-ngua-dich")
+  return [...[...L.talk, ...them.filter((n) => khuHien(n) && (n.script !== "s1:hoa-son" || Net.me?.sv?.hoaSonPreview === true)
+    && (!n.nhapBL || (Array.isArray(P.factions) && P.factions.some((f) => f.id === n.nhapBL && f.nhap === 1 && f.skills?.length && f.skills.every((k) => P.skillDb[k])))))].map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.bc ? { bc: 1 } : {}), ...(n.vd ? { vd: 1 } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...(n.bh ? { bh: 1 } : {}), ...(n.viec ? { viec: n.viec } : {}), ...(n.bhVai ? { bhVai: n.bhVai } : {}), ...(n.ld ? { ld: n.ld } : {}), ...(n.ldRa ? { ldRa: 1 } : {}), ...(n.dn ? { dn: n.dn } : {}), ...xy(n) })), // viec "ruong": Thủ khố đảo Tẩy Tủy (lượt 86) mở rương; dn: Truy Phong Sứ Giả / Ông chủ đường đua (đua ngựa — hội thoại qua script "s1:dua-ngua" / "s1:dua-ngua-dich")
     ...vat.map((o) => ({ obj: o.id, viec: o.viec, script: o.script, name: o.ten, role: "talk", ...xy(o) }))];
 }
 // việc của script khi nhập phái (SetFaction / SetCamp / SetRank…, src/game/npcdlg.js) -> nhân vật
@@ -4214,6 +4215,24 @@ function xaPhuFn(id) {
 // lượng mang theo lấy Xu, luat().tienTrang.luongMotXu mỗi Xu). Trả { text, opts } như xaPhuFn
 function chucNangFn(id, npc) {
   const L = luat();
+  if (/^NhapBL1[1-4]$/.test(id)) {
+    const fid = Number(id.slice(-2));
+    if (npc?.script !== "s1:nhap-" + fid) return;
+    const f = Array.isArray(P.factions) && P.factions.find((f) => f.id === fid && f.nhap === 1 && f.skills?.length && f.skills.every((k) => P.skillDb[k]));
+    if (!f) return;
+    return { text: `${npc.name}: Ngươi muốn gia nhập ${f.n}?`, opts: [["Xác nhận gia nhập", async () => {
+      const h0 = hero, slot = h0 && (h0.slot | 0), session = Net.me;
+      if (!h0 || !GW || !session) return;
+      try {
+        const r = await Net.call("POST", "ba-lang/nhap", { o: slot, id: fid }), joined = r?.hero;
+        if (hero !== h0 || Net.me !== session || joined?.fac !== fid) return;
+        for (const key of ["fac", "facKey", "camp", "rank", "series", "skills", "dpV"]) if (key in joined) h0[key] = key === "skills" ? { ...joined.skills } : joined[key];
+        h0.start = P.chr.start.find((s) => s.series === h0.series && s.sex === (h0.sex === "f" ? 1 : 0)) || h0.start;
+        fixPoints(h0); if (world) world.refreshStats(false); skillHud(); if (GW) GW.refresh(true); save();
+        P.hud.msg(`Đã gia nhập ${f.n}. Mở Võ công để cộng điểm kỹ năng.`);
+      } catch (e) { if (hero === h0 && Net.me === session && e.ma !== "het-phien") P.hud.msg(`Gia nhập ${f.n} thất bại: ${e.message}`); }
+    }], ["Để sau", null]] };
+  }
   if (id === "NhapHoaSon") return { text: "Hoa Sơn Đệ Tử: Ngươi muốn gia nhập Hoa Sơn?", opts: [["Xác nhận gia nhập", async () => {
     const h0 = hero, slot = h0 && (h0.slot | 0), session = Net.me;
     if (!h0 || !GW || !session || session.sv?.hoaSonPreview !== true || !(Array.isArray(P.factions) && P.factions.some((f) => f.key === "huashan"))) return;

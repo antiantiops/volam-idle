@@ -1,0 +1,44 @@
+"use strict";
+
+const positive = (n) => Number.isSafeInteger(n) && n > 0;
+const record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+
+function reject(code, message) {
+  const e = new Error(message);
+  e.code = code;
+  throw e;
+}
+
+function join(h, f, gan) {
+  if (!record(f) || !Number.isInteger(f.id) || f.id < 11 || f.id > 14 ||
+      typeof f.key !== "string" || !f.key.trim() ||
+      !Number.isInteger(f.series) || f.series < 0 || f.series > 4 ||
+      !positive(f.camp) || !positive(f.rank) || !positive(f.minLevel) ||
+      !["m", "f", "both"].includes(f.sex) ||
+      !Array.isArray(f.skills) || !f.skills.length || !Array.from(f.skills).every(positive)) {
+    reject(500, "Cấu hình môn phái không hợp lệ");
+  }
+  if (!record(gan) || gan.ok !== true || gan.zone !== 53 || gan.role !== "nhap:" + f.id) {
+    reject(403, "Không ở gần đúng người tiếp nhận nhập môn");
+  }
+  if (!record(h) || !["m", "f"].includes(h.sex) ||
+      (f.sex !== "both" && h.sex !== f.sex) || !Number.isSafeInteger(h.lvl) || h.lvl < f.minLevel) {
+    reject(400, "Không đủ điều kiện nhập môn");
+  }
+  if (h.fac != null || (h.facKey != null && h.facKey !== "") ||
+      (h.camp != null && h.camp !== 0) || h.doiPhai) {
+    reject(409, "Nhân vật đã thuộc môn phái hoặc doanh trại");
+  }
+  return {
+    ...h,
+    fac: f.id,
+    facKey: f.key,
+    camp: f.camp,
+    rank: f.rank,
+    series: f.series,
+    skills: {},
+    dpV: (Number.isInteger(h.dpV) ? h.dpV : 0) + 1,
+  };
+}
+
+module.exports = { join };

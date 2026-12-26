@@ -72,7 +72,7 @@ function vaiTalk(n) {
   return L;
 }
 // NPC game thêm (npc-them.json) theo cờ / script
-const vaiThem = (n) => [n.script === "s1:hoa-son" && "hoaSon", n.sat && "satThu", n.mc === "su" && "suGia", n.pq && "thanTai", n.vd && "viemDe", n.bc && "bauCua", n.tay && "tayTuy", n.viec === "ruong" && "ruong",
+const vaiThem = (n) => [[11,12,13,14].includes(n.nhapBL) && n.script === 's1:nhap-' + n.nhapBL && 'nhap:' + n.nhapBL, n.script === "s1:hoa-son" && "hoaSon", n.sat && "satThu", n.mc === "su" && "suGia", n.pq && "thanTai", n.vd && "viemDe", n.bc && "bauCua", n.tay && "tayTuy", n.viec === "ruong" && "ruong",
   n.script === "s1:tien-trang" && "tienTrang", n.script === "s1:cho-troi" && "choTroi", n.script === "s1:duoc-dao" && "shop", n.bh && "bangHoi", n.bhVai === "xaPhu" && "xaPhuBang",
   n.script === "s1:loi-dai" && "loiDai", n.script === "s1:dua-ngua" && "duaNgua", n.script === "s1:chuong-dang" && "cungNu", n.script === "s1:thuong-nhan" && "thuongNhan", n.script === "s1:lien-dau" && "lienDau"].filter(Boolean); // s1:thuong-nhan: Thương nhân thần bí (khảm nạm — anh 17/11) // s1:chuong-dang: Chưởng Đăng Cung Nữ (Báo Đáp Ân Sư — anh 16/11) // bh: Người hướng dẫn bang hội (anh 14/11); bhVai xaPhu: Xa phu khu vực bang (đợt 4); s1:loi-dai: Công Bình Tử (Lôi Đài — anh 15/11)
 
