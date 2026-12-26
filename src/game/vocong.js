@@ -121,6 +121,11 @@ const DMG = /^(physicsenhance_p|physicsdamage_v|colddamage_v|firedamage_v|lighti
 const rnd = (a, b) => a + Math.random() * (b - a);
 const ri = (a, b) => (b > a ? a + Math.floor(Math.random() * (b - a + 1)) : a);
 const mkCanvas = (w, h) => (typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h }));
+const hoaSonBacking = new Set([
+  "8d4f1dacb4", "9e95bc9b7d", "f1ddb65fcd", "7128c0bd9c", "e9b9b92ca5", "75985daa2d",
+  "50712220b1", "77a966b465", "0d1caa5c7c", "1519817c1e", "7fd231c6da", "8f857a0bbe",
+  "53308995da", "0c23ea0fd7", "0ecc51b218", "6801cd3500", "506ea708a3", "f92a4c816a",
+]);
 // hướng trong n hướng theo véc-tơ logic (dx, dy đã × 2): 0 = xuống, theo chiều kim đồng hồ (giống src/dir.js, fx.js)
 const dirN = (dx, dy, n) => (Math.round(Math.atan2(-dx, dy) / ((Math.PI * 2) / n)) % n + n) % n;
 // Chỉnh riêng đạn của bản mình (anh duyệt), đè lên missles.txt client lúc tải:
@@ -204,6 +209,19 @@ export class VoCongPack {
       }
       if (cv) cv.getContext("2d").putImageData(new ImageData(d.rgba, d.w, d.h), 0, 0);
       f = e.fr[i] = { cv, w: d.w, h: d.h, ox: d.ox, oy: d.oy };
+      if (cv && hoaSonBacking.has(k)) {
+        const p = d.rgba, add = this.M.spr[k].blend === "add";
+        for (let j = 0; j < p.length; j += 4) {
+          if (add) p[j + 3] *= Math.min(1, Math.max(p[j], p[j + 1], p[j + 2]) / 72);
+          p[j] = p[j + 1] = p[j + 2] = 0;
+        }
+        const mask = mkCanvas(d.w, d.h);
+        mask.getContext("2d").putImageData(new ImageData(p, d.w, d.h), 0, 0);
+        // Chừa một pixel trong suốt mỗi cạnh để nội suy mềm khi phóng lại.
+        const w = Math.ceil(d.w / 4), h = Math.ceil(d.h / 4);
+        f.backing = mkCanvas(w + 2, h + 2);
+        f.backing.getContext("2d").drawImage(mask, 1, 1, w, h);
+      }
     }
     return f;
   }
@@ -215,8 +233,19 @@ export class VoCongPack {
     if (!cx && !cy) { cx = m.w / 2; cy = m.h * 0.6; } // file không ghi điểm neo (vd mag_bz_bin1 爆炸效果): giữa ngang, 60 % dọc — TẠM
     const pa = ctx.globalAlpha, pc = ctx.globalCompositeOperation;
     if (alpha !== 1) ctx.globalAlpha = pa * alpha;
+    const dx = Math.round(x + (f.ox - cx) * s), dy = Math.round(y + (f.oy - cy - h) * s);
+    const dw = Math.round(f.w * s), dh = Math.round(f.h * s);
+    if (f.backing) {
+      const px = dw / (f.backing.width - 2), py = dh / (f.backing.height - 2);
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha *= 0.55;
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(f.backing, dx - px, dy - py, dw + 2 * px, dh + 2 * py);
+      ctx.restore();
+    }
     if (m.blend === "add") ctx.globalCompositeOperation = "lighter";
-    ctx.drawImage(f.cv, Math.round(x + (f.ox - cx) * s), Math.round(y + (f.oy - cy - h) * s), Math.round(f.w * s), Math.round(f.h * s));
+    ctx.drawImage(f.cv, dx, dy, dw, dh);
     ctx.globalAlpha = pa; ctx.globalCompositeOperation = pc;
   }
   sound(k) { const f = k && this.M.snd[k]; return f ? "../vocong/snd/" + f : null; } // GameAudio.play tính từ assets/web/sound/
