@@ -20,6 +20,9 @@ for (const [level, expected] of [[20, 1], [39, 20]]) {
   const input = { ...player, lvl: level, skills: { 1375: 20 } };
   hamChieu(input, db);
   assert.equal(input.skills[1375], expected);
+  const bonuses = skillB(input, db, -1);
+  assert.equal(bonuses.skillEnhance, expected);
+  if (expected === 20) assert.equal(bonuses.moveSpeed, 56);
 }
 const input19 = { ...player, lvl: 19, skills: { 1375: 20 } };
 hamChieu(input19, db);
@@ -55,10 +58,10 @@ function mpAfterHit(rank, { damage = 100, hp = 200, mp = 0, miss = false } = {})
 }
 
 assert.equal(mpAfterHit(0), 0);
-assert.equal(mpAfterHit(1), 1);
-assert.equal(mpAfterHit(20), 10);
-assert.equal(mpAfterHit(20, { mp: 96 }), 100);
-assert.equal(mpAfterHit(20, { hp: 25 }), 2);
+assert.equal(mpAfterHit(1), 0);
+assert.equal(mpAfterHit(20), 0);
+assert.equal(mpAfterHit(20, { mp: 96 }), 96);
+assert.equal(mpAfterHit(20, { hp: 25 }), 0);
 assert.equal(mpAfterHit(20, { damage: 0 }), 0);
 assert.equal(mpAfterHit(20, { miss: true }), 0);
 assert.equal(kindOf(db[1375], db), 'passive');

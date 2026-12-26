@@ -191,13 +191,12 @@ const PHAI_SACH = new Map(SK.factions.map((f) => [f.id, f.books || {}]));
 // phe của phái (factions[].camp — 1 chính phái, 2 tà phái, 3 trung lập; chưa vào phái 0): màu tên + vòng sáng (the-gioi.js pheNay)
 const PHAI_CAMP = new Map(SK.factions.map((f) => [f.id, f.camp | 0]));
 const CHIEU_SACH = new Set(SK.factions.flatMap((f) => Object.values(f.books || {}).flat()));
-// Hoa Sơn: chỉ nhận bảng EXP đủ số mốc theo cấp tối đa của chiêu.
-const HOA_SON_EXP = new Map([1360,1382,1365,1369,1384].flatMap((id) => {
+// Hoa Sơn chiêu EXP thử nghiệm: dùng bảng cấp gốc, chỉ nhận đủ 20 mốc hợp lệ.
+const HOA_SON_EXP = new Map([1364,1382,1365,1369,1384].flatMap((id) => {
   const rows = SK.skills[id] && SK.skills[id].lv && SK.skills[id].lv.skill_skillexp_v;
   const ranks = Array.isArray(rows) ? rows.map((r) => Array.isArray(r) ? r[0] : r) : [];
-  return ranks.length > 0 && ranks.length === SK.skills[id].max && ranks.every((n) => Number.isInteger(n) && n > 0) ? [[id, ranks]] : [];
+  return ranks.length === 20 && ranks.every((n) => Number.isInteger(n) && n > 0) ? [[id, ranks]] : [];
 }));
-HOA_SON_EXP.set(1370, Array(20).fill(1));
 for (const id of HOA_SON_EXP.keys()) CHIEU_SACH.add(id);
 // ---------- luyện kỹ năng (anh 29/10: "cơ chế luyện kĩ năng 90, mức độ luyện chứ không phải tăng điểm, 90 + 120 đều như nhau") ----------
 // Như engine: chiêu sách có cờ IsExpSkill (skills.json exp = 1 — đa số chiêu 90 đánh quái, mọi chiêu 120, 150) không cộng điểm kỹ năng, lên cấp
@@ -268,46 +267,21 @@ const diemDaDung = (h) => Object.entries(h.skills || {}).reduce((t, [id, v]) => 
 const MOC = new Map(), mocCua = (t) => (+t >= 20 ? +t - 10 : +t);
 for (const f of SK.factions || []) for (const [t, ids] of Object.entries(f.tiers || {})) for (const id of ids) MOC.set(+id, mocCua(t));
 const HOA_SON_NATIVE = new Set([1347,1349,1350,1351,1352,1354,1355,1356,1358,1360,1361,1362,1363,1364,1365,1366,1368,1369,1370,1372,1374,1375,1376,1377,1378,1379,1380,1381,1382,1384,1410,1411,1420,1421]);
-const HOA_SON_REGULAR = new Set([1347,1349,1350,1351,1354,1355,1358,1364,1372,1374,1375,1376,1378,1379,1380]);
-function capHocHoaSonExp(id) {
-  return id === 1370 ? 10 : id === 1360 ? 90 : +SK.skills[id]?.req;
-}
+const HOA_SON_REGULAR = new Set([1347,1349,1350,1351,1354,1355,1358,1360,1372,1374,1375,1376,1378,1379,1380]);
 function chuanHoaHoaSonExp(h) {
   h.skills = h.skills || {};
   h.books = Array.isArray(h.books) ? h.books : [];
   h.luyen = h.luyen || {};
   h.skMin = h.skMin || {};
   const dung = h.fac === 10 && h.facKey === 'huashan' && Number.isInteger(h.lvl);
-  if (h.books.some((book) => +book === 1364)) {
-    const rank = h.skills[1364];
-    if (dung && Number.isInteger(rank) && rank >= 1 && rank <= 20) h.skMin[1364] = Math.max(h.skMin[1364] || 0, rank);
-    h.books = h.books.filter((book) => +book !== 1364);
-  }
-  if (dung) {
-    const rank = h.skills[1360], saved = h.luyen.hs1360, max = HOA_SON_EXP.get(1360)?.length;
-    if (h.lvl < 90 && Number.isInteger(rank) && rank > 0 && rank <= max) h.luyen.hs1360 = Math.max(saved || 0, rank);
-    if (h.lvl >= 90 && Number.isInteger(saved) && saved > 0 && saved <= max) {
-      h.skills[1360] = Math.max(Number.isInteger(rank) ? rank : 0, saved);
-      delete h.luyen.hs1360;
-    }
-    for (const id of [1355, 1376]) {
-      const s = SK.skills[id], rank = h.skills[id];
-      const cap = Math.max(0, Math.min(s.max, h.lvl - s.req + 1));
-      if (!Number.isInteger(rank) || rank <= cap) continue;
-      // Lưu cấp cũ để đối soát, không tự tiêu lại điểm được hoàn.
-      h.luyen['hs' + id] = Math.max(h.luyen['hs' + id] || 0, rank);
-      if (cap) h.skills[id] = cap;
-      else delete h.skills[id];
-    }
-  }
   for (const [id, ranks] of HOA_SON_EXP) {
-    const req = capHocHoaSonExp(id);
+    const req = +SK.skills[id]?.req;
     if (!dung || !Number.isInteger(req) || h.lvl < req) {
       delete h.skills[id]; delete h.skMin[id]; delete h.luyen[id];
       h.books = h.books.filter((book) => +book !== id);
       continue;
     }
-    const rank = id === 1370 ? 20 : h.skills[id];
+    const rank = h.skills[id];
     h.skills[id] = Number.isInteger(rank) && rank > 0 ? Math.min(rank, ranks.length) : 1;
     h.books.push(id);
   }
@@ -317,9 +291,9 @@ function hamChieu(h) {
   const sk = h.skills || {}, min = h.skMin || {}, lv = h.lvl || 1;
   for (const [id, c] of Object.entries(sk)) {
     if (HOA_SON_EXP.has(+id)) {
-      const req = capHocHoaSonExp(+id);
+      const s = SK.skills[id], req = +s?.req;
       if (h.fac !== 10 || h.facKey !== 'huashan' || !Number.isInteger(lv) || !Number.isInteger(req) || lv < req || !Number.isInteger(c) || c <= 0) { delete sk[id]; continue; }
-      sk[id] = +id === 1370 ? 20 : Math.min(c, HOA_SON_EXP.get(+id).length);
+      sk[id] = Math.min(c, HOA_SON_EXP.get(+id).length);
       continue;
     }
     if (HOA_SON_NATIVE.has(+id)) {
@@ -2516,7 +2490,7 @@ function dungVat(h, it, b, key, qt = false) {
       // Hoa Sơn tự học hai chiêu EXP ở cấp 90, không đi qua danh mục sách của các phái cũ.
       const hoaSon90 = h.fac === 10 && h.facKey === 'huashan' && D.moc === 90;
       const ds = hoaSon90
-        ? [1360, 1382].filter((c) => lv >= 90 && HOA_SON_EXP.has(c) && Number.isInteger(h.skills?.[c]) && h.skills[c] > 0 && h.skills[c] < 20)
+        ? [1364, 1382].filter((c) => lv >= 90 && HOA_SON_EXP.has(c) && Number.isInteger(h.skills?.[c]) && h.skills[c] > 0 && h.skills[c] < 20)
         : ((PHAI_SACH.get(h.fac) || {})[D.moc] || []).filter((c) => (h.books || []).includes(c) && ((h.skills || {})[c] | 0) < 20);
       if (!ds.length) loi("Kỹ năng đã đạt đến cấp cao nhất hoặc vẫn chưa học.");
       const id = b.chon | 0;

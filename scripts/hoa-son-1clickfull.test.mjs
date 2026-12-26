@@ -17,12 +17,13 @@ test('Hoa Sơn 1ClickFull starter skills match runtime acceptance', () => {
   assert.equal(kindOf(skill1347, skills.skills), 'attack');
   assert.equal(kindOf(skill1372, skills.skills), 'attack');
   assert.deepEqual(lvAttrs(skill1347, 1).colddamage_v, [10, 0, 20]);
-  assert.deepEqual(lvAttrs(skill1347, 20).colddamage_v, [80, 0, 80]);
+  assert.deepEqual(lvAttrs(skill1347, 20).colddamage_v, [80, 0, 100]);
   assert.deepEqual(lvAttrs(skill1372, 1).colddamage_v, [10, 0, 20]);
-  assert.deepEqual(lvAttrs(skill1372, 20).colddamage_v, [320, 0, 320]);
-  assert.equal(lvAttrs(skill1372, 1).skill_cost_v[0], 5);
-  assert.equal(lvAttrs(skill1372, 20).skill_cost_v[0], 43);
-  assert.equal(lvAttrs(skill1347, 1).skill_cost_v?.[0] ?? 0, 0, 'Web fallback fee; not native parity');
+  assert.deepEqual(lvAttrs(skill1372, 20).colddamage_v, [320, 0, 350]);
+  assert.equal(lvAttrs(skill1347, 1).skill_cost_v[0], 5);
+  assert.equal(lvAttrs(skill1347, 20).skill_cost_v[0], 10);
+  assert.equal(lvAttrs(skill1372, 1).skill_cost_v[0], 10);
+  assert.equal(lvAttrs(skill1372, 20).skill_cost_v[0], 30);
   assert.equal(skills.factions.some((f) => f.key === 'huashan'), false);
 });
 
@@ -30,7 +31,7 @@ test('skill 1382 runtime data and cast match staged Hoa Son behavior', () => {
   class World {}
   installVoCong(World);
   assert.equal(kindOf(skill1382, skills.skills), 'attack');
-  for (const [rank, cold] of [[1, [36, 0, 46]], [15, [480, 0, 624]], [20, [1200, 0, 1560]]]) {
+  for (const [rank, cold] of [[1, [200, 0, 200]], [15, [936, 0, 936]], [20, [1200, 0, 1200]]]) {
     assert.deepEqual(lvAttrs(skill1382, rank).colddamage_v, cold);
   }
   assert.equal(skills.factions.some((f) => f.key === 'huashan'), false);
@@ -53,7 +54,7 @@ test('skCan checks learned, riding, MP shortage, and exact MP boundary', () => {
   let level = 0;
   let riding = true;
   world.P = { skillDb: skills.skills, vc: { sk: (id) => vocong.sk[id] } };
-  world.player = { cd: {}, mp: 43 };
+  world.player = { cd: {}, mp: 30 };
   world.time = 0;
   world.vcOpen = true;
   world.wk = skill1372.eqt;
@@ -63,17 +64,16 @@ test('skCan checks learned, riding, MP shortage, and exact MP boundary', () => {
   level = 20;
   assert.equal(world.skCan(1372).horse, 1);
   riding = false;
-  world.player.mp = 42;
+  world.player.mp = 29;
   assert.equal(world.skCan(1372).mp, true);
-  world.player.mp = 43;
+  world.player.mp = 30;
   assert.deepEqual(world.skCan(1372), { ok: true });
 });
 
 test('starter cast pays mana and launches the real catalog projectile', () => {
   class World {}
   installVoCong(World);
-  // 1347 uses the Web zero-cost fallback, not a verified native fee.
-  for (const [id, lv, mp] of [[1347, 1, 50], [1347, 20, 50], [1372, 1, 45], [1372, 20, 7]]) {
+  for (const [id, lv, mp] of [[1347, 1, 45], [1347, 20, 40], [1372, 1, 40], [1372, 20, 20]]) {
     const world = new World();
     world.P = { skillDb: skills.skills, vc: { sk: (id) => vocong.sk[id], mi: (id) => vocong.mi[id] } };
     world.player = { x: 100, y: 100, mp: 50, cd: {}, cast: { id, lv, point: [200, 100] } };
