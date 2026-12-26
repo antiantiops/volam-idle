@@ -494,9 +494,55 @@ export function skillSupport(hero, db) {
 }
 
 // ---------- trận: cài vào World ----------
-// Sprite mặt đất: nhóm cũ, cộng các khung chỉ có mặt đất của hai hiệu ứng đã xác minh.
+// Sprite và khung mặc định vẽ trên mặt đất.
 const FX_MAT_DAT = new Set(["85ab1f14c7", "79dbe98a8f", "d2e55e8b52", "d05551038f", "7802f9d66d", "cf0dc5abaa", "eff5130341", "50c0b48752", "99d2d7e4f4"]);
 const fxMatDatKhung = (spr, frame) => (spr === "968b8365d5" && frame >= 6 && frame <= 7) || (spr === "89ea92f33c" && (frame <= 2 || (frame >= 11 && frame <= 14)));
+
+function veFxLop(VC, ctx, spr, frame, x, y, h, matDat) {
+  let ground, cut;
+  switch (spr) {
+    case "8f857a0bbe": ground = true; break;
+    case "77a966b465": ground = frame >= 3; break;
+    case "75985daa2d":
+      if (frame >= 2 && frame <= 4) cut = 32;
+      else ground = frame >= 5;
+      break;
+    case "f92a4c816a":
+      if (frame <= 12) cut = 40;
+      else ground = true;
+      break;
+    case "53308995da": break; // Chỉ kiếm ở lớp trước.
+    default: ground = FX_MAT_DAT.has(spr) || fxMatDatKhung(spr, frame);
+  }
+  if (ground !== undefined) {
+    if (ground === matDat) VC.draw(ctx, spr, frame, x, y, h);
+    return;
+  }
+
+  const path = new Path2D();
+  if (matDat) path.rect(x - 512, y - 512, 1024, 1024);
+  if (cut) {
+    path.rect(x - 512, y - 512, 1024, 512 - cut);
+  } else {
+    path.moveTo(x, y - 70);
+    path.lineTo(x + 5, y - 53);
+    path.lineTo(x + 10, y - 45);
+    path.lineTo(x + 3, y - 39);
+    path.lineTo(x + 3, y - 10);
+    path.lineTo(x - 3, y - 10);
+    path.lineTo(x - 3, y - 39);
+    path.lineTo(x - 10, y - 45);
+    path.lineTo(x - 5, y - 53);
+    path.closePath();
+  }
+  ctx.save();
+  try {
+    ctx.clip(path, "evenodd");
+    VC.draw(ctx, spr, frame, x, y, h);
+  } finally {
+    ctx.restore();
+  }
+}
 
 export function installVoCong(World) {
   Object.assign(World.prototype, {
@@ -1696,15 +1742,13 @@ export function installVoCong(World) {
           const dir = dirs > 1 ? dirN(Math.cos(m.a), Math.sin(m.a), dirs) : 0;
           const z = m.z || 0; // ném vòng cung: độ cao (m.lob)
           const frame = dir * per + f;
-          if ((FX_MAT_DAT.has(an.spr) || fxMatDatKhung(an.spr, frame)) !== matDat) continue;
-          VC.draw(ctx, an.spr, frame, m.x, m.y, d.h + z);
+          veFxLop(VC, ctx, an.spr, frame, m.x, m.y, d.h + z, matDat);
         }
       }
       for (const f of this.vfx || []) {
         if (bo && bo.has(f)) continue;
         const frame = Math.min(f.n - 1, (f.k0 || 0) + Math.floor(f.t / f.per));
-        if ((FX_MAT_DAT.has(f.k) || fxMatDatKhung(f.k, frame)) !== matDat) continue;
-        VC.draw(ctx, f.k, frame, f.e.x, f.e.y, f.h);
+        veFxLop(VC, ctx, f.k, frame, f.e.x, f.e.y, f.h, matDat);
       }
     },
     // bùa hại đang dính của người chơi khác e trong Tống Kim (bản chọn mục tiêu cùng tên — tongkim.js datNguoi) | null
