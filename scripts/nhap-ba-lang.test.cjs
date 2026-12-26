@@ -4,9 +4,10 @@ const assert = require('node:assert/strict');
 const { join } = require('../may-chu/nhap-ba-lang');
 
 function fixture(id = 11, sex = 'm') {
-  const h = { sex, lvl: 10, xp: 321, exp: 321, sp: 7, skillPoints: 7, zone: 53, x: 814, y: 527,
+  const series = [3, 4, 0, 1][id - 11];
+  const h = { sex, series, lvl: 10, xp: 321, exp: 321, sp: 7, skillPoints: 7, zone: 53, x: 814, y: 527,
     fac: null, camp: 0, dpV: 4, skills: { 101: 2 } };
-  const f = { id, key: 'demo' + id, series: [0, 1, 2, 4][id - 11], camp: 3, rank: 90,
+  const f = { id, key: 'demo' + id, series, camp: 3, rank: 90,
     minLevel: 10, sex: 'both', skills: [999] };
   const gan = { ok: true, zone: 53, role: 'nhap:' + id };
   return { h, f, gan };
@@ -36,6 +37,10 @@ for (const [reason, field, patch, code] of [
   ['wrong zone', 'gan', { zone: 52 }, 403],
   ['too far', 'gan', { ok: false }, 403],
   ['level 9', 'h', { lvl: 9 }, 400],
+  ['missing series', 'h', { series: undefined }, 400],
+  ['wrong series', 'h', { series: 4 }, 400],
+  ['string series', 'h', { series: '3' }, 400],
+  ['existing member with wrong series', 'h', { fac: 1, series: 4 }, 409],
   ['existing faction', 'h', { fac: 1 }, 409],
   ['existing camp', 'h', { camp: 2 }, 409],
   ['doiPhai', 'h', { doiPhai: true }, 409],

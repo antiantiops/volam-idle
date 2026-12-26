@@ -21,8 +21,8 @@ test('Ba Lang HTTP admission checks session, catalog and NPC; stale saves preser
   const { xuLyApi } = require('../may-chu/api');
   const tk = D.taoTk('balang_test', 'test-pass');
   tk.admin = false;
-  function reset(account = tk) {
-    account.nv[0] = { v: 1, slot: 0, name: 'Tester', sex: 'm', lvl: 10, exp: 0, gold: 0, xu: 0, bag: [], equip: {}, attr: {}, skills: {}, fac: null, camp: 0, dpV: 0 };
+  function reset(account = tk, series = 3) {
+    account.nv[0] = { v: 1, slot: 0, name: 'Tester', sex: 'm', series, lvl: 10, exp: 0, gold: 0, xu: 0, bag: [], equip: {}, attr: {}, skills: {}, fac: null, camp: 0, dpV: 0 };
     D.ghiTk(account);
   }
   reset();
@@ -60,11 +60,17 @@ test('Ba Lang HTTP admission checks session, catalog and NPC; stale saves preser
   }
   const read = () => D.docTk(tk.ten).nv[0];
   for (const [id, key, series] of cases) {
-    reset(D.docTk(tk.ten));
-    const stale = structuredClone(read());
+    const wrong = (series + 1) % 5;
+    reset(D.docTk(tk.ten), wrong);
     heartbeat(id === 14 ? 13 : id + 1);
     assert.equal(await join(id), 403, `wrong NPC for ${key}`);
     assert.equal(read().fac, null);
+    heartbeat(id);
+    assert.equal(await join(id), 400, `wrong series for ${key}`);
+    assert.equal(read().fac, null);
+    assert.equal(read().series, wrong);
+    reset(D.docTk(tk.ten), series);
+    const stale = structuredClone(read());
     heartbeat(id);
     assert.equal(await join(id), 200, key);
     function checkMembership(expectedSkills = {}) {

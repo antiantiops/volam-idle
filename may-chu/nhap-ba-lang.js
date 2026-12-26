@@ -29,13 +29,15 @@ function join(h, f, gan) {
       (h.camp != null && h.camp !== 0) || h.doiPhai) {
     reject(409, "Nhân vật đã thuộc môn phái hoặc doanh trại");
   }
+  if (h.series !== f.series) {
+    reject(400, "Ngũ hành của nhân vật không phù hợp với môn phái");
+  }
   return {
     ...h,
     fac: f.id,
     facKey: f.key,
     camp: f.camp,
     rank: f.rank,
-    series: f.series,
     skills: {},
     dpV: (Number.isInteger(h.dpV) ? h.dpV : 0) + 1,
   };
