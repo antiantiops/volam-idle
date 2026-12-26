@@ -1682,11 +1682,13 @@ function applyServer(j, at) {
     hero.skills = hero.skills || {}; for (const [id, m] of Object.entries(K.skMin)) if ((hero.skills[id] | 0) < m) hero.skills[id] = m;
     hero.pts = null; hero.skPts = null; fixPoints(hero); if (world) world.refreshStats(false); skillHud(); save();
   }
+  const themKN = j.knTang > (hero.knTang || 0);
+  if (themKN) { hero.knTang = j.knTang; hero.skPts = null; fixPoints(hero); skillHud(); }
   if (j.buff) { const cu = buffChiSo(hero.buff); hero.buff = j.buff; buffLuc = performance.now(); if (world && buffChiSo(j.buff) !== cu) world.refreshStats(false); } // trạng thái vật phẩm còn bao nhiêu giây (máy chủ — may-chu/do.js buffCon) // ô Hạng dải trên (thứ tự cấp trong máy chủ)
   // chợ trời (may-chu/cho-troi.js): sạp của mình (vừa định giá / thu hồi / mở / có người mua) + câu báo người bán
   if (j.sap && !(hero.sap && (hero.sap.v | 0) > (j.sap.v | 0))) hero.sap = j.sap; // bản cũ về muộn (2 việc liền nhau): bỏ
   for (const t of j.choTin || []) baoChoTin(t);
-  if (j.tui || j.nv || j.sap) { if (Net.me) Net.me.nv[hero.slot | 0] = JSON.parse(JSON.stringify(hero)); if (GW) { GW.refresh(true); if (j.sap) GW.cho.ve(); } }
+  if (j.tui || j.nv || j.sap || themKN) { if (Net.me) Net.me.nv[hero.slot | 0] = JSON.parse(JSON.stringify(hero)); if (GW) { GW.refresh(true); if (j.sap) GW.cho.ve(); } }
   // quà quản trị gửi (bảng quản trị — may-chu/quan-tri.js): túi / tiền đã cập nhật ở trên; báo ở khung tin + khung báo của client
   // he: quà hệ thống còn chờ vì túi đầy (boss vắng mặt, vượt ải, sự kiện — anh 16/11) — câu báo riêng, không phải "quà từ quản trị"
   const quaQt = (j.qua || []).filter((q) => !q.he), quaHe = (j.qua || []).filter((q) => q.he);

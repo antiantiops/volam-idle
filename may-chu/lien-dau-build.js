@@ -41,6 +41,8 @@ function validateSkills(h, fac, SK) {
   const fSkills = new Set(Array.isArray(fac.skills) ? fac.skills.map(Number) : []);
   const fBooks = new Set(Object.values(fac.books || {}).flat().map(Number));
   const mt = h.mt === undefined ? 0 : uint(h.mt, 'invalid mt');
+  const knTang = h.knTang === undefined ? 0 : uint(h.knTang, 'invalid knTang');
+  if (knTang > 1000000) throw new RangeError('invalid knTang');
   if (h.skMin !== undefined && h.skMin !== null && !isPlainObj(h.skMin)) throw new RangeError('invalid skMin');
   const rawMin = h.skMin || {};
 
@@ -67,7 +69,7 @@ function validateSkills(h, fac, SK) {
       spent += lv - minV;
     }
   }
-  if (spent > h.lvl - 1 + mt) throw new RangeError('skills over budget');
+  if (spent > h.lvl - 1 + mt + knTang) throw new RangeError('skills over budget');
 
   const copy = { lvl: h.lvl, skills: { ...skills }, skMin };
   DO.hamChieu(copy);

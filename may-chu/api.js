@@ -217,7 +217,7 @@ const TEN_BAD = /[\u0000-\u001f\u007f<>&"'`\\\u00ad\u061c\u115f\u1160\u180e\u200
 // + ô braille trống \u2800 (trông như dấu cách). Chỉ tên mới tạo (tenNv) — nhân vật cũ, đăng nhập, lưu không đổi; tên trang trí (ký hiệu Thái / Ả Rập, hoa văn Java, ★, †, ™) vẫn được
 const TEN_VH = /[\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/u;
 const GIU = ["phiPhongTop", "lvl", "exp", "gold", "xu", "bag", "equip", "looks", "uN", "locDo", "ruong", "tienRuong", "uyThac", "dangNhap", "ruongMo", "ruongPhu", "mkRuong", "khoa", "xoaMk",
-  "books", "skMin", "kyNangThem", "tiemNangThem", "mt", "tt", "buff", "bch", "sachV", "tuiTM", "tmHet",
+  "books", "skMin", "kyNangThem", "tiemNangThem", "mt", "knTang", "tt", "buff", "bch", "sachV", "tuiTM", "tmHet",
   "shxt", "daTau", "pld", "satThu", "dtc", "vuotAi", "va", "viemDe", "vd", "leadExp", "leadLv", "tayTuy", "quaTin", "luyen", "tlh", "onl", "pd", "thuongCap", "sap", "choTin", "sanNhim", "pq", "phiPhong", "mc", "tuLam", "rxCho", "rxDay", "rxMon", "ptChoK", "ptChoKhoa", "quaCho", "qtTin", "qtDi", "pt", "ptCho", "ptTin", "ptDay",
   "diemTk", "tkNgay", "tkTin", "bcTin", "kbhMoTin", "doiPhai", "dpV", "dpLuc", "muaLai", "thangSuKien",
   "bhMa", "ldTin", "dnCho", "bdas", "ccKn", "nsk"]; // bdas / ccKn: Báo Đáp Ân Sư (anh 16/11 — may-chu/bao-dap-an-su.js): số trong ngày + kinh nghiệm hương bao cả sự kiện, cấp kỹ năng Nhất Kỷ / Càn khôn còn hạn. dnCho: đồ thưởng đua ngựa còn giữ (túi đầy lúc về đích — 16/11, may-chu/dua-ngua.js; nhận ở Truy Phong Sứ Giả). ldTin: câu báo hoàn phí Lôi Đài (15/11 — may-chu/loi-dai.js hoan ghi thẳng tệp, nhịp gửi). bhMa: dấu phiếu bang hội đã nhận / đã trừ (14/11 — bang hội đợt 2, may-chu/bang-hoi.js HĐ 8: thiếu ở đây thì trình duyệt lưu nhân vật làm mất dấu -> giao lại / hoàn nhầm). doiPhai: chờ bái nhập phái mới (chiêu 90 / 120 mang sang), dpV: lần đổi phái, dpLuc: lúc chuyển phái — mỗi tuần 1 lần (11/11 — may-chu/doi-phai.js). kbhMoTin: món khóa có hạn vừa mở khóa, chờ nhịp báo (11/11 — do.js chuan; soát: thiếu ở đây thì trình duyệt lưu nhân vật làm câu báo lặp mãi / mất). bcTin: câu báo tiền thắng Bầu Cua (10/11). Trường của nhân vật do máy chủ quyết (pt*: Phân Thân — 05/11; diemTk / tkNgay / tkTin: Tống Kim — điểm Tống Kim, Huân công bài trong ngày, câu báo thưởng cuối trận — 06/11) (dòng 2: sách / điểm / trạng thái từ Kỳ Trân Các — 27/10; dòng 3: hoạt động — mảnh Sơn Hà Xã Tắc, Dã Tẩu, Phong Lăng Độ, Boss Sát thủ, Vượt Ải; thống soái — tổ đội 28/10; quà quản trị chưa báo — 28/10; Thiết La Hán, Online nhận thưởng — 31/10; sạp chợ trời — 02/11; số con Săn Nhím Béo Phì trong ngày, số đã chọn Phú Quý Cẩm Hạp, Phi Phong đã khoác, nhiệm vụ Võ Lâm Minh Chủ, Trợ Thủ tự làm nhiệm vụ đã mở khóa — 03/11)
@@ -413,7 +413,7 @@ function luuNv(res, tk, o, b) {
   const skMin = { ...(hero.skMin || {}) };
   if (hoaSon) for (const id of [1347,1349,1350,1351,1352,1354,1355,1356,1358,1360,1361,1362,1363,1364,1365,1366,1368,1369,1370,1372,1374,1375,1376,1377,1378,1379,1380,1381,1382,1384,1410,1411,1420,1421]) delete skMin[id];
   if (hoaSon) { hero.skMin = skMin; DO.hamChieu(hero); } // không khôi phục cấp miễn phí Hoa Sơn sau kiểm tra điểm
-  if (DO.diemDaDung(hero) > (hero.lvl || 1) - 1 + (hero.mt | 0)) for (const id of Object.keys(hero.skills)) if (!DO.laLuyen(id)) delete hero.skills[id];
+  if (DO.diemDaDung(hero) > (hero.lvl || 1) - 1 + (hero.mt | 0) + (hero.knTang | 0)) for (const id of Object.keys(hero.skills)) if (!DO.laLuyen(id)) delete hero.skills[id];
   for (const [id, m] of Object.entries(hero.skMin || {})) if ((hero.skills[id] | 0) < m) hero.skills[id] = m;
   // chiêu sách không thuộc phái đang ở: bỏ (anh 10/11 "đường môn đánh mà có hiệu ứng chiêu 12x của ngũ độc" — đổi phái bằng công cụ thử F10 chỉ xóa ở trình duyệt, cấp chiêu luyện /
   // skMin của phái cũ do máy chủ giữ nên 2 dòng trên trả lại, chiêu tự phát Hấp Tinh Yểm vẫn chạy trên tài khoản đã sang Đường Môn)
@@ -605,6 +605,7 @@ function nhip(res, tk, b, trang) {
     if (Array.isArray(h.tkTin) && h.tkTin.length) { ket.tkTin = h.tkTin; delete h.tkTin; ket.tui = tuiCua(h); ket.nv = nvCua(h); ghi = true; }
     else if (h.tkTin) { delete h.tkTin; ghi = true; }
     // quản trị vừa đổi nhân vật (anh 04/11 — quan-tri.js xu-ly): câu báo (tăng cấp, quà chờ) + cấp mới; giải kẹt: lệnh về Ba Lăng
+    if (h.knTang > 0) ket.knTang = h.knTang;
     if (h.qtTin && h.qtTin.length) { ket.qtTin = h.qtTin; delete h.qtTin; ket.nv = nvCua(h); ket.tui = tuiCua(h); ghi = true; }
     if (h.qtDi) { ket.qtDi = h.qtDi; delete h.qtDi; ghi = true; }
     if (h.quaTin && h.quaTin.length) { ket.qua = h.quaTin; delete h.quaTin; ket.tui = tuiCua(h); ket.nv = nvCua(h); ghi = true; }

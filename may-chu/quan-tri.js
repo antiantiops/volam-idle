@@ -246,6 +246,21 @@ function xuLy(qt, b, ctx) {
     return { msg: `Đã xóa cờ nghi dùng công cụ của ${tk.ten}` };
   }
   if (tk.admin) loi("Không xử lý tài khoản quản trị từ bảng này");
+  if (viec === "tang-kn") {
+    if (!qt.admin) loi("Chỉ tài khoản quản trị", 403);
+    const { o, diem } = b;
+    if (!Number.isInteger(o) || o < 0 || o >= D.SLOT_N) loi("Ô nhân vật không hợp lệ");
+    const h = tk.nv[o];
+    if (!h || !h.name || h.name !== b.tenNv || String(h.created ?? "") !== b.created) loi("Nhân vật đã thay đổi, vui lòng tải lại", 409);
+    const cu = h.knTang === undefined ? 0 : h.knTang;
+    if (!Number.isSafeInteger(cu) || cu < 0 || cu !== b.cu) loi("Số điểm đã thay đổi, vui lòng tải lại", 409);
+    if (!Number.isInteger(diem) || diem < 1 || diem > 1000 || cu + diem > 1000000) loi("Chỉ tặng 1–1000 điểm mỗi lần, tối đa 1.000.000 điểm mỗi nhân vật");
+    h.knTang = cu + diem;
+    h.qtTin = [...(h.qtTin || []), `Quản trị đã tặng bạn ${diem} điểm kỹ năng võ công`].slice(-10);
+    D.ghiTk(tk);
+    NK.ghi("qt", qt.ten, null, `Tặng ${diem} điểm võ công cho ${h.name} (${tk.ten}, ô ${o}): ${cu} → ${h.knTang}`);
+    return { msg: `Đã tặng ${diem} điểm kỹ năng võ công cho ${h.name}. Tổng đã tặng: ${h.knTang}.` };
+  }
   if (viec === "toi") { // dịch chuyển tới chỗ nhân vật đang chơi (mốc vị trí mới nhất — the-gioi.js dangChoi); khu đặc biệt (thuyền, ải, Tống Kim…) thì không
     const d = TG.dangChoi(tk.ten); if (!d) loi(`${tk.ten} không đang chơi`);
     const Z = DO.NOI.ZONES.get(d.zone);

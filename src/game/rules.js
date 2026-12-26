@@ -70,7 +70,7 @@ export function fixPoints(hero) {
   const used = hero.attr.str + hero.attr.dex + hero.attr.vit + hero.attr.eng, total = PTS_PER_LEVEL * ((hero.lvl || 1) - 1) + (hero.tiemNangThem | 0);
   if (hero.pts == null || used + hero.pts !== total) hero.pts = Math.max(0, total - used);
   const min = hero.skMin || {}, spent = Object.entries(hero.skills || {}).reduce((t, [id, v]) => t + (LUYEN.has(+id) ? 0 : Math.max(0, (v | 0) - (min[id] | 0))), 0);
-  const skTotal = SKILL_PTS_PER_LEVEL * ((hero.lvl || 1) - 1) + (hero.mt | 0);
+  const skTotal = SKILL_PTS_PER_LEVEL * ((hero.lvl || 1) - 1) + (hero.mt | 0) + (hero.knTang | 0);
   if (hero.skPts == null || spent + hero.skPts !== skTotal) hero.skPts = Math.max(0, skTotal - spent);
   return hero;
 }
