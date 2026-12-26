@@ -4,9 +4,10 @@ import { createRequire } from 'node:module';
 import { World } from '../src/game/world.js';
 import { kindOf, lvAttrs } from '../src/game/vocong.js';
 const require = createRequire(import.meta.url);
-const { hamChieu } = require('../may-chu/do.js');
+const DO = require('../may-chu/do.js');
+const { hamChieu } = DO;
 const db = JSON.parse(readFileSync(new URL('../assets/web/skill/skills.json', import.meta.url))).skills;
-const regular = [1347,1349,1350,1351,1354,1355,1358,1360,1372,1374,1375,1376,1378,1379,1380];
+const regular = [1347,1349,1350,1351,1354,1355,1358,1360,1370,1372,1374,1375,1376,1378,1379,1380];
 const exp = [1364,1382,1365,1369,1384];
 const hero = (skills, lvl = 150, fac = 10, facKey = 'huashan') => ({ lvl, fac, facKey, series: 2, skills });
 for (const id of regular) {
@@ -15,9 +16,19 @@ for (const id of regular) {
     const h = hero({[id]:99},lvl); hamChieu(h); assert.equal(h.skills[id],rank,`${id} at ${lvl}`);
   }
 }
-const h = hero(Object.fromEntries([...regular,...exp,1370,1368,1420,1421].map(id=>[id,1]))); hamChieu(h);
+const h = hero(Object.fromEntries([...regular,...exp,1368,1420,1421].map(id=>[id,1]))); hamChieu(h);
 assert.deepEqual(Object.keys(h.skills).map(Number).sort((a,b)=>a-b), [...regular,...exp].sort((a,b)=>a-b));
-for (const [id,req] of [[1378,40],[1379,50]]) {
+assert.equal(DO.laLuyen(1370), false);
+const untrained = hero({});
+DO.chuan(untrained);
+assert.equal(untrained.skills[1370], undefined);
+const invested = hero({1370:7});
+for (let i=0;i<2;i++) {
+  DO.chuan(invested);
+  assert.equal(invested.skills[1370], 7);
+  assert.equal(DO.diemDaDung(invested), 7);
+}
+for (const [id,req] of [[1370,10],[1378,40],[1379,50]]) {
   assert.equal(db[id].req,req); assert.equal(db[id].max,20); assert.equal(kindOf(db[id],db),'passive');
   for (const [fac,key] of [[1,'huashan'],[10,'other']]) { const x=hero({[id]:20},150,fac,key);hamChieu(x);assert.equal(x.skills[id],undefined); }
 }
@@ -44,4 +55,4 @@ for(let rank=0;rank<=20;rank++) for(let mp=0;mp<=100;mp++) {
   assert.deepEqual(w.handDamage(1372),world(0,mp).handDamage(1372));
 }
 assert.equal(world(20,100,1).hoaK(s,src),1);
-console.log('hoa-son-1378-1379: 20 playable; gates, curves, direct combat and exclusions passed');
+console.log('hoa-son-1378-1379: 21 playable; gates, curves, direct combat and exclusions passed');

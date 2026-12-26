@@ -267,7 +267,7 @@ const diemDaDung = (h) => Object.entries(h.skills || {}).reduce((t, [id, v]) => 
 const MOC = new Map(), mocCua = (t) => (+t >= 20 ? +t - 10 : +t);
 for (const f of SK.factions || []) for (const [t, ids] of Object.entries(f.tiers || {})) for (const id of ids) MOC.set(+id, mocCua(t));
 const HOA_SON_NATIVE = new Set([1347,1349,1350,1351,1352,1354,1355,1356,1358,1360,1361,1362,1363,1364,1365,1366,1368,1369,1370,1372,1374,1375,1376,1377,1378,1379,1380,1381,1382,1384,1410,1411,1420,1421]);
-const HOA_SON_REGULAR = new Set([1347,1349,1350,1351,1354,1355,1358,1360,1372,1374,1375,1376,1378,1379,1380]);
+const HOA_SON_REGULAR = new Set([1347,1349,1350,1351,1354,1355,1358,1360,1370,1372,1374,1375,1376,1378,1379,1380]);
 function chuanHoaHoaSonExp(h) {
   h.skills = h.skills || {};
   h.books = Array.isArray(h.books) ? h.books : [];

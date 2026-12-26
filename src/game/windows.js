@@ -2557,7 +2557,21 @@ export class GameWindows {
       const idx = from + sl.i, id = list[idx] ?? null, s = id != null && P.skillDb[id], lv = id != null ? this._skLv(id) : 0;
       sl.id = id;
       const ic = id != null && P.skillIcon[id];
-      if (ic) { const src = "assets/web/icon/" + ic; if (sl.icon.getAttribute("src") !== src) sl.icon.src = src; sl.icon.style.display = ""; } else sl.icon.style.display = "none";
+      const src = ic ? "assets/web/icon/" + ic : +id === 1370 ? "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+        <defs><radialGradient id="sky"><stop stop-color="#188779"/><stop offset="1" stop-color="#032128"/></radialGradient></defs>
+        <rect x="1" y="1" width="62" height="62" rx="6" fill="url(#sky)" stroke="#edbf62" stroke-width="2"/>
+        <path fill="#159a7b" d="M3 49 16 29 29 46 43 24 61 49V58H3Z"/>
+        <path fill="#73e9b7" d="M3 49 16 29 12 43 16 40 8 52ZM29 46 43 24 39 39 44 35 34 49Z"/>
+        <path fill="#054541" d="M3 54 22 41 36 53 52 40 61 51V60H3Z"/>
+        <path fill="#ffcf54" d="M55 24C48 0 10 0 7 30C4 61 51 69 57 33L61 38 57 20 49 36 54 33C49 62 7 58 10 30C13 5 45 2 55 24Z"/>
+        <g transform="rotate(38 32 32)">
+          <path fill="#96ffdf" stroke="#79ffda" stroke-opacity=".4" stroke-width="6" d="M32 1 27 13V43H37V13Z"/>
+          <path fill="#fffde1" d="M32 1 27 13V43H34V13Z"/>
+          <path fill="#442519" stroke="#ffd571" stroke-width="2" d="M29 44H35V59H29Z"/>
+          <path fill="#ffdb72" stroke="#743e12" d="M19 39 28 42 32 38 36 42 45 39 42 46 32 48 22 46ZM32 55 37 59 32 63 27 59Z"/>
+          <circle cx="32" cy="44" r="2.5" fill="#007665"/>
+        </g></svg>`) : null;
+      if (src) { if (sl.icon.getAttribute("src") !== src) sl.icon.src = src; sl.icon.style.display = ""; } else sl.icon.style.display = "none";
       w.set("SkillText_" + sl.i, id != null && lv > 0 ? lv : "", "fightSub");
       // anh 16/11 — Báo Đáp Ân Sư: đang được cộng cấp (Nhất Kỷ / Càn khôn) -> "+N" ở góc trên phải ô chiêu (anh: "20+2" dưới ô xấu, để lại vị trí cũ; màu không trùng
       // màu icon ngũ hành — CC_MAU); số dưới ô vẫn là cấp đã học (cộng điểm theo số này), N = phần cộng thật sau khi kẹp theo dữ liệu chiêu

@@ -390,7 +390,7 @@ const facOf = (h) => (h.fac == null ? { n: "Vô Môn Phái", series: h.series } 
 
 function selectScreen() {
   // Preview-only faction for NPC and skill panels; keep absent from character creation via nhap.
-  const previewFaction = { id: 10, key: "huashan", n: "Hoa Sơn phái", series: 2, camp: 3, campVi: "trung lập", nhap: 1, skills: [1347, 1349, 1350, 1372, 1374, 1375, 1351, 1376, 1354, 1378, 1355, 1379, 1358, 1360, 1380, 1364, 1382, 1365, 1369, 1384], tiers: { 10: [1347, 1349, 1350, 1372, 1374], 20: [1375], 30: [1351, 1376], 40: [1354, 1378], 50: [1355, 1379], 60: [1358, 1360, 1380] }, books: { 90: [1364, 1382], 120: [1365], 150: [1369, 1384] } };
+  const previewFaction = { id: 10, key: "huashan", n: "Hoa Sơn phái", series: 2, camp: 3, campVi: "trung lập", nhap: 1, skills: [1347, 1349, 1350, 1370, 1372, 1374, 1375, 1351, 1376, 1354, 1378, 1355, 1379, 1358, 1360, 1380, 1364, 1382, 1365, 1369, 1384], tiers: { 10: [1347, 1349, 1350, 1370, 1372, 1374], 20: [1375], 30: [1351, 1376], 40: [1354, 1378], 50: [1355, 1379], 60: [1358, 1360, 1380] }, books: { 90: [1364, 1382], 120: [1365], 150: [1369, 1384] } };
   const previewOn = Net.me?.sv?.hoaSonPreview === true;
   const hasHoaSon = previewOn || Object.values(Net.me?.nv || {}).some((h) => h && (h.fac === 10 || h.facKey === "huashan"));
   const factionIndex = P.factions.findIndex((f) => f.key === "huashan");
