@@ -12,6 +12,7 @@ it("339 visual-only missile dispatches 340 once per nearby target without damage
   const childFires = [], hits = [];
   const world = Object.assign(Object.create(World.prototype), {
     P: { skillDb: {}, vc: { sk: (id) => id === 339 ? { ev: { collide: 340 } } : null } },
+    map: { key: 'field' },
     vcDich: () => [target],
     fire(id, lv, opts) { childFires.push({ id, lv, ...opts }); },
     skDef: () => null,

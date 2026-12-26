@@ -35,6 +35,7 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
     constructor() { sampleCanvas = this; this.width = 1; this.height = 1; }
     getContext() {
       return {
+        clearRect() {},
         drawImage: (...args) => { this.lastSample = args; },
         getImageData: () => {
           sampleReads++;
@@ -51,6 +52,8 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
     else globalThis.OffscreenCanvas = previousOffscreenCanvas;
   });
   assert.ok(wingIds.length > 0);
+  // Wing06 revision 2532e3da8b05, indexed by direction.
+  const wing06XY = [[38, 88], [56, 103], [49, 91], [45, 93], [38, 94], [31, 93], [27, 91], [32, 103]];
   for (const id of wingIds) {
     const entry = manifest[String(id).padStart(2, '0')] ?? manifest[id];
     assert.ok(entry, `manifest entry ${id}`);
@@ -81,8 +84,8 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
       const offsets = id < 50 ? ({ 0: [0, -4], 3: [3, 2], 4: [0, 4], 5: [-3, 2] }[dir] || [0, 0]) : [0, 0];
       const [back, rise] = calibrated[id] || [0, 0];
       const angle = dir * Math.PI / 4;
-      const dx = Math.round(back * Math.sin(angle)), dy = Math.round(-back / 2 * Math.cos(angle)) - rise - (id === 6 && sampled ? 4 : 0);
-      assert.deepEqual(wd.slice(5), [
+      const dx = Math.round(back * Math.sin(angle)), dy = Math.round(-back / 2 * Math.cos(angle)) - rise;
+      assert.deepEqual(wd.slice(5), id === 6 ? [...wing06XY[dir], 320, 280] : [
         Math.round(200 + (20 - char.meta.anchor[0] + shoulderX - 80 + offsets[0] + dx) * 2),
         Math.round(300 + (30 - char.meta.anchor[1] + shoulderY - 61 + offsets[1] + dy) * 2),
         320, 280,
@@ -100,11 +103,14 @@ test('manifest wings draw with exact direction, position, depth, and 4x timing',
       assert.equal(clips.length, 0);
       assert.equal(clipped, false);
       assert.equal(draws.filter((d) => d[0]?.id === 'body').length, 1);
-      assert.equal(sampleReads - readsBefore, Number(sampled));
-      if (sampled) {
-        assert.deepEqual(sampleCanvas.lastSample.slice(1), [3, 4 + Math.round(shoulderY), 100, 1, 0, 0, 100, 1]);
+      const angled = [2, 3, 5, 6].includes(dir);
+      const expectedReads = id === 6 ? (angled ? 11 : 2) : Number(sampled);
+      assert.equal(sampleReads - readsBefore, expectedReads);
+      if (expectedReads) {
+        const lastRow = id === 6 ? (angled ? 22 : 18) : Math.round(shoulderY);
+        assert.deepEqual(sampleCanvas.lastSample.slice(1), [3, 4 + lastRow, 100, 1, 0, 0, 100, 1]);
         char.draw(ctx, look, opt);
-        assert.equal(sampleReads - readsBefore, 1, 'same sprite row must be cached');
+        assert.equal(sampleReads - readsBefore, expectedReads, 'same sprite rows must be cached');
       }
       for (let ms = 0; ms <= 120; ms++) {
         const duration = Math.max(entry.durationMs || 0, entry.timesMs.at(-1) + Math.max(1, entry.timesMs.at(-1) - entry.timesMs.at(-2)));

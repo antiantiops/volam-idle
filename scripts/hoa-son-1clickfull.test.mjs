@@ -38,6 +38,7 @@ test('skill 1382 runtime data and cast match staged Hoa Son behavior', () => {
 
   const world = new World();
   world.P = { skillDb: skills.skills, vc: { sk: (id) => vocong.sk[id], mi: (id) => vocong.mi[id] } };
+  world.map = { key: 'field' };
   world.player = { x: 100, y: 100, mp: 100, cd: {}, cast: { id: 1382, lv: 20, point: [200, 100] } };
   world.castFire();
   assert.equal(world.player.mp, 35);
@@ -76,6 +77,7 @@ test('starter cast pays mana and launches the real catalog projectile', () => {
   for (const [id, lv, mp] of [[1347, 1, 45], [1347, 20, 40], [1372, 1, 40], [1372, 20, 20]]) {
     const world = new World();
     world.P = { skillDb: skills.skills, vc: { sk: (id) => vocong.sk[id], mi: (id) => vocong.mi[id] } };
+    world.map = { key: 'field' };
     world.player = { x: 100, y: 100, mp: 50, cd: {}, cast: { id, lv, point: [200, 100] } };
     world.castFire();
     assert.equal(world.player.mp, mp);

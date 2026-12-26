@@ -501,6 +501,7 @@ test('native heavy 998 doubles only eligible missile 88 physical and cold damage
       const w = Object.create(World.prototype);
       w.P = { vc, skillDb }; w.hero = { sex: 'm', start: { str: 20, dex: 20, vit: 20, eng: 20 }, skills: {}, equip: { Mantle: { k: 'mantle:gold:3491' } } };
       w.player = { kind: 'hero', hp: 20, hpMax: 100, dmg: [20, 20], def: 0, buffs: new Map(), elem: {}, enh: {}, vsSeries: {} };
+      w.map = { key: 'field' };
       w.time = 100; w.hao = [0, 0]; w.dev = {}; w.mobs = []; w.quaiVC = { hieuUngToiDa: 0 };
       w.text = () => {}; w.refreshStats = () => {};
       return w;

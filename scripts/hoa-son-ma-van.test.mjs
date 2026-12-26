@@ -18,6 +18,7 @@ function makeWorld(skStub = () => ({})) {
     elem: {}, elemMagic: {}, vsSeries: {}, crit: 0, enh: {}, tkBua: null,
   };
   Object.assign(w, {
+    map: { key: 'field' },
     hero: { lvl: 90, fac: 10, facKey: 'huashan', series: 2, skills: { 1380: 1, 1384: 1 } },
     player,
     dev: {},

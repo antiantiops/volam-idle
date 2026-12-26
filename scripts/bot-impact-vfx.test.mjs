@@ -11,6 +11,7 @@ function fixture({ id = 321, range = false, colVanish = false, fall = null, targ
   const skillDb = {};
   const world = Object.assign(Object.create(World.prototype), {
     P: { skillDb, vc: { sound: () => null, sk: () => collideEvent ? { ev: { collide: collideEvent } } : null } },
+    map: { key: 'field' },
     vcDich: () => target ? [mob] : [],
     fire(skill, lv, opts) { calls.fire.push({ skill, lv, opts }); },
     misHit() { throw Error("unexpected damage"); },
