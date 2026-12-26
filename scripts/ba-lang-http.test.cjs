@@ -67,7 +67,7 @@ test('Ba Lang HTTP admission checks session, catalog and NPC; stale saves preser
     assert.equal(read().fac, null);
     heartbeat(id);
     assert.equal(await join(id), 200, key);
-    function checkMembership() {
+    function checkMembership(expectedSkills = {}) {
       const hero = read();
       assert.equal(hero.fac, id);
       assert.equal(hero.facKey, key);
@@ -75,11 +75,17 @@ test('Ba Lang HTTP admission checks session, catalog and NPC; stale saves preser
       assert.equal(hero.camp, 3);
       assert.equal(hero.rank, 90);
       assert.equal(hero.dpV, stale.dpV + 1);
-      assert.deepEqual(hero.skills, {});
+      assert.deepEqual(hero.skills, expectedSkills);
     }
     checkMembership();
     assert.equal(await join(id), 409, `rejoin ${key}`);
     assert.equal((await request('/api/nv/0', { hero: stale }, 'PUT')).status, 200);
     checkMembership();
+    const fresh = structuredClone(read());
+    fresh.skills[4] = 1;
+    assert.equal((await request('/api/nv/0', { hero: fresh }, 'PUT')).status, 200);
+    checkMembership({ 4: 1 });
+    assert.equal((await request('/api/nv/0', { hero: stale }, 'PUT')).status, 200);
+    checkMembership({ 4: 1 });
   }
 });
