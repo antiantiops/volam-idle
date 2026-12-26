@@ -1529,6 +1529,18 @@ export class World {
     else if (this.dev.oneHit && dst.kind === "mob") { const chung = !!(dst.btg || dst.nhim || dst.vaDoi || dst.mcv); dmg = { v: Math.max(1, Math.ceil(chung ? Math.max(dst.hp || 0, dst.hpMax || 0) * 2 : dst.hp)), crit: true }; }
     if (dmg.miss) { this.text(dst, "Né", "#cfd8dc"); return; }
     if (dmg.none) return;
+    if (dst === this.player && this.hero?.fac === 10 && this.hero.facKey === "huashan" && dmg.v > 0 && !dmg.poison && !dmg.reflect && this.others?.size) {
+      const s = this.P?.skillDb?.[1370], rank = s && this.skLv(1370);
+      const [group, , pct] = rank > 0 && s.lv?.addblockrate?.[Math.min(20, rank) - 1] || [];
+      if (group > 0 && pct > 0) {
+        // ponytail: radius 0 dùng tầm vòng web đến khi xác nhận tầm native.
+        const range = this.tamVong(s);
+        let n = 0;
+        for (const e of this.others.values()) if (e.hp > 0 && ldist(dst.x, dst.y, e.x, e.y) <= range) n++;
+        const chance = Math.min(100, Math.floor(n / group) * pct);
+        if (chance > 0 && Math.random() * 100 < chance) { this.text(dst, "Hóa giải", "#cfd8dc"); return; }
+      }
+    }
     if (dst === this.player && this.hero?.fac === 10 && this.hero.facKey === "huashan" && dmg.noi === true && dmg.v > 0 && !dmg.poison && !dmg.reflect && this.P.vc) {
       const rank = this.skLv(1378), key = dmg.xa === false ? "meleedamagereturnmana_p" : "rangedamagereturnmana_p", pct = this.skDef(1378)?.lv?.[key]?.[Math.min(20, rank) - 1]?.[0] || 0;
       if (pct > 0) dmg = { ...dmg, v: Math.max(0, dmg.v - Math.floor(dmg.v * pct / 100)) };

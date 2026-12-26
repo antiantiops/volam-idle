@@ -412,6 +412,8 @@ function luuNv(res, tk, o, b) {
   const hoaSon = hero.fac === 10 && hero.facKey === "huashan";
   const skMin = { ...(hero.skMin || {}) };
   if (hoaSon) for (const id of [1347,1349,1350,1351,1352,1354,1355,1356,1358,1360,1361,1362,1363,1364,1365,1366,1368,1369,1370,1372,1374,1375,1376,1377,1378,1379,1380,1381,1382,1384,1410,1411,1420,1421]) delete skMin[id];
+  const legacy1364 = cu.skMin?.[1364];
+  if (hoaSon && cu.fac === 10 && cu.facKey === "huashan" && cu.lvl >= 50 && Number.isInteger(legacy1364) && legacy1364 >= 1 && legacy1364 <= 20) skMin[1364] = legacy1364;
   if (hoaSon) { hero.skMin = skMin; DO.hamChieu(hero); } // không khôi phục cấp miễn phí Hoa Sơn sau kiểm tra điểm
   if (DO.diemDaDung(hero) > (hero.lvl || 1) - 1 + (hero.mt | 0)) for (const id of Object.keys(hero.skills)) if (!DO.laLuyen(id)) delete hero.skills[id];
   for (const [id, m] of Object.entries(hero.skMin || {})) if ((hero.skills[id] | 0) < m) hero.skills[id] = m;

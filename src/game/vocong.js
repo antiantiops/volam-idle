@@ -412,10 +412,9 @@ export const statsOnly = (A) => Object.fromEntries(Object.entries(A).filter(([k]
 export function skillB(hero, db, wk, buffs, auraId, ngoai, eq) {
   const B = emptyB(), sk = skCong(hero, db, undefined, eq);
   for (const [id, lv] of Object.entries(sk)) { const s = db[id]; if (s && lv > 0 && s.style === 3 && !timedBuff(s) && eqtOk(s, wk)) {
-    const A = statsOnly(lvAttrs(s, lv));
-    // Hoa Sơn 1349: native DoAttack picks max of normal/yang attack speed.
-    if (+id === 1349 && A.attackspeed_v && A.attackspeed_yan_v) { A.attackspeed_v = [Math.max(A.attackspeed_v[0], A.attackspeed_yan_v[0]), ...A.attackspeed_v.slice(1)]; delete A.attackspeed_yan_v; }
-    addAttrs(B, A);
+    const raw = lvAttrs(s, lv);
+    if (+id === 1375) B.skillEnhance = (B.skillEnhance ?? 0) + (raw.skill_enhance?.[0] ?? 0);
+    addAttrs(B, statsOnly(raw));
   } }
   for (const b of (buffs || new Map()).values()) {
     if (b.id === 1376 || b.id === 1381) { const A = { ...b.attrs }; delete A.sorbdamage_yan_p; delete A.sorbdamage_p; addAttrs(B, A); }
@@ -1064,8 +1063,10 @@ export function installVoCong(World) {
       if (!e.alive) return;
       // chiêu 120 tự phát khi đòn có độc / lửa (engine KNpc::ReceiveDamage autoattackskill — Ngũ Độc Hấp Tinh Yểm, Cái Bang Hỗn Thiên Khí Công)
       const hoa = this.hero?.fac === 10 && this.hero.facKey === "huashan";
-      if (A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0) this.trigAuto("autoattackskill", e, hoa ? -1369 : 0);
-      if (hoa && m.src.root !== 1368 && p.buffs.has(1369)) this.trigAuto("autoattackskill", e, 1369);
+      if (A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0) this.trigAuto("autoattackskill", e, hoa ? [1364, 1369] : 0);
+      if (hoa && m.src.root !== 1363 && m.src.root !== 1368) {
+        for (const id of [1364, 1369]) if (p.buffs.has(id)) this.trigAuto("autoattackskill", e, id);
+      }
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (A.stun_p[1] || 9) * TICK);
       if (A.frozen_action?.[0] === 1 && A.frozen_action[1] > 0) e.stunUntil = Math.max(e.stunUntil || 0, this.time + A.frozen_action[1] * TICK);
       if (r.cold > 0) this.slowMob(e, this.quaiVC ? this.khungCham(A) : null);
@@ -1180,7 +1181,7 @@ export function installVoCong(World) {
     trigAuto(key, e, filter = 0) {
       const p = this.player, cd = (p.trigCd = p.trigCd || {});
       for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) {
-        if (filter > 0 && +sid !== filter || filter < 0 && +sid === -filter) continue; // + cấp Báo Đáp Ân Sư (anh 16/11)
+        if (Array.isArray(filter) ? filter.includes(+sid) : filter > 0 && +sid !== filter || filter < 0 && +sid === -filter) continue; // + cấp Báo Đáp Ân Sư (anh 16/11)
         const s = this.skDef(sid); if (!s || !(lv > 0)) continue;
         // autodeathskill (Thiên Nhẫn Ma Âm Phệ Phách — dòng không hết hạn, có từ lần ra chiêu đầu): chết thì tự phát chiêu Hoảng loạn (anh 10/11 soát chiêu 120)
         if (key === "autodeathskill" ? !(p.cd && p.cd[sid]) : s.style !== 3 && !p.buffs.has(+sid)) continue;
@@ -1590,8 +1591,10 @@ export function installVoCong(World) {
     // ---------- bùa lợi / vòng sáng ----------
     buffOn(id, lv) {
       const s = this.skDef(id); if (!s) return;
-      const L0 = lvAttrs(s, lv), A = statsOnly(L0), dur = Math.max(0, ...Object.values(A).map((v) => (v[1] > 0 ? v[1] : 0)));
-      if (!dur || !Object.keys(A).length) return;
+      const L0 = lvAttrs(s, lv), A = statsOnly(L0);
+      const procDur = (id === 1364 || id === 1369) ? L0.autoattackskill?.[1] : 0;
+      const dur = Math.max(procDur > 0 ? procDur : 0, ...Object.values(A).map((v) => (v[1] > 0 ? v[1] : 0)));
+      if (!dur) return;
       // dòng ignorenegativestate_p [mức, khung] + missle_missrate (client: đạn trượt = không có tác dụng): xác suất theo cấp như ô xem chiêu (anh 08/11)
       if (A.ignorenegativestate_p && L0.missle_missrate && Math.random() * 100 < L0.missle_missrate[0]) return;
       const k = this.P.vc.sk(id);
