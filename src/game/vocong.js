@@ -193,6 +193,15 @@ export class VoCongPack {
     let f = e.fr[i];
     if (!f) {
       const d = e.o.frame(i), cv = d.w && d.h ? mkCanvas(d.w, d.h) : null;
+      const matte = { "77a966b465": 8, "8f857a0bbe": 8, "53308995da": 8, "9e95bc9b7d": 5,
+        "50712220b1": 4, "0c23ea0fd7": 4, "0ecc51b218": 4, f92a4c816a: 4 }[k];
+      if (cv && matte) {
+        const p = d.rgba;
+        for (let j = 0; j < p.length; j += 4) {
+          for (let c = j; c < j + 3; c++) p[c] = Math.max(0, p[c] - matte);
+          if (!(p[j] || p[j + 1] || p[j + 2])) p[j + 3] = 0;
+        }
+      }
       if (cv) cv.getContext("2d").putImageData(new ImageData(d.rgba, d.w, d.h), 0, 0);
       f = e.fr[i] = { cv, w: d.w, h: d.h, ox: d.ox, oy: d.oy };
     }
@@ -1620,6 +1629,11 @@ export function installVoCong(World) {
     vfxAt(k, info, e, h = 0) {
       if (!k) return;
       const key = typeof k === "string" ? k : k.spr, M = this.P.vc.M.spr[key]; if (!M) return;
+      if (["77a966b465", "e9b9b92ca5", "506ea708a3", "f1ddb65fcd"].includes(key)) {
+        if (this.vfx?.some(v => v.k === key && v.t < v.dur &&
+          (v.e === e || (e?.x != null && e.y != null && v.e?.x === e.x && v.e.y === e.y)))) return;
+        info = null;
+      }
       const n = info && info.n ? info.n : M.n, per = info && info.interval ? info.interval * TICK : Math.max(20, M.interval || 50) / 1000;
       const k0 = (info && info.from) || 0; // vẽ tiếp từ khung k0 (đạn hết đời giữa chừng hình)
       (this.vfx = this.vfx || []).push({ k: key, n, k0, per, e, h, t: 0, dur: (n - k0) * per });
