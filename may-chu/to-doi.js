@@ -197,7 +197,7 @@ function coMo(tk) { const d = doiCua(tk); return !!d && d.truong === tk && d.mo 
 // Tam Thanh; Thiếu Lâm 15 Bất Động Minh Vương; Nga My 93 Từ Hàng Phổ Độ); tối đa 1 tin / BUA_CACH ms mỗi người
 // Anh 13/11 lượt 88: + 716 Võ Đang Xuất Ứ Bất Nhiễm — tác dụng vùng lên đồng đội quanh người dùng (trình duyệt vocong.js buaVungDoi): tin mang ds = [tên đồng đội] (≤ 8) thay
 // ten; trong Tống Kim (vào trận là rời đội) đồng đội = người cùng phe trận (tong-kim.js pheCua)
-const BUA_DOI = new Set([15, 93, 171, 173, 178, 716]), BUA_VUNG = new Set([716]), BUA_CACH = 250;
+const BUA_DOI = new Set([15, 93, 171, 173, 178, 716, 1965]), BUA_VUNG = new Set([716, 1965]), BUA_CACH = 250;
 // anh 18/11: ở bãi Vượt Ải ("ải") / Viêm Đế ("viêm đế") bùa lợi Côn Lôn 171 / 173 / 178 + Thiếu Lâm 15 Bất Động Minh Vương tự dùng thì đồng đội quanh người dùng cũng nhận
 // (trình duyệt vocong.js BUA_VUNG_AI — tin mang ds như 716)
 const BUA_VUNG_AI = new Set([15, 171, 173, 178]), BAI_VUNG_AI = new Set(["ải", "viêm đế"]);
@@ -208,6 +208,11 @@ WS.nhan("buaDoi", (kn, m) => {
   const ds = vung && Array.isArray(m.ds) ? m.ds.filter((x) => typeof x === "string").slice(0, 8) : typeof m.ten === "string" ? [m.ten] : [];
   if (!BUA_DOI.has(id) || !(lv >= 1 && lv <= 40) || !ds.length || t - (kn.buaLuc || 0) < BUA_CACH) return;
   const d = doiCua(kn.ten), toi = TG.dangChoi(kn.ten); if (!toi) return;
+  if (id === 1965) {
+    if (!Array.isArray(m.ds)) return;
+    const nv = require('./du-lieu').docTk(kn.ten)?.nv?.[toi.o], learned = Number(nv?.skills?.[1965]);
+    if (nv?.fac !== 11 || nv.facKey !== 'wuhuntang' || !(learned > 0) || lv > Math.min(20, learned + 5)) return;
+  }
   // bãi luyện công: bùa / hồi máu lên đồng đội chỉ ở bản quái chung (anh 06/11 "buff chỉ có thể cộng ở bãi quái chung" — trình duyệt World.chiaBuff)
   const N = require("./do.js").NOI, Z = N.ZONES.get(kn.zone); if (Z && N.FARM.has(Z.kind) && !kn.chung) return;
   const TKM = require("./tong-kim.js"), pheMinh = TKM.pheCua(kn.ten, kn.zone), ldMinh = LD().cpCua(kn.ten, kn.zone); // ldMinh: bên lôi đài 12 / 13 (người xem / bị hạ 0)

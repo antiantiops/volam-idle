@@ -328,7 +328,16 @@ function chuanHoaBaLangExp(h) {
     h.books.push(id);
   }
 }
+const VU_HON_NOI_BO = new Set([1966, 1968, 1970, 1973, 1978, 1988, 1989, 1991, 1992]);
+function locChieuVuHon(h) {
+  for (const id of VU_HON_NOI_BO) {
+    delete h.skills?.[id];
+    delete h.skMin?.[id];
+    delete h.luyen?.[id];
+  }
+}
 function hamChieu(h) {
+  locChieuVuHon(h);
   const sk = h.skills || {}, min = h.skMin || {}, lv = h.lvl || 1;
   for (const [id, c] of Object.entries(sk)) {
     const baLang = BA_LANG_EXP.get(+id);
@@ -990,6 +999,7 @@ function chuan(h) {
     return R;
   });
   h.looks = kieuDang(h);
+  locChieuVuHon(h);
   // sách võ công (anh 27/10): chiêu 90 / 120 / 150 chỉ học bằng sách (h.books — máy chủ giữ). Nhân vật có trước: chiêu sách đã cộng điểm coi
   // như đã đọc sách (1 lần — sachV)
   if (!h.sachV) { const B = new Set(h.books || []); for (const [id, lv] of Object.entries(h.skills || {})) if ((lv | 0) > 0 && CHIEU_SACH.has(+id) && !BA_LANG_EXP.has(+id)) B.add(+id); h.books = [...B]; h.sachV = 1; }

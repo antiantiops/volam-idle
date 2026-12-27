@@ -452,9 +452,16 @@ export function skillB(hero, db, wk, buffs, auraId, ngoai, eq) {
   for (const [id, lv] of Object.entries(sk)) { const s = db[id]; if (s && lv > 0 && s.style === 3 && !timedBuff(s) && eqtOk(s, wk)) {
     const raw = lvAttrs(s, lv);
     if (+id === 1375) B.skillEnhance = (B.skillEnhance ?? 0) + (raw.skill_enhance?.[0] ?? 0);
-    addAttrs(B, statsOnly(raw));
+    const stats = statsOnly(raw);
+    if (+id === 1984) B.arPct += raw.attackrating_p?.[0] ?? 0;
+    if (+id === 1964 && !stats.addfiredamage_v) B.elem.fire = (B.elem.fire ?? 0) + (raw.addfiredamage_v?.[0] ?? 0);
+    if (+id === 1980) {
+      const { attackspeed_yan_v, ...rest } = stats;
+      addAttrs(B, rest);
+    } else addAttrs(B, stats);
   } }
   for (const b of (buffs || new Map()).values()) {
+    if (b.id === 1982) B.skillEnhance = (B.skillEnhance ?? 0) + (b.attrs.skill_enhance?.[0] ?? 0);
     if (b.id === 1376 || b.id === 1381) { const A = { ...b.attrs }; delete A.sorbdamage_yan_p; delete A.sorbdamage_p; addAttrs(B, A); }
     else addAttrs(B, b.attrs);
   }
@@ -593,6 +600,12 @@ export function installVoCong(World) {
       return Math.max(CELL, (n > 1 ? (n * CELL) / 2 : 0) + (cells + 0.5) * CELL - (d.range ? 0 : 16));
     },
     skCost(id, lv) { if (this.dev && this.dev.noMana) return 0; const A = lvAttrs(this.skDef(id), lv); return (A.skill_cost_v && A.skill_cost_v[0]) || 0; }, // công cụ thử: không tốn nội lực
+    vhRageCost(sp) { return sp?.[0] === 1976 && sp[1] === 0 && sp[2] > 0 ? sp[2] : 0; },
+    vhSetRage(n) {
+      const p = this.player, old = p.vhRage || 0;
+      p.vhRage = n;
+      if (n !== old) this.text(p, `Nộ: ${n}`, "#ff984c");
+    },
     // dùng được chiêu id lúc này không: { ok } hoặc { why: câu báo }
     skCan(id, cost = true) {
       const s = this.skDef(id), k = this.P.vc && this.P.vc.sk(id), lv = this.skLv(id), p = this.player;
@@ -603,6 +616,7 @@ export function installVoCong(World) {
       if (!eqtOk(s, this.wk)) return { why: WEAPON_MSG, weapon: true };
       if (s.horse === 1 ? this.riding() : s.horse === 2 && !this.riding()) return { why: HORSE_MSG[s.horse], horse: s.horse };
       if ((p.cd[id] || 0) > this.time) return { why: `${s.n}: chưa hồi chiêu`, cd: true };
+      if (cost && (p.vhRage || 0) < this.vhRageCost(lvAttrs(s, lv).cost_sp)) return { why: "Không đủ Nộ", mp: true };
       if (cost) { const c = this.skCost(id, lv), t = s.cost ? s.cost.type : 0, have = t === 1 ? p.st : t === 2 ? p.hp - 1 : p.mp; if (have < c) return { why: t === 1 ? "Không đủ thể lực" : t === 2 ? "Không đủ sinh lực" : "Không đủ nội lực", mp: true }; }
       return { ok: true };
     },
@@ -685,7 +699,7 @@ export function installVoCong(World) {
       // (10 vòng = 310 đơn vị), tới nơi / vướng vật cản / hết vòng thì đánh ngay tại chỗ (động tác 0 khung, không vung — dashEnd). Không cần
       // mục tiêu: lướt về điểm nhắm; có bóng mờ (NeedShadow)
       if (s.style === 1 && k.form === 11 && ((target && target.alive) || point)) {
-        p.cast = null; this.castPay(id, lv);
+        p.cast = null; if (!this.castPay(id, lv)) return;
         p.dash = { id, lv, tgt: target && target.alive ? target : null, to: target ? [target.x, target.y] : point, speed: DASH_V * SCALE, left: this.dashN(k) * TICK, gT: 0 };
         p.ghosts = []; p.atkT = 0; this.setAct(p, "run");
         const snd0 = this.P.vc.sound(this.hero.sex === "f" ? k.snd[1] || k.snd[0] : k.snd[0] || k.snd[1]); if (snd0) this.P.audio.play(snd0, 0.6);
@@ -704,7 +718,7 @@ export function installVoCong(World) {
         const vg = this.zone && this.zone.kind === "lôi đài" && this.map.vung ? this.map.vung(p.x, p.y) : null, toi = (x, y) => this.map.walkable(x, y) && (vg == null || this.map.vung(x, y) === vg);
         for (let i = 0; i < 24 && !toi(tx, ty); i++) { tx = p.x + (tx - p.x) * 0.9; ty = p.y + (ty - p.y) * 0.9; }
         if (!toi(tx, ty) || ldist(p.x, p.y, tx, ty) < 8) return;
-        this.castPay(id, lv);
+        if (!this.castPay(id, lv)) return;
         if (k.pre) this.vfxAt(k.pre, null, { x: p.x, y: p.y }, 0);
         p.ghosts = [{ x: p.x, y: p.y, dir: p.dir, t: p.t, at: this.time }];
         p.x = tx; p.y = ty; p.path = null; p.goal = null; p.atkT = 0; this.setAct(p, "stand");
@@ -719,17 +733,21 @@ export function installVoCong(World) {
     // trừ nội lực / thể lực / sinh lực, đặt hồi chiêu TimePerCast / skill_mintimepercast_v
     castPay(id, lv) {
       const p = this.player, s = this.skDef(id), k = this.P.vc.sk(id), A = lvAttrs(s, lv);
+      const rage = this.vhRageCost(A.cost_sp);
+      if ((p.vhRage || 0) < rage) return false;
       const cost = this.skCost(id, lv), t = s.cost ? s.cost.type : 0;
       if (t === 1) p.st = Math.max(0, p.st - cost); else if (t === 2) p.hp = Math.max(1, p.hp - cost); else p.mp = Math.max(0, p.mp - cost);
       const cdT = (A.skill_mintimepercast_v && A.skill_mintimepercast_v[0]) || k.tpc || 0;
       if (cdT && !(this.dev && this.dev.noCd)) { p.cd[id] = this.time + cdT * TICK; (p.cdLen = p.cdLen || {})[id] = cdT * TICK; } // cdLen: độ dài hồi chiêu (lớp hồi chiêu trên ô); công cụ thử: không hồi chiêu
       if (p.once === id) p.once = null;
+      if (rage) this.vhSetRage(p.vhRage - rage);
+      return true;
     },
     // tới nhịp ra đòn: trừ nội lực, ra chiêu (xong động tác là ra chiêu kế ngay — không đứng chờ)
     castFire() {
       const p = this.player, c = p.cast; if (!c) return;
       const s = this.skDef(c.id), k = this.P.vc.sk(c.id);
-      this.castPay(c.id, c.lv);
+      if (!this.castPay(c.id, c.lv)) { p.cast = null; return; }
       const kind = kindOf(s, this.P.skillDb);
       // bùa lợi dùng lên đồng đội (c.ally — Trợ Thủ "Bùa lợi cho đồng đội", world.js buaDoi): máy người đó cộng bùa, mình không
       // Võ Đang 120 Xuất Ứ Bất Nhiễm (716, chiêu phụ Start 738 — anh 08/11 "check xem có hiệu quả xóa trạng thái dị thường và miễn nhiễm chưa, như client"): dòng
@@ -744,9 +762,9 @@ export function installVoCong(World) {
     // Võ Đang 120 Xuất Ứ Bất Nhiễm (anh 13/11 lượt 88 "chiêu này có tác dụng với đồng đội xung quanh nữa"): đạn 274 của chiêu là "Khu vực đồng đội" (friend, DmgRange 10 ô) ->
     // đồng đội đứng trong vùng đó quanh mình nhận dòng của 716 (máy họ cộng — main.js onBuaVung -> may-chu/to-doi.js "buaDoi" ds -> buaTuDoi). Đồng đội = cùng tổ đội; trong
     // Tống Kim (rời đội khi vào trận) = người cùng phe. Trước: chỉ bản thân nhận (chiêu phụ 738)
-    buaVungDoi(id, lv, k) {
+    buaVungDoi(id, lv, k, center = this.player) {
       if (!this.onBuaVung) return;
-      const mi = k && k.mis && this.P.vc.mi(k.mis), n = vungO((mi && mi.dmgR) || 10), p = this.player, ds = [];
+      const mi = k && k.mis && this.P.vc.mi(k.mis), n = vungO((mi && mi.dmgR) || 10), p = center, ds = [];
       if (this.tk) { for (const e of this.tk.nguoi.values()) if (e.alive && e.tkPhe === this.tk.phe && inVung(p.x, p.y, e, n)) ds.push(e.tkn || e.name); }
       else for (const ten of this.doiTen || []) { const e = this.others.get(ten); if (e && e.hp !== 0 && e.act !== "die" && inVung(p.x, p.y, e, n)) ds.push(ten); }
       if (ds.length) this.onBuaVung(ds.slice(0, 8), +id, lv);
@@ -919,8 +937,32 @@ export function installVoCong(World) {
     vcUpdate(dt) {
       if (this.vcLater && this.vcLater.length) { const now = this.time, due = this.vcLater.filter((x) => x.at <= now); this.vcLater = this.vcLater.filter((x) => x.at > now); for (const x of due) x.fn(); }
       const p = this.player;
+      const rageLv = p.hp > 0 && this.hero.fac === 11 && this.hero.facKey === "wuhuntang" && this.skLv(1976);
+      if (rageLv > 0) {
+        const A = lvAttrs(this.skDef(1976), rageLv), cap = A.special_point_base?.[2];
+        const interval = (A.autocastskill?.[2] >> 8) * TICK;
+        const elapsed = (p.vhRageT || 0) + dt, count = interval > 0 ? Math.floor(elapsed / interval + 1e-9) : 0;
+        p.vhRageT = Math.max(0, elapsed - count * interval);
+        const add = count ? lvAttrs(this.skDef(1989), 1).special_point_add?.[2] || 0 : 0;
+        this.vhSetRage(Math.min(cap || 0, (p.vhRage || 0) + count * add));
+      } else {
+        p.vhRageT = 0; this.vhSetRage(0);
+      }
       // bùa hết giờ (hoặc trọng thương) -> bỏ, tính lại chỉ số
-      if (p.buffs.size) { let ch = false; for (const [id, b] of p.buffs) if (b.until <= this.time || p.hp <= 0) { p.buffs.delete(id); ch = true; } if (ch) this.refreshStats(false); }
+      if (p.buffs.size) {
+        let ch = false;
+        for (const [id, b] of p.buffs) if (b.until <= this.time || p.hp <= 0) {
+          p.buffs.delete(id); ch = true;
+          if (id === 1982 && p.hp > 0 && this.hero.fac === 11 && this.hero.facKey === "wuhuntang") {
+            const lv = this.skLv(1984);
+            if (lv > 0) {
+              const pct = lvAttrs(this.skDef(1991), lv).resume_life_p?.[0] || 0;
+              p.hp = Math.min(p.hpMax, p.hp + p.hpMax * pct / 100 * this.hoiK());
+            }
+          }
+        }
+        if (ch) this.refreshStats(false);
+      }
       // bùa hại người phe kia trên mình (p.tkBua) gắn / hết / bị xóa -> tính lại chỉ số (world.js bonus cộng dòng tốc chạy, tốc đánh, hồi phục, phản đòn — anh 17/11)
       const buaK = p.tkBua && p.tkBua.length ? p.tkBua.filter((c) => c.until > this.time).map((c) => `${c.id}:${c.lv}:${c.until}`).join(",") : "";
       if (buaK !== (p.buaK || "")) { p.buaK = buaK; this.refreshStats(false); }
@@ -970,9 +1012,12 @@ export function installVoCong(World) {
       if (m.t < 0) { m.t += dk; if (m.t < 0) return; this.misSnd(d, 1, m); }
       const t0 = m.t; m.t += dk;
       // Trường thân thiện tự làm mới trên người chơi: tick đầu + mỗi DmgInterval vòng.
-      if ((m.src.id === 1376 || m.src.id === 1381) && !m.src.enemy && !m.src.ao && !m.src.who && !m.src.ptA && !m.src.tkA?.ref && this.player.alive && inVung(m.x, m.y, this.player, vungO(d.dmgR))) {
+      if ((m.src.id === 1376 || m.src.id === 1381 || m.src.id === 1965) && !m.src.enemy && !m.src.ao && !m.src.who && !m.src.ptA && !m.src.tkA?.ref && this.player.alive) {
         const k0 = d.dmgInt > 0 ? Math.floor(t0 / d.dmgInt) : 0, k1 = d.dmgInt > 0 ? Math.floor(m.t / d.dmgInt) : 0;
-        if (t0 <= 0 || k1 > k0) this.buffOn(m.src.id, m.src.lv);
+        if (t0 <= 0 || k1 > k0) {
+          if (inVung(m.x, m.y, this.player, vungO(d.dmgR))) this.buffOn(m.src.id, m.src.lv);
+          if (m.src.id === 1965) this.buaVungDoi(1965, m.src.lv, m.src.k, m);
+        }
       }
       // đạn bám mục tiêu mà con đó đã chết (vd tia Kim Đỉnh Phật Quang khi phát nổ Phong Sương giết quái trước): bám con gần nhất quanh
       // đó; không còn con nào thì tan tại chỗ — bản đầu bay thẳng ra 3 hướng không trúng ai (anh báo 25/10). Đạn của quái: chỉ nhắm người chơi
@@ -1150,6 +1195,14 @@ export function installVoCong(World) {
       // Ba Lăng (mocnhan.js — dummy không phải cọc đảo) không tính (anh 29/10 lần 3: "đánh mộc nhân ở Ba Lăng không tính, trên đảo Tẩy Tủy thì được")
       if (LUYEN.has(+m.src.root) && this.luyenDem && !(e.dummy && !e.coc)) this.luyenDem.set(+m.src.root, (this.luyenDem.get(+m.src.root) || 0) + 1);
       if (!e.alive) return;
+      if (m.src.root === 1977 && m.src.id === 1978 && this.evOf(1978, m.src.lv, "collide") === 1988) {
+        const lv = this.evLv(m);
+        this.curseOn(e, 1988, lv, lvAttrs(this.skDef(1988), lv));
+      }
+      if (m.src.id === 1985 && A.reset_bufftime?.[0] === 1988) {
+        const c = e.curse?.find(c => c.id === 1988 && c.until > this.time);
+        if (c) c.until = this.time + Math.max(0, ...Object.values(c.attrs).map(v => v[1] > 0 ? v[1] : 0)) * TICK;
+      }
       // chiêu 120 tự phát khi đòn có độc / lửa (engine KNpc::ReceiveDamage autoattackskill — Ngũ Độc Hấp Tinh Yểm, Cái Bang Hỗn Thiên Khí Công)
       const hoa = this.hero?.fac === 10 && this.hero.facKey === "huashan";
       if (A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0) this.trigAuto("autoattackskill", e, hoa ? [1364, 1369] : 0);
@@ -1177,7 +1230,7 @@ export function installVoCong(World) {
         if (add > 0 && e.alive) this.docDon(e, Math.max(1, Math.floor(((add * (100 - this.khangDoc(e))) / 100) * this.serK(s, A, m.src, e))));
       }
       // chiêu không có bùa riêng mà có dòng âm (vd Vô Hình Độc làm chậm): gắn như bùa hại
-      const neg = Object.fromEntries(Object.entries(A).filter(([k, v]) => !DMG.test(k) && v[1] > 0 && v[0] < 0 && !/^(skill_|missle_|addskill|seriesdamage|stun_p|deadlystrike)/.test(k)));
+      const neg = Object.fromEntries(Object.entries(A).filter(([k, v]) => !DMG.test(k) && v[1] > 0 && v[0] < 0 && ((m.src.id === 1970 && k === "skill_enhance") || !/^(skill_|missle_|addskill|seriesdamage|stun_p|deadlystrike)/.test(k))));
       if (Object.keys(neg).length) this.curseOn(e, m.src.id, m.src.lv, neg);
     },
     // hút sinh lực / nội lực của mình sau đòn chiêu gây v sát thương (misHit; Tống Kim: tkTrung — anh 12/11 "vân long kích … nhân kiếm hợp nhất … cơ chế hút,
@@ -1323,7 +1376,7 @@ export function installVoCong(World) {
       const list = src.who ? src.who.curse : src.ptA ? (src.ptA.tkb ? src.ptA.curse : null) : src.tkA?.ref ? null : this.player?.tkBua;
       if (!list) return 1;
       let v = 0;
-      for (const c of list) if (+c.id === 1380 && c.until > this.time && c.attrs?.skill_enhance?.[0] < 0) v += c.attrs.skill_enhance[0];
+      for (const c of list) if ((+c.id === 1380 || +c.id === 1973 || +c.id === 1970) && c.until > this.time && c.attrs?.skill_enhance?.[0] < 0) v += c.attrs.skill_enhance[0];
       return v < 0 ? Math.max(0, (100 + v) / 100) : 1;
     },
     // độc 1 lần trúng (dòng poisondamage_v [điểm, thời gian, nhịp] của chiêu s): như engine KNpc::AppendSkillEffect — điểm của chiêu ×
@@ -1681,13 +1734,16 @@ export function installVoCong(World) {
     buffOn(id, lv) {
       const s = this.skDef(id); if (!s) return;
       const L0 = lvAttrs(s, lv), A = statsOnly(L0);
+      if (id === 1982 && L0.skill_enhance) A.skill_enhance = L0.skill_enhance;
       const procDur = (id === 1364 || id === 1369) ? L0.autoattackskill?.[1] : 0;
       const dur = Math.max(procDur > 0 ? procDur : 0, ...Object.values(A).map((v) => (v[1] > 0 ? v[1] : 0)));
       if (!dur) return;
       // dòng ignorenegativestate_p [mức, khung] + missle_missrate (client: đạn trượt = không có tác dụng): xác suất theo cấp như ô xem chiêu (anh 08/11)
       if (A.ignorenegativestate_p && L0.missle_missrate && Math.random() * 100 < L0.missle_missrate[0]) return;
       const k = this.P.vc.sk(id);
-      this.player.buffs.set(id, { id, lv, attrs: A, until: this.time + dur * TICK, st: k ? k.state : 0 });
+      const buff = { id, lv, attrs: A, until: this.time + dur * TICK, st: k ? k.state : 0 };
+      if (id === 1982 && A.lock_life) buff.lockUntil = this.time + A.lock_life[1] * TICK;
+      this.player.buffs.set(id, buff);
       // ẩn thân (dòng hide [1, vòng] — Thúy Yên Ngự Tuyết Ẩn, anh 26/10 "chiêu tàng hình lỗi": bản đầu bỏ qua dòng này): quái không thấy, thôi
       // đuổi; ra chiêu / đánh là hiện hình (engine KNpc::DoSkill: m_Hide.nTime = 0)
       if (A.hide && A.hide[1] > 0) this.player.hideUntil = this.time + A.hide[1] * TICK;

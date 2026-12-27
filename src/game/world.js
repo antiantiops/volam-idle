@@ -935,7 +935,12 @@ export class World {
 
   // uống thuốc x (ItemDB.item của thuốc): lần hồi đầu ngay khi uống. Trả false nếu đang trọng thương.
   // hệ số hồi sinh lực: bùa hại của siêu boss (anh 18/11 "giảm hồi máu" — bosstg.js buaSk p.skBua.giamHoi %) — thuốc, tự hồi, ngồi, hút máu, hồi ngay
-  hoiK() { const b = this.player && this.player.skBua; return b && b.until > this.time ? Math.max(0, 1 - (b.giamHoi || 0) / 100) : 1; }
+  hoiK() {
+  const p = this.player, b = p && p.skBua;
+  const k = b && b.until > this.time ? Math.max(0, 1 - (b.giamHoi || 0) / 100) : 1;
+  const c = this.tk && p?.tkBua?.find((v) => v.id === 1988 && v.until > this.time);
+  return c ? k * Math.max(0, Math.min(1, 1 - (c.attrs?.lifereplenish_dec_p?.[0] || 0) / 100)) : k;
+}
   drink(x) {
     const p = this.player; if (p.hp <= 0) return false;
     if (x.hp) p.potHp = { v: x.hp[0], n: x.hp[1], t: 0.5 };
@@ -1555,6 +1560,14 @@ export class World {
     // bớt N / 5 điểm, tối đa 40 % đòn; đòn PK nhân hệ số sát thương PK của trận. Độc không tính
     if (dst.kind === "hero" && dst.noiHoThan > 0 && dmg.v > 0 && !dmg.poison) dmg = { ...dmg, v: Math.max(0, Math.ceil(dmg.v - Math.min((dst.noiHoThan / 5) * ((this.tk && this.tk.hs) || 1), dmg.v * 0.4))) };
     if (dst.kind === "hero" && dmg.v > 0 && !dmg.poison) this.hao[1]++; // bị đánh trúng mất máu: mũ / áo / đai / bao tay hao (engine Abrade Defend); độc thì không
+    let lifeFloor = 0;
+    if (dst === this.player && dst.kind === "hero" && dst.hp > 0 && this.hero?.fac === 11 && this.hero.facKey === "wuhuntang") {
+      const buff = dst.buffs?.get(1982);
+      if (buff?.lockUntil > this.time && buff.until > this.time) {
+        lifeFloor = Math.min(dst.hp, buff.attrs?.lock_life?.[0] || 0);
+        if (lifeFloor > 0 && dmg.v > 0) dmg = { ...dmg, v: Math.min(dmg.v, dst.hp - lifeFloor) };
+      }
+    }
     // "Chuyển hóa sát thương thành nội lực %" của đồ (anh 30/10): mất bao nhiêu sinh lực thì hồi chừng ấy % nội lực, không quá nội lực tối đa — engine
     // KNpc::ReceiveDamage: m_CurrentMana += m_CurrentDamage2Mana * nDamage / 100 (nDamage ≤ sinh lực còn)
     if (dst.kind === "hero" && dst.dmg2mana > 0 && dmg.v > 0 && dst.hp > 0) dst.mp = Math.min(dst.mpMax, dst.mp + Math.floor((Math.min(dmg.v, dst.hp) * dst.dmg2mana) / 100));
@@ -1563,7 +1576,7 @@ export class World {
       const before = dst.hp;
       const extra = Math.trunc(Math.max(100 - (dst.fatalStrikeResist || 0), 0) * Math.trunc(before / 4) / 100);
       if (extra > 0) {
-        dst.hp -= extra;
+        dst.hp -= lifeFloor > 0 ? Math.min(extra, before - lifeFloor) : extra;
         const threshold = Math.trunc(dst.hpMax / 4);
         if (dst.hp > 0 && before >= threshold && dst.hp < threshold) this.trigMantleRescue(before, dst.hp, threshold);
       }

@@ -100,7 +100,7 @@ const C_CHU = 600;              // chủ trận gửi cả chiêu bot (40 bot / 
 // "tôi bị X hạ" mỗi giây cày điểm cho X)
 const CHET_CACH = () => Math.max(1000, ((+CF.hoiSinh || 8) - 1) * 1000);
 const ROI_GIU = 120000;         // chia phe (bãi thử): người rời phòng chưa quá 2 phút vẫn tính vào phe cũ (hay quay lại — rớt mạng, đổi bãi)
-const BUA_GOC = { 719: 711, 723: 715 }; // 723 hoảng loạn do Thiên Nhẫn 120 Ma Âm Phệ Phách 715 sinh ra (anh 13/11) // tkn st.bua: chiêu tự phát -> chiêu đã học sinh ra nó (Hấp Tinh Yểm_Quyết Chú do Hấp Tinh Yểm — rà soát 12/11)
+const BUA_GOC = { 719: 711, 723: 715, 1988: 1977, 1973: 1971, 1970: 1969 }; // 723 hoảng loạn do Thiên Nhẫn 120 Ma Âm Phệ Phách 715 sinh ra (anh 13/11) // tkn st.bua: chiêu tự phát -> chiêu đã học sinh ra nó (Hấp Tinh Yểm_Quyết Chú do Hấp Tinh Yểm — rà soát 12/11)
 // anh 17/11 ("ngũ độc đánh ăn nhau ở sát thương dồn … ăn bùa xong bị câu dame độc 1 thời gian cũng có thể bị đột tử"): độc người lên người kéo dài đủ thời gian của chiêu
 // (≤ DOC_MAX khung = 60 giây), không nén vào trần khống chế ST_MAX như choáng / chậm — các lớp độc chồng lên nhau như đánh quái
 const DOC_MAX = 1080;
