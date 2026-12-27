@@ -315,7 +315,7 @@ const oCua = (tk, b) => { const o = b.o | 0, h = o >= 0 && o < D.SLOT_N && tk.nv
 
 // batDoiMk: phải đổi mật khẩu đăng nhập trước khi vào game (tài khoản quản trị tạo / đặt lại — may-chu/bao-mat.js); truoc: lần đăng nhập trước { luc, ip }
 // (vào game hiện 1 dòng để người chơi tự thấy có ai vào lén); co2: đã có mật khẩu cấp 2
-const thongTin = (tk) => ({ ten: tk.ten, admin: !!tk.admin, nv: tk.nv.map(nvGui), sv: { ...SV, hoaSonPreview: process.env.VOLAM_HOA_SON_PREVIEW === "1", lienDauPreview: lienDauEnabled }, batDoiMk: tk.batDoiMk ? 1 : 0, truoc: tk.truoc || null, co2: tk.mk2 ? 1 : 0 });
+const thongTin = (tk) => ({ ten: tk.ten, admin: !!tk.admin, nv: tk.nv.map(nvGui), sv: { ...SV, vuHon: BL.VU_HON, hoaSonPreview: process.env.VOLAM_HOA_SON_PREVIEW === "1", lienDauPreview: lienDauEnabled }, batDoiMk: tk.batDoiMk ? 1 : 0, truoc: tk.truoc || null, co2: tk.mk2 ? 1 : 0 });
 function soOnline() {
   const t = Date.now(); let n = 0;
   for (const [k, at] of online) if (t - at < ONLINE_MS) n++; else online.delete(k);
@@ -1130,8 +1130,10 @@ async function xuLyApi(req, res, p) {
     }
     if (p === "/api/ba-lang/nhap" && m === "POST") {
       if (!Number.isInteger(body.o) || body.o < 0 || body.o >= D.SLOT_N) return loi(res, 400, "Ô nhân vật không hợp lệ");
-      const f = [11, 12, 13, 14].includes(body.id) && blCatalog.factions.find(x => x.id === body.id);
-      if (!f || f.nhap !== 1 || !Array.isArray(f.skills) || !f.skills.length || !f.skills.every(id => Object.hasOwn(blCatalog.skills, id) && blCatalog.skills[id])) return loi(res, 404, "Không tìm thấy môn phái");
+      const f = [11, 12, 13, 14].includes(body.id) &&
+        (blCatalog.factions.find(x => x.id === body.id) ?? (body.id === 11 ? BL.VU_HON : undefined));
+      if (!f || f.nhap !== 1 || !Array.isArray(f.skills) || (f !== BL.VU_HON && !f.skills.length) ||
+          (f !== BL.VU_HON && !f.skills.every(id => Object.hasOwn(blCatalog.skills, id) && blCatalog.skills[id]))) return loi(res, 404, "Không tìm thấy môn phái");
       const h = oCua(tk, body), role = "nhap:" + f.id;
       const hero = BL.join(h, f, { ...NG.kiemGan(tk.ten, h, role, 120), role });
       DO.chuan(hero); tk.nv[body.o] = hero; D.ghiTk(tk);

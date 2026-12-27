@@ -405,6 +405,8 @@ const CS = { sel: 0, del: -1, slots: [] };
 const facOf = (h) => (h.fac == null ? { n: "Vô Môn Phái", series: h.series } : P.factions.find((x) => x.id === h.fac));
 
 function selectScreen() {
+  const vuHon = Net.me?.sv?.vuHon;
+  if (vuHon?.id === 11 && vuHon.key === "wuhuntang" && vuHon.enrollmentOnly === true && !P.factions.some((f) => f.id === 11)) P.factions.push(vuHon);
   // Preview-only faction for NPC and skill panels; keep absent from character creation via nhap.
   const previewFaction = { id: 10, key: "huashan", n: "Hoa Sơn phái", series: 2, camp: 3, campVi: "trung lập", nhap: 1, skills: [1347, 1349, 1350, 1370, 1372, 1374, 1375, 1351, 1376, 1354, 1378, 1355, 1379, 1358, 1360, 1380, 1364, 1382, 1365, 1369, 1384], tiers: { 10: [1347, 1349, 1350, 1370, 1372, 1374], 20: [1375], 30: [1351, 1376], 40: [1354, 1378], 50: [1355, 1379], 60: [1358, 1360, 1380] }, books: { 90: [1364, 1382], 120: [1365], 150: [1369, 1384] } };
   const previewOn = Net.me?.sv?.hoaSonPreview === true;
@@ -1259,7 +1261,7 @@ function zoneNpcs(zone) {
   // bhVai: NPC khu vực bang (đợt 4 — khuNpc); nhà / cột lọc theo cấp tác phường / cấp bang của bang mình (khuHien)
   // ld: Công Bình Tử (Ba Lăng, Biện Kinh — lôi đài, anh 15/11); ldRa: Trương Tam / Lý Tứ trong sân (hội thoại qua script "s1:loi-dai" / "s1:loi-dai-ra" — loiDaiFn)
   return [...[...L.talk, ...them.filter((n) => khuHien(n) && (n.script !== "s1:hoa-son" || Net.me?.sv?.hoaSonPreview === true)
-    && (!n.nhapBL || (Array.isArray(P.factions) && P.factions.some((f) => f.id === n.nhapBL && f.nhap === 1 && f.skills?.length && f.skills.every((k) => P.skillDb[k])))))].map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.bc ? { bc: 1 } : {}), ...(n.vd ? { vd: 1 } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...(n.bh ? { bh: 1 } : {}), ...(n.viec ? { viec: n.viec } : {}), ...(n.bhVai ? { bhVai: n.bhVai } : {}), ...(n.ld ? { ld: n.ld } : {}), ...(n.ldRa ? { ldRa: 1 } : {}), ...(n.dn ? { dn: n.dn } : {}), ...xy(n) })), // viec "ruong": Thủ khố đảo Tẩy Tủy (lượt 86) mở rương; dn: Truy Phong Sứ Giả / Ông chủ đường đua (đua ngựa — hội thoại qua script "s1:dua-ngua" / "s1:dua-ngua-dich")
+    && (!n.nhapBL || (Array.isArray(P.factions) && P.factions.some((f) => f.id === n.nhapBL && f.nhap === 1 && ((f.id === 11 && f.enrollmentOnly === true) || (f.skills?.length && f.skills.every((k) => P.skillDb[k])))))))].map((n) => ({ key: n.dlg || null, script: n.script, name: n.name, type: n.res, role: n.kind, ...(n.pld ? { pld: n.pld } : {}), ...(n.sat ? { sat: 1 } : {}), ...(n.tay ? { tay: 1 } : {}), ...(n.pq ? { pq: 1 } : {}), ...(n.bc ? { bc: 1 } : {}), ...(n.vd ? { vd: 1 } : {}), ...(n.mc ? { mc: n.mc } : {}), ...(n.tk ? { tk: n.tk } : {}), ...(n.bh ? { bh: 1 } : {}), ...(n.viec ? { viec: n.viec } : {}), ...(n.bhVai ? { bhVai: n.bhVai } : {}), ...(n.ld ? { ld: n.ld } : {}), ...(n.ldRa ? { ldRa: 1 } : {}), ...(n.dn ? { dn: n.dn } : {}), ...xy(n) })), // viec "ruong": Thủ khố đảo Tẩy Tủy (lượt 86) mở rương; dn: Truy Phong Sứ Giả / Ông chủ đường đua (đua ngựa — hội thoại qua script "s1:dua-ngua" / "s1:dua-ngua-dich")
     ...vat.map((o) => ({ obj: o.id, viec: o.viec, script: o.script, name: o.ten, role: "talk", ...xy(o) }))];
 }
 // việc của script khi nhập phái (SetFaction / SetCamp / SetRank…, src/game/npcdlg.js) -> nhân vật
@@ -4234,9 +4236,11 @@ function chucNangFn(id, npc) {
   if (/^NhapBL1[1-4]$/.test(id)) {
     const fid = Number(id.slice(-2));
     if (npc?.script !== "s1:nhap-" + fid) return;
-    const f = Array.isArray(P.factions) && P.factions.find((f) => f.id === fid && f.nhap === 1 && f.skills?.length && f.skills.every((k) => P.skillDb[k]));
+    const f = Array.isArray(P.factions) && P.factions.find((f) => f.id === fid && f.nhap === 1 && ((f.id === 11 && f.enrollmentOnly === true) || (f.skills?.length && f.skills.every((k) => P.skillDb[k]))));
     if (!f) return;
-    return { text: `${npc.name}: Ngươi muốn gia nhập ${f.n}?`, opts: [["Xác nhận gia nhập", async () => {
+    const enrollmentOnly = f.id === 11 && f.enrollmentOnly === true;
+    const warning = enrollmentOnly ? " Điều kiện: từ cấp 10, hệ Hỏa, vô môn. Phái này chưa có võ công riêng. Sau khi gia nhập, ngươi sẽ không thể nhập phái khác trực tiếp." : "";
+    return { text: `${npc.name}: Ngươi muốn gia nhập ${f.n}?${warning}`, opts: [["Xác nhận gia nhập", async () => {
       const h0 = hero, slot = h0 && (h0.slot | 0), session = Net.me;
       if (!h0 || !GW || !session) return;
       try {
@@ -4245,7 +4249,7 @@ function chucNangFn(id, npc) {
         for (const key of ["fac", "facKey", "camp", "rank", "series", "skills", "dpV"]) if (key in joined) h0[key] = key === "skills" ? { ...joined.skills } : joined[key];
         h0.start = P.chr.start.find((s) => s.series === h0.series && s.sex === (h0.sex === "f" ? 1 : 0)) || h0.start;
         fixPoints(h0); if (world) world.refreshStats(false); skillHud(); if (GW) GW.refresh(true); save();
-        P.hud.msg(`Đã gia nhập ${f.n}. Mở Võ công để cộng điểm kỹ năng.`);
+        P.hud.msg(enrollmentOnly ? `Đã gia nhập ${f.n}.` : `Đã gia nhập ${f.n}. Mở Võ công để cộng điểm kỹ năng.`);
       } catch (e) { if (hero === h0 && Net.me === session && e.ma !== "het-phien") P.hud.msg(`Gia nhập ${f.n} thất bại: ${e.message}`); }
     }], ["Để sau", null]] };
   }

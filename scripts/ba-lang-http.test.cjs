@@ -47,18 +47,35 @@ test('Ba Lang HTTP admission checks session, catalog and NPC; stale saves preser
   assert.equal(login.status, 200);
   cookie = login.headers.get('set-cookie').split(';')[0];
   const cases = [[11, 'wuhuntang', 3], [12, 'xiaoyao', 4], [13, 'yangmen', 0], [14, 'mingjiao', 1]];
-  for (const [id] of cases) assert.equal(await join(id), 404, `missing faction ${id}`);
+  for (const [id] of cases.slice(1)) assert.equal(await join(id), 404, `missing faction ${id}`);
   const size = factions.length;
   t.after(() => { factions.length = size; });
-  for (const [id, key, series] of cases) {
-    factions.push({ id, key, series, minLevel: 10, sex: 'both', camp: 3, rank: 90, nhap: 1, skills: [4] });
-  }
+  factions.push({ id: 11, skills: [], nhap: 1 });
+  assert.equal(await join(11), 404, 'malformed faction 11');
+  factions.pop();
   function heartbeat(id) {
     const [npc] = NG.npcCua(53, 'nhap:' + id);
     assert.ok(npc, `missing NPC ${id}`);
     TG.nhip(D.docTk(tk.ten), { o: 0, s: { zone: 53, lvl: 10, tr: [[Date.now(), npc.x, npc.y, 0, 'stand', 0, 1, 0]] } });
   }
   const read = () => D.docTk(tk.ten).nv[0];
+  heartbeat(11);
+  const underlevel = D.docTk(tk.ten);
+  underlevel.nv[0].lvl = 9;
+  D.ghiTk(underlevel);
+  assert.equal(await join(11), 400, 'wuhuntang below level 10');
+  assert.equal(read().fac, null);
+  reset(D.docTk(tk.ten));
+  heartbeat(11);
+  assert.equal(await join(11), 200, 'wuhuntang enrollment only');
+  const enrolled = read();
+  assert.equal(enrolled.fac, 11);
+  assert.equal(enrolled.facKey, 'wuhuntang');
+  assert.deepEqual(enrolled.skills, {});
+  assert.equal(await join(11), 409, 'rejoin wuhuntang without catalog');
+  for (const [id, key, series] of cases) {
+    factions.push({ id, key, series, minLevel: 10, sex: 'both', camp: 3, rank: 90, nhap: 1, skills: [4] });
+  }
   for (const [id, key, series] of cases) {
     const wrong = (series + 1) % 5;
     reset(D.docTk(tk.ten), wrong);
