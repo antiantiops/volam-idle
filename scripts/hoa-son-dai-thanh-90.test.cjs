@@ -36,8 +36,12 @@ rejected(make({ facKey: 'other' }));
 rejected(make({ skills: { 1364: 0, 1382: 20 }, books: [1364, 1382] }));
 assert.deepEqual(use(make({ skills: { 1364: 20, 1382: 1 } })).chon.map(([id]) => id), [1382]);
 
-assert.equal(factions.length, 10);
-for (const f of factions) {
+assert.deepEqual(factions.map((f) => f.id).sort((a, b) => a - b), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11]);
+rejected(make({ fac: 11, facKey: 'wuhuntang', skills: { 1972: 1 }, books: [] }));
+
+const legacy = factions.filter((f) => f.id < 10);
+assert.equal(legacy.length, 10);
+for (const f of legacy) {
   const ids = f.books[90];
   const h = make({ fac: f.id, facKey: f.key, books: ids, skills: Object.fromEntries(ids.map((id) => [id, 1])) });
   assert.deepEqual(use(h).chon.map(([id]) => id), ids);

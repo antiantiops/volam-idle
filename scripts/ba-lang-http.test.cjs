@@ -48,8 +48,14 @@ test('Ba Lang HTTP admission checks session, catalog and NPC; stale saves preser
   cookie = login.headers.get('set-cookie').split(';')[0];
   const cases = [[11, 'wuhuntang', 3], [12, 'xiaoyao', 4], [13, 'yangmen', 0], [14, 'mingjiao', 1]];
   for (const [id] of cases.slice(1)) assert.equal(await join(id), 404, `missing faction ${id}`);
+  const realIndex = factions.findIndex(f => f.id === 11);
+  assert.ok(realIndex >= 0, 'missing real faction 11');
+  const [real] = factions.splice(realIndex, 1);
   const size = factions.length;
-  t.after(() => { factions.length = size; });
+  t.after(() => {
+    factions.length = size;
+    factions.splice(realIndex, 0, real);
+  });
   factions.push({ id: 11, skills: [], nhap: 1 });
   assert.equal(await join(11), 404, 'malformed faction 11');
   factions.pop();
@@ -73,6 +79,16 @@ test('Ba Lang HTTP admission checks session, catalog and NPC; stale saves preser
   assert.equal(enrolled.facKey, 'wuhuntang');
   assert.deepEqual(enrolled.skills, {});
   assert.equal(await join(11), 409, 'rejoin wuhuntang without catalog');
+  factions.push(real);
+  reset(D.docTk(tk.ten));
+  heartbeat(11);
+  assert.equal(await join(11), 200, 'real wuhuntang enrollment');
+  const hero = structuredClone(read());
+  assert.deepEqual(hero.skills, {});
+  hero.skills = { 1972: 1, 1974: 1 };
+  assert.equal((await request('/api/nv/0', { hero }, 'PUT')).status, 200);
+  assert.deepEqual(read().skills, { 1972: 1, 1974: 1 });
+  factions.pop();
   for (const [id, key, series] of cases) {
     factions.push({ id, key, series, minLevel: 10, sex: 'both', camp: 3, rank: 90, nhap: 1, skills: [4] });
   }
