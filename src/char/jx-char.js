@@ -95,10 +95,15 @@ export class JxChar {
     const j = A.logical.indexOf(LOGICAL_ALIAS[want] || want);
     if (j >= 0) {
       const tbl = look.riding ? A.ride : A.walk;
-      const row = tbl[look.ids.weapon - 1] || tbl[0];
-      if (!look.riding && (look.ids.weapon === 211 || look.ids.weapon === 212) && !this.partFile(look, 'body', row[j])) {
+      const weapon = look.ids.weapon;
+      const special = !look.riding && (weapon === 211 || weapon === 212);
+      const mapped = special && look.parts.rweapon === weapon;
+      const assoc = mapped ? (weapon === 211 ? 166 : 164) : weapon;
+      const row = tbl[assoc - 1] || tbl[0];
+      if (special && !this.partFile(look, 'body', row[j])) {
         const name = A.logical[j];
         const k = A.logical.indexOf(name === 'NormalStand2' ? 'NormalStand1' : name.replace('Walk', 'Run'));
+        if (mapped && k >= 0 && k !== j && this.partFile(look, 'body', row[k])) return row[k];
         return tbl[NONE.weapon - 1][k >= 0 ? k : j];
       }
       return row[j];
@@ -315,7 +320,8 @@ export class JxChar {
         // opt.loc: tô màu choáng / chậm / độc cả người (bản giữ sẵn — spr.js anhLoc; bộ phận hiệu ứng cộng sáng giữ nguyên)
         const src = fx && fx.color != null ? this._tinted(fi, S, fx.color) : opt.loc && !fx ? anhLoc(S, opt.loc) : S.canvas;
         if (fx) { ctx.save(); ctx.globalCompositeOperation = "lighter"; }
-        ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * sc), Math.round(opt.y + (r.oy - ay) * sc), r.w * sc, r.h * sc);
+        const scale = F[6] === 0.75 ? sc * 0.75 : sc;
+        ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * scale), Math.round(opt.y + (r.oy - ay) * scale), r.w * scale, r.h * scale);
         if (fx) ctx.restore();
       }
       return r;
