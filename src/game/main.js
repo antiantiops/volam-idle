@@ -3490,7 +3490,10 @@ async function dungVat(b, them = {}) {
   if (j.gioiXong && j.gioiMoi && hero) { hero.sex = j.gioiMoi.sex === "f" ? "f" : "m"; if (j.gioiMoi.start) hero.start = { ...j.gioiMoi.start }; hero.dpV = j.gioiMoi.dpV | 0; }
   // soát 16/11: chỉ rời game khi vẫn đang ở đúng lượt chơi đó (#hud bật, cùng world) — tự thoát / vào lại / đăng xuất trong 1,5 giây thì không gọi
   if (j.gioiXong) { const w0 = world; setTimeout(() => { if (hero && world && world === w0 && $("#hud").classList.contains("on")) leaveGame(); }, 1500); }
-  if (j.chon && NPCD) NPCD.choose("msgsel", "InfoText", richText("Chọn kỹ năng cần nâng cấp:", hero.name),[...j.chon.map(([id, n, lv]) => [`Nâng cấp ${n} (đang cấp ${lv})`, () => dungVat(b, { chon: id })]), ["Kết thúc đối thoại", null]]);
+  if (j.chon && NPCD) {
+    const learn = j.chon.every(([, , rank]) => rank === 0);
+    NPCD.choose("msgsel", "InfoText", richText(learn ? "Chọn kỹ năng cần học:" : "Chọn kỹ năng cần nâng cấp:", hero.name), [...j.chon.map(([id, n, lv]) => [learn ? `Học ${n}` : `Nâng cấp ${n} (đang cấp ${lv})`, () => dungVat(b, { chon: id })]), ["Kết thúc đối thoại", null]]);
+  }
   // Phú quý cẩm hạp (anh 03/11 — may-chu/phu-quy.js): máy chủ đã kiểm điều kiện -> khung nhập số như g_AskClientNumberEx(10, 99, "Nhập số 10-99")
   // Pháo Hoa / Hoa hồng (anh 03/11): vẽ hiệu ứng quanh mình + gửi người cùng bãi (kênh tức thời "chieu" — vocong.js chieuAo nhận ra mã vật phẩm)
   if (j.hieuUng && world) { const p = world.player; world.hieuUng(j.hieuUng, p); if (world.onChieu) world.onChieu(j.hieuUng, 1, p.x, p.y, [p.x, p.y]); }

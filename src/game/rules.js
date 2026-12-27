@@ -52,12 +52,18 @@ export const LUYEN = new Set();
 // có chiêu hỗ trợ"). Bản 01/11 (anh "côn lôn mới cấp 10 mà mở skill của mấy cấp sau rồi") lấy cấp = mốc T nên mỗi nhóm trễ 1 mốc; lỗi thật lúc đó là
 // Huyền Thiên Vô Cực (nhóm 70 nhưng y/c 1 trong skills.txt) — nay mốc 60 như cả nhóm. Máy chủ cùng luật: may-chu/do.js mocCua
 export const MOC = new Map();
+const baLangPoints = new Set();
 export const mocCua = (t) => (+t >= 20 ? +t - 10 : +t);
 export function datLuyen(db, factions) {
-  LUYEN.clear(); MOC.clear();
+  LUYEN.clear(); MOC.clear(); baLangPoints.clear();
   for (const f of factions || []) {
     for (const id of Object.values(f.books || {}).flat()) if (db[id] && db[id].exp === 1) LUYEN.add(+id);
-    for (const [t, ids] of Object.entries(f.tiers || {})) for (const id of ids) MOC.set(+id, mocCua(t));
+    // Phái 11–14 dùng cấp T nguyên gốc.
+    const capGoc = [11, 12, 13, 14].includes(+f.id);
+    for (const [t, ids] of Object.entries(f.tiers || {})) for (const id of ids) {
+      if (capGoc) baLangPoints.add(+id);
+      MOC.set(+id, capGoc ? +t : mocCua(t));
+    }
   }
 }
 
@@ -78,7 +84,11 @@ export function fixPoints(hero) {
 // cấp chiêu tối đa lúc này như engine (KPlayer::AddSkillPoint — anh 29/10 "kĩ năng tăng giống client, không phải lên cấp 10 mở kĩ năng xong là
 // tăng được max"): cấp chiêu ≤ cấp nhân vật − cấp yêu cầu của chiêu + 1 và ≤ cấp tối đa của chiêu — chiêu 10 tới cấp 29 mới lên được 20, chiêu 60
 // tới cấp 79, chiêu 90 tới cấp 109. Cấp sách / Đại Thành Bí Kíp cho không (hero.skMin) giữ nguyên. Chưa tới mốc của chiêu (MOC) thì 0. s = chiêu trong skills.json
-export const capChieu = (hero, s, id) => Math.max((hero.skMin || {})[id] | 0, (hero.lvl || 1) < (MOC.get(+id) || 0) ? 0 : Math.min(s.max || 20, (hero.lvl || 1) - (s.req || 0) + 1));
+export function capChieu(hero, s, id) {
+  const lv = hero.lvl || 1, moc = MOC.get(+id) || 0;
+  if (baLangPoints.has(+id) && (!Number.isInteger(hero.lvl) || lv < Math.max(moc, s.req || 0))) return 0;
+  return Math.max((hero.skMin || {})[id] | 0, lv < moc ? 0 : Math.min(s.max || 20, lv - (s.req || 0) + 1));
+}
 // Chiêu 90 có điều kiện nâng như client (skills.txt LevelUpScript -> script\skill\skilllvlup.lua SOSkillLevelUp — anh 31/10): mỗi chiêu cần các
 // chiêu nhỏ của phái; nâng từ cấp m lên m + 1: mọi chiêu nhỏ ≥ 5 và ≥ m + 5 (m ≤ 15); từ cấp 16: chỉ xét chiêu nhỏ đầu ≥ 5; quá cấp 19 thì dừng
 // (Tích Lịch Loạn Hoàn Kích 150: cấp tối đa của chiêu). [chiêu] = [chiêu nhỏ theo thứ tự của script]

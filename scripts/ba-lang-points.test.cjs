@@ -14,7 +14,19 @@ const test = require('node:test');
     data.skills[skill] = { id: skill, req: 80, exp: 0, max: 2, target: { enemy: 1 }, lv: {} };
     return { id, key: `demo${id}`, series, camp: 3, nhap: 1, skills: [skill], tiers: { 80: [skill] } };
   });
+  const tiers = [10, 20, 30, 40, 50, 60, 70, 90, 120, 150, 180];
+  for (const faction of factions) {
+    for (const tier of tiers) {
+      const k = 100000 + faction.id * 1000 + tier;
+      assert.equal(data.skills[k], undefined);
+      data.skills[k] = { ...data.skills[faction.skills[0]], id: k, req: Math.max(10, tier - 10), max: 20, lv: {} };
+      faction.skills.push(k);
+      faction.tiers[tier] = [k];
+    }
+  }
   data.factions.push(...factions);
+  rules.datLuyen(data.skills, data.factions);
+  assert.equal(rules.mocCua(20), 10);
   const mock = t.mock.method(fs, 'readFileSync', (name, ...args) =>
     name === file ? JSON.stringify(data) : read(name, ...args));
   let DO;
@@ -24,7 +36,20 @@ const test = require('node:test');
     mock.mock.restore();
   }
 
-  for (const { id, key, skills: [skill] } of factions) {
+  for (const { id, key, skills: [skill], tiers: byTier } of factions) {
+    for (const tier of tiers) {
+      const [k] = byTier[tier];
+      const s = data.skills[k];
+      for (const lvl of [tier - 1, tier]) for (const skMin of [{}, { [k]: 1 }]) {
+        const hero = { lvl, fac: id, facKey: key, skills: { [k]: 1 }, skMin };
+        const context = `fac=${id} tier=${tier} lvl=${lvl}`;
+        const cap = rules.capChieu(hero, s, k);
+        if (lvl < tier) assert.equal(cap, 0, context);
+        else assert.ok(cap >= 1, context);
+        DO.hamChieu(hero);
+        assert.deepEqual(hero.skills, lvl < tier ? {} : { [k]: 1 }, context);
+      }
+    }
     const check = (rank, overrides = {}) => {
       const hero = { lvl: 90, fac: id, facKey: key, skills: { [skill]: rank }, ...overrides };
       DO.hamChieu(hero);
