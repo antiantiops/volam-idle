@@ -96,6 +96,11 @@ export class JxChar {
     if (j >= 0) {
       const tbl = look.riding ? A.ride : A.walk;
       const row = tbl[look.ids.weapon - 1] || tbl[0];
+      if (!look.riding && (look.ids.weapon === 211 || look.ids.weapon === 212) && !this.partFile(look, 'body', row[j])) {
+        const name = A.logical[j];
+        const k = A.logical.indexOf(name === 'NormalStand2' ? 'NormalStand1' : name.replace('Walk', 'Run'));
+        return tbl[NONE.weapon - 1][k >= 0 ? k : j];
+      }
       return row[j];
     }
     return this.meta.acts.indexOf(want);
