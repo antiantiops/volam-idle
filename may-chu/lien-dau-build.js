@@ -71,7 +71,7 @@ function validateSkills(h, fac, SK) {
   }
   if (spent > h.lvl - 1 + mt + knTang) throw new RangeError('skills over budget');
 
-  const copy = { lvl: h.lvl, skills: { ...skills }, skMin };
+  const copy = { lvl: h.lvl, fac: fac.id, facKey: fac.key, skills: { ...skills }, skMin };
   DO.hamChieu(copy);
   if (Object.keys(copy.skills).length !== keys.length) throw new RangeError('skill clamped');
   for (const k of keys) {

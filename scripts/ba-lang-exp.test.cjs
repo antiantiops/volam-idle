@@ -25,6 +25,8 @@ test('Ba Lăng: mở chiêu EXP cấp 90 đúng phái, giữ đẳng cấp và �
     mock.mock.restore();
   }
 
+  const { buildThiDau } = require('../may-chu/lien-dau-build');
+  const chr = require('../assets/data/char.json');
   const main = read(path.resolve(__dirname, "../src/game/main.js"), "utf8");
   const start = main.indexOf('const baLangLuyenKy = {}');
   const end = main.indexOf('const skillDb = noiCapChieu', start);
@@ -33,6 +35,18 @@ test('Ba Lăng: mở chiêu EXP cấp 90 đúng phái, giữ đẳng cấp và �
 
   for (const { id: fac, key: facKey, skills: [id] } of factions) {
     const max = data.skills[id].max;
+    const hero = {
+      name: 'Test', sex: 'm', attr: {}, series: factions.find(f => f.id === fac).series,
+      fac, facKey, skills: { [id]: max }, books: [id], lvl: 90,
+    };
+    assert.equal(buildThiDau(hero, chr, data).skills[id], max, facKey);
+    assert.throws(() => buildThiDau({ ...hero, lvl: 89 }, chr, data), /skill clamped/, facKey);
+    assert.throws(() => buildThiDau({ ...hero, books: [] }, chr, data), `Missing book: ${facKey}`);
+
+    hero.facKey = 'other';
+    DO.hamChieu(hero);
+    assert.equal(hero.skills[id], undefined, facKey);
+
     assert.equal(thresholds[id].length, max, facKey);
     assert.deepEqual(thresholds[id], Array(max).fill(100000), facKey);
     const h = { fac, facKey, lvl: 89, skills: {}, books: [], luyen: {} };

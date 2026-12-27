@@ -320,6 +320,14 @@ function chuanHoaBaLangExp(h) {
 function hamChieu(h) {
   const sk = h.skills || {}, min = h.skMin || {}, lv = h.lvl || 1;
   for (const [id, c] of Object.entries(sk)) {
+    const baLang = BA_LANG_EXP.get(+id);
+    if (baLang) {
+      const { fac, key, req, ranks } = baLang;
+      const dung = h.fac === fac && h.facKey === key && Number.isInteger(h.lvl) && h.lvl >= req;
+      if (!dung || !Number.isInteger(c) || c <= 0) delete sk[id];
+      else sk[id] = Math.min(c, ranks.length);
+      continue;
+    }
     if (HOA_SON_EXP.has(+id)) {
       const s = SK.skills[id], req = +s?.req;
       if (h.fac !== 10 || h.facKey !== 'huashan' || !Number.isInteger(lv) || !Number.isInteger(req) || lv < req || !Number.isInteger(c) || c <= 0) { delete sk[id]; continue; }
