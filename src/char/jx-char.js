@@ -90,15 +90,27 @@ export class JxChar {
   // ---------- động tác ----------
   logicalNames(sex = "m") { return this.meta.sex[sex].assoc.logical; }
   // Tên động tác thật (chỉ số trong meta.acts) cho 1 tên logic hoặc tên thật; -1 nếu vũ khí / trạng thái này không có động tác đó
+  hasV4Weapon(look) {
+    const weapon = look.ids.weapon;
+    return (weapon === 211 || weapon === 212) && this.file(this.partFile(look, 'lweapon', 5))?.[0]?.includes('_lw_v4_');
+  }
+
   actIndex(look, want) {
     const A = this.meta.sex[look.sex].assoc;
-    const j = A.logical.indexOf(LOGICAL_ALIAS[want] || want);
+    let j = A.logical.indexOf(LOGICAL_ALIAS[want] || want);
     if (j >= 0) {
       const tbl = look.riding ? A.ride : A.walk;
       const weapon = look.ids.weapon;
       const special = !look.riding && (weapon === 211 || weapon === 212);
       const mapped = special && look.parts.rweapon === weapon;
-      const assoc = mapped ? (weapon === 211 ? 166 : 164) : weapon;
+      const v4 = this.hasV4Weapon(look);
+      if (v4) {
+        const name = A.logical[j];
+        const target = name.endsWith('Walk') ? 'FightRun' : !look.riding && name.startsWith('NormalStand') ? 'FightStand' : name;
+        const index = A.logical.indexOf(target);
+        if (index >= 0) j = index;
+      }
+      const assoc = v4 ? 6 : mapped ? (weapon === 211 ? 166 : 164) : weapon;
       const row = tbl[assoc - 1] || tbl[0];
       if (special && !this.partFile(look, 'body', row[j])) {
         const name = A.logical[j];
@@ -310,7 +322,8 @@ export class JxChar {
     let top = 0, pending = false, drewMain = false;
     const missing = [];
     // fx = null (bộ phận thường) | { color } (hiệu ứng: nhuộm màu nếu có rồi vẽ cộng sáng)
-    const blit = (fi, own, fx) => {
+    const v4 = this.hasV4Weapon(look);
+    const blit = (fi, own, fx, stretch = 1) => {
       const F = this.file(fi), S = this._sheets.get(fi);
       if (!S) { pending = true; this._sheet(fi); return false; }
       const r = S.rects[this.partFrame(F, dir, k, n, tOwn, own)];
@@ -321,7 +334,7 @@ export class JxChar {
         const src = fx && fx.color != null ? this._tinted(fi, S, fx.color) : opt.loc && !fx ? anhLoc(S, opt.loc) : S.canvas;
         if (fx) { ctx.save(); ctx.globalCompositeOperation = "lighter"; }
         const scale = F[6] === 0.75 ? sc * 0.75 : sc;
-        ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * scale), Math.round(opt.y + (r.oy - ay) * scale), r.w * scale, r.h * scale);
+        ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * scale), Math.round(opt.y + (r.oy - ay) * scale), r.w * scale, r.h * scale * stretch);
         if (fx) ctx.restore();
       }
       return r;
@@ -482,13 +495,33 @@ export class JxChar {
     else if (!rear) drawWing?.((split10 || split) && dir !== 0 ? "far" : undefined);
     if (rearDiagonal && !split06) drawWing?.();
     let drewBody = false;
-    for (const code of opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g)) {
+    let order = opt.orderFn ? opt.orderFn(look.sex, ai, dir, g, k) : this.order(look.sex, ai, dir, g);
+    if (v4 && look.parts.lweapon) {
+      order = [...order];
+      const weapon = this.meta.parts.lweapon.code;
+      const from = order.indexOf(weapon);
+      if (from >= 0) {
+        order.splice(from, 1);
+        let to = from;
+        for (let i = 0; i < order.length; i++) {
+          const part = this.codePart[order[i]];
+          if (!look.parts[part]) continue;
+          if (part === 'lhand' || part === 'body' || (dir < 4 && part === 'horsef')) {
+            if (dir >= 4) { to = Math.min(from, i); break; }
+            to = i + 1;
+          }
+        }
+        order.splice(to, 0, weapon);
+      }
+    }
+    for (const code of order) {
       const part = this.codePart[code];
       if (!part || !look.parts[part]) continue;
       const fi = this.partFile(look, part, ai);
       if (!fi) { missing.push(part); continue; }
       const F = this.file(fi);
-      const r = blit(fi, F[2] === 1 && F[3] !== n);
+      const stretch = v4 && look.riding && ai === 65 && dir >= 5 && part === 'lhand';
+      const r = blit(fi, F[2] === 1 && F[3] !== n, null, stretch ? 1.2 : 1);
       if (r && part === "horseb" && front06) drawWing?.(dir === 1 ? [0, 1] : [1, 0]);
       if (r && part === "body") drewBody = true;
       if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
