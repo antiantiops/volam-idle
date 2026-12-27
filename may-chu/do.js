@@ -208,9 +208,16 @@ for (const id of HOA_SON_EXP.keys()) CHIEU_SACH.add(id);
 //     Skill120Rate). Ủy thác không luyện
 // h.luyen = { mã: độ luyện đã có ở cấp đang có } (máy chủ giữ — api.js GIU); cấp ở h.skills[mã], máy chủ quyết (api.js luuNv lấy bản máy chủ)
 const LK = (() => { try { return doc("assets/data/luyen-ky-nang.json").ky || {}; } catch { return {}; } })();
+const BA_LANG_DIEM = new Map();
+const CHIEU_CU = new Set(SK.factions.filter((f) => f.id < 11).flatMap((f) => f.skills || []));
 const BA_LANG_EXP = new Map();
 for (const f of SK.factions) {
   if (![11, 12, 13, 14].includes(f.id) || !f.key) continue;
+  for (const id of f.skills || []) {
+    if (!Number.isSafeInteger(id) || id <= 0 || CHIEU_CU.has(id) || !SK.skills[id] || SK.skills[id].exp) continue;
+    if (!BA_LANG_DIEM.has(id)) BA_LANG_DIEM.set(id, new Map());
+    BA_LANG_DIEM.get(id).set(f.id, f.key);
+  }
   for (const [level, ids] of Object.entries(f.books || {})) {
     if (!/^[1-9]\d*$/.test(level) || !Number.isSafeInteger(+level) || !Array.isArray(ids)) continue;
     for (const id of ids) {
@@ -341,8 +348,12 @@ function hamChieu(h) {
       continue;
     }
     const s = SK.skills[id]; if (!s || laLuyen(id)) continue; // chiêu luyện: cấp theo độ luyện (luyen*), không theo cấp nhân vật
+    const phai = BA_LANG_DIEM.get(+id);
+    if (phai && (!phai.has(h.fac) || phai.get(h.fac) !== h.facKey || !Number.isInteger(h.lvl) || !Number.isInteger(c) || c <= 0)) {
+      delete sk[id]; continue;
+    }
     const cap = Math.max(min[id] | 0, lv < (MOC.get(+id) || 0) ? 0 : Math.min(s.max || 20, lv - (s.req || 0) + 1));
-    if ((c | 0) > cap) { if (cap > 0) sk[id] = cap; else delete sk[id]; }
+    if ((phai ? c : (c | 0)) > cap) { if (cap > 0) sk[id] = cap; else delete sk[id]; }
   }
 }
 const KEYS = new Set(DX.rows.map((r) => r.k)); // khóa thuộc tính có trong bảng dòng xanh
