@@ -208,6 +208,22 @@ for (const id of HOA_SON_EXP.keys()) CHIEU_SACH.add(id);
 //     Skill120Rate). Ủy thác không luyện
 // h.luyen = { mã: độ luyện đã có ở cấp đang có } (máy chủ giữ — api.js GIU); cấp ở h.skills[mã], máy chủ quyết (api.js luuNv lấy bản máy chủ)
 const LK = (() => { try { return doc("assets/data/luyen-ky-nang.json").ky || {}; } catch { return {}; } })();
+const BA_LANG_EXP = new Map();
+for (const f of SK.factions) {
+  if (![11, 12, 13, 14].includes(f.id) || !f.key) continue;
+  for (const [level, ids] of Object.entries(f.books || {})) {
+    if (!/^[1-9]\d*$/.test(level) || !Number.isSafeInteger(+level) || !Array.isArray(ids)) continue;
+    for (const id of ids) {
+      const s = SK.skills[id], rows = s?.lv?.skill_skillexp_v;
+      if (!Number.isSafeInteger(id) || id <= 0 || HOA_SON_EXP.has(id) || s?.exp !== 1 ||
+          !Number.isSafeInteger(s.req) || s.req <= 0 || !Number.isSafeInteger(s.max) || s.max < 2 ||
+          !Array.isArray(rows) || rows.length !== s.max ||
+          !rows.every((r) => Array.isArray(r) && Number.isSafeInteger(r[0]) && r[0] > 0)) continue;
+      BA_LANG_EXP.set(id, { fac: f.id, key: f.key, req: Math.max(+level, s.req), ranks: rows.map((r) => r[0]) });
+    }
+  }
+}
+for (const [id, { ranks }] of BA_LANG_EXP) LK[id] = ranks;
 for (const [id, ranks] of HOA_SON_EXP) LK[id] = ranks;
 const LUYEN = new Set([...CHIEU_SACH].filter((id) => (SK.skills[id] || {}).exp === 1 && LK[id]));
 const laLuyen = (id) => LUYEN.has(+id);
@@ -286,6 +302,20 @@ function chuanHoaHoaSonExp(h) {
     h.books.push(id);
   }
   h.books = [...new Set(h.books)];
+}
+function chuanHoaBaLangExp(h) {
+  for (const [id, { fac, key, req, ranks }] of BA_LANG_EXP) {
+    const dung = h.fac === fac && h.facKey === key && Number.isInteger(h.lvl) && h.lvl >= req;
+    if (!dung) {
+      delete h.skills[id]; delete h.luyen[id]; delete h.skMin[id];
+      if (h.books.some((book) => +book === id)) h.books = h.books.filter((book) => +book !== id);
+      continue;
+    }
+    const rank = h.skills[id];
+    h.skills[id] = Number.isInteger(rank) && rank > 0 ? Math.min(rank, ranks.length) : 1;
+    h.books = h.books.filter((book) => +book !== id);
+    h.books.push(id);
+  }
 }
 function hamChieu(h) {
   const sk = h.skills || {}, min = h.skMin || {}, lv = h.lvl || 1;
@@ -940,6 +970,7 @@ function chuan(h) {
   // như đã đọc sách (1 lần — sachV)
   if (!h.sachV) { const B = new Set(h.books || []); for (const [id, lv] of Object.entries(h.skills || {})) if ((lv | 0) > 0 && CHIEU_SACH.has(+id)) B.add(+id); h.books = [...B]; h.sachV = 1; }
   chuanHoaHoaSonExp(h);
+  chuanHoaBaLangExp(h);
   if (h.tuiTM) { // túi tử mẫu: như rương
     const L = h.tuiTM.map(mon).filter((o) => o && !o.tk), R = []; // thuốc Tống Kim không ở túi tử mẫu (phòng hờ)
     for (const it of L.filter((o) => o.x != null)) { const { x, y } = it; delete it.x; delete it.y; vaoO(R, it, x, y); }
@@ -1070,7 +1101,7 @@ function lenCap(h) {
   let up = 0;
   while (h.lvl < MAX_LEVEL && h.exp >= need(h.lvl)) { h.exp -= need(h.lvl); h.lvl++; up++; }
   if (h.lvl >= MAX_LEVEL) h.exp = Math.min(h.exp, need(h.lvl) - 1);
-  if (up) chuanHoaHoaSonExp(h);
+  if (up) { chuanHoaHoaSonExp(h); chuanHoaBaLangExp(h); }
   return up;
 }
 

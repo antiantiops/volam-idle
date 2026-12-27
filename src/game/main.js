@@ -174,9 +174,25 @@ async function taiKhoThat() {
     }
     maps.zones = maps.zones.filter((z) => !removedMapIds.has(z.id));
     if (skillTip) setTextColors(skillTip.colors); // tên màu <color=…> của chữ client = bảng màu engine
+    const baLangLuyenKy = {};
+    for (const f of skills.factions) {
+      if (![11, 12, 13, 14].includes(f.id) || !f.key) continue;
+      for (const [level, ids] of Object.entries(f?.books || {})) {
+        if (!/^[1-9]\d*$/.test(level) || !Number.isSafeInteger(Number(level)) || !Array.isArray(ids)) continue;
+        for (const id of ids) {
+          if (!Number.isSafeInteger(id) || id <= 0) continue;
+          const skill = skills.skills[id];
+          if (skill?.exp !== 1 || !Number.isSafeInteger(skill.req) || skill.req <= 0 || !Number.isSafeInteger(skill.max) || skill.max < 2) continue;
+          const rows = skill.lv?.skill_skillexp_v;
+          if (Array.isArray(rows) && rows.length === skill.max && rows.every((row) => Array.isArray(row) && Number.isSafeInteger(row[0]) && row[0] > 0)) {
+            baLangLuyenKy[id] = rows.map(([exp]) => exp);
+          }
+        }
+      }
+    }
     const skillDb = noiCapChieu(suaVoCong(skills.skills));
     const hoaSonLuyenKy = Object.fromEntries([1364, 1382, 1365, 1369, 1384].map((id) => [id, skillDb[id]?.lv?.skill_skillexp_v?.map(([exp]) => exp) || []]).filter(([, exp]) => exp.length === 20 && exp.every((n) => Number.isInteger(n) && n > 0)));
-    Object.assign(P, { jx, npc, maps, mons: mons.mons, reach: mons.reach, chr, only: (pack && pack.server) || null, factions: skills.factions, skillDb, skillIcon: skIcons.skills, skillTip, npcDlg, mapNpcs, vatBanDo, trangThai, npcThem, pld: pldData, satThu: satData, vuotAi: vaData, tayTuy: ttData, luyenKy: { ...(lkData && lkData.ky) || {}, ...hoaSonLuyenKy }, tin: (tinData && tinData.tin) || [], ungHo: (tinData && tinData.ungHo) || null, audio, ui, hud, win, mobstats, fx, roi, vc, revive, maplist, settings: loadSettings(), dev: { speed: 1 } });
+    Object.assign(P, { jx, npc, maps, mons: mons.mons, reach: mons.reach, chr, only: (pack && pack.server) || null, factions: skills.factions, skillDb, skillIcon: skIcons.skills, skillTip, npcDlg, mapNpcs, vatBanDo, trangThai, npcThem, pld: pldData, satThu: satData, vuotAi: vaData, tayTuy: ttData, luyenKy: { ...(lkData && lkData.ky) || {}, ...baLangLuyenKy, ...hoaSonLuyenKy }, tin: (tinData && tinData.tin) || [], ungHo: (tinData && tinData.ungHo) || null, audio, ui, hud, win, mobstats, fx, roi, vc, revive, maplist, settings: loadSettings(), dev: { speed: 1 } });
     datLuyen(P.skillDb, P.factions); // chiêu luyện (sách 90 / 120 có cờ luyện) — rules.js LUYEN
     P.audio.setVolume("music", P.settings.music / 100); P.audio.setVolume("sfx", P.settings.sound / 100); if (P.settings.muted) P.audio.setMuted(true); applyBright();
     // con trỏ chuột của client (assets/ui/hud/cursor) cho cả trang; trên quái đổi sang con trỏ tấn công
