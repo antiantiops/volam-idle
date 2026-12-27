@@ -91,7 +91,7 @@ export class JxChar {
   logicalNames(sex = "m") { return this.meta.sex[sex].assoc.logical; }
   // Tên động tác thật (chỉ số trong meta.acts) cho 1 tên logic hoặc tên thật; -1 nếu vũ khí / trạng thái này không có động tác đó
   hasV4Weapon(look) {
-    const weapon = look.ids.weapon;
+    const weapon = look.ids?.weapon;
     return (weapon === 211 || weapon === 212) && this.file(this.partFile(look, 'lweapon', 5))?.[0]?.includes('_lw_v4_');
   }
 
