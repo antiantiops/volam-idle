@@ -222,6 +222,11 @@ for (const f of SK.factions) {
     if (!/^[1-9]\d*$/.test(level) || !Number.isSafeInteger(+level) || !Array.isArray(ids)) continue;
     for (const id of ids) {
       const s = SK.skills[id], rows = s?.lv?.skill_skillexp_v;
+      if (id === 1986) {
+        if (f.id === 11 && f.key === 'wuhuntang' && +level === 180 && s?.req === 180 && s.exp === 1 && s.max === 20)
+          BA_LANG_EXP.set(id, { fac: f.id, key: f.key, req: s.req, ranks: null });
+        continue;
+      }
       if (!Number.isSafeInteger(id) || id <= 0 || HOA_SON_EXP.has(id) || s?.exp !== 1 ||
           !Number.isSafeInteger(s.req) || s.req <= 0 || !Number.isSafeInteger(s.max) || s.max < 2 ||
           !Array.isArray(rows) || rows.length !== s.max ||
@@ -230,9 +235,9 @@ for (const f of SK.factions) {
     }
   }
 }
-for (const [id, { ranks }] of BA_LANG_EXP) LK[id] = ranks;
+for (const [id, { ranks }] of BA_LANG_EXP) if (ranks !== null) LK[id] = ranks;
 for (const [id, ranks] of HOA_SON_EXP) LK[id] = ranks;
-const LUYEN = new Set([...CHIEU_SACH].filter((id) => (SK.skills[id] || {}).exp === 1 && LK[id]));
+const LUYEN = new Set([...CHIEU_SACH].filter((id) => (SK.skills[id] || {}).exp === 1 && (LK[id] || BA_LANG_EXP.get(id)?.ranks === null)));
 const laLuyen = (id) => LUYEN.has(+id);
 // chiêu sách (90 / 120 / 150) của từng phái — api.js luuNv bỏ chiêu sách không thuộc phái đang ở (anh 10/11)
 const SACH_PHAI = new Map(SK.factions.map((f) => [f.id, new Set(Object.values(f.books || {}).flat().map(Number))]));
@@ -323,12 +328,13 @@ function chuanHoaBaLangExp(h) {
       continue;
     }
     const rank = h.skills[id];
-    h.skills[id] = Number.isInteger(rank) && rank > 0 ? Math.min(rank, ranks.length) : 1;
+    h.skills[id] = ranks === null ? (h.skMin[id] === 20 ? 20 : 1)
+      : Number.isInteger(rank) && rank > 0 ? Math.min(rank, ranks.length) : 1;
     h.books = h.books.filter((book) => +book !== id);
     h.books.push(id);
   }
 }
-const VU_HON_NOI_BO = new Set([1966, 1968, 1970, 1973, 1978, 1988, 1989, 1991, 1992]);
+const VU_HON_NOI_BO = new Set([1966, 1968, 1970, 1973, 1978, 1987, 1988, 1989, 1991, 1992]);
 function locChieuVuHon(h) {
   for (const id of VU_HON_NOI_BO) {
     delete h.skills?.[id];
@@ -344,7 +350,9 @@ function hamChieu(h) {
     if (baLang) {
       const { fac, key, req, ranks } = baLang;
       const dung = Array.isArray(h.books) && h.books.includes(+id) && h.fac === fac && h.facKey === key && Number.isInteger(h.lvl) && h.lvl >= req;
-      if (!dung || !Number.isInteger(c) || c <= 0) delete sk[id];
+      if (!dung) delete sk[id];
+      else if (ranks === null) sk[id] = h.skMin?.[id] === 20 ? 20 : 1;
+      else if (!Number.isInteger(c) || c <= 0) delete sk[id];
       else sk[id] = Math.min(c, ranks.length);
       continue;
     }
@@ -1811,6 +1819,15 @@ function lam(h, b, key, tk) { // tk: tài khoản (api.js /api/do) — việc đ
     case "muaKtc": {
       const x = BY.get(String(b.k)), gia = HANG_KTC.get(String(b.k)), n = clamp(b.n | 0, 1, TC.muaToiDa);
       if (!x || gia == null) loi("Kỳ Trân Các không bán món này");
+      if (x.dung?.loai === "sachCao" || (x.dung?.loai === "daiThanh" && [150, 180].includes(x.dung.moc))) {
+        const moc = x.dung.loai === "sachCao" ? x.dung.cap : x.dung.moc;
+        const ids = PHAI_SACH.get(h.fac)?.[moc];
+        if (!SK.factions.some(f => f.id === h.fac && f.key && f.key === h.facKey) || !Array.isArray(ids) || !ids.some(id => {
+          if (!Number.isSafeInteger(id) || id <= 0) return false;
+          const s = SK.skills[id];
+          return Number.isInteger(s?.max) && s.max >= 20;
+        })) loi("Không có kỹ năng phù hợp với môn phái!");
+      }
       // hàng sự kiện (anh 16/11 — Báo Đáp Ân Sư: dòng sk "bdas"): chỉ bán khi sự kiện đang mở
       if (SK_KTC.has(x.k) && !skMo(SK_KTC.get(x.k), !!(tk && tk.admin))) loi(SK_KTC.get(x.k) === "bdas" ? "Hàng sự kiện chỉ bán trong thời gian hoạt động báo đáp ân sư" : "Hàng sự kiện hiện không bán");
       // chỉ mua ở thành thị / thôn trang; ở bãi luyện công chỉ xem (anh 28/10 lần 3)
@@ -2567,7 +2584,40 @@ function dungVat(h, it, b, key, qt = false) {
       }
       return { msg: `Đã học được kỹ năng ${tenChieu(chieu)}`, kn: 1 };
     }
-    case "daiThanh": { // dachengmiji_90 / 120.lua: chọn 1 chiêu 90 / 120 đã học chưa tới cấp 20 -> cấp 20 (không tốn điểm)
+    case "sachCao": case "daiThanh": {
+      const hoc = D.loai === "sachCao", moc = hoc ? D.cap : D.moc;
+      const cao = moc === 150 || moc === 180;
+      if (!cao && (hoc || (moc !== 90 && moc !== 120))) loi("Mốc kỹ năng không hợp lệ!");
+      if (cao) {
+        if (!Number.isInteger(h.lvl) || h.lvl < moc) loi(`Đẳng cấp chưa đủ ${moc}!`);
+        const phai = SK.factions.find(f => f.id === h.fac && f.key && f.key === h.facKey);
+        const ids = phai && PHAI_SACH.get(h.fac)?.[moc];
+        if (!Array.isArray(ids)) loi("Không có kỹ năng phù hợp với môn phái!");
+        const B = new Set(h.books || []);
+        const ds = ids.filter(id => {
+          if (!Number.isSafeInteger(id) || id <= 0) return false;
+          const s = SK.skills[id], cu = h.skills?.[id];
+          if (!Number.isInteger(s?.max) || s.max < 20 || !Number.isInteger(s.req) || s.req > h.lvl) return false;
+          if (h.fac >= 11 && h.fac <= 14) {
+            const exp = BA_LANG_EXP.get(id);
+            if (!exp || exp.fac !== h.fac || exp.key !== h.facKey || h.lvl < exp.req) return false;
+          }
+          return hoc ? !B.has(id) && (cu === undefined || cu === 0)
+            : B.has(id) && Number.isInteger(cu) && cu >= 1 && cu < 20;
+        });
+        if (!ds.length) loi("Không có kỹ năng phù hợp!");
+        const id = b.chon;
+        if (id === undefined) return { chon: ds.map(c => [c, tenChieu(c), hoc ? 0 : h.skills[c]]) };
+        if (!Number.isInteger(id) || !ds.includes(id)) loi("Chiêu thức không hợp lệ!");
+        const cap = hoc ? 1 : 20, cu = hoc ? 0 : h.skills[id];
+        bot();
+        if (hoc) { B.add(id); h.books = [...B]; }
+        else if (h.luyen) h.luyen[id] = 0;
+        h.skills = h.skills || {}; h.skills[id] = cap;
+        h.kyNangThem = (h.kyNangThem | 0) + cap - cu;
+        h.skMin = { ...(h.skMin || {}), [id]: Math.max(cap, h.skMin?.[id] | 0) };
+        return { msg: hoc ? `Đã học được kỹ năng ${tenChieu(id)}` : `${tenChieu(id)} đã lên đẳng cấp 20`, kn: 1 };
+      }
       if (h.fac == null) loi("Hình như quyển sách này miêu tả võ công cao cấp của các đại môn phái, ngươi không thể hiểu sự huyền diệu của nó.");
       // Hoa Sơn tự học hai chiêu EXP ở cấp 90, không đi qua danh mục sách của các phái cũ.
       const hoaSon90 = h.fac === 10 && h.facKey === 'huashan' && D.moc === 90;
@@ -2772,7 +2822,7 @@ function ghiDev(h, nv) {
   // anh 17/11 ("công cụ admin … tất cả lên tối đa, thì em cũng cho các chiêu này lên giúp a"): chiêu luyện 90 / 120 / 150 (cấp máy chủ giữ — luyenDon) — quản
   // trị đặt thẳng cấp { mã: cấp }: chỉ chiêu sách của phái đang ở, 1 … cấp tối đa luyện được, độ luyện về 0
   if (nv.skLuyen && typeof nv.skLuyen === "object") for (const [id, lv] of Object.entries(nv.skLuyen)) {
-    if (!laLuyen(id) || !sachPhai(h.fac, id)) continue;
+    if (!laLuyen(id) || !LK[id] || !sachPhai(h.fac, id)) continue;
     const c = clamp(lv | 0, 1, tranLuyen(+id)); (h.skills = h.skills || {})[+id] = c; (h.luyen = h.luyen || {})[+id] = 0;
   }
   chuan(h);

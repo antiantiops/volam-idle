@@ -3457,7 +3457,7 @@ async function dungVat(b, them = {}) {
   const D = (ItemDB.item(b.k) || {}).dung;
   if (world && laLd(world.zone) && ldCamMon(b.k)) return ldCamDung(); // Lôi Đài Công Bình Tử (anh 17/11): hoàn / vật phẩm trạng thái — máy chủ cũng chặn (do.js dungVat)
   if (D && D.loai === "lenhDaTau") return daTau({ viec: "xongLenh", u: b.u }); // Lệnh bài làm NV Dã Tẩu (anh 10/11): hoàn thành ngay nhiệm vụ đang làm -> khung chọn thưởng (dùng đúng món đã bấm)
-  if (D && /^(sach|sach120|daiThanh|matTich|tayTuy)$/.test(D.loai)) await Net.flush().catch(() => {});
+  if (D && /^(sach|sach120|sachCao|daiThanh|matTich|tayTuy)$/.test(D.loai)) await Net.flush().catch(() => {});
   const j = await Net.doItem(hero.slot | 0, { act: "dung", u: b.u, ...them }).catch((e) => { if (e.ma !== "het-phien") P.hud.msg(e.message); return null; });
   if (!j) return;
   applyServer(j);
