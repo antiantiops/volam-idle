@@ -1033,7 +1033,12 @@ export function installVoCong(World) {
         if (!moving && d.range && !d.colVanish) {
           // đạn đứng yên có sát thương vùng (Hàng Long Bất Vũ, Phật Quang Phổ Chiếu…): nổ lúc ra + mỗi DmgInterval vòng
           const k0 = d.dmgInt > 0 ? Math.floor(t0 / d.dmgInt) : 0, k1 = d.dmgInt > 0 ? Math.floor(m.t / d.dmgInt) : 0;
-          if (t0 <= 0 || k1 > k0) this.misArea(m, m.x, m.y);
+          if ((m.src.root === 1972 || m.src.root === 1974) && d.dmgInt > 0) {
+            for (let pulse = m.nextPulse ?? 0; pulse <= k1 && pulse * d.dmgInt < m.life; pulse++) {
+              m.nextPulse = pulse + 1;
+              this.misArea(m, m.x, m.y, pulse * d.dmgInt);
+            }
+          } else if (t0 <= 0 || k1 > k0) this.misArea(m, m.x, m.y);
         } else {
           // đạn bay, hoặc đạn đứng yên trúng là mất (bẫy Đường Môn: nằm chờ tới khi quái bước vào ô va chạm thì nổ vùng quanh bẫy + gọi
           // chiêu va chạm rồi mất; bùa hại tại quái…)
@@ -1067,12 +1072,12 @@ export function installVoCong(World) {
     evLv(m) { const A = lvAttrs(this.skDef(m.src.id), m.src.lv); return (A.skill_eventskilllevel && A.skill_eventskilllevel[0]) || m.src.lv; },
     // sát thương vùng: ±DmgRange ô quanh tâm tới mép thân quái (vungO / inVung). 26/10 đã thu về đúng cỡ engine ±DmgRange/2 ô ("phạm vi cho
     // chính xác") -> 27/10 anh thấy chiêu vùng gần như đánh đơn (quái ở đây đứng thưa hơn client) nên nới lại
-    misArea(m, x, y) {
+    misArea(m, x, y, at = m.t) {
       const n = vungO(m.d.dmgR);
       for (const e of this.vcDich(m)) {
         if (!e.alive || !inVung(x, y, e, n) || (this.map.key === "ld397" && !this.map.clear(x, y, e.x, e.y))) continue;
-        const last = m.hit.get(e); if (last != null && !(m.d.dmgInt > 0 && !MOT_LAN_DAN.has(m.src.root) && m.t - last >= m.d.dmgInt)) continue;
-        m.hit.set(e, m.t); this.misHit(m, e);
+        const last = m.hit.get(e); if (last != null && !(m.d.dmgInt > 0 && !MOT_LAN_DAN.has(m.src.root) && at - last >= m.d.dmgInt)) continue;
+        m.hit.set(e, at); this.misHit(m, e);
       }
       if (m.d.a[3] && m.d.move !== 0) this.vfxAt(m.d.a[3], m.d.a[3], { x, y }, zNow(m));
     },
