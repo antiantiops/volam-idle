@@ -84,10 +84,25 @@ test('Ba Lang HTTP admission checks session, catalog and NPC; stale saves preser
   heartbeat(11);
   assert.equal(await join(11), 200, 'real wuhuntang enrollment');
   const hero = structuredClone(read());
+  assert.deepEqual(hero.bag.map(item => item.k).sort(), ['meleeweapon:71', 'meleeweapon:81']);
+  assert.equal(new Set(hero.bag.map(item => item.u)).size, 2);
+  assert.ok(hero.bag.every(item => item.s === 3));
+  assert.equal(await join(11), 409);
+  assert.deepEqual(read().bag, hero.bag);
   assert.deepEqual(hero.skills, {});
   hero.skills = { 1972: 1, 1974: 1 };
   assert.equal((await request('/api/nv/0', { hero }, 'PUT')).status, 200);
   assert.deepEqual(read().skills, { 1972: 1, 1974: 1 });
+  assert.deepEqual(read().bag, hero.bag);
+  hero.gold = 2600;
+  const buyWeapon = num => require('../may-chu/do.js').lam(hero, { act: 'mua', k: 'meleeweapon:' + num, n: 1 }, 'qa|0');
+  for (const num of [71, 72, 81, 82]) buyWeapon(num);
+  assert.equal(hero.gold, 0);
+  assert.equal(hero.bag.length, 6);
+  const fullBag = structuredClone(hero.bag);
+  assert.throws(() => buyWeapon(71), { code: 400, message: 'Ngân lượng không đủ' });
+  assert.equal(hero.gold, 0);
+  assert.deepEqual(hero.bag, fullBag);
   factions.pop();
   for (const [id, key, series] of cases) {
     factions.push({ id, key, series, minLevel: 10, sex: 'both', camp: 3, rank: 90, nhap: 1, skills: [4] });

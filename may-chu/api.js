@@ -1136,6 +1136,10 @@ async function xuLyApi(req, res, p) {
           (f !== BL.VU_HON && !f.skills.every(id => Object.hasOwn(blCatalog.skills, id) && blCatalog.skills[id]))) return loi(res, 404, "Không tìm thấy môn phái");
       const h = oCua(tk, body), role = "nhap:" + f.id;
       const hero = BL.join(h, f, { ...NG.kiemGan(tk.ten, h, role, 120), role });
+      if (hero.fac === 11 && hero.facKey === 'wuhuntang') {
+        hero.bag = [...(hero.bag || [])];
+        DO.taoQua(hero, { ng: 'Nhập môn Vũ Hồn', mon: [{ k: 'meleeweapon:71', he: 3 }, { k: 'meleeweapon:81', he: 3 }] });
+      }
       DO.chuan(hero); tk.nv[body.o] = hero; D.ghiTk(tk);
       return guiJson(res, 200, { hero: nvGui(hero) });
     }

@@ -80,6 +80,26 @@
     "s": 2
    },
    {
+    "k": "meleeweapon:71",
+    "gia": 100,
+    "s": 3
+   },
+   {
+    "k": "meleeweapon:72",
+    "gia": 1200,
+    "s": 3
+   },
+   {
+    "k": "meleeweapon:81",
+    "gia": 100,
+    "s": 3
+   },
+   {
+    "k": "meleeweapon:82",
+    "gia": 1200,
+    "s": 3
+   },
+   {
     "k": "rangeweapon:1",
     "gia": 20,
     "s": 1

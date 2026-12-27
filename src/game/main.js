@@ -4242,7 +4242,8 @@ function chucNangFn(id, npc) {
     const f = Array.isArray(P.factions) && P.factions.find((f) => f.id === fid && f.nhap === 1 && ((f.id === 11 && f.enrollmentOnly === true) || (f.skills?.length && f.skills.every((k) => P.skillDb[k]))));
     if (!f) return;
     const enrollmentOnly = f.id === 11 && f.enrollmentOnly === true;
-    const warning = enrollmentOnly ? " Điều kiện: từ cấp 10, hệ Hỏa, vô môn. Phái này chưa có võ công riêng. Sau khi gia nhập, ngươi sẽ không thể nhập phái khác trực tiếp." : "";
+    const warning = (enrollmentOnly ? " Điều kiện: từ cấp 10, hệ Hỏa, vô môn. Phái này chưa có võ công riêng. Sau khi gia nhập, ngươi sẽ không thể nhập phái khác trực tiếp." : "")
+      + (fid === 11 ? " Cần chừa hai khoảng trống 2×4 ô trong túi để nhận hai vũ khí bậc 1: Đao Thuẫn và Thuẫn Đao." : "");
     return { text: `${npc.name}: Ngươi muốn gia nhập ${f.n}?${warning}`, opts: [["Xác nhận gia nhập", async () => {
       const h0 = hero, slot = h0 && (h0.slot | 0), session = Net.me;
       if (!h0 || !GW || !session) return;
@@ -4250,6 +4251,7 @@ function chucNangFn(id, npc) {
         const r = await Net.call("POST", "ba-lang/nhap", { o: slot, id: fid }), joined = r?.hero;
         if (hero !== h0 || Net.me !== session || joined?.fac !== fid) return;
         for (const key of ["fac", "facKey", "camp", "rank", "series", "skills", "dpV"]) if (key in joined) h0[key] = key === "skills" ? { ...joined.skills } : joined[key];
+        if (fid === 11 && joined.facKey === 'wuhuntang' && Array.isArray(joined.bag)) h0.bag = joined.bag;
         h0.start = P.chr.start.find((s) => s.series === h0.series && s.sex === (h0.sex === "f" ? 1 : 0)) || h0.start;
         fixPoints(h0); if (world) world.refreshStats(false); skillHud(); if (GW) GW.refresh(true); save();
         P.hud.msg(enrollmentOnly ? `Đã gia nhập ${f.n}.` : `Đã gia nhập ${f.n}. Mở Võ công để cộng điểm kỹ năng.`);
