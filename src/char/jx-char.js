@@ -189,43 +189,19 @@ export class JxChar {
     return this.base + (path.endsWith(".png") ? path : this.meta.prefix + path + ".spr");
   }
   outfitAct(look, ai) {
-    const mixed = this.mixAct(look, ai);
-    if (mixed >= 43) return mixed;
     if (this.vuHonMap(look, ai)) return ai;
     if (!this.meta.nativeWeapons?.includes(look.ids?.weapon) || look.parts.rweapon !== look.ids.weapon) return ai;
     const act = ({0:7,1:7,17:24,18:24,25:24,26:24,49:47,51:48})[ai] ?? ai;
     const rows = this.meta.sex[look.sex].rows;
     return act === 24 && (!rows.body[look.parts.body]?.[24] || !rows.head[look.parts.head]?.[24]) ? 22 : act;
   }
-  nativeVuHonMap(look, ai) {
+  vuHonMap(look, ai) {
     return !look.riding && this.meta.nativeWeapons?.includes(look.ids?.weapon) &&
       look.parts.rweapon === look.ids.weapon && this.meta.vuHon?.[look.sex]?.[look.weaponRow]?.[ai];
   }
-  mixAct(look, ai) {
-    if (this.mixVuHon !== true || !this.nativeVuHonMap(look, ai)) return 0;
-    const alt = ({0:7,1:7,17:24,18:24,25:24,26:24,49:44,51:43})[ai];
-    const rows = this.meta.sex[look.sex].rows;
-    if (!alt || !rows.head?.[look.parts.head]?.[alt] || !rows.body?.[look.parts.body]?.[alt]) return 0;
-    if (alt === 44 || alt === 43) {
-      const frames = part => {
-        const file = rows[part]?.[look.parts[part]]?.[alt];
-        return file && this.file(file)?.[3];
-      };
-      const per = frames("body");
-      if (!Number.isInteger(per) || per <= 0 || frames("head") !== per || frames("lhand") !== per || frames("rhand") !== per ||
-          this.meta.singleGrips?.[look.sex]?.[look.weaponRow]?.[ai]?.length !== 32 * per) return 0;
-    }
-    return alt;
-  }
-  vuHonMap(look, ai) {
-    return this.mixAct(look, ai) >= 43 ? false : this.nativeVuHonMap(look, ai);
-  }
   partFile(look, part, ai) {
     const map = this.vuHonMap(look, ai);
-    if (map) {
-      const alt = (part === "head" || part === "body") && this.mixAct(look, ai);
-      return alt ? this.meta.sex[look.sex].rows[part][look.parts[part]][alt] : map[part] || 0;
-    }
+    if (map) return map[part] || 0;
     const id = look.parts[part];
     if (!id) return 0;
     const weapon = part === "lweapon" || part === "rweapon";
@@ -235,8 +211,6 @@ export class JxChar {
   shadowFile(look, ai) { return this.meta.sex[look.sex].shadow[ai] || 0; }
   // Bộ phận chuẩn quyết định số khung của động tác: thân, không có thì ngựa giữa, không có nữa thì bộ phận đầu tiên có file
   mainPart(look, ai) {
-    const alt = this.mixAct(look, ai);
-    if (alt && alt < 43) return "rhand";
     for (const p of ["body", "horsem", ...Object.keys(this.meta.parts)]) if (this.partFile(look, p, ai)) return p;
     return null;
   }
@@ -446,10 +420,9 @@ export class JxChar {
     const missing = [];
     // fx = null (bộ phận thường) | { color } (hiệu ứng: nhuộm màu nếu có rồi vẽ cộng sáng)
     const v4 = this.hasV4Weapon(look);
-    const mixed = this.mixAct(look, ai), wid = look.parts.rweapon;
-    const offsets = this.vuHonMap(look, ai) ? undefined : (mixed >= 43 ? this.meta.singleGrips : this.meta.grips)?.[look.sex]?.[look.weaponRow ?? wid]?.[ai];
+    const wid = look.parts.rweapon, offsets = this.vuHonMap(look, ai) ? undefined : this.meta.grips?.[look.sex]?.[look.weaponRow ?? wid]?.[ai];
     const per = offsets?.length / 32, gripIndex = offsets ? 4 * (dir * per + Math.floor(k * per / n)) : 0;
-    const blit = (fi, own, fx, stretch = 1, side = -1, dy = 0) => {
+    const blit = (fi, own, fx, stretch = 1, side = -1) => {
       const F = this.file(fi), S = this._sheets.get(fi);
       if (!S) { pending = true; this._sheet(fi); return false; }
       const r = S.rects[this.partFrame(F, dir, k, n, tOwn, own)];
@@ -460,7 +433,7 @@ export class JxChar {
         const src = fx && fx.color != null ? this._tinted(fi, S, fx.color) : opt.loc && !fx ? anhLoc(S, opt.loc) : S.canvas;
         if (fx) { ctx.save(); ctx.globalCompositeOperation = "lighter"; }
         const scale = F[6] === 0.75 ? sc * 0.75 : sc;
-        ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * scale + (side >= 0 && offsets ? offsets[gripIndex + side] * sc : 0)), Math.round(opt.y + (r.oy - ay) * scale + (side >= 0 && offsets ? offsets[gripIndex + side + 1] * sc : 0) + dy * sc), r.w * scale, r.h * scale * stretch);
+        ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * scale + (side >= 0 && offsets ? offsets[gripIndex + side] * sc : 0)), Math.round(opt.y + (r.oy - ay) * scale + (side >= 0 && offsets ? offsets[gripIndex + side + 1] * sc : 0)), r.w * scale, r.h * scale * stretch);
         if (fx) ctx.restore();
       }
       return r;
@@ -642,8 +615,7 @@ export class JxChar {
       if (!fi) { missing.push(part); continue; }
       const F = this.file(fi);
       const stretch = v4 && look.riding && ai === 65 && dir >= 5 && part === 'lhand';
-      const dy = mixed > 0 && mixed < 43 && ['lhand', 'rhand', 'lweapon', 'rweapon'].includes(part) ? 2 : 0;
-      const r = blit(fi, F[2] === 1 && F[3] !== n, null, stretch ? 1.2 : 1, part === 'lweapon' ? 0 : part === 'rweapon' ? 2 : -1, dy);
+      const r = blit(fi, F[2] === 1 && F[3] !== n, null, stretch ? 1.2 : 1, part === 'lweapon' ? 0 : part === 'rweapon' ? 2 : -1);
       if (r && part === "horseb" && front06) drawWing?.(dir === 1 ? [0, 1] : [1, 0]);
       if (r && part === "body") drewBody = true;
       if (r && (part === "body" || part === "head" || part === "horsem") && r.h) {

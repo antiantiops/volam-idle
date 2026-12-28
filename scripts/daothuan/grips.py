@@ -66,21 +66,19 @@ def main(path):
         index = rows[part][str(item)][action]
         return meta['files'][index - 1] if index else None
 
-    single = len(sys.argv) > 2 and sys.argv[2] == '--single'
-    targets = {49: 44, 51: 43} if single else ACTIONS
     grips = {}
     for sex, data in meta['sex'].items():
         rows = data['rows']
         grips[sex] = {}
         for weapon in meta['nativeWeapons']:
             actions = grips[sex][str(weapon)] = {}
-            for ai, target in targets.items():
+            for ai, target in ACTIONS.items():
                 n = file('body', 19, target)[3]
                 assert n > 0
                 delta = actions[str(ai)] = [0] * (8 * n * 4)
                 for offset, side in ((0, 'l'), (2, 'r')):
                     source_weapon = file(side + 'weapon', weapon, ai)
-                    target_weapon = file(side + 'weapon', 5 if single else 14, target)
+                    target_weapon = file(side + 'weapon', 14, target)
                     if not source_weapon or not target_weapon:
                         continue
                     source_hand = file(side + 'hand', 19, ai)
@@ -97,7 +95,7 @@ def main(path):
                                 j = 4 * i + offset
                                 delta[j:j + 2] = round(b[0] - a[0]), round(b[1] - a[1])
                 assert len(delta) == 8 * n * 4
-    meta['singleGrips' if single else 'grips'] = grips
+    meta['grips'] = grips
     with NamedTemporaryFile('w', encoding='utf-8', dir=root, delete=False) as tmp:
         json.dump(meta, tmp, ensure_ascii=False, separators=(',', ':'))
     output = Path(tmp.name)
