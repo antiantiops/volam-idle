@@ -2906,7 +2906,7 @@ export class GameWindows {
     btn.remove(); box.remove();
     const rows = [];
     opts.forEach(([name, get, flip], i) => {
-      const ox = (i % per) * dx, oy = Math.floor(i / per) * dy;
+      const ox = (i % per) * dx, oy = Math.floor(i / per) * (opts.length > 4 ? 20 : dy);
       const b = btn.cloneNode(true), c = box.cloneNode(true);
       b.style.left = tb.x + ox + "px"; b.style.top = tb.y + oy + "px"; b.querySelector(".jw-t").textContent = name;
       b.querySelector(".jw-t").style.color = `rgb(${tb.color})`; b.classList.add("jw-link");
