@@ -201,7 +201,11 @@ export class JxChar {
   }
   partFile(look, part, ai) {
     const map = this.vuHonMap(look, ai);
-    if (map) return map[part] || 0;
+    if (map) {
+      if (["body", "head", "lhand", "rhand"].includes(part))
+        return this.meta.vuHonWear?.[look.sex]?.[part]?.[look.parts[part]]?.[ai] ?? (map[part] || 0);
+      return map[part] || 0;
+    }
     const id = look.parts[part];
     if (!id) return 0;
     const weapon = part === "lweapon" || part === "rweapon";
@@ -317,7 +321,8 @@ export class JxChar {
     const F = this.file(fi), url = this.fileUrl(fi);
     e.p = (async () => {
       if (!F[0].endsWith(".png")) return buildAtlas(decodeSpr(await layTep(url)), F[3]);
-      this._daoManifest ??= fetch(this.base + "daothuan/manifest.json")
+      const wear = F[0].startsWith("wear/");
+      if (!wear) this._daoManifest ??= fetch(this.base + "daothuan/manifest.json")
         .then((res) => {
           if (!res.ok) throw new Error(`daothuan manifest: ${res.status}`);
           return res.json();
@@ -326,8 +331,11 @@ export class JxChar {
         .catch((err) => { this._daoManifest = null; throw err; });
       const image = new Image();
       image.src = url;
-      const [manifest] = await Promise.all([this._daoManifest, image.decode()]);
-      const rects = manifest.get(F[0]);
+      const frames = wear ? fetch(url.slice(0, -4) + '.json').then((res) => {
+        if (!res.ok) throw new Error(`wear frames: ${F[0]}: ${res.status}`);
+        return res.json();
+      }) : this._daoManifest.then((manifest) => manifest.get(F[0]));
+      const [rects] = await Promise.all([frames, image.decode()]);
       if (!Array.isArray(rects) || rects.length !== F[1]) throw new Error(`Invalid frames: ${F[0]}`);
       return { canvas: image, rects };
     })()
