@@ -2892,11 +2892,13 @@ export class GameWindows {
     slider("Sound", () => set.sound ?? 70, (v) => { set.sound = v; api.saveSettings(); P.audio.setVolume("sfx", v / 100); });
     w.set("ShortcutSet", "Mặc định").on("ShortcutSet", () => api.help()); // bộ phím của client (ui\autoexec.lua)
     // ô bật / tắt: client có 4 ô (rung hình, thời tiết, trong suốt, lựa chọn — game này không có) -> dùng chỗ của client cho tùy chọn của game
+    P.jx.mixVuHon = set.mixVuHon === true;
     const opts = [
       ["Bóng quái", () => set.mobShadow, () => { set.mobShadow = !set.mobShadow; api.saveSettings(); }],
       // anh 08/11 "riêng tài khoản admin em bỏ cái tự đánh này thành công cụ xử lý sever, vì trên mobile anh k mở dc f10": ô này mở / đóng bảng quản trị (F10)
       api.quanTri && api.quanTri() ? ["Công cụ server", () => api.qtBang().on, () => { Promise.resolve(api.qtBang().toggle()).then(() => { if (api.qtBang().on) w.hide(); }); }] : ["Tự đánh", () => api.world() && api.world().auto, () => api.toggleAuto()], // mở bảng chờ khóa an toàn (quantri.js toggle async — anh 10/11)
       ["Tắt tiếng", () => P.audio.muted, () => api.toggleSound()],
+      ["Áo Đao Thuẫn", () => P.jx.mixVuHon, () => { set.mixVuHon = P.jx.mixVuHon = !P.jx.mixVuHon; api.saveSettings(); api.msg(P.jx.mixVuHon ? "Đao Thuẫn: mặc đồ thường, đánh kiểu Song Đao" : "Đao Thuẫn: trang phục Vũ Hồn"); }],
       ...(api.dev ? [["Công cụ thử", () => !!api.dev && api.dev.on, () => api.dev && api.dev.toggle()]] : []), // localhost / tài khoản quản trị
     ];
     const tb = sec.ToggleBtn, ts = sec.ToggleStatus, [dx, dy] = tb.interval, per = tb.countPerLine || 2;

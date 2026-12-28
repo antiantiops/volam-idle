@@ -195,13 +195,35 @@ export class JxChar {
     const rows = this.meta.sex[look.sex].rows;
     return act === 24 && (!rows.body[look.parts.body]?.[24] || !rows.head[look.parts.head]?.[24]) ? 22 : act;
   }
-  vuHonMap(look, ai) {
+  nativeVuHonMap(look, ai) {
     return !look.riding && this.meta.nativeWeapons?.includes(look.ids?.weapon) &&
       look.parts.rweapon === look.ids.weapon && this.meta.vuHon?.[look.sex]?.[look.weaponRow]?.[ai];
   }
+  mixAct(look, ai) {
+    if (this.mixVuHon !== true || !this.nativeVuHonMap(look, ai)) return 0;
+    const alt = ({0:7,1:7,17:24,18:24,25:24,26:24,49:47,51:48})[ai];
+    const rows = this.meta.sex[look.sex].rows;
+    if (!alt || !rows.head?.[look.parts.head]?.[alt] || !rows.body?.[look.parts.body]?.[alt]) return 0;
+    if (alt === 47 || alt === 48) {
+      const frames = part => {
+        const file = rows[part]?.[look.parts[part]]?.[alt];
+        return file && this.file(file)?.[3];
+      };
+      const per = frames("body");
+      if (!Number.isInteger(per) || per <= 0 || frames("head") !== per || frames("lhand") !== per || frames("rhand") !== per ||
+          this.meta.grips?.[look.sex]?.[look.weaponRow]?.[ai]?.length !== 32 * per) return 0;
+    }
+    return alt;
+  }
+  vuHonMap(look, ai) {
+    return this.mixAct(look, ai) >= 47 ? false : this.nativeVuHonMap(look, ai);
+  }
   partFile(look, part, ai) {
     const map = this.vuHonMap(look, ai);
-    if (map) return map[part] || 0;
+    if (map) {
+      const alt = (part === "head" || part === "body") && this.mixAct(look, ai);
+      return alt ? this.meta.sex[look.sex].rows[part][look.parts[part]][alt] : map[part] || 0;
+    }
     const id = look.parts[part];
     if (!id) return 0;
     const weapon = part === "lweapon" || part === "rweapon";
@@ -211,6 +233,8 @@ export class JxChar {
   shadowFile(look, ai) { return this.meta.sex[look.sex].shadow[ai] || 0; }
   // Bộ phận chuẩn quyết định số khung của động tác: thân, không có thì ngựa giữa, không có nữa thì bộ phận đầu tiên có file
   mainPart(look, ai) {
+    const alt = this.mixAct(look, ai);
+    if (alt && alt < 47) return "rhand";
     for (const p of ["body", "horsem", ...Object.keys(this.meta.parts)]) if (this.partFile(look, p, ai)) return p;
     return null;
   }
