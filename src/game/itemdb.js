@@ -297,7 +297,19 @@ export function syncRanged(hero) {
 }
 
 // kiểu dáng đang hiện: đồ đang mặc, xuống ngựa (nút Lên xuống ngựa) thì bỏ ngựa
-export const looksOf = (hero) => ({ ...(hero.looks || {}), ...(hero.rideOff ? { horse: 0 } : {}) });
+export const looksOf = (hero) => {
+  const looks = { ...(hero.looks || {}), ...(hero.rideOff ? { horse: 0 } : {}) };
+  const key = hero.equip?.Weapon?.k;
+  if (typeof key !== 'string' || !/^hk:\d{4}$/.test(key)) return looks;
+  const row = Number(key.slice(3));
+  if (row === 8734 || row === 8744) {
+    looks.weapon = looks.weaponSkin = row === 8734 ? 246 : 247;
+  } else if (row >= 7817 && row <= 8167 && (row - 7817) % 10 === 0) {
+    const shield = row < 7917 ? 212 : row < 8037 ? 214 : row < 8157 ? 216 : 218;
+    looks.weapon = looks.weaponSkin = shield - ((row - 7817) % 20 === 0 ? 0 : 1);
+  }
+  return looks;
+};
 
 // Công cụ thử: mặc món k (from = chỉ số món trong túi, hoặc null = món mới không dòng). Món cũ ở ô đó trả vào túi. Trả về ô đã mặc
 // hoặc null nếu món không mặc được. main.js gửi kết quả lên máy chủ (tài khoản quản trị).

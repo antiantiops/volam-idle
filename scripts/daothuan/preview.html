@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Đao Thuẫn · Xem SPR gốc</title>
+<style>
+body{margin:1rem;background:#161b22;color:#eef3fb;font:15px system-ui}h1{font-size:1.4rem}header,label{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}header{gap:1rem}select,input{font:inherit;accent-color:#72dbbf}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#ffce89;max-height:12rem;overflow:auto}.sheet{overflow:auto;max-height:75vh}table{border-spacing:3px;width:100%}th,td{background:#242c37;text-align:center;padding:.4rem}th{position:sticky;left:0;white-space:nowrap;background:#303d4e}thead th{top:0;z-index:1}thead th:first-child{z-index:2}td{min-width:135px;color:#afc4de;font:13px/1.55 monospace;overflow-wrap:anywhere;white-space:pre-line}canvas{display:block;margin:auto;image-rendering:pixelated}
+</style>
+<h1>Đao Thuẫn · 8 hướng</h1>
+<header>
+<label>Thư mục client hoặc npcres <input id="folder" type="file" webkitdirectory multiple></label>
+<label>resId <select id="res"></select></label>
+<label><input id="ride" type="checkbox"> Chạy khi cưỡi (ride_run)</label>
+<label>Khung hình <input id="frame" type="range" min="0" max="0" value="0"><output id="number" for="frame">1</output></label>
+</header>
+<pre id="status" role="status"></pre>
+<div class="sheet"><table><thead><tr><th scope="col">Tư thế / Hướng</th></tr></thead><tbody></tbody></table></div>
+<script>
+/*NATIVE_BUNDLE*/
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const folder = $('folder'), res = $('res'), ride = $('ride'), frame = $('frame');
+  const body = document.querySelector('tbody'), status = $('status');
+  for (const id of [211,212,213,214,215,216,217,218,219,220,246,247]) res.add(new Option(id,id));
+  for (let i=1;i<=8;i++) {
+    const th = document.createElement('th');
+    th.scope = 'col'; th.textContent = i;
+    document.querySelector('thead tr').append(th);
+  }
+  const files = new Map();
+  const key = path => path.replaceAll('\\','/').toLowerCase().split('/').slice(-2).join('/');
+  let version = 0, rows = [];
+  folder.onchange = () => {
+    files.clear();
+    for (const file of folder.files) {
+      const k = key(file.webkitRelativePath);
+      if (/^(man|woman)\/[^/]+\.spr$/.test(k)) files.set(k, files.has(k) ? null : file);
+    }
+    load();
+  };
+  function makeLayer(path, buffer, timing) {
+    const {h,frames} = decodeSpr(buffer);
+    if (timing?.frames && timing.frames !== h.frames) throw Error('Sai số khung so với npcres');
+    if (h.dirs === 1 && timing?.directions === 8) h.dirs = timing.directions;
+    const framesPerDir = h.frames / h.dirs;
+    if (h.dirs !== 8 || frames.length !== h.frames || !Number.isInteger(framesPerDir) || framesPerDir < 1)
+      throw Error('Số hướng hoặc số khung hình không hợp lệ');
+    const meta = {centerX:h.cx,centerY:h.cy,directions:h.dirs,framesPerDir,
+      frames:frames.map(f => ({offsetX:f.ox,offsetY:f.oy}))};
+    // Chỉ tạo ảnh khi bộ vẽ truy cập khung tương ứng, kể cả frameOverrides.
+    const images = new Array(frames.length);
+    frames.forEach((f,i) => Object.defineProperty(images,i,{configurable:true,enumerable:true,get(){
+      const image = document.createElement('canvas');
+      image.width = f.w; image.height = f.h;
+      image.getContext('2d').putImageData(new ImageData(f.rgba,f.w,f.h),0,0);
+      Object.defineProperty(images,i,{value:image});
+      return image;
+    }}));
+    const x = frames.map(f => [f.ox-h.cx,f.ox+f.w-h.cx]);
+    const y = frames.map(f => [f.oy-h.cy,f.oy+f.h-h.cy]);
+    return {path,meta,images,x,y};
+  }
+  function dataOnly() {
+    for (const {pose,cells} of rows) cells.forEach((cell,dir) => {
+      const order = pose.zOrder?.[dir];
+      cell.textContent = 'Chỉ dữ liệu Z-order\n(không phải ảnh)\n' + (Array.isArray(order) ? order.join(' · ') : typeof order === 'object' ? JSON.stringify(order) : order ?? '—');
+    });
+  }
+  function paint() {
+    $('number').textContent = `${+frame.value+1} / ${+frame.max+1}`;
+    try {
+      for (const {pose,layers,cells,anchor} of rows) {
+        const count = layers[5].meta.framesPerDir;
+        const index = Math.floor(+frame.value * count / (+frame.max+1));
+        cells.forEach((cell,dir) => {
+          const canvas = cell.firstChild, ctx = canvas.getContext('2d');
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+          ctx.imageSmoothingEnabled = false;
+          drawNativePose(ctx,pose,layers,dir,index,...anchor);
+        });
+      }
+    } catch (e) {
+      frame.disabled = true; status.textContent = `Không vẽ được: ${e.message}`; dataOnly();
+    }
+  }
+  async function load() {
+    const current = ++version;
+    rows = []; body.replaceChildren(); frame.disabled = true;
+    frame.value = frame.max = '0'; $('number').textContent = '1';
+    status.textContent = 'Đang đọc dữ liệu…';
+    try {
+      const paths = new Set(), errors = [];
+      for (const [gender,label] of [['male','Nam'],['female','Nữ']]) {
+        const entry = manifest.entries.find(e => e.gender === gender && e.resId === +res.value);
+        for (const action of ['stand','run',ride.checked ? 'ride_run' : 'ride_stand']) {
+          const pose = entry?.actions[action];
+          if (!pose) throw Error(`Thiếu tư thế ${label} ${action}`);
+          const parts = {...pose.parts,8:pose.leftHand,9:pose.rightHand};
+          if (!parts[5]) errors.push(`Thiếu thân: ${label} ${action}`);
+          for (const [code,path] of Object.entries(parts)) {
+            if (typeof path !== 'string' || !path) errors.push(`Thiếu đường dẫn: ${label} ${action}, lớp ${code}`);
+            else paths.add(path);
+          }
+          const tr = body.insertRow(), th = document.createElement('th');
+          th.scope = 'row'; th.textContent = `${label} · ${action}`; tr.append(th);
+          rows.push({pose,parts,cells:Array.from({length:8},()=>tr.insertCell())});
+        }
+      }
+      dataOnly();
+      for (const path of paths) {
+        const file = files.get(key(path));
+        if (!file) errors.push(`${file === null ? 'Trùng tên' : 'Thiếu tệp'}: ${path}`);
+      }
+      if (errors.length) { status.textContent = errors.join('\n'); return; }
+      const layers = new Map();
+      for (const path of paths) {
+        try {
+          const buffer = await files.get(key(path)).arrayBuffer();
+          if (current !== version) return;
+          const timing = rows.find(r => [r.pose.leftHand,r.pose.rightHand,r.parts[5]].includes(path))?.pose.timing;
+          layers.set(path,makeLayer(path,buffer,timing));
+        } catch (e) { throw Error(`${path}: ${e.message}`); }
+      }
+      const bounds = axis => {
+        const limits = [...layers.values()].flatMap(l=>l[axis]);
+        const min = Math.min(...limits.map(a=>a[0])), max = Math.max(...limits.map(a=>a[1]));
+        return [max-min+2,1-min];
+      };
+      const [x,ax] = bounds('x'), [y,ay] = bounds('y');
+      for (const row of rows) {
+        row.layers = Object.fromEntries(Object.entries(row.parts).map(([code,path])=>[code,layers.get(path)]));
+        for (const cell of row.cells) {
+          const canvas = document.createElement('canvas');
+          canvas.width = x; canvas.height = y; row.anchor = [ax,ay]; cell.replaceChildren(canvas);
+        }
+      }
+      frame.max = Math.max(...rows.map(r=>r.layers[5].meta.framesPerDir))-1;
+      frame.disabled = +frame.max === 0;
+      status.textContent = `${paths.size} tệp SPR · Hiển thị ở kích thước gốc`;
+      paint();
+    } catch (e) { if (current === version) status.textContent = `Lỗi: ${e.message}`; }
+  }
+  res.onchange = ride.onchange = load;
+  frame.oninput = paint;
+  load();
+})();
+</script>
+</html>
