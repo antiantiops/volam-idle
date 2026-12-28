@@ -189,12 +189,19 @@ export class JxChar {
     return this.base + (path.endsWith(".png") ? path : this.meta.prefix + path + ".spr");
   }
   outfitAct(look, ai) {
+    if (this.vuHonMap(look, ai)) return ai;
     if (!this.meta.nativeWeapons?.includes(look.ids?.weapon) || look.parts.rweapon !== look.ids.weapon) return ai;
     const act = ({0:7,1:7,17:24,18:24,25:24,26:24,49:47,51:48})[ai] ?? ai;
     const rows = this.meta.sex[look.sex].rows;
     return act === 24 && (!rows.body[look.parts.body]?.[24] || !rows.head[look.parts.head]?.[24]) ? 22 : act;
   }
+  vuHonMap(look, ai) {
+    return !look.riding && this.meta.nativeWeapons?.includes(look.ids?.weapon) &&
+      look.parts.rweapon === look.ids.weapon && this.meta.vuHon?.[look.sex]?.[look.weaponRow]?.[ai];
+  }
   partFile(look, part, ai) {
+    const map = this.vuHonMap(look, ai);
+    if (map) return map[part] || 0;
     const id = look.parts[part];
     if (!id) return 0;
     const weapon = part === "lweapon" || part === "rweapon";
@@ -413,7 +420,7 @@ export class JxChar {
     const missing = [];
     // fx = null (bộ phận thường) | { color } (hiệu ứng: nhuộm màu nếu có rồi vẽ cộng sáng)
     const v4 = this.hasV4Weapon(look);
-    const wid = look.parts.rweapon, offsets = this.meta.grips?.[look.sex]?.[look.weaponRow ?? wid]?.[ai];
+    const wid = look.parts.rweapon, offsets = this.vuHonMap(look, ai) ? undefined : this.meta.grips?.[look.sex]?.[look.weaponRow ?? wid]?.[ai];
     const per = offsets?.length / 32, gripIndex = offsets ? 4 * (dir * per + Math.floor(k * per / n)) : 0;
     const blit = (fi, own, fx, stretch = 1, side = -1) => {
       const F = this.file(fi), S = this._sheets.get(fi);
