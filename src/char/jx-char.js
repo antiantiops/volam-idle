@@ -20,6 +20,46 @@
 import { decodeSpr, buildAtlas, anhLoc, TICK_MS } from "../jx/spr.js";
 import { layTep } from "../tai-tep.js"; // tải có hạn "khựng 15 giây thì bỏ" (anh 28/10 — thanh tải kẹt)
 
+export function drawNativePose(ctx, pose, layers, dir, frame, anchorX, anchorY) {
+  const n = layers?.[5]?.meta?.framesPerDir;
+  if (!Number.isInteger(dir) || dir < 0 || dir >= 8 || !Number.isInteger(n) || n <= 0 ||
+      !Number.isInteger(frame) || frame < 0 || frame >= n) throw new RangeError("Invalid native pose direction or body frame");
+  for (const [code, path] of [[8, pose?.leftHand], [9, pose?.rightHand]]) {
+    const actual = layers[code]?.path;
+    if (typeof path !== "string" || !path || typeof actual !== "string" || actual.toLowerCase() !== path.toLowerCase())
+      throw new Error(`Native weapon path mismatch: ${code}`);
+  }
+  const absolute = dir * n + frame;
+  const order = Object.hasOwn(pose.frameOverrides ?? {}, absolute) ? pose.frameOverrides[absolute] : pose.zOrder?.[dir];
+  if (!Array.isArray(order) || ![5, 8, 9].every(code => order.includes(code)))
+    throw new Error(`Missing native pose order: ${absolute}`);
+
+  const draws = [];
+  for (const code of order) {
+    if (!Number.isInteger(code)) throw new Error(`Invalid native layer code: ${code}`);
+    const layer = layers[code];
+    if (!layer) continue;
+    const m = layer.meta;
+    if (m?.directions !== 8 || !Number.isInteger(m.framesPerDir) || m.framesPerDir <= 0)
+      throw new Error(`Invalid native layer: ${code}`);
+    const index = dir * m.framesPerDir + Math.floor(frame * m.framesPerDir / n);
+    const image = layer.images?.[index], rect = m.frames?.[index];
+    const x = anchorX - m.centerX + (m.canvas?.aligned ? -m.canvas.shiftX : rect?.offsetX);
+    const y = anchorY - m.centerY + (m.canvas?.aligned ? -m.canvas.shiftY : rect?.offsetY);
+    if (!image || !rect || !Number.isFinite(x) || !Number.isFinite(y))
+      throw new Error(`Missing or invalid native sprite: ${code}:${index}`);
+    draws.push([image, Math.round(x), Math.round(y)]);
+  }
+  ctx.save();
+  try {
+    if (ctx.canvas?.style) ctx.canvas.style.imageRendering = "pixelated";
+    ctx.imageSmoothingEnabled = false;
+    for (const [image, x, y] of draws) ctx.drawImage(image, x, y);
+  } finally {
+    ctx.restore();
+  }
+}
+
 const RETRY_MS = 2000;
 const LOGICAL_ALIAS = { JumpFly: "JunpFly" };
 const WING_ATLAS_PLACEMENT = { 1: [1, 6], 2: [1, 3], 3: [1, 6], 6: [2, 4], 7: [1, 2], 8: [2, 0], 9: [1, 3], 10: [0, 3], 11: [1, 3], 42: [1, 6], 43: [1, 3], 44: [2, 2], 50: [0, 6], 51: [0, 3] };
@@ -92,6 +132,7 @@ export class JxChar {
   // Tên động tác thật (chỉ số trong meta.acts) cho 1 tên logic hoặc tên thật; -1 nếu vũ khí / trạng thái này không có động tác đó
   hasV4Weapon(look) {
     const weapon = look.ids?.weapon;
+    if (this.meta.nativeWeapons?.includes(weapon) && look.parts.rweapon === weapon) return false;
     return (weapon === 211 || weapon === 212) && this.file(this.partFile(look, 'lweapon', 5))?.[0]?.includes('_lw_v4_');
   }
 
@@ -101,6 +142,21 @@ export class JxChar {
     if (j >= 0) {
       const tbl = look.riding ? A.ride : A.walk;
       const weapon = look.ids.weapon;
+      if (this.meta.nativeWeapons?.includes(weapon) && look.parts.rweapon === weapon) {
+        const ai = tbl[weapon - 1]?.[j];
+        if (ai === -1 || (ai >= 0 && this.partFile(look, 'body', ai))) return ai;
+        const pose = A.logical[j];
+        const pair = look.riding && (pose === 'FightRun' || pose === 'NormalRun')
+          ? 'NormalStand1'
+          : { FightStand: 'NormalStand1', Attack2: 'Attack1', FightWalk: 'FightRun', NormalWalk: 'NormalRun' }[pose];
+        const paired = pair ? tbl[weapon - 1]?.[A.logical.indexOf(pair)] : -1;
+        if (paired >= 0 && this.partFile(look, 'body', paired) &&
+            this.partFile(look, 'lweapon', paired) && this.partFile(look, 'rweapon', paired)) return paired;
+        const fallback = tbl[NONE.weapon - 1][j];
+        if (fallback >= 0 && this.partFile(look, 'body', fallback)) return fallback;
+        const idle = tbl[NONE.weapon - 1][A.logical.indexOf('FightStand')];
+        return this.partFile(look, 'body', idle) ? idle : -1;
+      }
       const special = !look.riding && (weapon === 211 || weapon === 212);
       const mapped = special && look.parts.rweapon === weapon;
       const v4 = this.hasV4Weapon(look);
@@ -126,7 +182,10 @@ export class JxChar {
 
   // ---------- file ----------
   file(fi) { return fi ? this.meta.files[fi - 1] : null; }
-  fileUrl(fi) { return this.base + this.meta.prefix + this.meta.files[fi - 1][0] + ".spr"; }
+  fileUrl(fi) {
+    const path = this.file(fi)[0];
+    return this.base + (path.endsWith(".png") ? path : this.meta.prefix + path + ".spr");
+  }
   partFile(look, part, ai) { const id = look.parts[part]; return id ? ((this.meta.sex[look.sex].rows[part] || {})[id] || [])[ai] || 0 : 0; }
   shadowFile(look, ai) { return this.meta.sex[look.sex].shadow[ai] || 0; }
   // Bộ phận chuẩn quyết định số khung của động tác: thân, không có thì ngựa giữa, không có nữa thì bộ phận đầu tiên có file
@@ -234,8 +293,24 @@ export class JxChar {
     const c = this._load.get(fi);
     if (c && (!c.failed || performance.now() - c.failed < RETRY_MS)) return c.p;
     const e = { p: null, failed: 0 };
-    e.p = layTep(this.fileUrl(fi))
-      .then((ab) => { const s = buildAtlas(decodeSpr(ab), this.file(fi)[3]); this._sheets.set(fi, s); return s; })
+    const F = this.file(fi), url = this.fileUrl(fi);
+    e.p = (async () => {
+      if (!F[0].endsWith(".png")) return buildAtlas(decodeSpr(await layTep(url)), F[3]);
+      this._daoManifest ??= fetch(this.base + "daothuan/manifest.json")
+        .then((res) => {
+          if (!res.ok) throw new Error(`daothuan manifest: ${res.status}`);
+          return res.json();
+        })
+        .then((data) => new Map(Object.values(data).map(({ png, rects }) => ["daothuan/" + png, rects])))
+        .catch((err) => { this._daoManifest = null; throw err; });
+      const image = new Image();
+      image.src = url;
+      const [manifest] = await Promise.all([this._daoManifest, image.decode()]);
+      const rects = manifest.get(F[0]);
+      if (!Array.isArray(rects) || rects.length !== F[1]) throw new Error(`Invalid frames: ${F[0]}`);
+      return { canvas: image, rects };
+    })()
+      .then((s) => { this._sheets.set(fi, s); return s; })
       .catch(() => { e.failed = performance.now(); return null; });
     this._load.set(fi, e);
     return e.p;
@@ -318,7 +393,8 @@ export class JxChar {
     const tOwn = opt.frame != null ? null : opt.t || 0;
     const pa = ctx.globalAlpha, ps = ctx.imageSmoothingEnabled;
     ctx.globalAlpha = opt.alpha == null ? 1 : opt.alpha;
-    ctx.imageSmoothingEnabled = sc !== 1;
+    if (ctx.canvas?.style) ctx.canvas.style.imageRendering = "pixelated";
+    ctx.imageSmoothingEnabled = false;
     let top = 0, pending = false, drewMain = false;
     const missing = [];
     // fx = null (bộ phận thường) | { color } (hiệu ứng: nhuộm màu nếu có rồi vẽ cộng sáng)
@@ -524,7 +600,10 @@ export class JxChar {
       const r = blit(fi, F[2] === 1 && F[3] !== n, null, stretch ? 1.2 : 1);
       if (r && part === "horseb" && front06) drawWing?.(dir === 1 ? [0, 1] : [1, 0]);
       if (r && part === "body") drewBody = true;
-      if (r && (part === "body" || part === "head" || part === "horsem") && r.h) top = Math.min(top, (r.oy - this.meta.anchor[1]) * sc);
+      if (r && (part === "body" || part === "head" || part === "horsem") && r.h) {
+        const png = part !== "horsem" && F[0].endsWith(".png");
+        top = Math.min(top, png ? (r.oy - F[5]) * sc * F[6] : (r.oy - this.meta.anchor[1]) * sc);
+      }
       if (r && part === main) drewMain = true;
       if (rear && !rearOnTop && !rearDiagonal && wing && r && part === "body") drawWing?.();
       for (const fx of this.fxOf[part] || []) { const ff = this.partFile(look, fx, ai); if (ff) blit(ff, true, { color: this.fxColor(look, fx) }); }
