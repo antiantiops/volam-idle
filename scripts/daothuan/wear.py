@@ -148,6 +148,9 @@ def main(meta_path, raw, out):
                     index = row[idx] if idx < len(row) else None
                     if not index and part in ('lhand', 'rhand'):
                         index = rows['body'][ident][idx]
+                    # Ceremonial attack rows borrow outfit 019; use their own fabric instead.
+                    if part != "head" and suffix == "AT08" and "_LF_" in ordinary(rows["body"][ident][st04]):
+                        index = rows["body"][ident][st04]
                     name = ordinary(index)
                     source = sprite(name)
                     variant = 160 if part == 'head' else variants[ident]
