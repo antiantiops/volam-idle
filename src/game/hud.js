@@ -640,6 +640,133 @@ export class Hud {
     this._nvCao();
   }
 
+  vhFire(bar, rage) {
+    let canvas = bar.querySelector("canvas.vh-fire");
+    if (rage == null) {
+      if (canvas) { clearTimeout(canvas.timer); canvas.remove(); }
+      return;
+    }
+    const stops = [0, 39, 81, 153, 183, 219];
+    const level = Number.isFinite(rage) ? Math.max(0, Math.min(5, rage)) : 0;
+    const i = Math.min(4, Math.floor(level));
+    const target = stops[i] + (level-i)*(stops[i+1]-stops[i]);
+    if (!canvas) {
+      canvas = document.createElement("canvas");
+      canvas.className = "vh-fire";
+      canvas.setAttribute("aria-hidden", "true");
+      canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+      canvas.width = 438; canvas.height = 24;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.scale(2, 2);
+      ctx.translate(-86, -33);
+      bar.insertBefore(canvas, bar.lastChild);
+      canvas.motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let shown = 0;
+      canvas.tick = () => {
+        canvas.timer = null;
+        if (!canvas.isConnected) return;
+        const still = canvas.motion.matches, delta = canvas.target - shown;
+        shown = still || Math.abs(delta) < .5 ? canvas.target : shown + delta * .35;
+        this._drawVhFire(ctx, shown, still ? 0 : performance.now()/1000);
+        canvas.still = still;
+        if (!still && shown > 0) canvas.timer = setTimeout(canvas.tick, 67);
+      };
+    }
+    if (canvas.target === target && canvas.still === canvas.motion.matches && (canvas.timer != null || canvas.still || !target)) return;
+    canvas.target = target;
+    if (canvas.timer == null) canvas.tick();
+  }
+
+  _drawVhFire(ctx, extent, time) {
+    const left = 86, width = 219, floor = 45;
+    const { sin, cos, min, max } = Math;
+    function smooth(v) {
+      v = max(0, min(1, v));
+      return v*v*(3-2*v);
+    }
+    ctx.clearRect(left, 33, width, 12);
+    if (extent <= 0) return;
+    const end = left + extent, t = time * 5;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, 33, extent, 12);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(left, 33);
+    ctx.lineTo(169, 33);
+    ctx.lineTo(169, 44);
+    ctx.lineTo(222, 44);
+    ctx.lineTo(222, 33);
+    ctx.lineTo(305, 33);
+    ctx.lineTo(305, floor);
+    ctx.lineTo(left, floor);
+    ctx.closePath();
+    ctx.clip();
+    const fire = ctx.createLinearGradient(0, floor, 0, 34);
+    fire.addColorStop(0, '#ffda44');
+    fire.addColorStop(.26, '#ff9e0b');
+    fire.addColorStop(.62, '#ff6805e6');
+    fire.addColorStop(1, '#ffae1880');
+    function tongue(x, h, w, phase, bright) {
+      const wave = sin(t + phase);
+      const bend = w * (.44 * wave + .23 * cos(1.37*t + phase));
+      h *= smooth((max(169-x, x-222) - w) / 9);
+      if (h < .2) return;
+      function layer(height, radius, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x-radius, floor);
+        ctx.bezierCurveTo(x-radius*.88, floor-height*.41, x+bend, floor-height*.37, x+bend*.54, floor-height*.68);
+        ctx.quadraticCurveTo(x+bend*.27, floor-height*.86, x+bend*1.38, floor-height);
+        ctx.bezierCurveTo(x+bend*.6+radius*.34, floor-height*.67, x+radius*.23, floor-height*.3, x+radius, floor);
+        ctx.closePath();
+        ctx.fill();
+      }
+      layer(h, w, fire);
+      layer(h*(bright ? .77 : .53), w*.55, bright ? '#ffdf48' : '#ffc22d');
+      if (bright) layer(h*.39, w*.28, '#fff6ae');
+    }
+    for (let i=0; i<54; i++) {
+      const x = left + 4.2*i + 1.1*sin(i*8.37) + .58*sin(t+i);
+      if (x > end+5) break;
+      const h = 3.6 + 1.15*sin(i*2.36-t) + .84*cos(i*.83+t*1.43);
+      tongue(x, h, 3.7+.9*cos(i*4.2), i*1.72, false);
+    }
+    for (let i=0; i<5; i++) {
+      const x = left + (i+.5)*width/5;
+      if (end < x) break;
+      const h = 9.2 + 1.1*sin(t+i*2.3) + .65*cos(t*1.62-i);
+      tongue(x-4, h*.64, 4, i+2, false);
+      tongue(x, h, 5.7, i*2.3, true);
+      tongue(x+4, h*.59, 3.2, i+4, false);
+    }
+    tongue(end-1.6, 6.8+sin(t*1.3), 3.6, 1, true);
+    const gold = ctx.createLinearGradient(0, 42, 0, floor);
+    gold.addColorStop(0, '#ff820000');
+    gold.addColorStop(.63, '#ffa200db');
+    gold.addColorStop(1, '#ffe968');
+    ctx.fillStyle = gold;
+    ctx.fillRect(left, 42, width, 3);
+    for (let i=0; i<5; i++) {
+      const x = left + (i+.5)*width/5;
+      if (end < x) break;
+      const knot = ctx.createLinearGradient(x-8, 0, x+8, 0);
+      knot.addColorStop(0, '#ffde4600');
+      knot.addColorStop(.5, '#ffffdb');
+      knot.addColorStop(1, '#ffde4600');
+      ctx.fillStyle = knot;
+      ctx.fillRect(x-8, 44, 16, 1);
+    }
+    const edge = ctx.createRadialGradient(end-.6, 44.5, 0, end-.6, 44.5, 6);
+    edge.addColorStop(0, '#ffffed');
+    edge.addColorStop(.3, '#fff174');
+    edge.addColorStop(1, '#ff9d0000');
+    ctx.fillStyle = edge;
+    ctx.fillRect(end-7, 38, 7, 7);
+    ctx.restore();
+  }
+
   update(s) {
     if (!this.el) return; // chưa dựng (đồng hồ dự phòng có thể gọi trước khi vào game xong)
     const M = this.M, key = JSON.stringify(s);
@@ -652,6 +779,7 @@ export class Hud {
       const k = M.bars[i].key, [v, mx] = vals[k], r = mx > 0 ? Math.max(0, Math.min(1, v / mx)) : 0;
       el.firstChild.style.width = Math.round(r * M.bars[i].w) + "px";
       el.lastChild.textContent = k === "exp" ? (r * 100).toFixed(2) + "%" : `${Math.ceil(v)}/${mx}`;
+      if (k === "life") this.vhFire(el, s.vhRage);
     });
   }
 

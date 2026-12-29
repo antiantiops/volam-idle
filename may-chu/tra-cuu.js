@@ -252,6 +252,15 @@ function nhomHd(ds) {
   for (const [id, fn] of [["phongHoa", hdPhongHoa], ["tongKim", hdTongKim], ["bossTg", hdBossTg], ["pld", hdPld], ["sanNhim", hdSanNhim], ["ruongTb", hdRuongTb], ["phuQuy", hdPhuQuy],
     ["vuotAi", hdVuotAi], ["satThu", hdSatThu], ["daTau", hdDaTau], ["minhChu", hdMinhChu], ["tuLam", hdTuLam], ["quaiChung", hdQuaiChung], ["tayTuy", hdTayTuy],
     ["uyThac", hdUyThac], ["choTroi", hdChoTroi]]) moi(ds, id, fn);
+  moi(ds, "lienDau", () => {
+    const ct = [
+      ["Lịch", "Ngày 1–28 hằng tháng, 18:00–19:00 (giờ Việt Nam). Thứ Sáu đến Chủ nhật có thêm 21:00–22:00."],
+      ["Thi đấu", "Mỗi 15 phút có 1 trận đấu với bot. Bỏ trận tính thua."],
+      ["Thưởng điểm xếp hạng", "Thắng 3 điểm, hòa 1 điểm, thua 0 điểm. Ngoài giờ không tính điểm."],
+      ["Báo danh", "Gặp Sứ Giả Liên Đấu tại Ba Lăng huyện (203, 198)."],
+    ];
+    return { id: "lienDau", lich: "lienDau", ten: "Liên Đấu", ct, noi: ct.map(([k, v]) => ({ p: `${k}: ${v}` })) };
+  });
 }
 
 // ---------- Báo Đáp Ân Sư (anh 16/11 — may-chu/bao-dap-an-su.js; sự kiện tháng 11 client activity 22 "Báo Đáp Ân Sư – Đỗ Khang Tửu") ----------

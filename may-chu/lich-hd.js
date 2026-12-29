@@ -181,7 +181,11 @@ function chung() {
   const now = Date.now(), v = GV.vn(now);
   let tcv = "", ld = 0;
   try { tcv = require("./tra-cuu.js").lay().v; } catch {}
-  return { t: now, hom: v.ngay, thu: v.thu, ds: HD.map((H) => trang(H, now)).filter(Boolean), tcv, ld: { ban: ld } };
+  const ds = HD.map((H) => trang(H, now)).filter(Boolean);
+  const { suat, moLuc, khoaLuc, tiepTheo } = require("./lien-dau-lich").lich(now);
+  ds.push({ id: "lienDau", ten: "Liên Đấu", bat: true, dang: !!suat, tu: moLuc, den: khoaLuc, toi: tiepTheo,
+    gio: [new Date(tiepTheo + 7 * 3600000).toISOString().slice(11, 16)] });
+  return { t: now, hom: v.ngay, thu: v.thu, ds, tcv, ld: { ban: ld } };
 }
 
 // ---------- số lần đã làm hôm nay của 1 nhân vật ----------

@@ -122,6 +122,7 @@ export class HuongDan {
 
   // ---------- trạng thái hoạt động theo giờ ----------
   tt(x, now) {
+    if (x.id === "lienDau" && x.dang) return ["Mở · " + con(x.den - now), "dang"];
     if (x.dang) return ["Đang diễn ra", "dang"];
     if (!x.bat) return ["Tạm dừng", "qua"];
     if (x.xongHom) return ["Đã kết thúc", "qua"];
@@ -176,17 +177,25 @@ export class HuongDan {
     let h = "";
     if (x) {
       const now = this.now(), [t] = this.tt(x, now);
-      const lich = x.id === "phuQuy" ? `quay số ${x.gio[0] || ""} mỗi ngày` : x.id === "pld" && this.gio(x, now) === "Giờ chẵn" ? "mỗi giờ chẵn"
+      const lich = x.id === "lienDau" ? "Ngày 1–28 hằng tháng, 18:00–19:00; T6–CN thêm 21:00–22:00 (giờ Việt Nam)"
+        : x.id === "phuQuy" ? `quay số ${x.gio[0] || ""} mỗi ngày` : x.id === "pld" && this.gio(x, now) === "Giờ chẵn" ? "mỗi giờ chẵn"
         : x.id === "bauCua" && x.gio[0] && x.dai ? `${x.gio[0]} – ${hmCua(Date.UTC(2000, 0, 1) - VN + (+x.gio[0].slice(0, 2) * 60 + +x.gio[0].slice(3, 5) + x.dai) * 60000)}` : x.gio.join(", "); // Bầu Cua: giờ mở – giờ đóng
-      h += `<p><span class="hd-y">Lịch:</span> ${esc(lich)}${x.thu ? " · " + esc(x.thu.map((k) => THU[k]).join(", ")) : x.id === "phuQuy" ? "" : " · mọi ngày"}</p>`;
-      h += `<p><span class="hd-y">Bây giờ:</span> <span class="hd-${x.dang ? "g" : "c"}">${esc(x.chu || t)}</span>${!x.dang && x.bat && x.toi ? ` — lần tới ${esc(this.gioToi(x, now))}` : ""}</p>`;
+      h += `<p><span class="hd-y">Lịch:</span> ${esc(lich)}${x.thu ? " · " + esc(x.thu.map((k) => THU[k]).join(", ")) : x.id === "phuQuy" || x.id === "lienDau" ? "" : " · mọi ngày"}</p>`;
+      h += `<p><span class="hd-y">Bây giờ:</span> <span class="hd-${x.dang ? "g" : "c"}">${esc(x.chu || t)}</span>${x.id !== "lienDau" && !x.dang && x.bat && x.toi ? ` — lần tới ${esc(this.gioToi(x, now))}` : ""}</p>`;
+      if (x.id === "lienDau") {
+        const ngay = vnD(x.toi);
+        h += `<p>${x.dang ? `Khóa lúc ${hmCua(x.den)} · ` : ""}<span class="hd-y">Suất kế:</span> ${p2(ngay.getUTCDate())}/${p2(ngay.getUTCMonth() + 1)} ${hmCua(x.toi)}</p>`;
+      }
     } else if (d) {
       const [s] = this.chuNgay(id); h += `<p><span class="hd-y">Hôm nay:</span> ${esc(s)}</p>`;
     }
-    if (m && Array.isArray(m.ct)) h += m.ct.map(([k, v]) => `<p><span class="hd-y">${esc(k)}:</span> ${md(v)}</p>`).join("");
+    if (m && Array.isArray(m.ct)) h += m.ct.map(([k, v]) => x && id === "lienDau" && k === "Lịch" ? "" : `<p><span class="hd-y">${esc(k)}:</span> ${md(v)}</p>`).join("");
     else if (!this.TC) h += `<p class="hd-mo">${this.loiTc ? "Không tải được chi tiết: " + esc(this.loiTc) : "Đang tải chi tiết…"}</p>`;
     if (m) h += `<p class="hd-xem" data-muc="${esc(m.id)}">› Xem đầy đủ trong Tra cứu</p>`;
-    return [ten, h];
+    return [ten, h + this.nutLienDau(id)];
+  }
+  nutLienDau(id) {
+    return id === "lienDau" ? `<button type="button" data-lien-dau>Tìm Sứ Giả Liên Đấu</button>` : "";
   }
 
   // ---------- vẽ (máy tính / điện thoại ngang: khung client) ----------
@@ -282,9 +291,15 @@ export class HuongDan {
       }
       return "";
     };
-    return `<div class="hd-noi-ten">${m.ic ? `<img src="assets/web/icon/${esc(m.ic)}" alt="">` : ""}${esc(m.ten)}</div>${m.tom ? `<div class="hd-tom">${md(m.tom)}</div>` : ""}${(m.noi || []).map(khoi).join("")}`;
+    return `<div class="hd-noi-ten">${m.ic ? `<img src="assets/web/icon/${esc(m.ic)}" alt="">` : ""}${esc(m.ten)}</div>${m.tom ? `<div class="hd-tom">${md(m.tom)}</div>` : ""}${(m.noi || []).map(khoi).join("")}${this.nutLienDau(m.lich)}`;
+  }
+  bamLienDau(e) {
+    e.stopPropagation();
+    this.dong();
+    this.api.timLienDau();
   }
   _bam(e) {
+    if (e.target.closest("[data-lien-dau]")) return this.bamLienDau(e);
     const t = e.target.closest("[data-lich],[data-muc]"); if (!t) return;
     this.api.P.audio.ui("click");
     // anh 17/11 "bấm xong nó lại quay về cái khác, cái cần thì nó tụt xuống dưới": chọn dòng thì giữ chỗ cuộn của 2 danh sách (chi tiết bên phải về đầu);
@@ -367,6 +382,7 @@ export class HuongDan {
     const chip = this.dt.querySelector(".hd-dt-chip"); if (chip) chip.style.display = this.tim.trim() ? "none" : "";
   }
   _bamDt(e) {
+    if (e.target.closest("[data-lien-dau]")) return this.bamLienDau(e);
     const t = e.target.closest("[data-dt],[data-lich],[data-muc]"); if (!t) return;
     this.api.P.audio.ui("click");
     const k = t.dataset.dt, noi = () => this.dt.querySelector(".hd-dt-noi");

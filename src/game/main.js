@@ -1372,7 +1372,7 @@ function mountHud() {
     lichHd: () => (HD ? HD.L : null), // lịch sống (giờ Boss Hoàng Kim GM đổi ở F10)
     moTl: moKhoaTuLam, tlNut: (loai) => { TuLam.nut(loai); if (TT) TT.render(); }, tlChay: (loai) => TuLam.chay(loai), tlBatDau: () => { TuLam.batDau(); if (TT) TT.render(); }, tlDang: () => TuLam.dang || (TuLam.s.dtDung ? "Đã thôi Dã Tẩu: " + TuLam.s.dtDung : TuLam.s.stDung ? "Đã thôi Sát thủ: " + TuLam.s.stDung : "") });
   HD = new HuongDan(P.win, { P, net: Net, hero: () => hero, nguHanh: (h, lai) => TT.nguHanhDom(h, lai), openTin: () => GW.openTin(), dangMo: (on) => P.hud.setHuongDan(on), chamDo: (co) => P.hud.chamHuongDan(co),
-    tcXong: () => { if (TT && TT.w.visible) TT.render(); } });
+    timLienDau: () => bamNhiemVu("npc:lien-dau"), tcXong: () => { if (TT && TT.w.visible) TT.render(); } });
   // Phân Thân (anh 05/11): khung thuê; phân thân đang theo đổi -> dựng / bỏ nhân vật máy ở bãi (phanThanTheo)
   NZ = new NhomZalo(P.win, { P, msg: (t) => P.hud.msg(t) });
   UH = new UngHo(P.win, { P, thu: () => P.ungHo, tai: () => Net.ungHo(), moQr: () => moUngHoQr() }); // moQr: khung 4 bước ủng hộ (anh 13/11 — dùng chung với trang chủ)
@@ -5824,7 +5824,8 @@ function hud() {
   if (GW && GW.storeOpen) { const p0 = world.player, gan = world.npcs.reduce((d, n) => (n.viec === "ruong" ? Math.min(d, ldist(p0.x, p0.y, n.x, n.y)) : d), Infinity); if (gan > 220) GW.W.get("store").hide(); }
   (mocNhan = mocNhan || new MocNhanPanel(P)).update(world, false, !!(GW && GW.W.get("shop").visible)); // bảng mộc nhân: hiện khi đứng gần (ẩn khi mở cửa hàng — cùng góc trái)
   const p = world.player, need = P.chr.exp[hero.lvl - 1] || 1;
-  P.hud.update({ lvl: hero.lvl, life: p.hp, lifeMax: p.hpMax, mana: p.mp, manaMax: p.mpMax, stamina: p.st, staminaMax: p.stMax, exp: hero.exp || 0, expMax: need, rank: hangCap ?? "?" });
+  P.hud.update({ lvl: hero.lvl, life: p.hp, lifeMax: p.hpMax, mana: p.mp, manaMax: p.mpMax, stamina: p.st, staminaMax: p.stMax, exp: hero.exp || 0, expMax: need, rank: hangCap ?? "?",
+    vhRage: p.hp > 0 && hero.fac === 11 && hero.facKey === "wuhuntang" ? (p.vhRage ?? 0) : null });
 }
 
 // ---------- lưu ----------
