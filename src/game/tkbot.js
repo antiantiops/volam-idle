@@ -1423,7 +1423,7 @@ export function installTkBot(World) {
       // chiêu của mình trúng bot / quân: hút sinh lực / nội lực (anh 12/11) — theo sát thương thật đã vào bot (bot: nhân hệ số PK như tkHit; quân NPC: không nhân)
       if (!a && !r.miss && !r.none && r.v > 0 && !this.tkAnToan(e, e.tkPhe) && !this.tkAnToan(this.player, this.tk.phe)) this.hutChieu(s, A, e.tkq ? r.v : nhanHs({ ...r }, this.tk).v);
       if (r.miss || !e.alive) return;
-      this.vhHit(m, e, A);
+      if (m.src.id === 1978 || m.src.id === 1985) this.vhHit(m, e, A);
       // chiêu 120 tự phát khi đòn của mình có độc / lửa (Ngũ Độc Hấp Tinh Yểm… — anh 12/11: trong Tống Kim trước không bao giờ phát; như misHit đánh quái)
       if (!a && (A.poisondamage_v || A.firedamage_v || ((s.phys ? this.player.elem : this.player.elemMagic) || {}).fire > 0)) this.trigAuto("autoattackskill", e);
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (A.stun_p[1] || 9) * TICK);
@@ -1461,7 +1461,7 @@ export function installTkBot(World) {
       this.hit(src, p, r);
       if (!r.miss && p.hp < hp0) ldConfirm(this, m, p);
       if (!r.miss && !r.none) this.phanDon(this.tkThucThe(ref), r, s.phys ? "phys" : "mag", !s.melee); // phản đòn lên người / bot phe kia (anh 10/11)
-      if (!r.miss && p.hp > 0) this.vhHit(m, p, A);
+      if (!r.miss && p.hp > 0 && (m.src.id === 1978 || m.src.id === 1985)) this.vhHit(m, p, A);
       if (r.miss || p.hp <= 0 || !C) return; // chiêu chỉ có độc (r.none): vẫn gắn độc như misHit
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) this.heroChoang(Math.min(A.stun_p[1] || 9, cap));
       if (r.cold > 0) this.heroCham(Math.min(tinh(() => this.khungCham(A)), cap));
