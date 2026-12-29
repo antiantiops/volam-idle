@@ -108,6 +108,16 @@
     "k": "rangeweapon:22",
     "gia": 400,
     "s": 1
+   },
+   {
+    "k": "rangeweapon:31",
+    "gia": 75,
+    "s": 2
+   },
+   {
+    "k": "rangeweapon:32",
+    "gia": 201,
+    "s": 2
    }
   ],
   "38": [
