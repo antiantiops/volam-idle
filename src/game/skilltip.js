@@ -104,6 +104,17 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
     const one = (k, dst) => {
       if (sk.lvEmpty && sk.lvEmpty.includes(k)) { if (T.magic[k] && !HIDE.test(k)) dst.push(fill(T.magic[k], null)); return; }
       const p = at(sk, k, L); if (zero(p) || HIDE.test(k)) return;
+      if ((sk.id === 1971 || sk.id === 1986) && k === "autoreplyskill") {
+        dst.push(`Khi trúng đòn: ${p[2] & 255}% kích hoạt`, `${name((p[0] >> 8) & 65535)} cấp ${p[0] & 255}`);
+        return;
+      }
+      if (sk.id === 1970 && k === "skill_enhance" && !p[0]) return;
+      if (sk.id === 1980 && k === "attackspeed_yan_v") return;
+      if (sk.id === 1980 && k === "attackspeed_v") return dst.push(`Tốc độ đánh: +${p[0]} điểm`);
+      if ((sk.id === 1965 || sk.id === 1982) && k === "anti_do_hurt_p") return dst.push(`Giảm tỷ lệ thọ thương: ${p[0]}%`);
+      if (sk.id === 1965 && k === "anti_enhancehit_rate") return dst.push(`Kháng trọng kích: ${p[0]}% (không phải chí mạng)`);
+      if (sk.id === 1982 && (k === "fasthitrecover_v" || k === "stuntimereduce_p"))
+        return dst.push(`Giảm thời gian ${k === "fasthitrecover_v" ? "thọ thương" : "choáng"}: ${Math.min(100, p[0])}%`);
       if (k === "seriesdamage_p") return dst.push(cf(T.str.G_Skills_75, p[0]));
       if (k === "skill_cost_v") return dst.push(cf(T.str[COST[(sk.cost && sk.cost.type) || 0]] || T.str.G_Skills_45, p[0]));
       if (k === "skill_attackradius") return dst.push(cf(T.str.G_Skills_48, p[0]));
@@ -136,6 +147,39 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
     if (d) for (const l of d.replace(/\n+$/, "").split("\n")) lines.push(...wrapRich(l, LVDESC_MAX));
     const { g1, g2, bonus } = stats(s, L, false);
     lines.push(...g1); if (g1.length && g2.length) lines.push(""); lines.push(...g2);
+    const note = text => lines.push(...wrapRich(text, LVDESC_MAX));
+    const sec = ticks => `${Math.round(ticks / 18 * 10) / 10} giây`;
+    const cost = at(s, "cost_sp", L);
+    if (cost?.[0] === 1976) note(`Tiêu hao: ${cost[2]} Nộ`);
+    if (id === 1976 || id === 1971 || id === 1986) {
+      const p = at(s, id === 1976 ? "autocastskill" : "autoreplyskill", L);
+      const child = skills[(p?.[0] >> 8) & 65535], level = p?.[0] & 255;
+      if (child && level) {
+        const wait = sec(p[2] >> 8);
+        if (id === 1976) {
+          note(`Hồi ${at(child, "special_point_add", level)[2]} Nộ mỗi ${wait}`);
+          note(`Tích lũy tối đa: ${at(s, "special_point_base", L)[2]} Nộ`);
+        } else {
+          const v = at(child, id === 1971 ? "skill_enhance" : "fastwalkrun_p", level);
+          note(id === 1971 ? `Giảm ${-v[0]}% công kỹ năng của địch trong ${sec(v[1])}` : `Tăng ${v[0]}% tốc chạy trong ${sec(v[1])}`);
+          note(`Chờ kích hoạt lại: ${wait}`);
+        }
+      }
+    }
+    if (id === 1982 && L <= s.max) {
+      const lock = at(s, "lock_life", L);
+      if (lock) note(`Khóa ${lock[0]} máu (${sec(lock[1])}), không hồi`);
+      note(`Giải trạng thái xấu: ${sec(at(s, "ignorenegativestate_p", L)[1])}`);
+      note(`Hiệu lực: ${sec(at(s, "skill_enhance", L)[1])}. Khi hết, hồi máu nếu đã học ${name(1984)}.`);
+    } else if (id === 1984 && skills[1991]) {
+      const heal = at(skills[1991], "resume_life_p", L);
+      if (heal) note(`Hết Vũ Mục Di Thư: hồi ${heal[0]}% máu tối đa`);
+    } else if (id === 1977 && skills[1988]) {
+      const dec = at(skills[1988], "lifereplenish_dec_p", L);
+      if (dec) note(`Khi va chạm, giảm ${dec[0]}% hồi máu của địch trong ${sec(dec[1])}`);
+    } else if (id === 1985 && at(s, "reset_bufftime", L)?.[0] === 1988) {
+      note("Gia hạn giảm hồi máu nếu địch còn chịu Hám Sơn Kích");
+    }
     const se = at(s, "skill_showevent", L), el = at(s, "skill_eventskilllevel", L);
     let n = 0;
     if (se && se[0]) for (const [bit, k] of [[1, "start"], [2, "fly"], [4, "collide"], [8, "vanish"]]) {
@@ -143,7 +187,9 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
       const extraVanish = id === 1380 && k === "vanish" && el && el[0] > 0 && es && es.id === 1411;
       if (!(se[0] & bit) && !extraVanish) continue;
       if (!es) continue;
-      const E = el && el[0] > 0 ? el[0] : L, r = stats(es, E, true), lap = LAP_LAI[es.id] ? LAP_LAI[es.id](E) : 1;
+      const eventLevel = el && el[0] > 0 ? el[0] : L;
+      const E = es.id === 1970 || es.id === 1992 ? Math.min(es.max, eventLevel) : eventLevel;
+      const r = stats(es, E, true), lap = LAP_LAI[es.id] ? LAP_LAI[es.id](E) : 1;
       if (id === 1380 && k === "vanish" && es.id === 1411) {
         lines.push(`Khi khí trường tan: <color=Blue>Vụ nổ Vô Cực Kiếm Khí${cf(T.str.G_ITEM_22, E)}<color>`, ...r.g1, ...r.g2);
       } else {

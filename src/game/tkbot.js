@@ -307,7 +307,11 @@ function chiaDiem(P, h, fac, L, con, practice) {
 }
 const capRes = (p) => Object.fromEntries(Object.keys(p.res).map((k) => [k, R.khangThat(p.res[k], p.resCap ? p.resCap[k] ?? 75 : 75)])); // dư trần 10 % -> +1 % (rules.js, anh 13/11)
 // dòng bất lợi của bùa hại (giảm kháng / tốc / phòng thủ…, như mục neg của tkTrung) — gắn bùa của người lên người (anh 12/11 "bùa của ngũ độc k có tác dụng")
-export const buaAm = (A, id) => Object.fromEntries(Object.entries(A || {}).filter(([key, v]) => !DMG.test(key) && v[1] > 0 && v[0] < 0 && (!/^(skill_|missle_|addskill|seriesdamage|stun_p|deadlystrike)/.test(key) || (id === 1380 && key === "skill_enhance"))));
+export const buaAm = (A, id) => Object.fromEntries(Object.entries(A || {}).filter(([key, v]) => {
+  if (!(v[1] > 0)) return false;
+  if (id === 1988 && key === "lifereplenish_dec_p") return v[0] > 0;
+  return !DMG.test(key) && v[0] < 0 && (!/^(skill_|missle_|addskill|seriesdamage|stun_p|deadlystrike)/.test(key) || ([1380, 1970, 1973].includes(id) && key === "skill_enhance"));
+}));
 const KHANG_KEY = { phys: "physicsres", cold: "coldres", fire: "fireres", light: "lightingres", poison: "poisonres" };
 export const KHANG_5 = ["phys", "cold", "fire", "light", "poison"]; // thứ tự kháng của kd (tkKhangPhat -> tongkim.js dongBo)
 const rr = (a) => a[0] + Math.random() * (a[1] - a[0]);
@@ -570,7 +574,7 @@ export function installTkBot(World) {
       if (e.ldBuffs && ldPractice(T) && !T.xem) {
         for (const b of e.p.buffs.values()) {
           const heal = b.attrs.lifereplenish_v?.[0] || 0;
-          if (heal > 0) e.hp = Math.min(e.hpMax, e.hp + heal * 2 * dt * Math.max(0, 1 - this.mobMod(e, "lifereplenish_p") / 100));
+          if (heal > 0) e.hp = Math.min(e.hpMax, e.hp + heal * 2 * dt * Math.max(0, 1 - this.mobMod(e, "lifereplenish_p") / 100) * Math.max(0, 1 - this.mobMod(e, "lifereplenish_dec_p") / 100));
         }
       }
       this.tkThuocBot(e, dt);
@@ -961,7 +965,7 @@ export function installTkBot(World) {
         if (ai === this.player) { if (this.player.hp > 0) this.buffOn(H.id, H.lv); return; }
         if (ai.tkn) { if (T.hoiNguoi) T.hoiNguoi(ai.tkn, H.id, H.lv, e.tkb); return; } // người cùng phe máy khác: máy họ dùng chiêu hồi máu lên mình
         if (!ai.alive) return;
-        const v = Math.round(ai.hpMax * 0.12 * (1 + H.lv / 40)); // hồi tức thì ≈ 12–24 % máu (chiêu hồi máu client là hồi theo nhịp — TẠM cho bot)
+        const v = Math.round(ai.hpMax * 0.12 * (1 + H.lv / 40) * Math.max(0, 1 - this.mobMod(ai, "lifereplenish_dec_p") / 100)); // hồi tức thì ≈ 12–24 % máu (chiêu hồi máu client là hồi theo nhịp — TẠM cho bot)
         ai.hp = Math.min(ai.hpMax, ai.hp + v); // không hiện số (như số sát thương — chỉ đòn của mình)
         if (T.hoiBot) T.hoiBot(ai.tkb, v);
       };
@@ -1419,6 +1423,7 @@ export function installTkBot(World) {
       // chiêu của mình trúng bot / quân: hút sinh lực / nội lực (anh 12/11) — theo sát thương thật đã vào bot (bot: nhân hệ số PK như tkHit; quân NPC: không nhân)
       if (!a && !r.miss && !r.none && r.v > 0 && !this.tkAnToan(e, e.tkPhe) && !this.tkAnToan(this.player, this.tk.phe)) this.hutChieu(s, A, e.tkq ? r.v : nhanHs({ ...r }, this.tk).v);
       if (r.miss || !e.alive) return;
+      this.vhHit(m, e, A);
       // chiêu 120 tự phát khi đòn của mình có độc / lửa (Ngũ Độc Hấp Tinh Yểm… — anh 12/11: trong Tống Kim trước không bao giờ phát; như misHit đánh quái)
       if (!a && (A.poisondamage_v || A.firedamage_v || ((s.phys ? this.player.elem : this.player.elemMagic) || {}).fire > 0)) this.trigAuto("autoattackskill", e);
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) e.stunUntil = Math.max(e.stunUntil || 0, this.time + (A.stun_p[1] || 9) * TICK);
@@ -1456,6 +1461,7 @@ export function installTkBot(World) {
       this.hit(src, p, r);
       if (!r.miss && p.hp < hp0) ldConfirm(this, m, p);
       if (!r.miss && !r.none) this.phanDon(this.tkThucThe(ref), r, s.phys ? "phys" : "mag", !s.melee); // phản đòn lên người / bot phe kia (anh 10/11)
+      if (!r.miss && p.hp > 0) this.vhHit(m, p, A);
       if (r.miss || p.hp <= 0 || !C) return; // chiêu chỉ có độc (r.none): vẫn gắn độc như misHit
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) this.heroChoang(Math.min(A.stun_p[1] || 9, cap));
       if (r.cold > 0) this.heroCham(Math.min(tinh(() => this.khungCham(A)), cap));
@@ -1566,6 +1572,7 @@ export function installTkBot(World) {
       const A = lvAttrs(s, m.src.lv), co = Object.keys(A).some((k) => DMG.test(k)), cap = (this.quaiVC && this.quaiVC.hieuUngToiDa) ?? 27, st = {};
       let r = co ? this.skDamage(s, A, m.src, e) : { v: 0, none: true };
       if (r.miss) { this.text(e, "Né", "#cfd8dc"); return 0; }
+      if (m.src.root === 1977 && m.src.id === 1978 && this.evOf(1978, m.src.lv, "collide") === 1988) st.bua = [1988, this.evLv(m)];
       r = nhanHs({ ...r }, T);
       if (A.stun_p && Math.random() * 100 < A.stun_p[0]) st.cg = Math.min(A.stun_p[1] || 9, cap);
       if (r.cold > 0 || (co && Object.entries(A).some(([k, v]) => /fastwalkrun_p/.test(k) && v[0] < 0))) st.cm = Math.min(60, cap); // bùa thuần giảm tốc (Ki Bán phù): không chậm 27 khung nữa — dòng bùa qua st.bua, máy họ giảm tốc chạy đúng % đủ thời gian (world.js bonus — anh 17/11)
@@ -1583,7 +1590,7 @@ export function installTkBot(World) {
         if (!this.tkHlLuot(m, A)) return 0; // trượt / đạn đã đủ missle_hitcount mục tiêu (soát 13/11)
         st.bua = [m.src.id, m.src.lv]; this.text(e, "Hoảng loạn", "#e0a8ff");
       }
-      if (!co) { const neg = buaAm(A, m.src.id); if (Object.keys(neg).length || A.poison2decmana_p) { st.bua = [m.src.id, m.src.lv]; if (Object.keys(neg).length) { const c = this.curseOn(e, m.src.id, m.src.lv, neg); if (c) c.until = Math.min(c.until, this.time + 2.5); } } }
+      if (!co || m.src.id === 1970) { const neg = buaAm(A, m.src.id); if (Object.keys(neg).length || A.poison2decmana_p) { st.bua = [m.src.id, m.src.lv]; if (Object.keys(neg).length) { const c = this.curseOn(e, m.src.id, m.src.lv, neg); if (c) c.until = Math.min(c.until, this.time + 2.5); } } }
       const v = r.none ? 0 : r.v | 0;
       if (v > 0) st.k = (s.phys ? 1 : 0) | (s.melee ? 2 : 0); // loại đòn cho phản đòn của máy họ (như tkTrungMinh trước: ngoại / nội, cận / xa)
       if (!(v > 0) && !st.doc && !st.bua && !st.cg && !st.cm) return 0; // bùa chỉ choáng / chậm (Khí Tâm phù…) vẫn gửi (rà soát 12/11)
