@@ -495,7 +495,8 @@ export function skillSupport(hero, db) {
 
 // ---------- trận: cài vào World ----------
 // Sprite mặt đất: nhóm cũ, cộng các khung chỉ có mặt đất của hai hiệu ứng đã xác minh.
-const FX_MAT_DAT = new Set(["85ab1f14c7", "79dbe98a8f", "d2e55e8b52", "d05551038f", "7802f9d66d", "cf0dc5abaa", "eff5130341", "50c0b48752", "99d2d7e4f4"]);
+const FX_MAT_DAT = new Set(["85ab1f14c7", "79dbe98a8f", "d2e55e8b52", "d05551038f", "7802f9d66d", "cf0dc5abaa", "eff5130341", "50c0b48752", "99d2d7e4f4",
+  "37737f61aa", "0a54726f2a", "4cc01d50a9", "bbce619e1e", "4e59951c82", "946c91ea90", "883bc1897e", "8526039aa0", "48657d9ec6", "90e0b9af22", "250b844dbf"]);
 const fxMatDatKhung = (spr, frame) => (spr === "968b8365d5" && frame >= 6 && frame <= 7) || (spr === "89ea92f33c" && (frame <= 2 || (frame >= 11 && frame <= 14)));
 
 export function installVoCong(World) {
@@ -783,6 +784,7 @@ export function installVoCong(World) {
       if (this.map?.key === "ld397" && !this.map.clear(p.x, p.y, e.x, e.y)) return;
       const k = this.P.vc.sk(kid) || {}, d = (k.mis && this.P.vc.mi(k.mis)) || { a: [], b: [], snd: [] };
       this.misHit({ src: { id: kid, lv: kl, root: id, k, enemy: true, depth: 1 }, d, hit: new Map(), t: 0 }, e);
+      if (id === 1977 && kid === 1978 && d.a[3]) this.vfxAt(d.a[3].spr, d.a[3], { x: e.x, y: e.y }, 0);
       if (p.atkFx) { this.spawnFx(p.atkFx, e); const snd = this.P.fx && this.P.fx.sound(p.atkFx); if (snd) this.P.audio.play(snd, 0.6); }
     },
     later(sec, fn) { (this.vcLater = this.vcLater || []).push({ at: this.time + sec, fn }); },
@@ -1026,9 +1028,14 @@ export function installVoCong(World) {
       for (const e of this.vcDich(m)) {
         if (!e.alive || !inVung(x, y, e, n) || (this.map?.key === "ld397" && !this.map.clear(x, y, e.x, e.y))) continue;
         const last = m.hit.get(e); if (last != null && !(m.d.dmgInt > 0 && !MOT_LAN_DAN.has(m.src.root) && m.t - last >= m.d.dmgInt)) continue;
+        // Các đạn cùng lần thi triển dùng chung src để chỉ hiện hiệu ứng một lần cho mỗi mục tiêu.
+        if (m.d.a[3] && [1972, 1979, 1981, 1983, 1985].includes(m.src.id)) {
+          const seen = m.src.vhFx ??= new Set();
+          if (!seen.has(e)) { seen.add(e); this.vfxAt(m.d.a[3].spr, m.d.a[3], e, 0); }
+        }
         m.hit.set(e, m.t); this.misHit(m, e);
       }
-      if (m.d.a[3] && m.d.move !== 0) this.vfxAt(m.d.a[3], m.d.a[3], { x, y }, zNow(m));
+      if (m.d.a[3] && m.d.move !== 0 && ![1981, 1983, 1985].includes(m.src.id)) this.vfxAt(m.d.a[3], m.d.a[3], { x, y }, zNow(m));
     },
     // trúng 1 con: hình trúng (bám theo con đó nếu ColFollowTarget), tiếng, sự kiện va chạm
     misCollide(m, e) {
@@ -1691,8 +1698,12 @@ export function installVoCong(World) {
           if (!an) continue;
           // hình lặp (LoopPlay): mỗi khung an.interval vòng; hình chạy 1 lần: trải đều suốt đời đạn (Mạn Thiên Hoa Vũ 40 khung / 39 vòng,
           // Phong Sương 40 khung / 12 vòng — bản đầu 3 vòng / khung + vẽ nốt sau khi đạn hết -> rơi chậm 6–7 giây, anh báo 26/10)
-          const dirs = an.dirs || 1, per = Math.max(1, Math.floor((an.n || VC.frames(an.spr)) / dirs));
-          const f = d.loop ? Math.floor(m.t / (an.interval || 1)) % per : Math.min(per - 1, Math.floor((m.t / Math.max(1, m.life)) * per));
+          // Mỗi hướng có 12 khung, giữ khung cuối cho hết 15 vòng.
+          const giuCuoi = an.spr === "34a8676b08" && an.n === 96;
+          const dirs = giuCuoi ? 8 : an.dirs || 1, per = Math.max(1, Math.floor((an.n || VC.frames(an.spr)) / dirs));
+          const interval = an.spr === "d3fd32a5f6" && m.life <= 5 ? 1 : an.interval || 1;
+          const f = giuCuoi ? Math.min(per - 1, Math.floor(m.t / interval))
+            : d.loop ? Math.floor(m.t / interval) % per : Math.min(per - 1, Math.floor((m.t / Math.max(1, m.life)) * per));
           const dir = dirs > 1 ? dirN(Math.cos(m.a), Math.sin(m.a), dirs) : 0;
           const z = m.z || 0; // ném vòng cung: độ cao (m.lob)
           const frame = dir * per + f;
