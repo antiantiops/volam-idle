@@ -899,7 +899,7 @@ async function loadZone(zone, opt, L) {
     if (n.tay) return tayTuy({ viec: "mo" }); // Thích Minh — đảo Tẩy Tủy (anh 28/10 — may-chu/tay-tuy.js)
     if (n.bh) return bangHoiNpc(n); // Người hướng dẫn bang hội — Ba Lăng / Biện Kinh (anh 14/11 — Bang hội đợt 1)
     if (n.script === "s1:lien-dau") return Net.me?.sv?.lienDauPreview
-      ? NPCD.choose("describe", "MessageList", richText("Xếp hạng ngày 1–28 hằng tháng (giờ VN): 18–19h mỗi ngày, T6–CN thêm 21–22h. 1 trận/15 phút. Thắng 3 điểm, hòa 1, thua 0. Bỏ trận tính thua.", hero.name, n.name), [["Báo danh xếp hạng 1v1 với bot", moLienDauCho], ["Đấu tập 1v1 (không tính hạng)", moLienDauRieng], ["Kết thúc đối thoại", null]], n.name)
+      ? NPCD.choose("describe", "MessageList", richText("Ngày 1–28 (giờ VN): 18h–19h mỗi ngày.<enter>Thứ 6 đến Chủ nhật thêm 21h–22h.<enter>1 trận/15 phút. Bỏ trận tính thua.<enter>Thắng 3 điểm · Hòa 1 · Thua 0.", hero.name, n.name), [["Báo danh xếp hạng 1v1 với bot", moLienDauCho], ["Đấu tập 1v1 (không tính hạng)", moLienDauRieng], ["Kết thúc đối thoại", null]], "Liên Đấu")
       : NPCD.choose("describe", "MessageList", richText("Luyện tập không tính hạng.", hero.name, n.name), [["Đấu tập 1v1 (không tính hạng)", moLienDauRieng], ["Kết thúc đối thoại", null]], n.name);
     if (!NPCD || !NPCD.open(n)) P.hud.msg(`${n.name}: hội thoại chưa làm`);
   }; // TẠM câu báo (script chưa giải được)
