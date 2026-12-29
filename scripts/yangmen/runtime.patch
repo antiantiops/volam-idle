@@ -1,0 +1,251 @@
+diff --git baseline/may-chu/api.js incoming/may-chu/api.js
+index e7ed0c4..9b11443 100644
+--- baseline/may-chu/api.js
++++ incoming/may-chu/api.js
+@@ -1137,3 +1137,5 @@ async function xuLyApi(req, res, p) {
+     }
+-    if (p === "/api/ba-lang/nhap" && m === "POST") {
++    if ((p === "/api/ba-lang/nhap" || p === "/api/ba-lang/hoc") && m === "POST") {
++      const hoc = p === "/api/ba-lang/hoc";
++      if (hoc && body.id !== 13) return loi(res, 404, "Không tìm thấy môn phái");
+       if (!Number.isInteger(body.o) || body.o < 0 || body.o >= D.SLOT_N) return loi(res, 400, "Ô nhân vật không hợp lệ");
+@@ -1144,3 +1146,25 @@ async function xuLyApi(req, res, p) {
+       const h = oCua(tk, body), role = "nhap:" + f.id;
+-      const hero = BL.join(h, f, { ...NG.kiemGan(tk.ten, h, role, 120), role });
++      const npc = NG.kiemGan(tk.ten, h, role, 120);
++      if (f.id === 13) {
++        if (npc?.ok !== true || npc.zone !== 53) return loi(res, 403, "Cần ở gần NPC Dương Môn tại Ba Lăng");
++        if (!Number.isSafeInteger(h.lvl) || h.lvl < 10) return loi(res, 400, "Cấp nhân vật không hợp lệ");
++      }
++      const hero = hoc ? h : BL.join(h, f, { ...npc, role });
++      if (f.id === 13) {
++        if (hero.fac !== 13 || hero.facKey !== 'yangmen') return loi(res, 403, "Không phải đệ tử Dương Môn");
++        function hocDuongMon(h, f) {
++          h.books ??= [];
++          h.skills ??= {};
++          h.skMin ??= {};
++          for (const [lvl, ids] of Object.entries(f.books)) {
++            if (h.lvl < Number(lvl)) continue;
++            for (const id of ids) {
++              if (!h.books.includes(id)) h.books.push(id);
++              h.skills[id] ??= 1;
++              h.skMin[id] ??= 1;
++            }
++          }
++        }
++        hocDuongMon(hero, f);
++      }
+       if (hero.fac === 11 && hero.facKey === 'wuhuntang') {
+@@ -1150,2 +1174,3 @@ async function xuLyApi(req, res, p) {
+       DO.chuan(hero); tk.nv[body.o] = hero; D.ghiTk(tk);
++      if (f.id === 13) return guiJson(res, 200, { hero: nvGui(hero), kn: knCua(hero), luyen: DO.luyenCua(hero) });
+       return guiJson(res, 200, { hero: nvGui(hero) });
+diff --git baseline/may-chu/do.js incoming/may-chu/do.js
+index 58d7967..6683e9d 100644
+--- baseline/may-chu/do.js
++++ incoming/may-chu/do.js
+@@ -230,2 +230,7 @@ for (const f of SK.factions) {
+       }
++      if (id === 1787) {
++        if (f.id === 13 && f.key === 'yangmen' && +level === 120 && s?.req === 120 && s.exp === 1 && s.max === 25)
++          BA_LANG_EXP.set(id, { fac: f.id, key: f.key, req: s.req, ranks: null });
++        continue;
++      }
+       if (id === 1986) {
+@@ -344,6 +349,8 @@ const VU_HON_NOI_BO = new Set([1966, 1968, 1970, 1973, 1978, 1987, 1988, 1989, 1
+ const TIEU_DAO_NOI_BO = new Set([1884, 1886, 1892, 1893, 1895, 1897, 1898, 1899, 1900, 1902, 1903, 1908, 1912, 1913, 1914, 1915, 1928]);
++const DUONG_MON_NOI_BO = new Set([1785, 1786, 1788, 1789, 1790, 1791, 1792, 1795, 1798, 1799, 1804, 1805, 1806, 1807, 1808, 1809]);
++const NOI_BO_CHUNG = [...VU_HON_NOI_BO, ...DUONG_MON_NOI_BO];
+ function locChieuVuHon(h) {
+   const tieuDao = h.fac === 12 && h.facKey === 'xiaoyao';
+-  if (tieuDao && Array.isArray(h.books)) h.books = h.books.filter(id => !TIEU_DAO_NOI_BO.has(+id));
+-  for (const id of tieuDao ? [...VU_HON_NOI_BO, ...TIEU_DAO_NOI_BO] : VU_HON_NOI_BO) {
++  if (Array.isArray(h.books)) h.books = h.books.filter(id => !DUONG_MON_NOI_BO.has(+id) && !(tieuDao && TIEU_DAO_NOI_BO.has(+id)));
++  for (const id of tieuDao ? [...NOI_BO_CHUNG, ...TIEU_DAO_NOI_BO] : NOI_BO_CHUNG) {
+     delete h.skills?.[id];
+diff --git baseline/may-chu/lien-dau-tran-bot.js incoming/may-chu/lien-dau-tran-bot.js
+index ceb2d9c..9802d54 100644
+--- baseline/may-chu/lien-dau-tran-bot.js
++++ incoming/may-chu/lien-dau-tran-bot.js
+@@ -18,2 +18,3 @@ function taoTranBot({ World: WorldCtor, map, zone, P }, build, seed = randomInt(
+   const candidates = classicKeys.filter(key => key !== build.facKey && (key !== "wuhuntang" || P.factions?.some(f => f.id === 11 && f.key === key)));
++  if (build.facKey !== "yangmen" && P.factions?.some(f => f.id === 13 && f.key === "yangmen")) candidates.push("yangmen");
+   const botFacKey = candidates[randomInt(candidates.length)];
+diff --git baseline/may-chu/to-doi.js incoming/may-chu/to-doi.js
+index 2b443ab..6603d9c 100644
+--- baseline/may-chu/to-doi.js
++++ incoming/may-chu/to-doi.js
+@@ -199,3 +199,3 @@ function coMo(tk) { const d = doiCua(tk); return !!d && d.truong === tk && d.mo
+ // ten; trong Tống Kim (vào trận là rời đội) đồng đội = người cùng phe trận (tong-kim.js pheCua)
+-const BUA_DOI = new Set([15, 93, 171, 173, 178, 716, 1965]), BUA_VUNG = new Set([716, 1965]), BUA_CACH = 250;
++const BUA_DOI = new Set([15, 93, 171, 173, 178, 716, 1773, 1965]), BUA_VUNG = new Set([716, 1965]), BUA_CACH = 250;
+ // anh 18/11: ở bãi Vượt Ải ("ải") / Viêm Đế ("viêm đế") bùa lợi Côn Lôn 171 / 173 / 178 + Thiếu Lâm 15 Bất Động Minh Vương tự dùng thì đồng đội quanh người dùng cũng nhận
+@@ -210,2 +210,8 @@ WS.nhan("buaDoi", (kn, m) => {
+   const d = doiCua(kn.ten), toi = TG.dangChoi(kn.ten); if (!toi) return;
++  if (id === 1773) {
++    if (m.id !== 1773 || !Number.isSafeInteger(m.lv) || m.lv !== lv || typeof m.ten !== 'string' || !m.ten.trim() || 'ds' in m) return;
++    const nv = require('./du-lieu').docTk(kn.ten)?.nv?.[toi.o], learned = nv?.skills?.[1773];
++    if (nv?.fac !== 13 || nv.facKey !== 'yangmen' || !Number.isSafeInteger(nv.lvl) || nv.lvl < 50 ||
++        !Number.isSafeInteger(learned) || learned < 1 || lv > Math.min(20, learned)) return;
++  }
+   if (id === 1965) {
+diff --git baseline/may-chu/tong-kim.js incoming/may-chu/tong-kim.js
+index cdcbe18..98f94ef 100644
+--- baseline/may-chu/tong-kim.js
++++ incoming/may-chu/tong-kim.js
+@@ -114,2 +114,3 @@ const PHAI = ["shaolin", "tianwang", "tangmen", "wudu", "emei", "cuiyan", "gaiba
+ if (require("../assets/web/skill/skills.json").factions.some(f => f.id === 11 && f.key === "wuhuntang")) PHAI.push("wuhuntang");
++if (require("../assets/web/skill/skills.json").factions.some(f => f.id === 13 && f.key === "yangmen")) PHAI.push("yangmen");
+ const GIOI = { shaolin: "m", emei: "f", cuiyan: "f" }; // phái chỉ 1 giới (client)
+@@ -124,3 +125,3 @@ function mauBotThem(h) {
+   const fac = h.fac == null ? -1 : h.fac | 0;
+-  const fk = fac === 11 ? PHAI[10] : fac < 10 ? PHAI[fac] : null;
++  const fk = fac === 13 ? PHAI.find(k => k === "yangmen") : fac === 11 ? PHAI.find(k => k === "wuhuntang") : fac < 10 ? PHAI[fac] : null;
+   if (!fk) throw new Error("Nhân vật chưa vào môn phái — không làm mẫu bot được");
+diff --git baseline/src/game/main.js incoming/src/game/main.js
+index 7aacbf2..f4b37f5 100644
+--- baseline/src/game/main.js
++++ incoming/src/game/main.js
+@@ -519,3 +519,3 @@ const CAMP = { shaolin: "Chính phái", tianwang: "Trung lập", tangmen: "Trung
+   gaibang: "Chính phái", tianren: "Tà phái", wudang: "Chính phái", kunlun: "Trung lập", huashan: "Trung lập",
+-  wuhuntang: "Trung lập", xiaoyao: "Trung lập" };
++  wuhuntang: "Trung lập", xiaoyao: "Trung lập", yangmen: "Trung lập" };
+ const SERIES_FLAVOR = [
+@@ -546,3 +546,3 @@ function createScreen(server, slot) {
+     $$("#cc-series .cc-se").forEach((b) => b.classList.toggle("active", +b.dataset.se === st.s));
+-    const list = P.factions.filter((f) => f.series === st.s && (!f.nhap || f.key === "wuhuntang" || f.key === "xiaoyao" ||
++    const list = P.factions.filter((f) => f.series === st.s && (!f.nhap || f.key === "wuhuntang" || f.key === "xiaoyao" || f.key === "yangmen" ||
+       (f.key === "huashan" && Net.me?.sv?.hoaSonPreview === true))).map((f) => {
+@@ -4256,2 +4256,3 @@ function chucNangFn(id, npc) {
+   const L = luat();
++  if (id === "main" && npc?.script === "s1:nhap-13" && hero?.fac === 13 && hero.facKey === "yangmen") id = "NhapBL13";
+   if (/^NhapBL1[1-4]$/.test(id)) {
+@@ -4263,4 +4264,6 @@ function chucNangFn(id, npc) {
+     const warning = (enrollmentOnly ? " Điều kiện: từ cấp 10, hệ Hỏa, vô môn. Phái này chưa có võ công riêng. Sau khi gia nhập, ngươi sẽ không thể nhập phái khác trực tiếp." : "")
+-      + (fid === 11 ? " Cần chừa hai khoảng trống 2×4 ô trong túi để nhận hai vũ khí bậc 1: Đao Thuẫn và Thuẫn Đao." : "");
+-    return { text: `${npc.name}: Ngươi muốn gia nhập ${f.n}?${warning}`, opts: [["Xác nhận gia nhập", async () => {
++      + (fid === 11 ? " Cần chừa hai khoảng trống 2×4 ô trong túi để nhận hai vũ khí bậc 1: Đao Thuẫn và Thuẫn Đao." : "")
++      + (fid === 13 ? " Điều kiện: từ cấp 10, hệ Kim, vô môn." : "");
++    const learning = fid === 13 && hero?.fac === 13 && hero.facKey === "yangmen";
++    return { text: learning ? `${npc.name}: Ngươi muốn học võ công ${f.n}?` : `${npc.name}: Ngươi muốn gia nhập ${f.n}?${warning}`, opts: [[learning ? "Học võ công (90,120,150)" : "Xác nhận gia nhập", async () => {
+       const h0 = hero, slot = h0 && (h0.slot | 0), session = Net.me;
+@@ -4268,4 +4271,6 @@ function chucNangFn(id, npc) {
+       try {
+-        const r = await Net.call("POST", "ba-lang/nhap", { o: slot, id: fid }), joined = r?.hero;
++        const known = learning && new Set(Object.keys(h0.skills || {}));
++        const r = await Net.call("POST", learning ? "ba-lang/hoc" : "ba-lang/nhap", { o: slot, id: fid }), joined = r?.hero;
+         if (hero !== h0 || Net.me !== session || joined?.fac !== fid) return;
++        if (fid === 13) applyServer(r);
+         for (const key of ["fac", "facKey", "camp", "rank", "series", "skills", "dpV"]) if (key in joined) h0[key] = key === "skills" ? { ...joined.skills } : joined[key];
+@@ -4274,4 +4279,5 @@ function chucNangFn(id, npc) {
+         fixPoints(h0); if (world) world.refreshStats(false); skillHud(); if (GW) GW.refresh(true); save();
+-        P.hud.msg(enrollmentOnly ? `Đã gia nhập ${f.n}.` : `Đã gia nhập ${f.n}. Mở Võ công để cộng điểm kỹ năng.`);
+-      } catch (e) { if (hero === h0 && Net.me === session && e.ma !== "het-phien") P.hud.msg(`Gia nhập ${f.n} thất bại: ${e.message}`); }
++        if (learning) P.hud.msg(Object.keys(h0.skills || {}).some((k) => !known.has(k)) ? "Đã học võ công mới." : "Không có võ công mới để học.");
++        else P.hud.msg(enrollmentOnly ? `Đã gia nhập ${f.n}.` : `Đã gia nhập ${f.n}. Mở Võ công để cộng điểm kỹ năng.`);
++      } catch (e) { if (hero === h0 && Net.me === session && e.ma !== "het-phien") P.hud.msg(`${learning ? "Học võ công" : "Gia nhập"} ${f.n} thất bại: ${e.message}`); }
+     }], ["Để sau", null]] };
+diff --git baseline/src/game/map.js incoming/src/game/map.js
+index 36b3895..dfb502d 100644
+--- baseline/src/game/map.js
++++ incoming/src/game/map.js
+@@ -327,2 +327,5 @@ export class GameMap {
+     for (let guard = W + H + 4; (x !== x1 || y !== y1) && guard > 0; guard--) {
++      // Đích ở góc ô: tránh bước quá ô đích do Math.floor xác định.
++      if (x === x1) tx = Infinity;
++      if (y === y1) ty = Infinity;
+       if (Math.abs(tx - ty) < 1e-9) { // qua đúng góc ô
+@@ -333,3 +336,3 @@ export class GameMap {
+     }
+-    return true;
++    return x === x1 && y === y1;
+   }
+diff --git baseline/src/game/tkbot.js incoming/src/game/tkbot.js
+index 13e3bf3..baa8322 100644
+--- baseline/src/game/tkbot.js
++++ incoming/src/game/tkbot.js
+@@ -37,2 +37,7 @@ const LO = { ...baseLO, wuhuntang: { vk: [0, 7], kieu: "ngoai", chieu: [[10, 197
+
++const YANGMEN = [
++  { vk: [1, 4], kieu: "xa", chieu: [[10, 1766], [90, 1780], [150, 1783]] },
++  { vk: [0, 3], kieu: "ngoai", chieu: [[10, 1767], [90, 1781], [150, 1784]] },
++];
++
+ const ldPractice = (T) => T?.loai === "ld" && T.local && T.canSuc;
+@@ -235,3 +240,3 @@ function chonNgua(L, rng) {
+ export function heroBot(P, DX, fac, sex, L, seed, target = null, practice = false) {
+-  const rng = rngTu(seed), F = P.factions.find((f) => f.key === fac), lo = LO[fac] || LO.shaolin, series = F ? F.series : 0;
++  const rng = rngTu(seed), F = P.factions.find((f) => f.key === fac), lo = fac === "yangmen" ? YANGMEN[seed & 1] : LO[fac] || LO.shaolin, series = F ? F.series : 0;
+   const st = P.chr.start.find((s) => s.series === series && s.sex === (sex === "f" ? 1 : 0)) || P.chr.start[0];
+@@ -257,3 +262,3 @@ export function heroBot(P, DX, fac, sex, L, seed, target = null, practice = fals
+   const spent = target ? Object.values(target.skills || {}).reduce((n, v) => n + Math.max(0, v | 0), 0) : L - 1;
+-  if (h.facKey) chiaDiem(P, h, fac, L, Math.min(L - 1, Math.max(1, spent)), practice);
++  if (h.facKey) chiaDiem(P, h, fac, L, Math.min(L - 1, Math.max(1, spent)), practice, lo);
+   // ~85 % bot có ngựa — bộ số ngẫu nhiên riêng (hạt giống khác), làm sau cùng: mọi lượt bốc khác giữ nguyên như bản trước (soát 06/11: máy còn bản cũ
+@@ -264,5 +269,7 @@ export function heroBot(P, DX, fac, sex, L, seed, target = null, practice = fals
+ }
+-function chiaDiem(P, h, fac, L, con, practice) {
+-  const db = P.skillDb, F = P.factions.find((f) => f.key === fac), lo = LO[fac] || LO.shaolin, wk = vuKhi(h);
+-  const coThe = F.skills.filter((id) => db[id] && (db[id].req || 0) <= L && (db[id].req || 0) <= 120);
++function chiaDiem(P, h, fac, L, con, practice, lo) {
++  const db = P.skillDb, F = P.factions.find((f) => f.key === fac), wk = vuKhi(h);
++  const coThe = fac === "yangmen"
++    ? Object.entries({ ...F.tiers, ...F.books }).filter(([level]) => Number(level) <= L).flatMap(([, ids]) => ids).filter((id) => db[id] && id !== 1770)
++    : F.skills.filter((id) => (fac !== "yangmen" || id !== 1770) && db[id] && (db[id].req || 0) <= L && (db[id].req || 0) <= 120);
+   const sk = h.skills, them = (id, cap = 20) => { if (!id || !db[id] || sk[id] || con <= 0) return; const n = Math.min(cap, db[id].max || 20, con, Math.max(1, L - (db[id].req || 1) + 1)); if (n > 0) { sk[id] = n; con -= n; } };
+diff --git baseline/src/game/vocong.js incoming/src/game/vocong.js
+index fbc7efb..8275395 100644
+--- baseline/src/game/vocong.js
++++ incoming/src/game/vocong.js
+@@ -463,3 +463,3 @@ export function skillB(hero, db, wk, buffs, auraId, ngoai, eq) {
+   for (const b of (buffs || new Map()).values()) {
+-    if (b.id === 1982) B.skillEnhance = (B.skillEnhance ?? 0) + (b.attrs.skill_enhance?.[0] ?? 0);
++    if (b.id === 1982 || b.id === 1795) B.skillEnhance = (B.skillEnhance ?? 0) + (b.attrs.skill_enhance?.[0] ?? 0);
+     if (b.id === 1376 || b.id === 1381) { const A = { ...b.attrs }; delete A.sorbdamage_yan_p; delete A.sorbdamage_p; addAttrs(B, A); }
+@@ -757,3 +757,3 @@ export function installVoCong(World) {
+       const stMien = kind === "buff" && !c.ally ? this.evOf(c.id, c.lv, "start") : 0, skMien = stMien && this.skDef(stMien);
+-      if (kind === "buff") { if (c.ally) { if (this.onBuaDoi) this.onBuaDoi(c.ally, c.id, c.lv); } else if (skMien && lvAttrs(skMien, c.lv).ignorenegativestate_p) { this.buffOn(stMien, c.lv); if (+c.id === VD_120) this.buaVungDoi(c.id, c.lv, k); } else { this.buffOn(c.id, c.lv); if (this.buaVungAi && BUA_VUNG_AI.has(+c.id)) this.buaVungDoi(c.id, c.lv, null); } }
++      if (kind === "buff") { if (c.ally) { if (this.onBuaDoi) this.onBuaDoi(c.ally, c.id, +c.id === 1773 ? Math.min(c.lv, this.hero.skills?.[1773] | 0) : c.lv); } else if (skMien && lvAttrs(skMien, c.lv).ignorenegativestate_p) { this.buffOn(stMien, c.lv); if (+c.id === VD_120) this.buaVungDoi(c.id, c.lv, k); } else { this.buffOn(c.id, c.lv); if (this.buaVungAi && BUA_VUNG_AI.has(+c.id)) this.buaVungDoi(c.id, c.lv, null); } }
+       p.castWait = 0; // WaitTime không phải thời gian đứng chờ sau chiêu (world.js ATK_WAIT)
+@@ -819,3 +819,4 @@ export function installVoCong(World) {
+       }
+-      if (st) this.fire(st, evLv, sub);
++      if ((st === 1799 || st === 1790) && this.hero?.fac === 13 && this.hero.facKey === "yangmen" && !o.ao && !o.who && !o.ptA && !o.tkA?.ref) this.buffOn(st, evLv);
++      else if (st) this.fire(st, evLv, sub);
+     },
+@@ -1208,3 +1209,5 @@ export function installVoCong(World) {
+       const hoa = this.hero?.fac === 10 && this.hero.facKey === "huashan";
+-      if (this.hero?.fac === 12 && this.hero.facKey === "xiaoyao") this.trigAuto("autoattackskill", e, 1894);
++      if (this.hero?.fac === 13 && this.hero.facKey === "yangmen") {
++        if (m.src.root !== 1789 && m.src.root !== 1804) this.trigAuto("autoattackskill", e);
++      } else if (this.hero?.fac === 12 && this.hero.facKey === "xiaoyao") this.trigAuto("autoattackskill", e, 1894);
+       else if (A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0) this.trigAuto("autoattackskill", e, hoa ? [1364, 1369] : 0);
+@@ -1326,3 +1329,11 @@ export function installVoCong(World) {
+       const p = this.player, cd = (p.trigCd = p.trigCd || {});
+-      for (const [sid, lv] of Object.entries(skCong(this.hero, this.P.skillDb))) {
++      let skills = skCong(this.hero, this.P.skillDb);
++      if (key === "autoattackskill" && this.hero?.fac === 13 && this.hero.facKey === "yangmen") {
++        skills = { 1787: skills[1787] };
++        for (const id of [1790, 1799]) {
++          const b = p.buffs.get(id);
++          if (b && b.until > this.time && (id !== 1799 || b.procUntil > this.time)) skills[id] = b.lv;
++        }
++      }
++      for (const [sid, lv] of Object.entries(skills)) {
+         if (Array.isArray(filter) ? filter.includes(+sid) : filter > 0 && +sid !== filter || filter < 0 && +sid === -filter) continue; // + cấp Báo Đáp Ân Sư (anh 16/11)
+@@ -1479,3 +1490,5 @@ export function installVoCong(World) {
+         if (heavy) ph = Math.trunc(ph * 2);
+-        v += Math.max(0, (ph * (100 - this.mobRes(e, "phys"))) / 100);
++        const buff1795 = this.hero?.fac === 13 && this.hero.facKey === "yangmen" && p.buffs?.get(1795);
++        const physBypass = buff1795?.until > this.time ? (buff1795.attrs?.anti_physicsres_p?.[0] ?? 0) : 0;
++        v += Math.max(0, (ph * (100 - (this.mobRes(e, "phys") - physBypass))) / 100);
+       }
+@@ -1766,3 +1779,3 @@ export function installVoCong(World) {
+       const L0 = lvAttrs(s, lv), A = statsOnly(L0);
+-      if (id === 1982 && L0.skill_enhance) A.skill_enhance = L0.skill_enhance;
++      if ((id === 1982 || (id === 1795 && this.hero?.fac === 13 && this.hero.facKey === "yangmen")) && L0.skill_enhance) A.skill_enhance = L0.skill_enhance;
+       if (id === 1895 && L0.add_damage_p) A.add_damage_p = L0.add_damage_p;
+@@ -1777,2 +1790,3 @@ export function installVoCong(World) {
+       if (id === 1982 && A.ignorenegativestate_p) buff.ignoreUntil = this.time + A.ignorenegativestate_p[1] * TICK;
++      if (id === 1799 && this.hero?.fac === 13 && this.hero.facKey === "yangmen" && L0.autoattackskill?.[1] > 0) buff.procUntil = this.time + L0.autoattackskill[1] * TICK;
+       this.player.buffs.set(id, buff);
