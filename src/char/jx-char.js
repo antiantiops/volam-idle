@@ -126,7 +126,8 @@ export class JxChar {
     const wing = Number.isInteger(req.wing) && req.wing > 0 && req.wing <= 51 ? req.wing : 0;
     const nativeWeapon = this.meta.nativeWeapons?.includes(ids.weapon);
     const weaponRow = nativeWeapon && (ids.weapon === 211 || ids.weapon === 212) && req.weaponSkin !== ids.weapon ? ids.weapon + 8 : ids.weapon;
-    return { sex, ids, parts, riding, notes, wing, weaponRow, key: `${sex}|${JSON.stringify(parts)}|wing:${wing}${nativeWeapon ? `|weaponRow:${weaponRow}` : ""}` };
+    const vuHonBot = req.vuHonBot === true && nativeWeapon && !riding;
+    return { sex, ids, parts, riding, notes, wing, weaponRow, vuHonBot, key: `${sex}|${JSON.stringify(parts)}|wing:${wing}${nativeWeapon ? `|weaponRow:${weaponRow}` : ""}${vuHonBot ? "|vuHonBot" : ""}` };
   }
 
   // ---------- động tác ----------
@@ -202,6 +203,7 @@ export class JxChar {
   partFile(look, part, ai) {
     const map = this.vuHonMap(look, ai);
     if (map) {
+      if (look.vuHonBot) return map[part] || 0;
       if (["body", "head", "lhand", "rhand"].includes(part))
         return this.meta.vuHonWear?.[look.sex]?.[part]?.[look.parts[part]]?.[ai] ?? (map[part] || 0);
       return map[part] || 0;

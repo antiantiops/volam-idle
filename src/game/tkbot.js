@@ -483,7 +483,7 @@ export function installTkBot(World) {
       // Vô Tướng Trảm / Ma Ha Vô Lượng trong các chiêu chính) -> đánh trên ngựa; phái khác cưỡi ngựa lúc đi, tới đánh thì xuống ngựa (tkNgua)
       const coNgua = !!(H.equip && H.equip.Horse), nguaDanh = coNgua && (!chieu || (chieu.s.horse | 0) !== 1);
       const tocNgua = coNgua ? equipStats(H, true).moveSpeed - equipStats(H, false).moveSpeed : 0;
-      const lookBo = this.P.jx.look({ sex: H.sex, ...H.looks, horse: 0 }), lookNgua = coNgua ? this.P.jx.look({ sex: H.sex, ...H.looks }) : lookBo;
+      const lookBo = this.P.jx.look({ sex: H.sex, ...H.looks, vuHonBot: fac === 'wuhuntang', horse: 0 }), lookNgua = coNgua ? this.P.jx.look({ sex: H.sex, ...H.looks }) : lookBo;
       let hp = p.hpMax;
       if (mauMax > 0) hp = mauMax;
       else if (practice && !this.tk.xem) {
