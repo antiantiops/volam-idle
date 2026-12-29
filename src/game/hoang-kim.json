@@ -75,6 +75,8 @@
     },
     {
       "k": "hk:399",
+      "g": "armor",
+      "id": 12,
       "n": "Định Quốc Thanh Sa Trường Sam",
       "t": 2,
       "p": 0,
@@ -91,6 +93,8 @@
     },
     {
       "k": "hk:400",
+      "g": "helm",
+      "id": 12,
       "n": "Định Quốc Ô Sa Phát Quán",
       "t": 7,
       "p": 0,
