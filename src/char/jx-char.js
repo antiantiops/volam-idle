@@ -430,7 +430,9 @@ export class JxChar {
     const missing = [];
     // fx = null (bộ phận thường) | { color } (hiệu ứng: nhuộm màu nếu có rồi vẽ cộng sáng)
     const v4 = this.hasV4Weapon(look);
-    const wid = look.parts.rweapon, offsets = this.vuHonMap(look, ai) ? undefined : this.meta.grips?.[look.sex]?.[look.weaponRow ?? wid]?.[ai];
+    const vuHon = this.vuHonMap(look, ai);
+    const smoothVuHon = (look.ids?.weapon === 211 || look.ids?.weapon === 212) && !look.vuHonBot && vuHon;
+    const wid = look.parts.rweapon, offsets = vuHon ? undefined : this.meta.grips?.[look.sex]?.[look.weaponRow ?? wid]?.[ai];
     const per = offsets?.length / 32, gripIndex = offsets ? 4 * (dir * per + Math.floor(k * per / n)) : 0;
     const blit = (fi, own, fx, stretch = 1, side = -1) => {
       const F = this.file(fi), S = this._sheets.get(fi);
@@ -441,14 +443,45 @@ export class JxChar {
       if (r.w && r.h) {
         // opt.loc: tô màu choáng / chậm / độc cả người (bản giữ sẵn — spr.js anhLoc; bộ phận hiệu ứng cộng sáng giữ nguyên)
         const src = fx && fx.color != null ? this._tinted(fi, S, fx.color) : opt.loc && !fx ? anhLoc(S, opt.loc) : S.canvas;
-        if (fx) { ctx.save(); ctx.globalCompositeOperation = "lighter"; }
         const scale = F[6] === 0.75 ? sc * 0.75 : sc;
-        ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * scale + (side >= 0 && offsets ? offsets[gripIndex + side] * sc : 0)), Math.round(opt.y + (r.oy - ay) * scale + (side >= 0 && offsets ? offsets[gripIndex + side + 1] * sc : 0)), r.w * scale, r.h * scale * stretch);
-        if (fx) ctx.restore();
+        if (opt.silhouette && side >= 0) return r;
+        const wear = smoothVuHon && F[0].startsWith('wear/');
+        if (fx || smoothVuHon) ctx.save();
+        if (fx) ctx.globalCompositeOperation = "lighter";
+        if (smoothVuHon) ctx.imageSmoothingEnabled = true;
+        if (wear && !opt.loc && !opt.silhouette) ctx.filter = 'brightness(1.12)';
+        const dy = wear && F[0].startsWith(`wear/${look.sex}_head_`) ? 2 * sc : 0;
+        ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * scale + (side >= 0 && offsets ? offsets[gripIndex + side] * sc : 0)), Math.round(opt.y + (r.oy - ay) * scale + dy + (side >= 0 && offsets ? offsets[gripIndex + side + 1] * sc : 0)), r.w * scale, r.h * scale * stretch);
+        if (fx || smoothVuHon) ctx.restore();
       }
       return r;
     };
-    if (opt.shadow !== false) { const sh = this.shadowFile(look, ai); if (sh) blit(sh, false); }
+    if (opt.shadow !== false) {
+      const sh = this.shadowFile(look, ai);
+      if (sh) blit(sh, false);
+      else if (smoothVuHon) {
+        if (!this._vuHonShadow) {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 192;
+          this._vuHonShadow = canvas.getContext('2d');
+        }
+        const scratch = this._vuHonShadow;
+        scratch.clearRect(0, 0, 192, 192);
+        scratch.save();
+        this.draw(scratch, { ...look, wing: 0 }, { ...opt, silhouette: true, shadow: false, shadowOnly: false, alpha: 1, x: 96, y: 96, scale: 1 });
+        scratch.globalCompositeOperation = 'source-in';
+        scratch.fillStyle = '#000';
+        scratch.fillRect(0, 0, 192, 192);
+        scratch.restore();
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.transform(sc * .94, 0, -.46 * sc, .28 * sc, opt.x - sc, opt.y - 2 * sc);
+        ctx.globalAlpha *= .34;
+        ctx.drawImage(scratch.canvas, -96, -96);
+        ctx.restore();
+      }
+    }
     if (opt.shadowOnly) { ctx.globalAlpha = pa; ctx.imageSmoothingEnabled = ps; return null; }
     const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir >= 3 && dir <= 5;
     const rearDiagonal = rear && (dir === 3 || dir === 5) && look.wing === 6;
