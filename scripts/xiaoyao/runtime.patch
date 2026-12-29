@@ -1,0 +1,76 @@
+--- a/may-chu/do.js
++++ b/may-chu/do.js
+@@ -222,6 +222,12 @@
+     if (!/^[1-9]\d*$/.test(level) || !Number.isSafeInteger(+level) || !Array.isArray(ids)) continue;
+     for (const id of ids) {
+       const s = SK.skills[id], rows = s?.lv?.skill_skillexp_v;
++      if (id === 1901 || id === 1910) {
++        const req = id === 1901 ? 180 : 90;
++        if (f.id === 12 && f.key === 'xiaoyao' && +level === req && s?.req === req && s.exp === 1 && s.max === 20)
++          BA_LANG_EXP.set(id, { fac: f.id, key: f.key, req, ranks: null });
++        continue;
++      }
+       if (id === 1986) {
+         if (f.id === 11 && f.key === 'wuhuntang' && +level === 180 && s?.req === 180 && s.exp === 1 && s.max === 20)
+           BA_LANG_EXP.set(id, { fac: f.id, key: f.key, req: s.req, ranks: null });
+@@ -335,8 +341,11 @@
+   }
+ }
+ const VU_HON_NOI_BO = new Set([1966, 1968, 1970, 1973, 1978, 1987, 1988, 1989, 1991, 1992]);
++const TIEU_DAO_NOI_BO = new Set([1884, 1886, 1892, 1893, 1895, 1897, 1898, 1899, 1900, 1902, 1903, 1908, 1912, 1913, 1914, 1915, 1928]);
+ function locChieuVuHon(h) {
+-  for (const id of VU_HON_NOI_BO) {
++  const tieuDao = h.fac === 12 && h.facKey === 'xiaoyao';
++  if (tieuDao && Array.isArray(h.books)) h.books = h.books.filter(id => !TIEU_DAO_NOI_BO.has(+id));
++  for (const id of tieuDao ? [...VU_HON_NOI_BO, ...TIEU_DAO_NOI_BO] : VU_HON_NOI_BO) {
+     delete h.skills?.[id];
+     delete h.skMin?.[id];
+     delete h.luyen?.[id];
+--- a/src/game/vocong.js
++++ b/src/game/vocong.js
+@@ -710,7 +710,7 @@
+       // 20); điểm không đi được thì lùi dần trên đường thẳng tới chỗ đi được. Bản đầu không có nhánh này: chỉ vung tay đứng yên (anh 26/10)
+       if (s.style === 1 && k.form === 13) {
+         p.cast = null;
+-        const A = lvAttrs(s, lv), R = ((A.skill_param1_v && A.skill_param1_v[0]) || 300) * SCALE;
++        const A = lvAttrs(s, lv), R = ((A.skill_param1_v && A.skill_param1_v[0]) || (id === 1885 && k.p && k.p[0]) || 300) * SCALE;
+         let [tx, ty] = target ? [target.x, target.y] : point || [p.x, p.y];
+         const dd = ldist(p.x, p.y, tx, ty);
+         if (dd > R) { const kk = R / dd; tx = p.x + (tx - p.x) * kk; ty = p.y + (ty - p.y) * kk; }
+@@ -720,6 +720,7 @@
+         for (let i = 0; i < 24 && !toi(tx, ty); i++) { tx = p.x + (tx - p.x) * 0.9; ty = p.y + (ty - p.y) * 0.9; }
+         if (!toi(tx, ty) || ldist(p.x, p.y, tx, ty) < 8) return;
+         if (!this.castPay(id, lv)) return;
++        if (id === 1885 && k.kid === 1886) this.fire(k.kid, 1, { root: id, x: p.x, y: p.y, pt: [tx, ty], depth: 1 });
+         if (k.pre) this.vfxAt(k.pre, null, { x: p.x, y: p.y }, 0);
+         p.ghosts = [{ x: p.x, y: p.y, dir: p.dir, t: p.t, at: this.time }];
+         p.x = tx; p.y = ty; p.path = null; p.goal = null; p.atkT = 0; this.setAct(p, "stand");
+@@ -1212,7 +1213,8 @@
+       }
+       // chiêu 120 tự phát khi đòn có độc / lửa (engine KNpc::ReceiveDamage autoattackskill — Ngũ Độc Hấp Tinh Yểm, Cái Bang Hỗn Thiên Khí Công)
+       const hoa = this.hero?.fac === 10 && this.hero.facKey === "huashan";
+-      if (A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0) this.trigAuto("autoattackskill", e, hoa ? [1364, 1369] : 0);
++      if (this.hero?.fac === 12 && this.hero.facKey === "xiaoyao") this.trigAuto("autoattackskill", e, 1894);
++      else if (A.poisondamage_v || A.firedamage_v || (s.phys ? p.elem : p.elemMagic).fire > 0) this.trigAuto("autoattackskill", e, hoa ? [1364, 1369] : 0);
+       if (hoa && m.src.root !== 1363 && m.src.root !== 1368) {
+         for (const id of [1364, 1369]) if (p.buffs.has(id)) this.trigAuto("autoattackskill", e, id);
+       }
+@@ -1501,6 +1503,10 @@
+       if (crit) v *= 2;
+       if (!v) return { v: 0, none: true }; // chỉ có độc: không hiện số (bản đầu hiện "1"), độc gắn sau ở misHit
+       v *= this.skEnhK(src);
++      if (this.hero?.fac === 12 && this.hero.facKey === "xiaoyao") {
++        const buff = p.buffs?.get?.(1895);
++        if (buff?.until > this.time) v *= 1 + (buff.attrs.add_damage_p?.[0] || 0) / 100;
++      }
+       return { v: Math.max(1, Math.floor(v)), crit, cold, hurt: k.doHurt || 0, noi: s.phys === 0, xa: !s.melee };
+     },
+     // bùa hại lên quái: dòng của chiêu (âm) trong p2 vòng (dài nhất); cùng chiêu thì thay
+@@ -1742,6 +1748,7 @@
+       const s = this.skDef(id); if (!s) return;
+       const L0 = lvAttrs(s, lv), A = statsOnly(L0);
+       if (id === 1982 && L0.skill_enhance) A.skill_enhance = L0.skill_enhance;
++      if (id === 1895 && L0.add_damage_p) A.add_damage_p = L0.add_damage_p;
+       const procDur = (id === 1364 || id === 1369) ? L0.autoattackskill?.[1] : 0;
+       const dur = Math.max(procDur > 0 ? procDur : 0, ...Object.values(A).map((v) => (v[1] > 0 ? v[1] : 0)));
+       if (!dur) return;
