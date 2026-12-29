@@ -2296,6 +2296,11 @@ export class GameWindows {
       ...(api.P.factions || []).map((f) => ({ n: f.n, loc: (r) => r.fac === f.id, cot: ["Cấp"], gt: (r) => [r.lvl] }))];
     const o = (t, w, can = "left", them = "") => `<span style="display:inline-block;width:${w}px;text-align:${can};overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:top;${them}">${esc(t)}</span>`;
     const dong = (m, hang, ten, gt, mau) => `<div style="height:16px;line-height:16px;white-space:nowrap;${mau ? `color:${mau}` : ""}">${o(hang, 28, "right")}${o(ten, 112, "left", "padding-left:8px")}${m.cot.length === 2 ? o(gt[0], 30, "right") + o(gt[1], 82, "left", "padding-left:8px") : o(gt[0], 112, "right")}</div>`;
+    const chiTietLienDau = (r) => {
+      const phai = api.P.factions?.find(f => f.key === r.facKey)?.n || r.facKey || "Vô môn phái";
+      const thang = Number(r.thang) || 0, tong = thang + (Number(r.hoa) || 0) + (Number(r.thua) || 0);
+      return `<div style="box-sizing:border-box;max-width:252px;padding-left:36px;line-height:16px;white-space:normal;overflow-wrap:anywhere">${esc(phai)} · ${tong} trận · Thắng ${tong ? Math.round(100 * thang / tong) : 0}%</div>`;
+    };
     const ve = () => {
       const M0 = muc(), k = Math.min(this._xh.chon, M0.length - 1), m = M0[k], ten = (api.hero() || {}).name;
       idx.innerHTML = M0.map((x, i) => `<div data-i="${i}" style="height:16px;line-height:16px;padding-left:4px;cursor:pointer;white-space:nowrap;${i === k ? `color:${c(I.selColor)};background:${c(I.selItemBgColor)};text-shadow:1px 0 ${c(I.selBorderColor)},-1px 0 ${c(I.selBorderColor)},0 1px ${c(I.selBorderColor)},0 -1px ${c(I.selBorderColor)}` : ""}">${esc(x.n)}</div>`).join("");
@@ -2303,14 +2308,14 @@ export class GameWindows {
       if (m.xep) L.sort(m.xep);
       msg.innerHTML = dong(m, "Hạng", m.bang ? "Bang hội" : "Tên", m.cot, c(I.selColor)) + (!this._xh.ds ? `<div style="padding:4px">Đang tải…</div>`
         : !L.length ? `<div style="padding:4px">${m.bang ? "Chưa có bang hội nào" : "Chưa có ai"}</div>`
-        : L.map((r, i) => (m.bang ? dong(m, i + 1, r.ten, m.gt(r), bm && r.ten === bm ? c([255, 217, 78]) : "") : dong(m, i + 1, r.n, m.gt(r), r.n === ten ? c([255, 217, 78]) : ""))).join(""));
+        : L.map((r, i) => (m.bang ? dong(m, i + 1, r.ten, m.gt(r), bm && r.ten === bm ? c([255, 217, 78]) : "") : dong(m, i + 1, r.n, m.gt(r), r.n === ten ? c([255, 217, 78]) : "")) + (m.ds === "lienDau" ? chiTietLienDau(r) : "")).join(""));
       for (const x of cuon) x.sync();
     };
     idx.onclick = (e) => { const d = e.target.closest("[data-i]"); if (!d) return; api.P.audio.ui("click"); this._xh.chon = +d.dataset.i; msg.scrollTop = 0; ve(); };
     this._xhVe = ve;
     w.cb.show = () => {
       ve();
-      if (this._xh.ds && Date.now() - this._xh.luc < 30000) return;
+      if (muc()[this._xh.chon]?.ds !== "lienDau" && this._xh.ds && Date.now() - this._xh.luc < 30000) return;
       api.xepHang().then((j) => { this._xh.ds = j.ds || []; this._xh.bang = Array.isArray(j.bang) ? j.bang : null; this._xh.lienDau = Array.isArray(j.lienDau) ? j.lienDau : null; this._xh.luc = Date.now(); if (w.visible) ve(); }).catch((e) => api.msg("Xếp hạng: " + e.message));
     };
   }

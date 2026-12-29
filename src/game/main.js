@@ -899,7 +899,7 @@ async function loadZone(zone, opt, L) {
     if (n.tay) return tayTuy({ viec: "mo" }); // Thích Minh — đảo Tẩy Tủy (anh 28/10 — may-chu/tay-tuy.js)
     if (n.bh) return bangHoiNpc(n); // Người hướng dẫn bang hội — Ba Lăng / Biện Kinh (anh 14/11 — Bang hội đợt 1)
     if (n.script === "s1:lien-dau") return Net.me?.sv?.lienDauPreview
-      ? NPCD.choose("describe", "MessageList", richText("Liên Đấu.", hero.name, n.name), [["Báo danh", moLienDauCho], ["Kết thúc đối thoại", null]], n.name)
+      ? NPCD.choose("describe", "MessageList", richText("Xếp hạng ngày 1–28 hằng tháng (giờ VN): 18–19h mỗi ngày, T6–CN thêm 21–22h. 1 trận/15 phút. Thắng 3 điểm, hòa 1, thua 0. Bỏ trận tính thua.", hero.name, n.name), [["Báo danh xếp hạng 1v1 với bot", moLienDauCho], ["Đấu tập 1v1 (không tính hạng)", moLienDauRieng], ["Kết thúc đối thoại", null]], n.name)
       : NPCD.choose("describe", "MessageList", richText("Luyện tập không tính hạng.", hero.name, n.name), [["Đấu tập 1v1 (không tính hạng)", moLienDauRieng], ["Kết thúc đối thoại", null]], n.name);
     if (!NPCD || !NPCD.open(n)) P.hud.msg(`${n.name}: hội thoại chưa làm`);
   }; // TẠM câu báo (script chưa giải được)
@@ -2320,10 +2320,7 @@ async function moLienDauCho() {
     const opp = c.doi?.[1 - c.ben]?.[0];
     const ownReady = !!c.doi?.[c.ben]?.[0]?.sanSang;
     tEl.textContent = c.pha === "hang" ? "Liên Đấu — Đang chờ ghép" : "Liên Đấu — Phòng chờ";
-    if (c.suat !== null && c.suat !== undefined) {
-      const d = new Date(c.suat);
-      sEl.textContent = "Suất: " + (isNaN(d.getTime()) ? String(c.suat) : d.toLocaleString("vi-VN"));
-    } else sEl.textContent = "Đấu tự do";
+    sEl.textContent = c.suat == null ? "Đấu tự do" : `Suất: ${c.suat} (giờ VN)`;
     oEl.textContent = opp ? "Đối thủ: " + (opp.bot ? "Bot" : (opp.ten || opp.name || "Đối thủ")) : "Đang tìm đối thủ...";
     bReady.textContent = ownReady ? "Đã sẵn sàng" : "Sẵn sàng";
     bReady.disabled = st.busy || ownReady || !opp;

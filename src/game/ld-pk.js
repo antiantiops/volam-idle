@@ -114,7 +114,13 @@ export function ldPlan(e, m, t) {
   p.vx = track ? (m.x - p.mx) / dt : 0;
   p.vy = track ? (m.y - p.my) / dt : 0;
   p.mx = m.x; p.my = m.y; p.mt = t;
-  if (p.mAct === 'attack' && m.act !== 'attack') p.punishUntil = t + .45;
+  const ended = p.mAct === 'attack' && m.act !== 'attack';
+  if (ended) {
+    p.repeatUntil = t - (p.lastAttackEnd ?? -Infinity) <= 1 ? t + 1.5 : t;
+    p.lastAttackEnd = t;
+  }
+  const repetition = Math.max(0, ((p.repeatUntil ?? t) - t) / 1.5);
+  if (ended) p.punishUntil = t + .45 + .08 * repetition;
   p.mAct = m.act;
   const f = ldProfile(e);
   const dx = m.x - e.x, dy = 2 * (m.y - e.y), d = Math.hypot(dx, dy) || 1;
@@ -140,7 +146,7 @@ export function ldPlan(e, m, t) {
     retreat: hp < .2 && near && !weak ? .88 : 0,
     // Cận chiến đã vào tầm: đánh trước, không tự lách khỏi tầm khi còn chiêu.
     step: near && !(inMelee && ready) && n - p.stepAtkN >= p.stepEvery ? .91 : 0,
-    dodge: enemyCast && !weak && !(inMelee && ready) && Math.random() > pressure * .75 ? .84 + (ready ? 0 : .10) : 0,
+    dodge: enemyCast && !weak && !(inMelee && ready) && Math.random() > pressure * .75 - .08 * repetition ? .84 + (ready ? 0 : .10) : 0,
     kite: e.xa && (d < kiteRange || (f.poisonKite && poisoned && !weak && d < range * .82)) ? .28 + .55 * f.kite + caution + (closing > 50 ? .16 : 0) + (f.poisonKite && poisoned ? .22 : 0) + (!ready && f.burst ? .14 : 0) : 0,
     bait: !weak && !(inMelee && ready) && d > range * .65 && d < range * 1.15 && Math.random() < f.bait * (p.style === 'tricky' ? .6 : .18) ? .86 : 0
   };

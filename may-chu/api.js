@@ -96,7 +96,7 @@ function nvDangLienDau(tk, o, ten) {
   return d?.o === o && d.name === ten && trongGame.get(tk) === ten;
 }
 const { buildThiDau } = require("./lien-dau-build");
-const lienDauEnabled = false; // ponytail: restore practice-only; re-enable matchmaking only after review.
+const lienDauEnabled = true;
 const lienDauBang = lienDauEnabled
   ? require("./lien-dau-xep-hang").taoBang(path.resolve(D.ROOT, "lien-dau-xep-hang.json"))
   : null;
@@ -1116,7 +1116,10 @@ async function xuLyApi(req, res, p) {
       } catch (err) {
         return loi(res, 400, err?.message || "Nhân vật không đủ điều kiện thi đấu");
       }
-      const cho = lienDauCho.baoDanh({ taiKhoan: tk.ten, o, ten: hMoi.name });
+      const { suat } = lichLienDau();
+      if (!suat) return loi(res, 400, "Hiện chưa mở suất Liên Đấu. Hãy chọn Đấu tập tại Lôi Đài.");
+      if (lienDauBang.daDanh(tk.ten, o, suat)) return loi(res, 409, "Bạn đã thi đấu trong suất này. Hãy chọn Đấu tập tại Lôi Đài.");
+      const cho = lienDauCho.baoDanh({ taiKhoan: tk.ten, o, ten: hMoi.name, che: "bot1" });
       if (!cho) return loi(res, 409, "Đã báo danh hoặc đang trong phòng");
       return guiJson(res, 200, { cho });
     }

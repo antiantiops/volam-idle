@@ -1,7 +1,7 @@
 const { randomUUID } = require("node:crypto");
 
 const CHO_SAN_SANG_MS = 30_000;
-const SONG_TTL_MS = 300_000;
+const SONG_TTL_MS = 330_000;
 
 function layGio(now) {
   return Number.isFinite(now) ? now : Date.now();

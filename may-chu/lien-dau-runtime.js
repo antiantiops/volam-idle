@@ -65,7 +65,7 @@ function taoRuntime({ duLieu, docNv, bang, dangChoi, taoTranNguoi, taoTranBot })
         suat: p.suat,
         che: p.che,
         doi: p.doi.map((s) =>
-          s.bot ? [{ bot: true }] : [{ taiKhoan: s.taiKhoan, o: s.o, ten: s.ten }]
+          s.bot ? [{ bot: true }] : [{ taiKhoan: s.taiKhoan, o: s.o, ten: s.ten, facKey: s.facKey }]
         ),
         thang: p.thang,
       });
@@ -142,7 +142,7 @@ function taoRuntime({ duLieu, docNv, bang, dangChoi, taoTranNguoi, taoTranBot })
         throw new RangeError("invalid build");
       }
       builds.push(build);
-      doiLuu.push({ taiKhoan: s.taiKhoan, o: s.o, ten: s.ten });
+      doiLuu.push({ taiKhoan: s.taiKhoan, o: s.o, ten: s.ten, facKey: build.facKey });
     }
 
     const taoHinh = (b, bot) => {
@@ -164,14 +164,16 @@ function taoRuntime({ duLieu, docNv, bang, dangChoi, taoTranNguoi, taoTranBot })
         bot: Boolean(bot),
       });
     };
+    const ctrl = che === "bot1" ? taoTranBot(duLieu, builds[0]) : taoTranNguoi(duLieu, [builds[0], builds[1]]);
     const hinh = Object.freeze([
       taoHinh(builds[0], false),
-      taoHinh(che === "bot1" ? builds[0] : builds[1], che === "bot1"),
+      taoHinh(che === "bot1" ? { ...builds[0], facKey: ctrl.botFacKey } : builds[1], che === "bot1"),
     ]);
-    const ctrl = che === "bot1" ? taoTranBot(duLieu, builds[0]) : taoTranNguoi(duLieu, [builds[0], builds[1]]);
+    const xepHang = che === "bot1" && suat != null && suat === require("./lien-dau-lich").lich(t).suat
+      && bang.datCho({ id, suat, ...doiLuu[0] });
     phongs.set(id, {
       id,
-      suat: suat ?? null,
+      suat: xepHang ? suat : null,
       che,
       doi: doiLuu,
       hinh,
@@ -275,7 +277,8 @@ function taoRuntime({ duLieu, docNv, bang, dangChoi, taoTranNguoi, taoTranBot })
       if (Number.isFinite(now) && now - p.batDauLuc >= HET_GIO_MS) {
         p.xong = true;
         p.thang = null;
-        p.canGhi = false;
+        p.canGhi = p.suat !== null && p.daLenh[0];
+        if (p.canGhi) ghiBang(p);
         continue;
       }
 

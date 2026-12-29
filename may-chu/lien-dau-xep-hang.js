@@ -1,6 +1,7 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const { vn } = require("./gio-vn");
 
 const PHIEN_BAN = 1;
 const CHE_HOP_LE = new Set(["nguoi", "bot1", "bot2"]);
@@ -49,6 +50,7 @@ function chuanHoaThanhVien(tv) {
       taiKhoan: tv.taiKhoan.trim(),
       o: typeof tv.o === "string" ? tv.o.trim() : tv.o,
       ten: tv.ten.trim(),
+      ...(laChuoiHopLe(tv.facKey) ? { facKey: tv.facKey.trim() } : {}),
     },
   };
 }
@@ -131,6 +133,7 @@ function chuanHoaKetQua(dauVao) {
     che,
     doi: doiChuan,
     thang,
+    ...(dauVao.pending === true ? { pending: true } : {}),
   };
 }
 
@@ -146,6 +149,7 @@ function congDiem(bang, banGhi) {
       } else {
         hang.n = tv.ten;
       }
+      if (tv.facKey) hang.facKey = tv.facKey;
       if (banGhi.thang === null) {
         hang.hoa += 1;
         hang.diem += DIEM_HOA;
@@ -204,30 +208,62 @@ function taoBang(tep) {
   }
 
   const dsTran = docTep(tep);
-  const daGhi = new Set();
-  const bang = new Map();
-  for (const muc of dsTran) {
-    daGhi.add(muc.id);
-    congDiem(bang, muc);
+  const daGhi = new Map();
+  const daDung = new Set();
+
+  function khoaSuat(tk, o, suat) {
+    return JSON.stringify([tk.trim(), String(o).trim(), suat]);
+  }
+
+  function khoaBot(muc) {
+    const tv = muc.doi[0][0].bot ? muc.doi[1][0] : muc.doi[0][0];
+    return khoaSuat(tv.taiKhoan, tv.o, muc.suat);
+  }
+
+  dsTran.forEach((muc, i) => {
+    daGhi.set(muc.id, i);
+    if (muc.che === "bot1") daDung.add(khoaBot(muc));
+  });
+
+  function daDanh(tk, o, suat) {
+    return laChuoiHopLe(tk) && laOHopLe(o) && laSuatHopLe(suat) && daDung.has(khoaSuat(tk, o, suat));
+  }
+
+  function datCho({ id, suat, taiKhoan, o, ten, facKey }) {
+    return ghi({ id, suat, che: "bot1", doi: [[{ taiKhoan, o, ten, facKey }], [{ bot: true }]], thang: 1, pending: true });
   }
 
   function ghi(dauVao) {
     const banGhi = chuanHoaKetQua(dauVao);
     if (banGhi.suat === null) return false;
-    if (daGhi.has(banGhi.id)) return false;
+    const bot1 = banGhi.che === "bot1";
+    if (banGhi.pending && (!bot1 || banGhi.doi[0][0].bot || banGhi.thang !== 1)) return false;
+    const i = daGhi.get(banGhi.id) ?? dsTran.length;
+    const cu = dsTran[i];
+    if (cu) {
+      if (!cu.pending || cu.che !== "bot1" || !bot1 || banGhi.pending ||
+          cu.doi[0][0].bot !== banGhi.doi[0][0].bot || khoaBot(cu) !== khoaBot(banGhi)) return false;
+      banGhi.doi = cu.doi;
+    } else if (bot1 && daDung.has(khoaBot(banGhi))) return false;
 
-    const dsMoi = dsTran.concat([banGhi]);
+    const dsMoi = dsTran.slice();
+    dsMoi[i] = banGhi;
     ghiTep(tep, dsMoi);
-
-    dsTran.push(banGhi);
-    daGhi.add(banGhi.id);
-    congDiem(bang, banGhi);
+    dsTran[i] = banGhi;
+    daGhi.set(banGhi.id, i);
+    if (bot1) daDung.add(khoaBot(banGhi));
     return true;
   }
 
   function ds() {
+    const mua = vn().ngay.slice(0, 7);
+    const bang = new Map();
+    for (const muc of dsTran) {
+      if (muc.suat.startsWith(mua)) congDiem(bang, muc);
+    }
     return Array.from(bang.values(), (h) => ({
       n: h.n,
+      ...(h.facKey ? { facKey: h.facKey } : {}),
       diem: h.diem,
       thang: h.thang,
       hoa: h.hoa,
@@ -239,7 +275,7 @@ function taoBang(tep) {
     });
   }
 
-  return { ghi, ds };
+  return { ghi, ds, datCho, daDanh };
 }
 
 module.exports = { taoBang };

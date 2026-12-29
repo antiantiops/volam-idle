@@ -77,7 +77,7 @@ function taoHang({ gio, phutBaoDanh } = {}) {
         hang.delete(tk);
         continue;
       }
-      if (muc.suat !== null && now < muc.khoaLuc) continue;
+      if (muc.che !== "bot1" && muc.suat !== null && now < muc.khoaLuc) continue;
 
       const khoaNhom = `${muc.che}\0${muc.suat ?? ""}`;
       let ds = nhom.get(khoaNhom);
