@@ -498,9 +498,8 @@ function serverScreen(slot) {
 const NOVICE_LV = 10;
 // Chính / Tà / Trung lập theo client settings/faction/门派设定.ini (Camp)
 const CAMP = { shaolin: "Chính phái", tianwang: "Trung lập", tangmen: "Trung lập", wudu: "Tà phái", emei: "Chính phái", cuiyan: "Trung lập",
-  gaibang: "Chính phái", tianren: "Tà phái", wudang: "Chính phái", kunlun: "Trung lập", huashan: "Trung lập" };
-// Câu tả hệ: lấy nguyên của bản 2 (FAC_DETAIL), phần danh sách môn phái sinh từ dữ liệu (10 phái — anh chốt 24/10 bỏ Hoa Sơn, Võ Hồn,
-// Tiêu Dao: nam hệ Thủy không có phái nhận -> khóa nút OK, báo như bản 2)
+  gaibang: "Chính phái", tianren: "Tà phái", wudang: "Chính phái", kunlun: "Trung lập", huashan: "Trung lập",
+  wuhuntang: "Trung lập", xiaoyao: "Trung lập" };
 const SERIES_FLAVOR = [
   "Ngoại công cương mãnh, cận chiến dũng mãnh vô song.",
   "Thân pháp phi phàm, ám khí cơ quan và độc sát trí mạng.",
@@ -517,7 +516,6 @@ function createScreen(server, slot) {
   $("#cc-name").value = ""; $("#cc-err").textContent = "";
   $("#cc-series").innerHTML = SERIES.map((n, i) => `<button class="cc-se s-${i}" data-se="${i}" title="Hệ ${n}">${n}</button>`).join("");
   const sync = () => {
-    // phái bản nháp (Hoa Sơn 27/10 — cong-cu/dung-hoa-son.mjs, f.nhap): chưa có NPC tiếp dẫn -> chưa hiện ở đây, vào bằng công cụ thử
     const facs = P.factions.filter((f) => f.series === st.s && !f.nhap), ok = facs.some((f) => facAllowed(f, st.sex));
     $$("#s-create .cc-char").forEach((el) => {
       const sx = el.dataset.sx, sp = P.ui.focus[st.s + sx];
@@ -528,14 +526,16 @@ function createScreen(server, slot) {
       i.style.animation = `ccWalk ${(sp.frames * 0.12).toFixed(2)}s steps(${sp.frames}) infinite`;
     });
     $$("#cc-series .cc-se").forEach((b) => b.classList.toggle("active", +b.dataset.se === st.s));
-    const list = facs.map((f) => {
-      const note = CAMP[f.key] + (SEX_ONLY[f.key] ? (SEX_ONLY[f.key] === "m" ? " - chỉ nhận nam" : " - chỉ nhận nữ") : "");
+    const list = P.factions.filter((f) => f.series === st.s && (!f.nhap || f.key === "wuhuntang" || f.key === "xiaoyao" ||
+      (f.key === "huashan" && Net.me?.sv?.hoaSonPreview === true))).map((f) => {
+      const only = f.key === "huashan" ? "m" : SEX_ONLY[f.key];
+      const note = CAMP[f.key] + (only ? (only === "m" ? " - chỉ nhận nam" : " - chỉ nhận nữ") : "");
       // tên như bản 2: bỏ chữ "phái" ở cuối (Thiếu Lâm phái -> Thiếu Lâm), "môn" viết hoa (Thúy Yên Môn)
       const t = `${esc(f.n.replace(/ phái$/, "").replace(/ môn$/, " Môn"))} (${note})`;
-      return facAllowed(f, st.sex) ? t : `<s>${t}</s>`;
+      return !only || only === st.sex ? t : `<s>${t}</s>`;
     });
     const join = list.length > 1 ? list.slice(0, -1).join(", ") + " hoặc " + list[list.length - 1] : list[0];
-    $("#cc-detail").innerHTML = `Hệ ${SERIES[st.s]}: Có thể gia nhập ${join}. ${SERIES_FLAVOR[st.s]}`;
+    $("#cc-detail").innerHTML = list.length > 2 ? `Hệ ${SERIES[st.s]}: ${join}.` : `Hệ ${SERIES[st.s]}: Có thể gia nhập ${join}. ${SERIES_FLAVOR[st.s]}`;
     $("#cc-warn").textContent = ok ? "" : `Hệ ${SERIES[st.s]} không có môn phái nhận đệ tử ${st.sex === "f" ? "nữ" : "nam"}. Hãy chọn lại giới tính hoặc hệ khác!`;
     $("#cc-ok").disabled = !ok;
   };
