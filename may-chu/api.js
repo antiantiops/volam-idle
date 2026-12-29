@@ -1117,8 +1117,8 @@ async function xuLyApi(req, res, p) {
         return loi(res, 400, err?.message || "Nhân vật không đủ điều kiện thi đấu");
       }
       const { suat } = lichLienDau();
-      if (!suat) return loi(res, 400, "Hiện chưa mở suất Liên Đấu. Hãy chọn Đấu tập tại Lôi Đài.");
-      if (lienDauBang.daDanh(tk.ten, o, suat)) return loi(res, 409, "Bạn đã thi đấu trong suất này. Hãy chọn Đấu tập tại Lôi Đài.");
+      if (!suat) return loi(res, 400, "Hiện chưa mở suất Liên Đấu. Hãy chọn Đấu tập tại Lôi Đài.", 'ld-tap');
+      if (lienDauBang.daDanh(tk.ten, o, suat)) return loi(res, 409, "Bạn đã thi đấu trong suất này. Hãy chọn Đấu tập tại Lôi Đài.", 'ld-tap');
       const cho = lienDauCho.baoDanh({ taiKhoan: tk.ten, o, ten: hMoi.name, che: "bot1" });
       if (!cho) return loi(res, 409, "Đã báo danh hoặc đang trong phòng");
       return guiJson(res, 200, { cho });
