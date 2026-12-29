@@ -1038,8 +1038,12 @@ async function xuLyApi(req, res, p) {
       const o = body && body.o, viec = body && body.viec;
       const h = Number.isSafeInteger(o) && o >= 0 && o < D.SLOT_N ? tk.nv[o] : null;
       if (!h || typeof h.name !== "string" || !h.name.trim()) return loi(res, 400, "Ô nhân vật không hợp lệ");
-      if (viec !== "baoDanh" && viec !== "xem" && viec !== "sanSang" && viec !== "roi" && viec !== "lenh") return loi(res, 400, "Việc không hợp lệ");
+      if (viec !== "baoDanh" && viec !== "xem" && viec !== "sanSang" && viec !== "roi" && viec !== "lenh" && viec !== "lich") return loi(res, 400, "Việc không hợp lệ");
       if (viec !== "roi" && !nvDangLienDau(tk.ten, o, h.name)) return loi(res, 400, "Nhân vật chưa vào game");
+      if (viec === "lich") {
+        const { suat } = lichLienDau();
+        return guiJson(res, 200, { tinhDiem: !!suat && !lienDauBang.daDanh(tk.ten, o, suat) });
+      }
       if (viec === "roi") {
         lienDauCho.roi(tk.ten, o);
         return guiJson(res, 200, { cho: null });
