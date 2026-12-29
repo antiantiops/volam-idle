@@ -104,6 +104,7 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
     const one = (k, dst) => {
       if (sk.lvEmpty && sk.lvEmpty.includes(k)) { if (T.magic[k] && !HIDE.test(k)) dst.push(fill(T.magic[k], null)); return; }
       const p = at(sk, k, L); if (zero(p) || HIDE.test(k)) return;
+      if (sk.id === 1782 && k === "autoreplyskill") return;
       if ((sk.id === 1971 || sk.id === 1986) && k === "autoreplyskill") {
         dst.push(`Khi trúng đòn: ${p[2] & 255}% kích hoạt`, `${name((p[0] >> 8) & 65535)} cấp ${p[0] & 255}`);
         return;
@@ -151,6 +152,22 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
     const sec = ticks => `${Math.round(ticks / 18 * 10) / 10} giây`;
     const cost = at(s, "cost_sp", L);
     if (cost?.[0] === 1976) note(`Tiêu hao: ${cost[2]} Nộ`);
+    if (id === 1782 || id === 1787) {
+      const shield = id === 1782;
+      const p = at(s, shield ? "autoreplyskill" : "autoattackskill", L);
+      const child = skills[(p?.[0] >> 8) & 65535], rank = p?.[0] & 255;
+      if (child && rank && p[2] != null) {
+        const v = at(child, shield ? "staticmagicshield_p" : "skill_enhance", rank);
+        const ignore = !shield && at(child, "anti_physicsres_p", rank)?.[0];
+        if (v?.[0] != null && v[1] > 0) {
+          note(`${shield ? "Khi trúng đòn" : "Khi đánh trúng mục tiêu"}: ${Math.min(100, p[2] & 255)}% cơ hội kích hoạt`);
+          note(shield ? `Mỗi điểm nội lực hấp thụ ${v[0] / 100} sát thương` : `Tăng ${v[0]}% công kỹ năng`);
+          if (ignore) note(`Bỏ qua ${ignore}% kháng vật lý của mục tiêu`);
+          note(`Thời gian duy trì: ${sec(v[1])}`);
+          note(`Chờ kích hoạt lại: ${sec(p[2] >> 8)}`);
+        }
+      }
+    }
     if (id === 1976 || id === 1971 || id === 1986) {
       const p = at(s, id === 1976 ? "autocastskill" : "autoreplyskill", L);
       const child = skills[(p?.[0] >> 8) & 65535], level = p?.[0] & 255;
