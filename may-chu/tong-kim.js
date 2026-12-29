@@ -111,6 +111,7 @@ const TIN_GIU = 12;             // tin trong trận (D.tin — như Phong Hỏa)
 const BIEN_KINH = 37, BAO_DANH = 325; // Biện Kinh: về sau trận; Điểm báo danh Tống Kim 325: Mộ binh quan, Quân Nhu quan, Xa phu mỗi phe như client (anh 09/11 — Xa phu các thành đưa tới)
 const DANH_GOC = Math.max(1, +CF.danh || 30); // phút đánh của cau-hinh.json — mốc đợt quân (binh.dotTu – dotDen) viết cho trận này; GM đổi ở F10 thì co / giãn theo
 const PHAI = ["shaolin", "tianwang", "tangmen", "wudu", "emei", "cuiyan", "gaibang", "tianren", "wudang", "kunlun"];
+if (require("../assets/web/skill/skills.json").factions.some(f => f.id === 11 && f.key === "wuhuntang")) PHAI.push("wuhuntang");
 const GIOI = { shaolin: "m", emei: "f", cuiyan: "f" }; // phái chỉ 1 giới (client)
 // nhân vật mẫu cho bot (anh 09/11 chọn "Nhân vật mẫu" — F10 nút Làm mẫu bot): mỗi phái tối đa MAU_TOI_DA mẫu; bot phái đó bốc 1 mẫu, mặc đồ + kỹ năng + điểm + chiêu dùng như nhân vật lúc bấm
 // (phái chưa có mẫu: bot tự sinh như cũ — do-toc-do.js heroBot). Lưu du-lieu/mau-bot.json; áp dụng từ trận sau (D.mauBot chụp lúc mở trận; tkbot.js tkTaoBot)
@@ -120,7 +121,8 @@ function ghiMauBot() { try { fs.mkdirSync(D2.ROOT, { recursive: true }); const t
 const mauBotDs = () => MAU_BOT.map((m, i) => ({ i, fk: m.fk, fac: m.fac, series: m.series, ten: m.ten, lvl: m.lvl, luc: m.luc }));
 // lưu nhân vật h làm mẫu (trùng tên: cập nhật) -> true khi là cập nhật; lỗi: throw
 function mauBotThem(h) {
-  const fk = h.fac == null ? null : PHAI[h.fac | 0];
+  const fac = h.fac == null ? -1 : h.fac | 0;
+  const fk = fac === 11 ? PHAI[10] : fac < 10 ? PHAI[fac] : null;
   if (!fk) throw new Error("Nhân vật chưa vào môn phái — không làm mẫu bot được");
   const m = { fk, ten: h.name, lvl: h.lvl | 0 || 1, sex: h.sex === "f" ? "f" : "m", series: h.series | 0, fac: h.fac, facKey: fk, start: h.start, attr: h.attr, skills: h.skills, equip: h.equip, looks: h.looks, oChieu: h.oChieu || {}, danh: (h.auto && h.auto.danh) || null, luc: Date.now() };
   const i = MAU_BOT.findIndex((x) => x.ten === m.ten);

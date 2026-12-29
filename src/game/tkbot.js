@@ -27,11 +27,13 @@ import { dirOf } from "../dir.js";
 import * as R from "./rules.js";
 import { ItemDB, wear, unwear, equipStats, weaponKind, syncRanged } from "./itemdb.js";
 import { skillB, mergeB, skillSupport, kindOf, auraGhep, lvAttrs, statsOnly, eqtOk, isHeal, ANIM, CAST_T, KC_PHI, MOT_LAN_DAN } from "./vocong.js";
-import { LO } from "./do-toc-do.js";
+import { LO as baseLO } from "./do-toc-do.js";
 import { AUTO_DEF, laBoss } from "./auto.js";
 
 import { LD_COMBOS, ldComboPick } from "./ld-combo.js";
 import { ldStatBuff, ldBuffPick } from "./ld-buff.js";
+
+const LO = { ...baseLO, wuhuntang: { vk: [0, 7], kieu: "ngoai", chieu: [[10, 1974], [40, 1979], [60, 1981], [90, 1983]] } };
 
 const ldPractice = (T) => T?.loai === "ld" && T.local && T.canSuc;
 const ldCombat = (s, db, k) => s && k && !(s.style === 1 && (k.form === 11 || k.form === 13)) && !s.aura && s.horse !== 2 && s.cost?.type !== 1 && ["attack", "curse"].includes(kindOf(s, db));

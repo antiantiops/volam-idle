@@ -1,7 +1,7 @@
 "use strict";
 
 const { randomInt } = require("node:crypto");
-const classicKeys = ["shaolin", "tianwang", "tangmen", "wudu", "emei", "cuiyan", "gaibang", "tianren", "wudang", "kunlun"];
+const classicKeys = ["shaolin", "tianwang", "tangmen", "wudu", "emei", "cuiyan", "gaibang", "tianren", "wudang", "kunlun", "wuhuntang"];
 
 function taoTranBot({ World: WorldCtor, map, zone, P }, build, seed = randomInt(1, 2 ** 31)) {
   if (!WorldCtor || !map || !zone || !P || !build) throw new TypeError("World, map, zone, P, build required");
@@ -15,7 +15,7 @@ function taoTranBot({ World: WorldCtor, map, zone, P }, build, seed = randomInt(
   w.tk = { loai: "ld", chu: true, hoa: false, phe: 0, tri: 3, hs: 0.2, khongDh: true, bots: new Map(), nguoi: new Map(), nhom: new Map(), local: true, canSuc: true, onBotChieu: (botId, id, lv, [x, y]) => { if (botId === 1) botSpell = { n: ++botSpellN, id, lv, x, y }; } };
   w.refreshStats(false);
   const T = w.tk;
-  const candidates = classicKeys.filter(key => key !== build.facKey);
+  const candidates = classicKeys.filter(key => key !== build.facKey && (key !== "wuhuntang" || P.factions?.some(f => f.id === 11 && f.key === key)));
   const botFacKey = candidates[randomInt(candidates.length)];
   const b = w.tkTaoBot([1, "Đệ tử Công Bình · Bot", 1, botFacKey, build.sex, build.lvl, seed, 0, -1], require("../assets/data/dong-xanh.json"), 1512, 1344);
   b.B.binh = b.B.binhNl = b.B.hoanT = 0;
