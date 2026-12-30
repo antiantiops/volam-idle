@@ -44,7 +44,7 @@ const DN_SLOT_SENTINEL = -1;
 const DN_EXPECTED_KS = ['hk:148', 'hk:149', 'hk:150', 'hk:151', 'hk:152', 'hk:153'];
 const DN_SET_CHOICE = 'set:dinhNghiep';
 const HK_BUNDLE_GROUP_LABEL = 'Bộ Hoàng Kim (nhận trọn bộ)';
-const HK_BUNDLE_SETS = Object.freeze([
+const HK_CLASSIC_SETS = Object.freeze([
   Object.freeze({
     choice: 'set:anBang',
     label: 'Bộ An Bang (4 món)',
@@ -79,6 +79,12 @@ const HK_BUNDLE_SETS = Object.freeze([
   Object.freeze({ choice: 'set:kimPhong', label: 'Bộ Kim Phong (9 món)', ks: Object.freeze(['hk:178', 'hk:179', 'hk:180', 'hk:181', 'hk:182', 'hk:183', 'hk:184', 'hk:185', 'hk:186']) }),
   Object.freeze({ choice: 'set:hongAnh', label: 'Bộ Hồng Ảnh (4 món)', ks: Object.freeze(['hk:205', 'hk:206', 'hk:207', 'hk:208']) }),
 ]);
+const HK_NEW_CP_SETS = Object.freeze([
+  Object.freeze({ choice: 'set:anBangCucPham', label: 'Bộ An Bang [Cực phẩm] (4 món)', ks: Object.freeze(['hk:409', 'hk:410', 'hk:411', 'hk:412']) }),
+  Object.freeze({ choice: 'set:dinhQuocCucPham', label: 'Bộ Định Quốc [Cực phẩm] (5 món)', ks: Object.freeze(['hk:404', 'hk:405', 'hk:406', 'hk:407', 'hk:408']) }),
+  Object.freeze({ choice: 'set:hiepCotCucPham', label: 'Bộ Hiệp Cốt [Cực phẩm] (4 món)', ks: Object.freeze(['hk:413', 'hk:414', 'hk:415', 'hk:416']) }),
+]);
+const HK_BUNDLE_SETS = Object.freeze(HK_CLASSIC_SETS.concat(HK_NEW_CP_SETS));
 const HK_BUNDLE_BY_CHOICE = new Map(HK_BUNDLE_SETS.map((b) => [b.choice, b]));
 const HK_KEY_RE = /^hk:\d+$/;
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
@@ -1051,7 +1057,7 @@ function renderHoangKimPanel({ adminTen, ownChars, dnToken, selectedDnSlot, hkOp
         })
         .join('');
       const activeChoice = selectedHkChoice || DN_SET_CHOICE;
-      const bundleHkOptions = HK_BUNDLE_SETS
+      const bundleHkOptions = (sets) => sets
         .map((bundle) => {
           const sel = bundle.choice === activeChoice ? ' selected' : '';
           return `<option value="${escapeHtml(bundle.choice)}"${sel}>${escapeHtml(bundle.label)}</option>`;
@@ -1066,7 +1072,8 @@ function renderHoangKimPanel({ adminTen, ownChars, dnToken, selectedDnSlot, hkOp
             .join('')
         : '';
       const setSel = activeChoice === DN_SET_CHOICE ? ' selected' : '';
-      const bundleSelectGroup = `<optgroup label="${escapeHtml(HK_BUNDLE_GROUP_LABEL)}">${bundleHkOptions}</optgroup>`;
+      const bundleSelectGroup = `<optgroup label="${escapeHtml(HK_BUNDLE_GROUP_LABEL)}">${bundleHkOptions(HK_CLASSIC_SETS)}</optgroup>`
+        + `<optgroup label="Bộ Hoàng Kim [Cực phẩm] (nhận trọn bộ)">${bundleHkOptions(HK_NEW_CP_SETS)}</optgroup>`;
       const hkSelectGroup = singleHkOptions
         ? `<optgroup label="Trang bị Hoàng Kim (1 món)">${singleHkOptions}</optgroup>`
         : '';

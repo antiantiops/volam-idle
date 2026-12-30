@@ -890,6 +890,237 @@
       "ic": "item/equip/waist/obj-waist09.png",
       "ln": "Một vật phẩm được chế tạo theo vào những truyền thuyết thần bí",
       "bo": "hongAnh"
+    },
+    {
+      "k": "hk:404",
+      "bo": "dinhQuocCucPham",
+      "g": "armor",
+      "id": 12,
+      "n": "[Cực phẩm] Định Quốc Thanh Sa Trường Sam",
+      "t": 2,
+      "p": 3,
+      "s": 0,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        3
+      ],
+      "ic": "item/equip/armor/obj-ma-cloth11-3.png",
+      "ln": "Trang bị Hoàng Kim"
+    },
+    {
+      "k": "hk:405",
+      "bo": "dinhQuocCucPham",
+      "g": "helm",
+      "id": 12,
+      "n": "[Cực phẩm] Định Quốc Thanh Sa Phát Quán",
+      "t": 7,
+      "p": 3,
+      "s": 2,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        2
+      ],
+      "ic": "item/equip/cap/obj-ma-cap12-1.png",
+      "ln": "Trang bị Hoàng Kim"
+    },
+    {
+      "k": "hk:406",
+      "bo": "dinhQuocCucPham",
+      "n": "[Cực phẩm] Định Quốc Xích Quyên Nhuyễn Ngoa",
+      "t": 5,
+      "p": 1,
+      "s": 1,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        2
+      ],
+      "ic": "item/equip/boots/obj-shoes06.png",
+      "ln": "Trang bị Hoàng Kim"
+    },
+    {
+      "k": "hk:407",
+      "bo": "dinhQuocCucPham",
+      "n": "[Cực phẩm] Định Quốc Tử Đằng Hộ Uyển",
+      "t": 8,
+      "p": 1,
+      "s": 3,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        2
+      ],
+      "ic": "item/equip/bangle/obj-bangle13.png",
+      "ln": "Trang bị Hoàng Kim"
+    },
+    {
+      "k": "hk:408",
+      "bo": "dinhQuocCucPham",
+      "n": "[Cực phẩm] Định Quốc Ngân Tàm Yêu Đái",
+      "t": 6,
+      "p": 1,
+      "s": 4,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        1
+      ],
+      "ic": "item/equip/sash/obj-sash17.png",
+      "ln": "Trang bị Hoàng Kim"
+    },
+    {
+      "k": "hk:409",
+      "bo": "anBangCucPham",
+      "n": "[Cực phẩm] An Bang Băng Tinh Thạch Hạng Liên",
+      "t": 4,
+      "p": 0,
+      "s": 4,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        1
+      ],
+      "ic": "item/equip/nick/obj-neck07.png",
+      "ln": "Trang bị Hoàng Kim"
+    },
+    {
+      "k": "hk:410",
+      "bo": "anBangCucPham",
+      "n": "[Cực phẩm] An Bang Cúc Hoa Thạch Chỉ Hoàn",
+      "t": 3,
+      "p": 0,
+      "s": 2,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        1
+      ],
+      "ic": "item/equip/ring/obj-ring07.png",
+      "ln": "Trang bị Hoàng Kim"
+    },
+    {
+      "k": "hk:411",
+      "bo": "anBangCucPham",
+      "n": "[Cực phẩm] An Bang Điền Hoàng Thạch Ngọc Bội",
+      "t": 9,
+      "p": 1,
+      "s": 1,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        2
+      ],
+      "ic": "item/equip/waist/obj-waist18.png",
+      "ln": "Trang bị Hoàng Kim"
+    },
+    {
+      "k": "hk:412",
+      "bo": "anBangCucPham",
+      "n": "[Cực phẩm] An Bang Kê Huyết Thạch Giới Chỉ",
+      "t": 3,
+      "p": 0,
+      "s": 3,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        1
+      ],
+      "ic": "item/equip/ring/obj-ring06.png",
+      "ln": "Trang bị Hoàng Kim"
+    },
+
+    {
+      "k": "hk:413",
+      "n": "[Cực phẩm] Hiệp Cốt Thiết Huyết Sam",
+      "t": 2,
+      "p": 3,
+      "s": 2,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        3
+      ],
+      "ic": "item/equip/armor/obj-ma-cloth11-3.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "hiepCotCucPham",
+      "g": "armor",
+      "id": 11
+    },
+
+    {
+      "k": "hk:414",
+      "n": "[Cực phẩm] Hiệp Cốt Đa Tình Hoàn",
+      "t": 4,
+      "p": 1,
+      "s": 2,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        2,
+        1
+      ],
+      "ic": "item/equip/nick/obj-neck14.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "hiepCotCucPham"
+    },
+
+    {
+      "k": "hk:415",
+      "n": "[Cực phẩm] Hiệp Cốt Đan Tâm Giới",
+      "t": 3,
+      "p": 0,
+      "s": 0,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        1
+      ],
+      "ic": "item/equip/ring/obj-ring06.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "hiepCotCucPham"
+    },
+
+    {
+      "k": "hk:416",
+      "n": "[Cực phẩm] Hiệp Cốt Tình Ý Kết",
+      "t": 9,
+      "p": 1,
+      "s": 4,
+      "x": -1,
+      "sv": 7,
+      "gr": "hkdb",
+      "c": [
+        1,
+        2
+      ],
+      "ic": "item/equip/waist/obj-waist13.png",
+      "ln": "Trang bị Hoàng Kim",
+      "bo": "hiepCotCucPham"
     }
   ],
   "base": {
@@ -4907,6 +5138,460 @@
         "",
         "",
         ""
+      ]
+    },
+    "hk:404": {
+      "cl": 8,
+      "lv": 85,
+      "series": 0,
+      "base": [
+        [
+          "armordefense_v",
+          630
+        ],
+        [
+          "durability_v",
+          80
+        ]
+      ],
+      "def": 630,
+      "req": [
+        [
+          "requirelevel",
+          85
+        ]
+      ],
+      "gold": [
+        [
+          "lifemax_v",
+          200
+        ],
+        [
+          "fasthitrecover_v",
+          50
+        ]
+      ]
+    },
+    "hk:405": {
+      "cl": 9,
+      "lv": 75,
+      "series": 2,
+      "base": [
+        [
+          "armordefense_v",
+          260
+        ],
+        [
+          "durability_v",
+          70
+        ]
+      ],
+      "def": 260,
+      "req": [
+        [
+          "requirelevel",
+          75
+        ]
+      ],
+      "gold": [
+        [
+          "lifemax_v",
+          50
+        ],
+        [
+          "physicsres_p",
+          30
+        ]
+      ]
+    },
+    "hk:406": {
+      "cl": 8,
+      "lv": 80,
+      "series": 1,
+      "base": [
+        [
+          "armordefense_v",
+          140
+        ],
+        [
+          "durability_v",
+          70
+        ]
+      ],
+      "def": 140,
+      "req": [
+        [
+          "requirelevel",
+          80
+        ]
+      ],
+      "gold": [
+        [
+          "lifemax_v",
+          200
+        ],
+        [
+          "fastwalkrun_p",
+          45
+        ]
+      ]
+    },
+    "hk:407": {
+      "cl": 8,
+      "lv": 75,
+      "series": 3,
+      "base": [
+        [
+          "armordefense_v",
+          111
+        ],
+        [
+          "durability_v",
+          60
+        ]
+      ],
+      "def": 111,
+      "req": [
+        [
+          "requirelevel",
+          75
+        ]
+      ],
+      "gold": [
+        [
+          "lifemax_v",
+          50
+        ],
+        [
+          "freezetimereduce_p",
+          50
+        ]
+      ]
+    },
+    "hk:408": {
+      "cl": 8,
+      "lv": 75,
+      "series": 4,
+      "base": [
+        [
+          "armordefense_v",
+          140
+        ],
+        [
+          "durability_v",
+          60
+        ]
+      ],
+      "def": 140,
+      "req": [
+        [
+          "requirelevel",
+          75
+        ]
+      ],
+      "gold": [
+        [
+          "lifemax_v",
+          200
+        ],
+        [
+          "poisontimereduce_p",
+          80
+        ]
+      ]
+    },
+    "hk:409": {
+      "cl": 10,
+      "lv": 85,
+      "series": 4,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          85
+        ]
+      ],
+      "gold": [
+        [
+          "allres_p",
+          20
+        ]
+      ]
+    },
+    "hk:410": {
+      "cl": 8,
+      "lv": 80,
+      "series": 2,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          80
+        ]
+      ],
+      "gold": [
+        [
+          "manamax_v",
+          200
+        ],
+        [
+          "coldres_p",
+          30
+        ]
+      ]
+    },
+    "hk:411": {
+      "cl": 8,
+      "lv": 75,
+      "series": 1,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          75
+        ]
+      ],
+      "gold": [
+        [
+          "manamax_v",
+          200
+        ],
+        [
+          "poisonres_p",
+          30
+        ]
+      ]
+    },
+    "hk:412": {
+      "cl": 8,
+      "lv": 80,
+      "series": 3,
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          80
+        ]
+      ],
+      "gold": [
+        [
+          "manamax_v",
+          200
+        ],
+        [
+          "fireres_p",
+          30
+        ]
+      ]
+    },
+    "hk:413": {
+      "cl": 5,
+      "lv": 40,
+      "series": 2,
+      "price": 49999,
+      "appraisal": null,
+      "sex": "m",
+      "str": 50,
+      "dex": 50,
+      "base": [
+        [
+          "armordefense_v",
+          360
+        ],
+        [
+          "durability_v",
+          60
+        ]
+      ],
+      "def": 360,
+      "req": [
+        [
+          "requirelevel",
+          40
+        ],
+        [
+          "requirestr",
+          50
+        ],
+        [
+          "requiredex",
+          50
+        ],
+        [
+          "requiresex",
+          0
+        ]
+      ],
+      "gold": [
+        [
+          "fasthitrecover_v",
+          30
+        ],
+        [
+          "lifemax_v",
+          60
+        ]
+      ],
+      "goldRefs": [
+        544,
+        543
+      ],
+      "goldRanges": [
+        [
+          "fasthitrecover_v",
+          30,
+          30
+        ],
+        [
+          "lifemax_v",
+          60,
+          60
+        ]
+      ]
+    },
+    "hk:414": {
+      "cl": 5,
+      "lv": 35,
+      "series": 2,
+      "price": 49999,
+      "appraisal": null,
+      "sex": "m",
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          35
+        ],
+        [
+          "requiresex",
+          0
+        ]
+      ],
+      "gold": [
+        [
+          "manamax_v",
+          200
+        ],
+        [
+          "poisontimereduce_p",
+          40
+        ],
+        [
+          "lifemax_v",
+          200
+        ]
+      ],
+      "goldRefs": [
+        563,
+        567,
+        555
+      ],
+      "goldRanges": [
+        [
+          "manamax_v",
+          200,
+          200
+        ],
+        [
+          "poisontimereduce_p",
+          40,
+          40
+        ],
+        [
+          "lifemax_v",
+          200,
+          200
+        ]
+      ]
+    },
+    "hk:415": {
+      "cl": 5,
+      "lv": 45,
+      "series": 0,
+      "price": 49999,
+      "appraisal": null,
+      "sex": "m",
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          45
+        ],
+        [
+          "requiresex",
+          0
+        ]
+      ],
+      "gold": [
+        [
+          "strength_v",
+          24
+        ]
+      ],
+      "goldRefs": [
+        568
+      ],
+      "goldRanges": [
+        [
+          "strength_v",
+          24,
+          24
+        ]
+      ]
+    },
+    "hk:416": {
+      "cl": 5,
+      "lv": 50,
+      "series": 4,
+      "price": 49999,
+      "appraisal": null,
+      "sex": "m",
+      "base": [],
+      "req": [
+        [
+          "requirelevel",
+          50
+        ],
+        [
+          "requiresex",
+          0
+        ]
+      ],
+      "gold": [
+        [
+          "lifemax_v",
+          240
+        ],
+        [
+          "coldres_p",
+          30
+        ],
+        [
+          "allres_p",
+          5
+        ]
+      ],
+      "goldRefs": [
+        569,
+        564,
+        570
+      ],
+      "goldRanges": [
+        [
+          "lifemax_v",
+          240,
+          240
+        ],
+        [
+          "coldres_p",
+          30,
+          30
+        ],
+        [
+          "allres_p",
+          5,
+          5
+        ]
       ]
     }
   }
