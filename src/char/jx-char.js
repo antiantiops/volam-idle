@@ -432,6 +432,7 @@ export class JxChar {
     const v4 = this.hasV4Weapon(look);
     const vuHon = this.vuHonMap(look, ai);
     const smoothVuHon = (look.ids?.weapon === 211 || look.ids?.weapon === 212) && !look.vuHonBot && vuHon;
+    const heightScale = smoothVuHon && look.sex === 'm' && !look.riding && (dir === 3 || dir === 4) && /^(?:NormalStand[12]|FightStand|NormalWalk|FightWalk)$/.test(opt.act) ? 1.08 : 1;
     const wid = look.parts.rweapon, offsets = vuHon ? undefined : this.meta.grips?.[look.sex]?.[look.weaponRow ?? wid]?.[ai];
     const per = offsets?.length / 32, gripIndex = offsets ? 4 * (dir * per + Math.floor(k * per / n)) : 0;
     const blit = (fi, own, fx, stretch = 1, side = -1) => {
@@ -451,7 +452,7 @@ export class JxChar {
         if (smoothVuHon) ctx.imageSmoothingEnabled = true;
         if (wear && !opt.loc && !opt.silhouette) ctx.filter = 'brightness(1.12)';
         const dy = wear && F[0].startsWith(`wear/${look.sex}_head_`) ? 2 * sc : 0;
-        ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * scale + (side >= 0 && offsets ? offsets[gripIndex + side] * sc : 0)), Math.round(opt.y + (r.oy - ay) * scale + dy + (side >= 0 && offsets ? offsets[gripIndex + side + 1] * sc : 0)), r.w * scale, r.h * scale * stretch);
+        ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * scale + (side >= 0 && offsets ? offsets[gripIndex + side] * sc : 0)), Math.round(opt.y + ((r.oy - ay) * scale + dy + (side >= 0 && offsets ? offsets[gripIndex + side + 1] * sc : 0)) * heightScale), r.w * scale, r.h * scale * stretch * heightScale);
         if (fx || smoothVuHon) ctx.restore();
       }
       return r;
@@ -663,7 +664,7 @@ export class JxChar {
       if (r && part === "body") drewBody = true;
       if (r && (part === "body" || part === "head" || part === "horsem") && r.h) {
         const png = part !== "horsem" && F[0].endsWith(".png");
-        top = Math.min(top, png ? (r.oy - F[5]) * sc * F[6] : (r.oy - this.meta.anchor[1]) * sc);
+        top = Math.min(top, (png ? (r.oy - F[5]) * sc * F[6] : (r.oy - this.meta.anchor[1]) * sc) * heightScale);
       }
       if (r && part === main) drewMain = true;
       if (rear && !rearOnTop && !rearDiagonal && wing && r && part === "body") drawWing?.();
