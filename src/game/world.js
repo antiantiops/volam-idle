@@ -1897,6 +1897,7 @@ export class World {
     if (this.P.vc) for (const e of list) if (e.vongRai > 0) this.vcVeVungDoc(ctx, e);
     const veFx = !!this.P.vc && !AN.fx, boFx = veFx ? this.tkFxBo() : null;
     if (veFx) this.vcDraw(ctx, boFx, true); // bãi lửa và hình bẫy chờ nằm dưới mọi thân
+    if (veFx) for (const e of list) if (e.vh310Until > this.time) this.vcDrawShield(ctx, e, true);
     // thân người / quái xen với vật của lớp che (bản đồ dựng nguyên từ client): vật xếp theo chân vật; trước mỗi vật vẽ những ai đứng
     // sau nó (vật che lên họ), còn lại vẽ sau cùng. Tên + thanh máu vẽ sau hết để nhà / cây không che mất (như client).
     // hình trạng thái của võ công (bùa, vòng sáng, bùa hại): dưới chân + khung "sau lưng" của hình trên thân vẽ trước thân, còn lại sau thân
@@ -1928,6 +1929,7 @@ export class World {
       ctx.save(); ctx.translate(Math.round(cam.x), Math.round(cam.y));
       winterFlakes(ctx, this.time, cam, vw, vh); ctx.restore();
     }
+    if (veFx) for (const e of list) if (e.vh310Until > this.time) this.vcDrawShield(ctx, e, false);
     if (veFx) this.vcDraw(ctx, boFx); // đạn võ công đang bay + hình vận công / trúng / tan
     if (!this.hero.auto || this.hero.auto.hien.tenVat) for (const d of drops) if (d.top != null) this.label(ctx, d.x, d.top - 4, d.name, d.color);
     if (!AN.ten) for (const e of list) if (e.kind !== "noelDecor") e.kind === "hero" || e.kind === "other" || (e.tkb && !e.tkq) ? this.drawHeroLabel(ctx, e) : e.kind === "npc" ? this.drawNpcLabel(ctx, e) : this.drawMobLabel(ctx, e);

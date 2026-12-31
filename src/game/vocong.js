@@ -2204,11 +2204,44 @@ export function installVoCong(World) {
     //  - độ cao: Head cao thêm 70 ("khoảng cách mặc định tới tên" — biểu tượng bùa nằm TRÊN tên; cưỡi ngựa +28, ngồi −20), Body cưỡi ngựa
     //    +38, Foot sát đất (bản đầu vẽ mọi loại ở độ cao 0 -> biểu tượng trấn phái đè lên người dưới tên — anh 26/10).
     // back = true: lượt vẽ trước thân, false: sau thân
+    vcDrawShield(ctx, e, back) {
+      if (!(e.vh310Until > this.time && e.hp > 0) || e.alive === false) return;
+      const VC = this.P.vc, st = VC.st(310);
+      if (st?.spr !== "7c19ea3e67") return;
+      const f = Math.floor((this.time + (e.uid || 0) * 0.37) / TICK) % 24, phase = f % 12;
+      const h = e.kind === "hero" && this.riding() ? 38 : 0, s = VC.M.scale || SCALE;
+      // Mốc đo ở scale 0.75; chỉ nâng mép cắt phía có khiên đi trước người.
+      const left = phase >= 4 && phase <= 8 ? -54 / 0.75 : 0;
+      const right = phase >= 6 && phase <= 10 ? -54 / 0.75 : 0;
+      const a = 34 / 0.75, b = 110 / 0.75, mask = new Path2D();
+      mask.moveTo(-256, left);
+      mask.lineTo(-b, left);
+      mask.bezierCurveTo(-112, left, -80, 0, -a, 0);
+      mask.lineTo(a, 0);
+      mask.bezierCurveTo(80, 0, 112, right, b, right);
+      mask.lineTo(256, right);
+      mask.lineTo(256, 256);
+      mask.lineTo(-256, 256);
+      mask.closePath();
+      if (back) mask.rect(-256, -256, 512, 512);
+      ctx.save();
+      try {
+        const transform = ctx.getTransform();
+        ctx.translate(e.x, e.y - h * s);
+        ctx.scale(s, s);
+        ctx.clip(mask, "evenodd");
+        ctx.setTransform(transform);
+        VC.draw(ctx, st.spr, f, e.x, e.y, h);
+      } finally {
+        ctx.restore();
+      }
+    },
     vcDrawStates(ctx, e, back) {
       // Tống Kim: hình bùa / vòng sáng của bot, quân ở xa mình (> TK_BUA_XA) không vẽ (cùng lý do TK_FX — 40 bot mỗi con 2–4 hình trạng thái)
       if (this.tk && e.tkb && ldist(e.x, e.y, this.player.x, this.player.y) > TK_BUA_XA) return;
       const VC = this.P.vc, hero = e.kind === "hero", ride = hero && this.riding();
       for (const id of this.vcStateList(e)) {
+        if (id === 310 && !this.anVe?.fx) continue;
         const st = VC.st(id); if (!st || !st.spr) continue;
         const n = Math.max(1, st.n || VC.frames(st.spr) || 1);
         const directional = (id === 238 || id === 239) && n % 8 === 0, count = directional ? n / 8 : n;
