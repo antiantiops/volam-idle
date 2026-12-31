@@ -187,7 +187,46 @@ export class VoCongPack {
   }
   constructor(base, M) {
     this.base = base; this.M = M; this.files = new Map();
+    if (M.sk?.[1978] && M.spr && M.st) {
+      for (const [key, w, h, cx, cy, n, dirs, interval, state, part, ...ids] of [
+        ['038d893ef2', 494, 400, 255, 286, 280, 8, 36, 238, 'Body', 1982],
+        ['baeb37ef85', 218, 218, 109, 146, 96, 8, 6, 239, 'Body', 1987],
+        ['d3c5bdad07', 128, 128, 65, 148, 12, 1, 33, 243, 'Head', 1973],
+        ['d3c5bdad07', 128, 128, 65, 148, 12, 1, 33, 244, 'Head', 1968, 1970],
+        ['7c19ea3e67', 512, 400, 262, 211, 24, 1, 35, 310, 'Body'],
+        ['66a123dbe3', 320, 320, 141, 220, 9, 1, 1, 0],
+        ['7cff4a6c1b', 512, 512, 256, 311, 20, 1, 1, 241, 'Foot', 1991],
+        ['3907535f9f', 64, 64, 32, 65, 12, 1, 12, 242, 'Body', 1988],
+      ]) {
+        M.spr[key] = { w, h, cx, cy, n, dirs, interval, blend: state === 238 ? 'add' : 'alpha' };
+        if (!state) continue;
+        M.st[state] = { spr: key, n, dirs, interval, part, loop: true, behind: [0, 0] };
+        for (const id of ids) if (M.sk[id]) M.sk[id].state = state;
+      }
+      if (M.mi?.[445]?.a?.[1]?.spr === '37737f61aa') M.mi[445].a[1] = null;
+      if (M.mi?.[453]) {
+        M.mi[453].a[1] = { spr: 'bbce619e1e', n: 12, dirs: 1, interval: 1 };
+        M.mi[453].a[3] = { spr: '66a123dbe3', n: 9, dirs: 1, interval: 1 };
+      }
+    }
     for (const [id, r] of Object.entries(SUA_DAN)) if (M.mi && M.mi[id]) Object.assign(M.mi[id], r);
+    for (const [ids, male, female] of [
+      [[1963, 1967, 1969], '1b3a67c4d4', '578992fccb'],
+      [[1971], '1b3a67c4d4', '40802e13e4'],
+      [[1972], 'cca2547228', null],
+      [[1974, 1977, 1978, 1979, 1981, 1982, 1983, 1985, 1992], '124f014f34', '52f174fc57'],
+    ]) for (const id of ids) if (M.sk?.[id]) M.sk[id].snd = [male, female];
+    for (const [id, start, hit] of [
+      [442, '0ffcd4e2b2', '1d5d4a9a8f'],
+      [446, 'bb8abbb5a0', 'e3c77d2158'],
+      [447, '0ffcd4e2b2', 'e3c77d2158'],
+      [448, '0ffcd4e2b2', 'e3c77d2158'],
+      [449, 'a72c4f224b', '1d5d4a9a8f'],
+    ]) {
+      const mi = M.mi?.[id]; if (!mi) continue;
+      mi.snd = mi.snd?.slice() ?? [];
+      mi.snd[1] = start; mi.snd[3] = hit;
+    }
     for (const [id, r] of Object.entries(VU_HON_JX)) {
       const k = M.sk?.[id]; if (!k) continue;
       if (r.k) Object.assign(k, r.k);
@@ -286,6 +325,8 @@ export class VoCongPack {
     const st = this.st(k.state); if (st) this.spr(st.spr);
     const d = k.mis && this.mi(k.mis);
     if (d) for (const a of [...d.a, ...d.b]) if (a) this.spr(a.spr);
+    if (+id === 1982) this.warm(1991, seen);
+    if (+id === 1965) this.spr(this.st(310)?.spr);
     if (k.kid) this.warm(k.kid, seen);
     for (const v of Object.values(k.ev || {})) this.warm(v, seen);
   }
@@ -951,6 +992,8 @@ export function installVoCong(World) {
       if (this.tk && !o.tkA && !o.ao && !o.who && !o.ptA) o = { ...o, tkA: { phe: this.tk.phe, ref: "" } };
       const sub = { ...o, depth: (o.depth || 0) + 1 }, goc = o.goc || o.who || this.player;
       if (o.who && !o.who.alive && (o.depth || 0) === 0) return;
+      // JX2786: trạng thái 310 chỉ hiện hình, không cộng kháng.
+      if (id === 1965 && o.root === 1965 && (o.depth || 0) === 0 && !o.who && !o.ptA && !o.tkA?.ref && (!o.ao || o.goc)) goc.vh310Until = this.time + 270 * TICK;
       if (k.kid) {
         const kl = k.kidLv > 0 ? k.kidLv : lv, n = Math.max(1, k.num || 1);
         for (let i = 0; i < n; i++) {
@@ -993,6 +1036,8 @@ export function installVoCong(World) {
     // ở đây vùng nới như misArea) — mọi quái trong vùng trúng 1 lần; quái chạm phải trên đường lướt không trúng (engine không xét)
     dashEnd(D) {
       const p = this.player, kk = this.P.vc.sk(D.id) || {}, kid = kk.kid, kl = kk.kidLv > 0 ? kk.kidLv : D.lv; if (!kid) return;
+      if (D.id === 1977 && kid === 1978 && this.evOf(kid, kl, 'start') === 1988)
+        this.fire(1988, this.evLv({ src: { id: kid, lv: kl } }), { root: D.id, x: p.x, y: p.y, pt: [p.x, p.y], depth: 2 });
       const ck = this.P.vc.sk(kid) || {}, mi = (ck.mis && this.P.vc.mi(ck.mis)) || {}, n = vungO(mi.dmgR);
       for (const e of this.mobs) if (e.alive && inVung(p.x, p.y, e, n)) this.dashHit(D.id, D.lv, kid, kl, e);
     },
@@ -1002,7 +1047,10 @@ export function installVoCong(World) {
       if (this.map?.key === "ld397" && !this.map.clear(p.x, p.y, e.x, e.y)) return;
       const k = this.P.vc.sk(kid) || {}, d = (k.mis && this.P.vc.mi(k.mis)) || { a: [], b: [], snd: [] };
       this.misHit({ src: { id: kid, lv: kl, root: id, k, enemy: true, depth: 1 }, d, hit: new Map(), t: 0 }, e);
-      if (id === 1977 && kid === 1978 && d.a[3]) this.vfxAt(d.a[3].spr, d.a[3], { x: e.x, y: e.y }, 0);
+      if (id === 1977 && kid === 1978) {
+        if (d.a[1]) this.vfxAt(d.a[1].spr, d.a[1], { x: e.x, y: e.y }, 0);
+        if (d.a[3]) this.vfxAt(d.a[3].spr, d.a[3], e, 0);
+      }
       if (p.atkFx) { this.spawnFx(p.atkFx, e); const snd = this.P.fx && this.P.fx.sound(p.atkFx); if (snd) this.P.audio.play(snd, 0.6); }
     },
     later(sec, fn) { (this.vcLater = this.vcLater || []).push({ at: this.time + sec, fn }); },
@@ -1036,6 +1084,10 @@ export function installVoCong(World) {
           m.lob = { T, x0: x, y0: y, x1: x + dx, y1: y + dy / 2, top: Math.max(30, Math.hypot(dx, dy) * 0.15) };
         }
         (this.mis = this.mis || []).push(m);
+        if (m.t === 0 && d.snd?.[1] && [1963, 1967, 1969, 1970, 1972].includes(src.id) && !src.vhLaunchPlayed) {
+            src.vhLaunchPlayed = true;
+            this.misSnd(d, 1, m);
+        }
       };
       // MslsGenerate: 2 lần lượt (mỗi đạn cách genData vòng) · 5 từ giữa ra 2 bên (đạn giữa trước, mỗi cặp ra sau genData vòng)
       // 3 thứ tự ngẫu nhiên (Vũ Đả Lê Hoa, Ngũ Lôi Chánh Pháp…: mỗi đạn ra ở 1 nhịp genData ngẫu nhiên, không trùng)
@@ -1105,6 +1157,7 @@ export function installVoCong(World) {
         p.vhRageT = 0; this.vhSetRage(0);
       }
       // bùa hết giờ (hoặc trọng thương) -> bỏ, tính lại chỉ số
+      if (p.hp <= 0) p.vh310Until = p.vh241Until = 0;
       if (p.buffs.size) {
         let ch = false;
         for (const [id, b] of p.buffs) if (b.until <= this.time || p.hp <= 0) {
@@ -1115,6 +1168,7 @@ export function installVoCong(World) {
               const [heal = 0, p2] = lvAttrs(this.skDef(1991), lv).resume_life_p || [];
               const pct = p2 === 1 && this.skDef(1982)?.lv?.forbit_takemedicine ? 2 * heal : heal;
               p.hp = Math.min(p.hpMax, p.hp + p.hpMax * pct / 100 * this.hoiK());
+              p.vh241Until = this.time + TICK;
             }
           }
         }
@@ -2018,6 +2072,14 @@ export function installVoCong(World) {
     // hình trạng thái bám người / quái (bùa, vòng sáng, bùa hại): part Foot vẽ dưới thân, còn lại trên thân
     vcStateList(e) {
       const L = [];
+      const vh = e.kind === "hero" ? this.player : e;
+      if (vh.vh310Until || vh.vh241Until) {
+        if (vh.hp <= 0 || vh.alive === false) vh.vh310Until = vh.vh241Until = 0;
+        else {
+          if (vh.vh310Until > this.time && !L.includes(310)) L.push(310);
+          if (vh.vh241Until > this.time && !L.includes(241)) L.push(241);
+        }
+      }
       if (e.kind === "hero") {
         for (const b of this.player.buffs.values()) if (b.st) L.push(b.st);
         const au = this.hero.oChieu && this.hero.oChieu.phai, ak = au && this.skLv(au) > 0 && this.P.vc.sk(au);
@@ -2040,7 +2102,7 @@ export function installVoCong(World) {
         for (const id of [...(e.vn || []), ...(e.bl || [])]) { const g = this.P.vc.sk(id); if (g && g.state && !L.includes(g.state)) L.push(g.state); }
       }
       else if (e.kind === "mob" && e.alive && (e.curse || e.vongSt)) {
-        if (e.curse) for (const c of e.curse) if (c.st && c.until > this.time) L.push(c.st);
+        if (e.curse) for (const c of e.curse) if (c.st && c.until > this.time && (c.st !== 244 || !L.includes(244))) L.push(c.st);
         if (e.vongSt && !L.includes(e.vongSt)) L.push(e.vongSt); // vòng Vô Hình Độc của siêu boss (bosstg.js vongVhd — anh 18/11)
       }
       // tài khoản quản trị (QT_VONG — vòng sáng danh hiệu Quán quân liên đấu): mình (World.laQt) / người khác (cờ qt máy chủ gửi)
@@ -2070,7 +2132,9 @@ export function installVoCong(World) {
       const VC = this.P.vc, hero = e.kind === "hero", ride = hero && this.riding();
       for (const id of this.vcStateList(e)) {
         const st = VC.st(id); if (!st || !st.spr) continue;
-        const n = Math.max(1, st.n || VC.frames(st.spr) || 1), f = Math.floor((this.time + (e.uid || 0) * 0.37) / TICK) % n;
+        const n = Math.max(1, st.n || VC.frames(st.spr) || 1);
+        const directional = (id === 238 || id === 239) && n % 8 === 0, count = directional ? n / 8 : n;
+        const f = (directional ? (e.dir & 7) * count : 0) + Math.floor((this.time + (e.uid || 0) * 0.37) / TICK) % count;
         const behind = st.part === "Foot" || (st.part === "Body" && st.behind && f >= st.behind[0] && f < st.behind[1]);
         if (behind !== back) continue;
         // Sprite choáng gốc đã lệch lên trên theo điểm neo SPR.
