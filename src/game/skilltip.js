@@ -191,7 +191,9 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
         }
       }
     }
-    if (id === 1982 && L <= s.max) {
+    if (id === 1965 && s.sub?.fly === 1966) {
+      note("Vùng hỗ trợ: 15 giây. Hồi chiêu: 35 giây.");
+    } else if (id === 1982 && L <= s.max) {
       const lock = at(s, "lock_life", L);
       if (lock) note(`Khóa ${lock[0]} máu (${sec(lock[1])}), không hồi`);
       const medicine = at(s, "forbit_takemedicine", L);
@@ -202,7 +204,7 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
       if (heal) note(`Hết Vũ Mục Di Thư: hồi ${heal[1] === 1 && skills[1982]?.lv?.forbit_takemedicine ? 2 * heal[0] : heal[0]}% máu tối đa`);
     } else if (id === 1977 && skills[1988]) {
       const dec = at(skills[1988], "lifereplenish_dec_p", L);
-      if (dec) note(`Khi va chạm, giảm ${dec[0]}% hồi máu của địch trong ${sec(dec[1])}`);
+      if (dec) note(`Khi ${skills[1978]?.sub?.start === 1988 ? "phát chiêu" : "va chạm"}, giảm ${dec[0]}% hồi máu của địch trong ${sec(dec[1])}`);
     } else if (id === 1985 && at(s, "reset_bufftime", L)?.[0] === 1988) {
       note("Gia hạn giảm hồi máu nếu địch còn chịu Hám Sơn Kích");
     }
@@ -243,6 +245,8 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
   // mô tả · 2 dòng trống · lưu phái · 1 dòng trống · cấp (3/3 ảnh game thật 24/10 đo theo dòng 13 điểm ảnh — TẠM: cả 3 ảnh là nhân vật cấp 1)
   blank(); blank();
   if (id === 1380) push("Khí Tông · Nội công · Kiếm");
+  else if ((id === 1965 && s.sub?.fly === 1966 && Number(s.attrib) === 1015) ||
+           (id === 1982 && Number(s.attrib) === 9993 && !T.attrib[9993])) push("Võ công hỗ trợ chủ động");
   else if (T.attrib[s.attrib]) push(T.attrib[s.attrib]);
   blank();
   // opt.lvGoc: cấp đã học khi đang được cộng cấp (Báo Đáp Ân Sư — Nhất Kỷ / Càn khôn, anh 16/11 "đưa chuột vào thì hiện 20+3, đúng bài") -> "20+3"
