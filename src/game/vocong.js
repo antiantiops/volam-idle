@@ -747,6 +747,50 @@ const FX_MAT_DAT = new Set(["85ab1f14c7", "79dbe98a8f", "d2e55e8b52", "d05551038
   "37737f61aa", "0a54726f2a", "4cc01d50a9", "bbce619e1e", "4e59951c82", "946c91ea90", "883bc1897e", "8526039aa0", "48657d9ec6", "90e0b9af22", "250b844dbf"]);
 const fxMatDatKhung = (spr, frame) => (spr === "968b8365d5" && frame >= 6 && frame <= 7) || (spr === "89ea92f33c" && (frame <= 2 || (frame >= 11 && frame <= 14)));
 
+const vhValid = (level, max) => Number.isSafeInteger(level) && level >= 1 && level <= max;
+
+export function vhAttrs(web, level) {
+  if (!vhValid(level, 20)) return null;
+  const linear = (y1, y2, x1 = 1, x2 = 20) =>
+    Math.floor((y2 - y1) * (level - x1) / (x2 - x1) + y1);
+  const physics = (start, end) => [linear(start, end), 0, 0];
+  // Interpolate packed values intact, before decoding either field.
+  switch (web) {
+    case 1985:
+    case 1992: {
+      const result = { physicsenhance_p: physics(20 * .53, 80 * .53) };
+      if (web === 1985) {
+        const mid = 54 * 256 + 40;
+        const packed = level <= 10 ? linear(72 * 256 + 30, mid, 1, 10)
+                                   : linear(mid, 54 * 256 + 50, 10, 20);
+        result.skill_appendskillrandcomb = [2006, 256 + level, packed];
+      }
+      return result;
+    }
+    case 1969:
+      return { physicsenhance_p: physics(55 * .2, 435 * .2) };
+    case 1970: {
+      const mid = 108 * 256 + 35;
+      const packed = level <= 10 ? linear(126 * 256 + 30, mid, 1, 10)
+                                 : linear(mid, 90 * 256 + 40, 11, 20);
+      return {
+        physicsenhance_p: physics(18 * .3, 100 * .3),
+        skill_enhance: [linear(-1, -30), level, packed],
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+function vhSeal(level) {
+  return vhValid(level, 10) ? [level === 10 ? 90 : 0, -1, 1982] : null;
+}
+
+function vhRageAdd(level) {
+  return vhValid(level, 20) ? [1976, 0, 1] : null;
+}
+
 export function installVoCong(World) {
   Object.assign(World.prototype, {
     // cấp đang học của chiêu id (0 = chưa học); anh 16/11 — Báo Đáp Ân Sư + cấp kỹ năng từ trang bị (rules.js ccCong / capChieuTrangBi — chiêu đã học,
@@ -797,6 +841,28 @@ export function installVoCong(World) {
     },
     skCost(id, lv) { if (this.dev && this.dev.noMana) return 0; const A = lvAttrs(this.skDef(id), lv); return (A.skill_cost_v && A.skill_cost_v[0]) || 0; }, // công cụ thử: không tốn nội lực
     vhRageCost(sp) { return sp?.[0] === 1976 && sp[1] === 0 && sp[2] > 0 ? sp[2] : 0; },
+    // Chiến kỹ JX 2005/2008 chỉ cấp từ bí tịch, không dùng cấp chiêu 150 thay thế.
+    vhExtra(id) {
+      const h = this.hero, dao = id === 1985 || id === 1992;
+      if ((!dao && id !== 1969 && id !== 1970) || h?.fac !== 11 || h.facKey !== 'wuhuntang' ||
+          !Number.isSafeInteger(h.lvl) || h.lvl < 150 || this.wk !== (dao ? 7 : 8) ||
+          !vhValid(h.skills?.[dao ? 1985 : 1969], 255)) return null;
+      // 1992 dùng 2007, 1970 dùng 2009 cùng cấp cha. 2010 không có LvlSetting.
+      return vhAttrs(id, h.skills[dao ? 2005 : 2008]);
+    },
+    vhProc(id, packed) {
+      const p = this.player;
+      if (!packed || this.time < (p.vhProcCd?.[id] ?? 0) || !(Math.random() * 100 < (packed & 255))) return false;
+      (p.vhProcCd ??= {})[id] = this.time + (packed >>> 8) * TICK;
+      return true;
+    },
+    vhApplyNeg(A, neg, extra) {
+      const effect = extra?.skill_enhance;
+      const prev = neg.skill_enhance, duration = prev?.[1] ?? A.attackspeed_yan_v?.[1];
+      if (effect && duration > 0 && this.vhProc(1970, effect[2])) {
+        neg.skill_enhance = [(prev?.[0] ?? 0) + effect[0], duration, prev?.[2] ?? 0];
+      }
+    },
     vhSetRage(n) {
       const p = this.player, old = p.vhRage || 0;
       p.vhRage = n;
@@ -933,10 +999,21 @@ export function installVoCong(World) {
       if ((p.vhRage || 0) < rage) return false;
       const cost = this.skCost(id, lv), t = s.cost ? s.cost.type : 0;
       if (t === 1) p.st = Math.max(0, p.st - cost); else if (t === 2) p.hp = Math.max(1, p.hp - cost); else p.mp = Math.max(0, p.mp - cost);
-      const cdT = (A.skill_mintimepercast_v && A.skill_mintimepercast_v[0]) || k.tpc || 0;
+      let cdT = (A.skill_mintimepercast_v && A.skill_mintimepercast_v[0]) || k.tpc || 0;
+      if (id === 1982 && this.hero?.fac === 11 && this.hero.facKey === 'wuhuntang' && Number.isSafeInteger(this.hero.lvl) && this.hero.lvl >= 120) {
+        const seal = vhSeal(equipStats(this.hero, this.riding()).skillAdd[1999]);
+        if (seal) cdT = Math.max(0, cdT - seal[0]);
+      }
       if (cdT && !(this.dev && this.dev.noCd)) { p.cd[id] = this.time + cdT * TICK; (p.cdLen = p.cdLen || {})[id] = cdT * TICK; } // cdLen: độ dài hồi chiêu (lớp hồi chiêu trên ô); công cụ thử: không hồi chiêu
       if (p.once === id) p.once = null;
       if (rage) this.vhSetRage(p.vhRage - rage);
+      if (id === 1985 && p.hp > 0) {
+        const proc = this.vhExtra(id)?.skill_appendskillrandcomb;
+        if (proc && this.skLv(1976) > 0 && this.vhProc(2006, proc[2])) {
+          const cap = lvAttrs(this.skDef(1976), this.skLv(1976)).special_point_base?.[2];
+          if (cap > 0) this.vhSetRage(Math.min(cap, (p.vhRage || 0) + vhRageAdd(proc[1] & 255)[2]));
+        }
+      }
       return true;
     },
     // tới nhịp ra đòn: trừ nội lực, ra chiêu (xong động tác là ra chiêu kế ngay — không đứng chờ)
@@ -1452,6 +1529,7 @@ export function installVoCong(World) {
       }
       // chiêu không có bùa riêng mà có dòng âm (vd Vô Hình Độc làm chậm): gắn như bùa hại
       const neg = Object.fromEntries(Object.entries(A).filter(([k, v]) => !DMG.test(k) && v[1] > 0 && v[0] < 0 && ((m.src.id === 1970 && k === "skill_enhance") || !/^(skill_|missle_|addskill|seriesdamage|stun_p|deadlystrike)/.test(k))));
+      if (m.src.id === 1970 && e.alive) this.vhApplyNeg(A, neg, this.vhExtra(1970));
       if (Object.keys(neg).length) this.curseOn(e, m.src.id, m.src.lv, neg);
     },
     // hút sinh lực / nội lực của mình sau đòn chiêu gây v sát thương (misHit; Tống Kim: tkTrung — anh 12/11 "vân long kích … nhân kiếm hợp nhất … cơ chế hút,
@@ -1640,7 +1718,7 @@ export function installVoCong(World) {
         lv = k.kidLv > 0 ? k.kidLv : lv; s = this.skDef(k.kid);
       }
       if (!s) return [0, 0];
-      const A = lvAttrs(s, lv), e = A.physicsenhance_p ? 1 + A.physicsenhance_p[0] / 100 : 0, sup = 1 + (((this.vcSupport && this.vcSupport[id]) || 0) + ((p && p.skillEnhance) || 0)) / 100;
+      const A = lvAttrs(s, lv), e = A.physicsenhance_p ? 1 + (A.physicsenhance_p[0] + (this.vhExtra(id)?.physicsenhance_p[0] ?? 0)) / 100 : 0, sup = 1 + (((this.vcSupport && this.vcSupport[id]) || 0) + ((p && p.skillEnhance) || 0)) / 100;
       let lo = p.dmg[0] * e, hi = p.dmg[1] * e;
       if (A.physicsdamage_v) { lo += A.physicsdamage_v[0]; hi += A.physicsdamage_v[2] || A.physicsdamage_v[0]; }
       if (!s.phys && (A.physicsenhance_p || A.physicsdamage_v)) { const vn = ((p.elemMagic && p.elemMagic.physics) || 0) + ((p.hoanMagic && p.hoanMagic.physics) || 0); lo += vn; hi += vn; } // vật lý nội công của đồ + hoàn (skDamage)
@@ -1691,7 +1769,7 @@ export function installVoCong(World) {
       // + Nội Phổ hoàn (anh 17/11): chỉ chiêu nội công CÓ phần vật lý (Thúy Yên song đao, Thiếu Lâm…); vật lý nội của đồ: mọi chiêu nội công như engine
       const vlNoi = s.phys || !(A.physicsenhance_p || A.physicsdamage_v) ? 0 : ((p.elemMagic && p.elemMagic.physics) || 0) + ((p.hoanMagic && p.hoanMagic.physics) || 0); // đồ + hoàn: chiêu nội có vật lý
       if (A.physicsenhance_p || A.physicsdamage_v || vlNoi) {
-        let ph = A.physicsenhance_p ? ri(p.dmg[0], p.dmg[1]) * (1 + A.physicsenhance_p[0] / 100) : 0;
+        let ph = A.physicsenhance_p ? ri(p.dmg[0], p.dmg[1]) * (1 + (A.physicsenhance_p[0] + (this.vhExtra(src.id)?.physicsenhance_p[0] ?? 0)) / 100) : 0;
         if (A.physicsdamage_v) ph += ri(A.physicsdamage_v[0], A.physicsdamage_v[2] || A.physicsdamage_v[0]);
         ph += vlNoi;
         // ponytail: native heavy scaling covers only verified physical/cold raw lanes; add other lanes only with native evidence.
