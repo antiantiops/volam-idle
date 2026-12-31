@@ -282,7 +282,11 @@ const DTNLC = { doi: { autoreplyskill: (p) => [p[0], p[1], p[2] - (p[2] & 0xff) 
 // chiêu tương ứng Cuồng Lôi Chấn Địa của Côn Lôn cấp 1 có 27). Chỉnh riêng: mỗi cấp chiêu cộng thêm 8 × cấp + 12 lôi sát, dừng ở +132 từ cấp 15
 // (cấp cao giữ gần client — Võ Đang vốn mạnh nhất từ cấp chiêu 16): cấp 1 = 21–21, cấp 10 = 94–128, cấp 15 = 135–187, cấp 20 = 137–207
 const NLC = { doi: { lightingdamage_v: (p, i) => { const c = 20 + 8 * Math.min(i, 14); return [p[0] + c, p[1], p[2] + c]; } } };
+// Hám Sơn Kích cấp 10: floor((84-4.2)*9/19+4.2)=42.
+const HSK = { doi: { deadlystrike_p: (p, i) => i === 9 && p[0] === 41 ? [42, p[1], p[2]] : p } };
 const SUA = {
+  1977: HSK,
+  1978: HSK,
   153: NLC,
   // 75 Ngũ Độc Kỳ Kinh: anh 17/11 "trấn phái ngũ độc lấy theo client, khôi phục tốc đánh" — số client: nội công castspeed_v 2 × cấp − 1 (1 → 59 ở cấp 30) + castspeed_yan_v
   // 32 + attackspeed_yan_v 32; anh 17/11 tối "cho tốc đánh nội công và ngoại công về mức 50 - 50": giữ 2 dòng 32 (Dương), phần tăng theo cấp cả nội lẫn ngoại 1 → 18
@@ -455,10 +459,7 @@ export function skillB(hero, db, wk, buffs, auraId, ngoai, eq) {
     const stats = statsOnly(raw);
     if (+id === 1984) B.arPct += raw.attackrating_p?.[0] ?? 0;
     if (+id === 1964 && !stats.addfiredamage_v) B.elem.fire = (B.elem.fire ?? 0) + (raw.addfiredamage_v?.[0] ?? 0);
-    if (+id === 1980) {
-      const { attackspeed_yan_v, ...rest } = stats;
-      addAttrs(B, rest);
-    } else addAttrs(B, stats);
+    addAttrs(B, stats);
   } }
   for (const b of (buffs || new Map()).values()) {
     if (b.id === 1982) B.skillEnhance = (B.skillEnhance ?? 0) + (b.attrs.skill_enhance?.[0] ?? 0);

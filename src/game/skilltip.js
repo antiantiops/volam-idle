@@ -111,7 +111,7 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
       }
       if (sk.id === 1970 && k === "skill_enhance" && !p[0]) return;
       if (sk.id === 1980 && k === "attackspeed_yan_v") return;
-      if (sk.id === 1980 && k === "attackspeed_v") return dst.push(`Tốc độ đánh: +${p[0]} điểm`);
+      if (sk.id === 1980 && k === "attackspeed_v") return dst.push(`Tốc độ đánh: +${p[0] + (at(sk, "attackspeed_yan_v", L)?.[0] ?? 0)} điểm`);
       if ((sk.id === 1965 || sk.id === 1982) && k === "anti_do_hurt_p") return dst.push(`Giảm tỷ lệ thọ thương: ${p[0]}%`);
       if (sk.id === 1965 && k === "anti_enhancehit_rate") return dst.push(`Kháng trọng kích: ${p[0]}% (không phải chí mạng)`);
       if (sk.id === 1982 && (k === "fasthitrecover_v" || k === "stuntimereduce_p"))
