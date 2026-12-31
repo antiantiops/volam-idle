@@ -1139,6 +1139,7 @@ export function installVoCong(World) {
         p.hp > 0 && !(p.elem?.poison > 0);
       const r = this.skDamage(s, A, m.src, e, heavyEligible);
       if (r.miss) return this.hit(p, e, r);
+      const hpBefore = e.hp;
       this.hit(p, e, r);
       // hút sinh lực / nội lực: của võ công bị động mọi chiêu; của đồ (hutSinh / hutNoi) chỉ chiêu ngoại công (engine "Hut ... o ngoai cong");
       // + dòng hút của chính chiêu đang đánh (anh 12/11 "skill 90 của vân long kích không có tác dụng hút sinh nội lực" — steallife_p /
@@ -1146,6 +1147,22 @@ export function installVoCong(World) {
       // Anh 13/11 lượt 87 ("nhân kiếm hợp nhất võ đang đánh quái k có hút mana"): hút ngay sau đòn trúng, cả đòn kết liễu — bản trước nằm sau "quái chết thì
       // thôi" nên đòn hạ quái (Nhân Kiếm Hợp Nhất 3 đạn, quái bãi thường chết ngay) không bao giờ hút; đòn thường (World.land) vốn hút cả đòn kết liễu
       this.hutChieu(s, A, r.v);
+      const lost = hpBefore - Math.max(0, e.hp);
+      if (lost > 0 && p.hp > 0 && this.hero.fac === 11 && this.hero.facKey === "wuhuntang" &&
+          !this.tk && e.kind === "mob" && !e.dummy && !laBossVc(e) && !e.tkn && !e.tkb && !e.pt && !e.nhim && !e.vaDoi && !e.mcv &&
+          [1972, 1974, 1977, 1963, 1979, 1981, 1983, 1967, 1985, 1969].includes(+m.src.root) && this.mobs.includes(e)) {
+        const rank = Math.min(20, this.skLv(1976));
+        if (rank >= 1) {
+          // Hút thêm PvE: tính sát thương thực, chung hạn mức cho mọi đòn trong 1 giây.
+          let w = p.vhSustain;
+          if (!w || this.time < w.start || this.time - w.start >= 1) w = p.vhSustain = { start: this.time, hp: 0, mp: 0 };
+          const base = lost * rank / 1000;
+          const hp = Math.max(0, Math.min(base * this.hoiK(), p.hpMax * 0.03 - w.hp, p.hpMax - p.hp));
+          const mp = Math.max(0, Math.min(base / 2, p.mpMax * 0.04 - w.mp, p.mpMax - p.mp));
+          p.hp += hp; w.hp += hp;
+          p.mp += mp; w.mp += mp;
+        }
+      }
       // luyện kỹ năng (anh 29/10 — engine KNpc::ReceiveDamage "Luyen ky nang"): chiêu luyện trúng quái (cả cọc / mộc nhân như đảo Tẩy Tủy
       // của client) -> đếm theo chiêu gốc, gửi kèm nhịp (main.js takePending), máy chủ cộng độ luyện (may-chu/do.js luyenDon). 5 mộc nhân
       // Ba Lăng (mocnhan.js — dummy không phải cọc đảo) không tính (anh 29/10 lần 3: "đánh mộc nhân ở Ba Lăng không tính, trên đảo Tẩy Tủy thì được")

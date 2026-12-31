@@ -176,6 +176,12 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
         if (id === 1976) {
           note(`Hồi ${at(child, "special_point_add", level)[2]} Nộ mỗi ${wait}`);
           note(`Tích lũy tối đa: ${at(s, "special_point_base", L)[2]} Nộ`);
+          const rank = Math.max(0, Math.min(20, Math.trunc(L) || 0));
+          const pct = n => String(n).replace(".", ",") + "%";
+          note("Kỹ năng tấn công chỉ hút HP, MP");
+          note("từ quái thường theo sát thương");
+          note(`thực gây ra: ${pct(rank / 10)} HP, ${pct(rank / 20)} MP`);
+          note("Trần/s: 3% HP tối đa, 4% MP tối đa");
         } else {
           const v = at(child, id === 1971 ? "skill_enhance" : "fastwalkrun_p", level);
           note(id === 1971 ? `Giảm ${-v[0]}% công kỹ năng của địch trong ${sec(v[1])}` : `Tăng ${v[0]}% tốc chạy trong ${sec(v[1])}`);

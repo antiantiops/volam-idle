@@ -2432,14 +2432,20 @@ export class World {
     if (H && H.on && H.id && !(this.P.skillDb[H.id] || {}).aura && this.skLv(H.id) > 0 && p.hp < (p.hpMax * H.pct) / 100 && this.skCan(H.id).ok) return this.castSelf(H.id); // cài cũ chọn nhầm vòng sáng (vocong.js isHeal): bỏ
     if (K && (this.pkLuiDang || (K.ve && !this.pkLuiBo && p.hp * 100 < p.hpMax * K.vePct))) return false; // PK đang / sắp về doanh (pkLuiTick ngay sau): chỉ hồi máu (dòng trên), không ra bùa mới; đã thôi chờ (pkLuiBo) thì dùng bùa lại
     if (A.vong && O.phai !== A.vong && this.skLv(A.vong) > 0 && this.vongXoay().length < 2) { O.phai = A.vong; this.refreshStats(false); if (this.onSkills) this.onSkills(); } // Nga My xoay ≥ 2 vòng: xoayVong lo
-    for (const id of (K && K.bua.some((x) => x) ? K.bua : A.bua) || []) { // PK: bùa lợi của thẻ PK (chưa chọn bùa nào: của thẻ Kỹ năng)
+    const vh = !this.tk && this.hero.fac === 11 && this.hero.facKey === "wuhuntang";
+    let bua = (K && K.bua.some((x) => x) ? K.bua : A.bua) || []; // PK: bùa lợi của thẻ PK (chưa chọn bùa nào: của thẻ Kỹ năng)
+    const tuChon = vh && !bua.some(Boolean);
+    if (tuChon && this.coDichGan(350)) bua = this.wk === 7 ? [1982] : this.wk === 8 ? [1971, 1982, 1965] : [];
+    for (const id of bua) {
       if (!id || this.skLv(id) < 1) continue;
-      const b = p.buffs.get(id); if (b && b.until - this.time > 3) continue;
+      const nganVH = vh && (id === 1982 || id === 1965);
+      const b = p.buffs.get(id); if (b && b.until - this.time > (nganVH ? 0 : 3)) continue;
       // chiêu 120 tác dụng vùng (anh 13/11 lượt 88 "auto hỗ trợ dùng 120 thiên nhẫn, võ đang … xem có hoạt động đúng chưa"): Thiên Nhẫn Ma Âm Phệ Phách (hoảng loạn địch
       // quanh mình) / Võ Đang Xuất Ứ Bất Nhiễm (giải + miễn trạng thái xấu cho mình và đồng đội quanh mình) — dùng khi có địch quanh mình, hết hồi chiêu là dùng lại.
       // Trước: lọt vào luật "bùa ≤ 5 giây chỉ dùng khi sinh lực < 60 %" (của chiêu hồi máu ngắn) nên gần như không bao giờ tự dùng
       const vung = CHIEU_VUNG_120[id];
-      if (vung) { if (!this.coDichGan(vung)) continue; }
+      if (nganVH) { if (!tuChon && !this.coDichGan(350)) continue; }
+      else if (vung) { if (!this.coDichGan(vung)) continue; }
       else if (this.buffDur(id) <= 5 && p.hp > p.hpMax * 0.6) continue;
       if (this.skCan(id).ok) return this.castSelf(id);
     }
