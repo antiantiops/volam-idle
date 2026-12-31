@@ -937,7 +937,7 @@ export class World {
   // hệ số hồi sinh lực: bùa hại của siêu boss (anh 18/11 "giảm hồi máu" — bosstg.js buaSk p.skBua.giamHoi %) — thuốc, tự hồi, ngồi, hút máu, hồi ngay
   hoiK() { const b = this.player && this.player.skBua; return b && b.until > this.time ? Math.max(0, 1 - (b.giamHoi || 0) / 100) : 1; }
   drink(x) {
-    const p = this.player; if (p.hp <= 0) return false;
+    const p = this.player; if (p.hp <= 0 || p.vhNoDrugUntil > this.time) return false;
     if (x.hp) p.potHp = { v: x.hp[0], n: x.hp[1], t: 0.5 };
     if (x.mp) p.potMp = { v: x.mp[0], n: x.mp[1], t: 0.5 };
     return true;
@@ -1529,6 +1529,14 @@ export class World {
     else if (this.dev.oneHit && dst.kind === "mob") { const chung = !!(dst.btg || dst.nhim || dst.vaDoi || dst.mcv); dmg = { v: Math.max(1, Math.ceil(chung ? Math.max(dst.hp || 0, dst.hpMax || 0) * 2 : dst.hp)), crit: true }; }
     if (dmg.miss) { this.text(dst, "Né", "#cfd8dc"); return; }
     if (dmg.none) return;
+    if (dst === this.player && dmg.reflect && dmg.v > 0 && this.hero?.fac === 11 && this.hero.facKey === "wuhuntang") {
+      const rank = this.skLv(1976);
+      if (rank > 0) {
+        const rows = this.skDef(1976)?.lv?.returnres_p;
+        const pct = Math.max(0, Math.min(100, rows?.[Math.min(rank, rows.length) - 1]?.[0] || 0));
+        dmg = { ...dmg, v: dmg.v - Math.floor(dmg.v * pct / 100) };
+      }
+    }
     if (dst === this.player && this.hero?.fac === 10 && this.hero.facKey === "huashan" && dmg.v > 0 && !dmg.poison && !dmg.reflect && this.others?.size) {
       const s = this.P?.skillDb?.[1370], rank = s && this.skLv(1370);
       const [group, , pct] = rank > 0 && s.lv?.addblockrate?.[Math.min(20, rank) - 1] || [];

@@ -217,6 +217,14 @@ SACH_PHAI.set(10, new Set([...(SACH_PHAI.get(10) || []), ...HOA_SON_EXP.keys()])
 const sachPhai = (fac, id) => !!(SACH_PHAI.get(fac) && SACH_PHAI.get(fac).has(+id));
 const danhQuai = (id) => { const s = SK.skills[id]; return !!(s && s.target && s.target.enemy); };
 const LKC = () => CFG.luyenKyNang || {};
+for (const id of [1969, 1985]) {
+  if (SK.skills[id]?.exp === 1 && SK.skills[id].req === 150 && Array.isArray(LK[id])) {
+    LK[id] = Array.from({ length: 20 }, (_, i) => {
+      const x = i + 1;
+      return x <= 18 ? 50 * (x + 1) * (x + 2) : 21400 - 400 * (x - 19);
+    });
+  }
+}
 const tranLuyen = (id) => Math.min((SK.skills[id] || {}).max || 20, (LK[id] || []).length); // cấp tối đa luyện được
 // cộng n độ luyện vào chiêu id (đã học — cấp ≥ 1): đủ độ luyện của cấp thì lên cấp (dư chuyển sang cấp sau). -> [mã, cấp cũ, cấp mới] | null
 function congLuyen(h, id, n) {

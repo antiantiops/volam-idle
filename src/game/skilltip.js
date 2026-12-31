@@ -110,12 +110,14 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
         return;
       }
       if (sk.id === 1970 && k === "skill_enhance" && !p[0]) return;
-      if (sk.id === 1980 && k === "attackspeed_yan_v") return;
-      if (sk.id === 1980 && k === "attackspeed_v") return dst.push(`Tốc độ đánh: +${p[0] + (at(sk, "attackspeed_yan_v", L)?.[0] ?? 0)} điểm`);
+      if (sk.id === 1976 && k === "returnres_p") return dst.push(`Kháng sát thương phản lại: ${p[0]}%`);
+      if (sk.id === 1980 && k === "attackspeed_yan_v") return dst.push(`Tốc độ đánh (Dương): +${p[0]} điểm`);
+      if (sk.id === 1980 && k === "attackspeed_v") return dst.push(`Tốc độ đánh: +${p[0]} điểm`);
       if ((sk.id === 1965 || sk.id === 1982) && k === "anti_do_hurt_p") return dst.push(`Giảm tỷ lệ thọ thương: ${p[0]}%`);
       if (sk.id === 1965 && k === "anti_enhancehit_rate") return dst.push(`Kháng trọng kích: ${p[0]}% (không phải chí mạng)`);
-      if (sk.id === 1982 && (k === "fasthitrecover_v" || k === "stuntimereduce_p"))
-        return dst.push(`Giảm thời gian ${k === "fasthitrecover_v" ? "thọ thương" : "choáng"}: ${Math.min(100, p[0])}%`);
+      if (sk.id === 1982 && k === "forbit_takemedicine") return;
+      if (sk.id === 1982 && (k === "fasthitrecover_v" || k === "fasthitrecover_yan_v" || k === "stuntimereduce_p"))
+        return dst.push(`Giảm thời gian ${k === "stuntimereduce_p" ? "choáng" : "thọ thương"}: ${Math.min(100, p[0])}%`);
       if (k === "seriesdamage_p") return dst.push(cf(T.str.G_Skills_75, p[0]));
       if (k === "skill_cost_v") return dst.push(cf(T.str[COST[(sk.cost && sk.cost.type) || 0]] || T.str.G_Skills_45, p[0]));
       if (k === "skill_attackradius") return dst.push(cf(T.str.G_Skills_48, p[0]));
@@ -192,11 +194,12 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
     if (id === 1982 && L <= s.max) {
       const lock = at(s, "lock_life", L);
       if (lock) note(`Khóa ${lock[0]} máu (${sec(lock[1])}), không hồi`);
-      note(`Giải trạng thái xấu: ${sec(at(s, "ignorenegativestate_p", L)[1])}`);
+      const medicine = at(s, "forbit_takemedicine", L);
+      if (medicine) note(`Không thể dùng thuốc: ${sec(medicine[1])}`);
       note(`Hiệu lực: ${sec(at(s, "skill_enhance", L)[1])}. Khi hết, hồi máu nếu đã học ${name(1984)}.`);
     } else if (id === 1984 && skills[1991]) {
       const heal = at(skills[1991], "resume_life_p", L);
-      if (heal) note(`Hết Vũ Mục Di Thư: hồi ${heal[0]}% máu tối đa`);
+      if (heal) note(`Hết Vũ Mục Di Thư: hồi ${heal[1] === 1 && skills[1982]?.lv?.forbit_takemedicine ? 2 * heal[0] : heal[0]}% máu tối đa`);
     } else if (id === 1977 && skills[1988]) {
       const dec = at(skills[1988], "lifereplenish_dec_p", L);
       if (dec) note(`Khi va chạm, giảm ${dec[0]}% hồi máu của địch trong ${sec(dec[1])}`);

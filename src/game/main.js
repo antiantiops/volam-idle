@@ -178,6 +178,12 @@ async function taiKhoThat() {
     const hoaSonLuyenKy = Object.fromEntries([1364, 1382, 1365, 1369, 1384].map((id) => [id, skillDb[id]?.lv?.skill_skillexp_v?.map(([exp]) => exp) || []]).filter(([, exp]) => exp.length === 20 && exp.every((n) => Number.isInteger(n) && n > 0)));
     Object.assign(P, { jx, npc, maps, mons: mons.mons, reach: mons.reach, chr, only: (pack && pack.server) || null, factions: skills.factions, skillDb, skillIcon: skIcons.skills, skillTip, npcDlg, mapNpcs, vatBanDo, trangThai, npcThem, pld: pldData, satThu: satData, vuotAi: vaData, tayTuy: ttData, luyenKy: { ...(lkData && lkData.ky) || {}, ...hoaSonLuyenKy }, tin: (tinData && tinData.tin) || [], ungHo: (tinData && tinData.ungHo) || null, audio, ui, hud, win, mobstats, fx, roi, vc, revive, maplist, settings: loadSettings(), dev: { speed: 1 } });
     datLuyen(P.skillDb, P.factions); // chiêu luyện (sách 90 / 120 có cờ luyện) — rules.js LUYEN
+    for (const id of [1969, 1985]) {
+      const s = P.skillDb[id];
+      if (s?.exp === 1 && s.req === 150 && Array.isArray(s.lv?.skill_skillexp_v)) {
+        P.luyenKy[id] = s.lv.skill_skillexp_v.slice(0, 19).map(([n]) => n);
+      }
+    }
     P.audio.setVolume("music", P.settings.music / 100); P.audio.setVolume("sfx", P.settings.sound / 100); if (P.settings.muted) P.audio.setMuted(true); applyBright();
     // con trỏ chuột của client (assets/ui/hud/cursor) cho cả trang; trên quái đổi sang con trỏ tấn công
     document.documentElement.style.setProperty("--jxcur", P.hud.cursorCss(0));

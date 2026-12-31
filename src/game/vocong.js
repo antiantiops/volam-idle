@@ -132,6 +132,26 @@ const dirN = (dx, dy, n) => (Math.round(Math.atan2(-dx, dy) / ((Math.PI * 2) / n
 // Nghiệp Hỏa Phàn Thành (đạn 170 — bãi lửa tầng 2 của Thiên Nhẫn Thiên Ngoại Lưu Tinh): client MoveKind 1 tốc 2 -> bãi lửa trôi 66 đơn vị
 // theo hướng thiên thạch trong 33 vòng; anh 26/10 "lửa tự di chuyển, cố định nó" -> đứng yên tại chỗ thiên thạch nổ, đốt vùng ±2 ô mỗi 3 vòng
 const SUA_DAN = { 170: { move: 0, speed: 0 } };
+const VU_HON_JX = {
+  1965: { s: { attrib: 1015, eqt: -2 }, k: { radius: 600, tpc: 630 }, ev: { fly: 1966 }, mi: { colR: 10, dmgR: 10, life: 270 } },
+  1966: { mi: { colR: 12, dmgR: 18, life: 140 } },
+  1969: { k: { wait: 3 }, mi: { speed: 52, dmgInt: 4 } },
+  1970: { mi: { speed: 42, dmgInt: 3 } },
+  1974: { k: { useAR: 0 } },
+  1977: { k: { series: 3 } },
+  1978: { k: { series: 3, form: 7 }, ev: { start: 1988 }, mi: { move: 0, speed: 0, colVanish: 0, dmgInt: 10, life: 8, loop: 0 } },
+  1982: { s: { attrib: 9993 }, k: { evLv: 1 } },
+  1983: { mi: { colR: 3, dmgR: 3 } },
+  1985: { k: { melee: 1, wait: 3 }, mi: { colR: 3, dmgR: 3, dmgInt: 2 } },
+  1988: { k: { form: 7 }, mi: { colFollow: 1, h: 10, colVanish: 0, explode: 0, colR: 5, dmgR: 5, range: 1, dmgInt: 10, life: 8 } },
+  1989: { s: { missileN: 0 }, k: { base: 0, evLv: 0, num: 0, mis: 0 } },
+  1991: { s: { missileN: 0 }, k: { style: 2, base: 0, evLv: 0, num: 0, mis: 0 } },
+  1992: { k: { melee: 1 }, mi: { colR: 3, dmgR: 3 } },
+};
+function flyEvent(id, k, A) {
+  if (+id === 1965 && k.ev?.fly === 1966) return [1, 135, 1966];
+  return A.skill_flyevent || (k.ev?.fly ? [1, 10, k.ev.fly] : null);
+}
 // Số lần nổ của chiêu theo cấp (chỉnh riêng của bản mình): hết đạn thì ra lại chiêu đó tại chỗ cho đủ số lần. Nghiệp Hỏa Phàn Thành (bãi
 // lửa tầng 2 của Thiên Ngoại Lưu Tinh, cấp theo chiêu cha): từ cấp 16 nổ thêm 1 lần nữa tại chỗ (anh 26/10 "bãi lửa thứ 2 chính là Nghiệp
 // Hỏa Phàn Thành, nó nổ thêm 1 lần nữa"). Ô xem chiêu ghi "Số lần nổ"
@@ -168,6 +188,16 @@ export class VoCongPack {
   constructor(base, M) {
     this.base = base; this.M = M; this.files = new Map();
     for (const [id, r] of Object.entries(SUA_DAN)) if (M.mi && M.mi[id]) Object.assign(M.mi[id], r);
+    for (const [id, r] of Object.entries(VU_HON_JX)) {
+      const k = M.sk?.[id]; if (!k) continue;
+      if (r.k) Object.assign(k, r.k);
+      if (r.ev) k.ev = { ...r.ev };
+      if (id === '1988') {
+        if (!M.mi?.[275]) continue;
+        this.vh1988 = { ...M.mi[275], ...r.mi };
+        k.mis = 'vh1988';
+      } else if (r.mi && k.mis && M.mi?.[k.mis]) Object.assign(M.mi[k.mis], r.mi);
+    }
   }
   napPhiPhong({ skills = {} } = {}) {
     this.capeSkillDb = Object.fromEntries(VoCongPack.CAPE_SKILL_IDS.flatMap((id) => {
@@ -177,7 +207,7 @@ export class VoCongPack {
     this.capeSkillStates = Object.fromEntries(VoCongPack.CAPE_SKILL_IDS.flatMap((id) => skills[id] ? [[id, skills[id].stateSpecialId]] : []));
   }
   sk(id) { return this.M.sk[id] || (this.capeSkillDb?.[id] ? { state: this.capeSkillStates[id], form: id === 995 ? 13 : 7, ev: {} } : null); }
-  mi(id) { return this.M.mi[id] || null; }
+  mi(id) { return (id === 'vh1988' ? this.vh1988 : this.M.mi[id]) || null; }
   st(id) { return this.M.st[id] || null; }
   // hình k: tải + mở lần đầu dùng (khung giải khi vẽ); null khi chưa tải xong / lỗi
   spr(k) {
@@ -305,6 +335,164 @@ export const KC_ID = 210, KC_PHI = 50;
 const KHINH_CONG = { id: KC_ID, n: "Khinh công", prop: "", desc: "Tung mình tới chỗ chỉ định, tốn thể lực. Không dùng được khi đang cưỡi ngựa.", series: -1, req: 1, max: 1, style: 1, attrib: 0, eqt: -2, horse: 1, melee: 0, phys: 0, aura: 0, radius: 400, anim: 13, wait: 0, target: { enemy: 0, ally: 0, self: 0, only: 0 }, missileN: 0, missileLevel: -1, base: 0, exp: 0, cost: { type: 1, v: KC_PHI }, state: 0, sub: { child: 0, start: 0, fly: 0, collide: 0, vanish: 0 }, script: "", lv: { skill_cost_v: [[KC_PHI, 0, 0]] }, lvKeys: ["skill_cost_v"] };
 // Ngự Tuyết Ẩn (Thúy Yên 120 — anh 12/11 "tàng hình của thúy yên 120 có thể dùng khi lên ngựa"): bỏ cờ cấm cưỡi ngựa của dữ liệu client (horse 1)
 export const NGU_TUYET_AN = 713;
+// JX-Nim: nội suy lấy sàn, quá mốc cuối vẫn tính theo đoạn cuối đến max + 4.
+function suaCapJXNim(db) {
+  if (!db) return;
+  for (const [id, r] of Object.entries(VU_HON_JX)) {
+    const s = db[id]; if (!s?.lv) continue;
+    if (r.s) Object.assign(s, r.s);
+    for (const key of ['radius', 'wait', 'melee', 'series', 'style', 'base']) {
+      if (r.k?.[key] != null) s[key] = r.k[key];
+    }
+    if (r.ev) s.sub = { ...s.sub, start: 0, collide: 0, ...r.ev };
+    if (id === '1989' || id === '1991') s.sub = { ...s.sub, child: 0 };
+  }
+  const moc = (...p) => (x) => {
+    let i = 0;
+    while (i + 4 < p.length && x > p[i + 2]) i += 2;
+    return Math.floor((p[i + 3] - p[i + 1]) * (x - p[i]) / (p[i + 2] - p[i]) + p[i + 1]);
+  };
+  function dat(id, k, a, b = 0, c = 0) {
+    const s = db[id]; if (!s || !s.lv) return;
+    s.lv[k] = Array.from({ length: Number(s.max) + 4 }, (_, i) =>
+      [a, b, c].map(v => typeof v === 'function' ? v(i + 1) : v));
+    if (Array.isArray(s.lvKeys) && !s.lvKeys.includes(k)) s.lvKeys.push(k);
+  }
+  function bo(id, ...keys) {
+    const s = db[id]; if (!s || !s.lv) return;
+    for (const k of keys) delete s.lv[k];
+    if (Array.isArray(s.lvKeys)) s.lvKeys = s.lvKeys.filter(k => !keys.includes(k));
+  }
+  const exp = x => x <= 18 ? 50 * (x + 1) * (x + 2) : 21400 - 400 * (x - 19);
+  dat(1964, 'deadlystrikeenhance_p', moc(1, 6, 20, 35), -1, 12);
+  bo(1965, 'anti_do_hurt_p');
+  dat(1965, 'addphysicsdamage_p', x => 10 * x, -1, 6);
+  bo(1968, 'attackspeed_v', 'attackspeed_yan_v', 'castspeed_v', 'castspeed_yan_v', 'skill_enhance');
+  const lua = moc(1, 15, 15, 225, 20, 750, 23, 1350, 26, 1800);
+  dat(1969, 'physicsenhance_p', moc(1, 82, 20, 802, 23, 1029, 26, 1143));
+  dat(1969, 'firedamage_v', lua, 0, lua);
+  dat(1969, 'skill_attackradius', moc(1, 448, 20, 512, 21, 512));
+  dat(1969, 'skill_skillexp_v', exp);
+  dat(1969, 'deadlystrike_p', moc(1, 6, 20, 80, 23, 103, 26, 115));
+  bo(1970, 'attackspeed_v', 'castspeed_v');
+  dat(1970, 'physicsenhance_p', moc(1, 27, 15, 180, 20, 261, 23, 361, 26, 411));
+  dat(1970, 'firedamage_v', moc(1, 18, 15, 252, 20, 315, 23, 390, 26, 428), 0,
+    moc(1, 90, 15, 360, 20, 497, 23, 660, 26, 741));
+  dat(1971, 'lifemax_yan_p', moc(1, 5, 25, 60, 31, 70, 32, 70), 55296);
+  dat(1975, 'deadlystrikeenhance_p', moc(1, 2, 20, 25), -1, 11);
+  dat(1976, 'returnres_p', moc(1, 1, 2, 1, 20, 10), -1);
+  for (const k of ['attackspeed_v', 'attackspeed_yan_v']) dat(1980, k, moc(1, 1, 28, 45), -1);
+  bo(1982, 'fasthitrecover_v', 'ignorenegativestate_p');
+  const thoiGian = moc(1, 18, 35, 90, 40, 126, 41, 126);
+  dat(1982, 'lock_life', moc(1, 100, 35, 3000, 36, 3400), thoiGian, 1);
+  for (const k of ['skill_mintimepercast_v', 'skill_mintimepercastonhorse_v'])
+    dat(1982, k, moc(1, 810, 35, 540, 40, 540));
+  dat(1982, 'fasthitrecover_yan_v', moc(1, 50, 35, 1000), thoiGian);
+  dat(1982, 'skill_eventskilllevel', x => x);
+  dat(1982, 'forbit_takemedicine', 1, moc(1, 18, 35, 72, 40, 108, 41, 108));
+  dat(1985, 'physicsenhance_p', moc(1, 22, 15, 270, 20, 480, 25, 865, 30, 1053));
+  dat(1985, 'firedamage_v', moc(1, 90, 15, 180, 20, 345, 28, 743, 29, 852), 0,
+    moc(1, 90, 15, 240, 20, 518, 28, 1184, 29, 1361));
+  dat(1985, 'skill_attackradius', 200);
+  dat(1985, 'skill_skillexp_v', exp);
+  dat(1987, 'fastwalkrun_p', moc(1, 10, 20, 30), moc(1, 36, 20, 54, 21, 54));
+  dat(1991, 'resume_life_p', moc(1, 15, 28, 30, 34, 35, 36, 36), 1);
+  dat(1992, 'firedamage_v', moc(1, 52, 20, 270), 0, moc(1, 52, 20, 315));
+  dat(1992, 'physicsenhance_p', moc(1, 8, 20, 134));
+  dat(1992, 'skill_attackradius', 120);
+  // JX giữ nguyên năm dòng này sau cấp 20, không kéo dài độ dốc cấp 19–20.
+  for (const [id, keys] of [[1970, ['attackspeed_yan_v', 'castspeed_yan_v', 'skill_misslenum_v']], [1977, ['skill_attackradius']], [1978, ['skill_attackradius']]]) {
+    for (const key of keys) {
+      const a = db[id]?.lv?.[key];
+      if (a?.[19]) for (let i = 20; i < 24; i++) a[i] = [...a[19]];
+    }
+  }
+  // Các dòng còn tăng sau cấp tối đa dùng mốc JX, không kéo dài sai số làm tròn.
+  for (const id of [1967, 1983]) {
+    const a = db[id]?.lv?.skill_skillexp_v, n = Number(db[id]?.max);
+    if (!a?.[n - 1] || !a[n - 2]) continue;
+    const tang = moc(n - 1, a[n - 2][0], n, a[n - 1][0]);
+    dat(id, 'skill_skillexp_v', x => x <= n ? a[x - 1][0] : tang(x));
+  }
+  dat(1963, 'seriesdamage_p', moc(1, 10, 20, 50, 21, 52));
+  dat(1963, 'physicsenhance_p', moc(1, 25, 20, 231));
+  dat(1963, 'deadlystrike_p', moc(1, 4, 20, 55));
+  dat(1963, 'firedamage_v', moc(1, 10, 20, 482), 0, moc(1, 10, 20, 482));
+  dat(1963, 'addskilldamage1', 1967, 0, moc(1, 1, 20, 65));
+  dat(1963, 'addskilldamage2', 1969, 0, moc(1, 1, 20, 54));
+  dat(1963, 'skill_cost_v', moc(1, 12, 20, 20));
+  dat(1964, 'addphysicsdamage_p', moc(1, 15, 20, 215), -1, 12);
+  dat(1964, 'attackratingenhance_p', moc(1, 20, 20, 320), -1);
+  dat(1964, 'addfiredamage_v', moc(1, 20, 30, 315), moc(1, 2160, 30, 6480));
+  dat(1965, 'sorbdamage_yan_p', moc(1, 10, 15, 8, 32, 25), 36);
+  dat(1965, 'allres_yan_p', moc(1, 1, 15, 4, 25, 15, 26, 15), 36);
+  dat(1965, 'anti_enhancehit_rate', moc(1, 1, 5, 2, 10, 3, 15, 4, 20, 5, 23, 6, 26, 7), 36);
+  dat(1967, 'seriesdamage_p', moc(1, 20, 15, 20, 20, 60, 21, 62));
+  dat(1967, 'physicsenhance_p', moc(1, 45, 20, 445));
+  dat(1967, 'deadlystrike_p', moc(1, 4, 20, 65));
+  dat(1967, 'firedamage_v', moc(1, 6, 15, 100, 20, 378), 0, moc(1, 6, 15, 100, 20, 378));
+  dat(1967, 'addskilldamage1', 1969, 0, moc(1, 1, 20, 30));
+  dat(1969, 'seriesdamage_p', moc(1, 40, 15, 40, 20, 80, 21, 82));
+  dat(1969, 'skill_cost_v', moc(1, 48, 20, 72, 23, 79));
+  dat(1969, 'skill_eventskilllevel', x => x);
+  dat(1970, 'skill_enhance', moc(1, 0, 20, 0, 21, -2, 40, -40, 41, -40), moc(1, 18, 20, 90, 21, 90));
+  dat(1970, 'seriesdamage_p', moc(1, 40, 15, 40, 20, 80, 21, 82));
+  dat(1971, 'autoreplyskill', x => 1973 * 256 + x, 10800, x => 216 * 256 + x);
+  dat(1971, 'skill_eventskilllevel', x => x);
+  dat(1971, 'skill_cost_v', moc(1, 48, 20, 72, 23, 79));
+  dat(1971, 'lifemax_p', moc(1, 5, 25, 60, 31, 70, 32, 70), 55296);
+  dat(1972, 'physicsenhance_p', moc(1, 5, 20, 55));
+  dat(1972, 'firedamage_v', moc(1, 5, 20, 50), 0, moc(1, 5, 20, 50));
+  dat(1972, 'addskilldamage1', 1963, 0, moc(1, 1, 20, 45));
+  dat(1972, 'addskilldamage2', 1967, 0, moc(1, 1, 20, 35));
+  dat(1972, 'addskilldamage3', 1969, 0, moc(1, 1, 20, 38));
+  dat(1972, 'skill_cost_v', moc(1, 12, 20, 20));
+  dat(1973, 'skill_enhance', moc(1, -1, 20, -20, 21, -22, 22, -24), moc(1, 18, 20, 90, 21, 90));
+  dat(1974, 'seriesdamage_p', moc(1, 1, 20, 10));
+  dat(1974, 'physicsenhance_p', moc(1, 10, 20, 55));
+  dat(1974, 'addskilldamage1', 1981, 0, moc(1, 1, 20, 40));
+  dat(1974, 'addskilldamage2', 1983, 0, moc(1, 1, 20, 35));
+  dat(1974, 'addskilldamage3', 1985, 0, moc(1, 1, 20, 32));
+  dat(1974, 'firedamage_v', moc(1, 10, 20, 100), 0, moc(1, 10, 20, 150));
+  dat(1975, 'addphysicsdamage_p', moc(1, 10, 20, 150), -1, 11);
+  dat(1976, 'autocastskill', x => 1989 * 256 + x, -1, 13924);
+  dat(1977, 'physicsenhance_p', moc(1, 26.25, 20, 225.75, 28, 309.75, 29, 350.75));
+  dat(1977, 'deadlystrike_p', moc(1, 4.2, 20, 84.0, 28, 117.60000000000001, 29, 133.39999999999998));
+  dat(1977, 'missle_speed_v', moc(1, 22, 20, 30, 21, 32, 22, 32));
+  dat(1978, 'physicsenhance_p', moc(1, 26.25, 20, 225.75, 28, 309.75, 29, 350.75));
+  dat(1978, 'deadlystrike_p', moc(1, 4.2, 20, 84.0, 28, 117.60000000000001, 29, 133.39999999999998));
+  dat(1978, 'missle_speed_v', moc(1, 22, 20, 30, 21, 32, 22, 32));
+  dat(1978, 'skill_eventskilllevel', x => x);
+  dat(1979, 'firedamage_v', moc(1, 70, 20, 360), 0, moc(1, 70, 20, 420));
+  dat(1979, 'physicsenhance_p', moc(1, 10, 20, 179));
+  dat(1979, 'addskilldamage1', 1983, 0, moc(1, 1, 20, 60));
+  dat(1979, 'skill_cost_v', moc(1, 28, 20, 48));
+  dat(1979, 'seriesdamage_p', moc(1, 10, 20, 50, 21, 52));
+  dat(1979, 'addskilldamage2', 1985, 0, moc(1, 1, 20, 50));
+  dat(1981, 'physicsenhance_p', moc(1, 25, 20, 231));
+  dat(1981, 'skill_cost_v', moc(1, 28, 20, 48));
+  dat(1981, 'firedamage_v', moc(1, 10, 20, 482), 0, moc(1, 10, 20, 482));
+  dat(1981, 'seriesdamage_p', moc(1, 10, 20, 50, 21, 52));
+  dat(1981, 'addskilldamage2', 1985, 0, moc(1, 1, 20, 32));
+  dat(1981, 'addskilldamage1', 1983, 0, moc(1, 1, 20, 35));
+  dat(1982, 'anti_do_hurt_p', x => x, moc(1, 18, 35, 90, 40, 126, 41, 126));
+  dat(1982, 'stuntimereduce_p', moc(1, 50, 35, 1000), moc(1, 18, 35, 90, 40, 126, 41, 126));
+  dat(1982, 'anti_do_stun_p', x => x, moc(1, 18, 35, 90, 40, 126, 41, 126));
+  dat(1982, 'skill_enhance', moc(1, 3, 35, 100, 36, 110), moc(1, 18, 35, 90, 40, 126, 41, 126));
+  dat(1983, 'physicsenhance_p', moc(1, 12.600000000000001, 15, 105.0, 20, 216.3, 28, 393.75, 29, 415.8));
+  dat(1983, 'skill_cost_v', moc(1, 30, 20, 50));
+  dat(1983, 'firedamage_v', moc(1, 73.5, 15, 157.5, 20, 299.25, 28, 526.0500000000001, 29, 607.1999999999999), 0, moc(1, 73.5, 15, 210.0, 20, 453.6, 28, 843.1500000000001, 29, 976.3499999999999));
+  dat(1983, 'addskilldamage1', 1985, 0, moc(1, 1, 20, 32));
+  dat(1983, 'seriesdamage_p', moc(1, 20, 15, 20, 20, 60, 21, 62));
+  dat(1984, 'attackrating_p', moc(1, 10, 20, 200));
+  dat(1985, 'skill_cost_v', moc(1, 18, 20, 55, 23, 66, 26, 72));
+  dat(1985, 'seriesdamage_p', moc(1, 40, 15, 40, 20, 80, 21, 82));
+  dat(1985, 'skill_eventskilllevel', x => x);
+  dat(1986, 'autoreplyskill', x => 1987 * 256 + x, -1, x => 270 * 256 + x);
+  dat(1988, 'lifereplenish_dec_p', moc(1, 1, 28, 25, 34, 30, 35, 30), moc(1, 18, 28, 108, 34, 162, 35, 162));
+  dat(1992, 'skill_cost_v', moc(1, 28, 20, 48));
+  dat(1992, 'seriesdamage_p', moc(1, 40, 15, 40, 20, 80, 21, 82));
+}
 export function suaVoCong(db) {
   if (db) db[KC_ID] = KHINH_CONG;
   if (db && db[NGU_TUYET_AN]) db[NGU_TUYET_AN].horse = 0;
@@ -325,6 +513,7 @@ export function suaVoCong(db) {
     }
     s.lv = lv;
   }
+  suaCapJXNim(db);
   return db;
 }
 // dòng thuộc tính của chiêu s ở cấp lv: { tên: [p1, p2, p3] } (cấp quá bảng: dòng cuối)
@@ -449,6 +638,16 @@ export function auraGhep(a, alv, sk) {
 // chiêu (skill_*, missle_*, addskilldamage…) không phải chỉ số.
 const NOT_STAT = /^(skill_|missle_|addskill|autoattackskill|autoreplyskill|autorescueskill|autodeathskill)/;
 export const statsOnly = (A) => Object.fromEntries(Object.entries(A).filter(([k]) => !NOT_STAT.test(k) && !DMG.test(k) && k !== "seriesdamage_p" && k !== "stun_p" && k !== "deadlystrike_p" && k !== "attackrating_p"));
+function vhStats(id, attrs) {
+  if (id !== 1980 && id !== 1971) return attrs;
+  const stats = { ...attrs };
+  const keys = id === 1980 ? ["attackspeed_v", "castspeed_v"] : ["lifemax_p", "lifemax_v"];
+  for (const key of keys) {
+    const yan = key.replace("_", "_yan_");
+    if (stats[key] && stats[yan]) delete stats[stats[key][0] >= stats[yan][0] ? yan : key];
+  }
+  return stats;
+}
 // ngoai = vòng sáng hỗ trợ của đồng đội đứng trong tầm [[mã, cấp, …]] (anh 29/10 — World.vongDoi)
 // anh 16/11 — Báo Đáp Ân Sư: cấp chiêu = cấp đã học + cấp Nhất Kỷ / Càn khôn đang có (rules.js skCong — không ghi vào hero.skills)
 export function skillB(hero, db, wk, buffs, auraId, ngoai, eq) {
@@ -459,12 +658,12 @@ export function skillB(hero, db, wk, buffs, auraId, ngoai, eq) {
     const stats = statsOnly(raw);
     if (+id === 1984) B.arPct += raw.attackrating_p?.[0] ?? 0;
     if (+id === 1964 && !stats.addfiredamage_v) B.elem.fire = (B.elem.fire ?? 0) + (raw.addfiredamage_v?.[0] ?? 0);
-    addAttrs(B, stats);
+    addAttrs(B, vhStats(+id, stats));
   } }
   for (const b of (buffs || new Map()).values()) {
     if (b.id === 1982) B.skillEnhance = (B.skillEnhance ?? 0) + (b.attrs.skill_enhance?.[0] ?? 0);
     if (b.id === 1376 || b.id === 1381) { const A = { ...b.attrs }; delete A.sorbdamage_yan_p; delete A.sorbdamage_p; addAttrs(B, A); }
-    else addAttrs(B, b.attrs);
+    else addAttrs(B, vhStats(b.id, b.attrs));
   }
   const a = auraId && db[auraId], alv = auraId ? sk[auraId] | 0 : 0;
   // vòng sáng đánh địch (Ngũ Độc Vô Hình Độc: độc + giảm tốc lên quái quanh mình — vcUpdate phát theo nhịp): dòng là của quái, không cộng
@@ -473,7 +672,7 @@ export function skillB(hero, db, wk, buffs, auraId, ngoai, eq) {
   const vong = new Map(), them = (id, lv) => { if (db[id] && lv > 0) vong.set(+id, Math.max(vong.get(+id) || 0, lv)); };
   if (a && alv > 0 && !a.target.enemy) { them(auraId, alv); for (const [id, lv] of auraGhep(a, alv, sk)) them(id, lv); }
   for (const [id, lv] of ngoai || []) if (db[id] && !(db[id].target && db[id].target.enemy)) them(id, lv);
-  for (const [id, lv] of vong) addAttrs(B, statsOnly(lvAttrs(db[id], lv)));
+  for (const [id, lv] of vong) addAttrs(B, vhStats(id, statsOnly(lvAttrs(db[id], lv))));
   return B;
 }
 // vòng sáng hỗ trợ: trạng thái chiêu con còn tác dụng bao lâu sau lần phát cuối (giây — anh 03/11 xoay vòng Nga My): p2 (số khung) của dòng
@@ -816,7 +1015,7 @@ export function installVoCong(World) {
       const tx = o.pt ? o.pt[0] : o.x + 1, ty = o.pt ? o.pt[1] : o.y, a0 = Math.atan2((ty - o.y) * 2, tx - o.x) || 0;
       const src = { id, lv, root: o.root, k, enemy: !!(s && s.target.enemy), depth: o.depth || 0, lap: o.lap || 1, who: o.who || null, once: o.once || null, ao: !!o.ao, goc: o.goc || null, ptA: o.ptA || null, tkA: o.tkA || null,
         luot: o.luot || ((o.depth || 0) === 0 && !o.who && GIOI_HAN_DON[id] ? { dem: new Map() } : null), // sổ giới hạn đòn mỗi lần ra chiêu (GIOI_HAN_DON)
-        fe: A.skill_flyevent || (k.ev && k.ev.fly ? [1, 10, k.ev.fly] : null) }; // fe: sự kiện bay (misStep — tính sẵn) // ptA: phân thân / bot ra chiêu (nhanvatmay.js — ptTrung; tkbot.js — tkTrung); tkA: đòn Tống Kim
+        fe: flyEvent(id, k, A) }; // fe: sự kiện bay (misStep — tính sẵn) // ptA: phân thân / bot ra chiêu (nhanvatmay.js — ptTrung; tkbot.js — tkTrung); tkA: đòn Tống Kim
       // chiêu cận chiến đánh nhiều đòn (Thiên Vương…): MỌI đạn của 1 nhát dùng chung sổ "đã trúng" -> mỗi con chỉ ăn 1 lần / nhát (anh 28/10
       // lần 3: Phá Thiên Trảm 1 nhát ra 3 đạn xếp hàng, cả 3 trúng 1 con thành 3 số sát thương — "vô địch quá"; Truy Phong Quyết 3 đạn xòe cũng vậy)
       const rk = this.P.vc.sk(o.root), chung = rk && rk.style === 1 && rk.form === 12 ? new Map() : null;
@@ -913,7 +1112,8 @@ export function installVoCong(World) {
           if (id === 1982 && p.hp > 0 && this.hero.fac === 11 && this.hero.facKey === "wuhuntang") {
             const lv = this.skLv(1984);
             if (lv > 0) {
-              const pct = lvAttrs(this.skDef(1991), lv).resume_life_p?.[0] || 0;
+              const [heal = 0, p2] = lvAttrs(this.skDef(1991), lv).resume_life_p || [];
+              const pct = p2 === 1 && this.skDef(1982)?.lv?.forbit_takemedicine ? 2 * heal : heal;
               p.hp = Math.min(p.hpMax, p.hp + p.hpMax * pct / 100 * this.hoiK());
             }
           }
@@ -1022,7 +1222,7 @@ export function installVoCong(World) {
       // "chặn / không" nên không tách được loại chặn đạn (rất ít ô) -> bỏ hẳn, như ám khí đòn thường vẫn bay
       if (moving && (m.x < 0 || m.y < 0 || m.x > this.map.w || m.y > this.map.h)) return this.misEnd(m, true);
       // sự kiện bay: mỗi p2 vòng gọi chiêu (skill_flyevent [bật, mỗi n vòng, mã])
-      const fe = m.src.fe !== undefined ? m.src.fe : lvAttrs(this.skDef(m.src.id), m.src.lv).skill_flyevent || (m.src.k.ev && m.src.k.ev.fly ? [1, 10, m.src.k.ev.fly] : null);
+      const fe = m.src.fe !== undefined ? m.src.fe : flyEvent(m.src.id, m.src.k, lvAttrs(this.skDef(m.src.id), m.src.lv));
       // anh 17/11 ("tốc đánh đường môn cao mà cảm giác đánh chậm lắm, bão vũ"): như engine KMissle (fly event khi (m_nCurrentLife − m_nStartLifeTime) % FlyEventTime == 0)
       // phát NGAY khung bay đầu tiên rồi mỗi fe[1] khung — trước chỉ phát ở mốc fe[1]: Bạo Vũ Lê Hoa (sống 36, mỗi 30) mất đợt mưa đầu, còn 1 đợt và trễ 1,7 giây
       if (fe && fe[0] && fe[2] && fe[1] > 0 && (!m.fe0 || Math.floor(m.t / fe[1]) > Math.floor(t0 / fe[1])) && (m.fe0 = 1)) this.fire(fe[2], this.evLv(m), { ao: m.src.ao, goc: m.src.goc, ptA: m.src.ptA, tkA: m.src.tkA, root: m.src.root, x: m.x, y: m.y, tgt: m.tgt, pt: [m.x + Math.cos(m.a), m.y + Math.sin(m.a) / 2], depth: m.src.depth + 1, who: m.src.who, once: m.src.once, luot: m.src.luot });
@@ -1465,7 +1665,7 @@ export function installVoCong(World) {
     },
     // bùa hại lên quái: dòng của chiêu (âm) trong p2 vòng (dài nhất); cùng chiêu thì thay
     vhHit(m, e, A) {
-      if (m.src.root === 1977 && m.src.id === 1978 && this.evOf(1978, m.src.lv, "collide") === 1988) {
+      if (m.src.root === 1977 && m.src.id === 1978 && (this.evOf(1978, m.src.lv, "collide") === 1988 || this.skDef(1978)?.sub?.collide === 1988)) {
         const lv = this.evLv(m);
         if (e === this.player) this.tkBuaMinh(1988, lv);
         else this.curseOn(e, 1988, lv, lvAttrs(this.skDef(1988), lv));
@@ -1725,6 +1925,8 @@ export function installVoCong(World) {
     buffOn(id, lv) {
       const s = this.skDef(id); if (!s) return;
       const L0 = lvAttrs(s, lv), A = statsOnly(L0);
+      const noDrugTicks = id === 1982 ? L0.forbit_takemedicine?.[1] : 0;
+      if (id === 1982) delete A.forbit_takemedicine;
       if (id === 1982 && L0.skill_enhance) A.skill_enhance = L0.skill_enhance;
       const procDur = (id === 1364 || id === 1369) ? L0.autoattackskill?.[1] : 0;
       const dur = Math.max(procDur > 0 ? procDur : 0, ...Object.values(A).map((v) => (v[1] > 0 ? v[1] : 0)));
@@ -1736,6 +1938,7 @@ export function installVoCong(World) {
       if (id === 1982 && A.lock_life) buff.lockUntil = this.time + A.lock_life[1] * TICK;
       if (id === 1982 && A.ignorenegativestate_p) buff.ignoreUntil = this.time + A.ignorenegativestate_p[1] * TICK;
       this.player.buffs.set(id, buff);
+      if (noDrugTicks > 0) this.player.vhNoDrugUntil = this.time + noDrugTicks * TICK;
       // ẩn thân (dòng hide [1, vòng] — Thúy Yên Ngự Tuyết Ẩn, anh 26/10 "chiêu tàng hình lỗi": bản đầu bỏ qua dòng này): quái không thấy, thôi
       // đuổi; ra chiêu / đánh là hiện hình (engine KNpc::DoSkill: m_Hide.nTime = 0)
       if (A.hide && A.hide[1] > 0) this.player.hideUntil = this.time + A.hide[1] * TICK;
