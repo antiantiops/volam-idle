@@ -1149,7 +1149,7 @@ export function installVoCong(World) {
       this.hutChieu(s, A, r.v);
       const lost = hpBefore - Math.max(0, e.hp);
       if (lost > 0 && p.hp > 0 && this.hero.fac === 11 && this.hero.facKey === "wuhuntang" &&
-          !this.tk && e.kind === "mob" && !e.dummy && !laBossVc(e) && !e.tkn && !e.tkb && !e.pt && !e.nhim && !e.vaDoi && !e.mcv &&
+          !this.tk && e.kind === "mob" && !e.dummy && !laBossVc(e) && !e.tkn && !e.tkb && !e.pt && !e.nhim && (!e.vaDoi || (e.qc === 1 && !e.vaPhong)) && !e.mcv &&
           [1972, 1974, 1977, 1963, 1979, 1981, 1983, 1967, 1985, 1969].includes(+m.src.root) && this.mobs.includes(e)) {
         const rank = Math.min(20, this.skLv(1976));
         if (rank >= 1) {
