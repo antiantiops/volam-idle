@@ -1,0 +1,38 @@
+--- a/may-chu/api.js
++++ b/may-chu/api.js
+@@ -1175,2 +1175,5 @@
+         DO.taoQua(hero, { ng: 'Nhập môn Vũ Hồn', mon: [{ k: 'meleeweapon:71', he: 3 }, { k: 'meleeweapon:81', he: 3 }] });
++      } else if (!hoc && ((hero.fac === 12 && hero.facKey === 'xiaoyao') || (hero.fac === 13 && hero.facKey === 'yangmen'))) {
++        hero.bag = [...(hero.bag || [])];
++        DO.taoQua(hero, { ng: hero.fac === 12 ? 'Nhập môn Tiêu Dao' : 'Nhập môn Dương Môn', mon: [{ k: hero.fac === 12 ? 'rangeweapon:31' : 'rangeweapon:41', he: f.series }] });
+       }
+--- a/src/game/main.js
++++ b/src/game/main.js
+@@ -4266,3 +4266,4 @@
+       + (fid === 11 ? " Cần chừa hai khoảng trống 2×4 ô trong túi để nhận hai vũ khí bậc 1: Đao Thuẫn và Thuẫn Đao." : "")
+-      + (fid === 13 ? " Điều kiện: từ cấp 10, hệ Kim, vô môn." : "")
++      + (fid === 12 ? " Cần chừa khoảng trống 1×4 ô trong túi để nhận Mộc Cầm." : "")
++      + (fid === 13 ? " Điều kiện: từ cấp 10, hệ Kim, vô môn. Cần chừa khoảng trống 2×3 ô trong túi để nhận Cung Dương Môn C1." : "")
+       + (fid === 14 ? " Điều kiện: từ cấp 10, hệ Mộc, vô môn." : "");
+@@ -4278,3 +4279,5 @@
+         for (const key of ["fac", "facKey", "camp", "rank", "series", "skills", "dpV"]) if (key in joined) h0[key] = key === "skills" ? { ...joined.skills } : joined[key];
+-        if (fid === 11 && joined.facKey === 'wuhuntang' && Array.isArray(joined.bag)) h0.bag = joined.bag;
++        if (((fid === 11 && joined.facKey === 'wuhuntang') ||
++             (!learning && ((fid === 12 && joined.facKey === 'xiaoyao') || (fid === 13 && joined.facKey === 'yangmen')))) &&
++            Array.isArray(joined.bag)) h0.bag = joined.bag;
+         h0.start = P.chr.start.find((s) => s.series === h0.series && s.sex === (h0.sex === "f" ? 1 : 0)) || h0.start;
+--- a/assets/data/vat-pham.json
++++ b/assets/data/vat-pham.json
+@@ -140,2 +140,12 @@
+     "s": 2
++   },
++   {
++    "k": "rangeweapon:41",
++    "gia": 75,
++    "s": 0
++   },
++   {
++    "k": "rangeweapon:42",
++    "gia": 201,
++    "s": 0
+    }
