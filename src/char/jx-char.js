@@ -410,7 +410,111 @@ export class JxChar {
   // opt: { act, dir 0..7, t (giây) | frame, ms, duration, x, y (điểm chân), scale, alpha, shadow (mặc định true),
   //        orderFn(sex, ai, dir, g, k) -> [mã] (chỉ để trang xem so cách đọc khác; game không dùng) }
   // Trả về { act, frame, n, top, missing } hoặc null nếu chưa tải xong bộ phận chuẩn.
+  _bowPixels(src) {
+    const pixels = src.getImageData(0, 0, 320, 320).data;
+    let left = 320, right = -1, top = 320, bottom = -1;
+    for (let p = 3; p < pixels.length; p += 4) if (pixels[p]) {
+      const x = (p >> 2) % 320, y = (p / 1280) | 0;
+      left = Math.min(left, x); right = Math.max(right, x);
+      top = Math.min(top, y); bottom = y;
+    }
+    if (right < 0) return null;
+    left--; top--;
+    const w = right - left + 2, h = bottom - top + 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = w * 3; canvas.height = h * 3;
+    const out = canvas.getContext('2d'), image = out.createImageData(w * 3, h * 3);
+    const dst = image.data, stride = w + 4;
+    const a = new Uint8Array(stride * (h + 4));
+    const lum = new Float32Array(a.length);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const p = ((top + y) * 320 + left + x) * 4, q = (y + 2) * stride + x + 2;
+      a[q] = pixels[p + 3];
+      lum[q] = .299 * pixels[p] + .587 * pixels[p + 1] + .114 * pixels[p + 2];
+    }
+    // Gaussian coverage only, sigma 1.45 at 3x. Group repeated samples by native pixel.
+    const weights = this._bowWeights ??= [-1, 0, 1].map(i => {
+      const row = [0, 0, 0, 0, 0];
+      let sum = 0;
+      for (let j = -4; j <= 4; j++) {
+        const weight = Math.exp(-.5 * (j / 1.45) ** 2);
+        row[2 + Math.round((i + j) / 3)] += weight;
+        sum += weight;
+      }
+      return row.map(v => v / sum);
+    });
+    const pitch = w * 3, tmp = new Float32Array(pitch * (h + 4));
+    for (let y = 0; y < h + 4; y++) for (let x = 0; x < pitch; x++) {
+      const q = y * stride + Math.floor(x / 3), f = weights[x % 3];
+      tmp[y * pitch + x] = f[0]*a[q] + f[1]*a[q+1] + f[2]*a[q+2] + f[3]*a[q+3] + f[4]*a[q+4];
+    }
+    const coverage = (p, f) => f[0]*tmp[p] + f[1]*tmp[p+pitch] + f[2]*tmp[p+2*pitch] + f[3]*tmp[p+3*pitch] + f[4]*tmp[p+4*pitch];
+    const neighbors = [-1, 1, -stride, stride, -stride-1, -stride+1, stride-1, stride+1];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const q = (y + 2) * stride + x + 2, alpha = a[q];
+      const base = y * pitch + 3 * x + 1;
+      const protect = (alpha && ((!a[q-1] && !a[q+1]) || (!a[q-stride] && !a[q+stride]))) || coverage(base, weights[1]) < 185;
+      const shade = d => a[q+d] === 255 ? lum[q+d] : lum[q];
+      const gx = shade(1) - shade(-1), gy = shade(stride) - shade(-stride);
+      const scale = Math.max(10, (Math.abs(gx) + Math.abs(gy)) / 14);
+      for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+        const d = ((3*y + 1 + j) * pitch + 3*x + 1 + i) * 4;
+        let opacity = alpha, color = q;
+        if (i || j) {
+          const v = j * stride;
+          const bilinear = (4*alpha + 2*a[q+i] + 2*a[q+v] + a[q+i+v]) / 9;
+          const soft = .75 * alpha + .25 * bilinear;
+          const t = Math.max(0, Math.min(1, (coverage(base+i, weights[j+1]) / 255 - .35) / .38));
+          opacity = Math.max(.72 * soft, 255 * t*t*(3-2*t));
+          if (protect) opacity = .85 * soft + .15 * opacity;
+          if (!alpha && opacity >= .5) {
+            let best = Infinity;
+            for (const delta of neighbors) if (a[q+delta]) {
+              const dy = Math.round(delta / stride), dx = delta - dy * stride;
+              const dist = (3*dx-i)**2 + (3*dy-j)**2;
+              if (dist < best) { best = dist; color = q + delta; }
+            }
+          }
+        }
+        if (opacity < .5 || !a[color]) continue;
+        const p = ((top + Math.floor(color / stride) - 2) * 320 + left + color % stride - 2) * 4;
+        const light = alpha === 255 ? Math.max(-7, Math.min(7, Math.round((gx*i + gy*j) / scale))) : 0;
+        for (let c = 0; c < 3; c++) dst[d+c] = pixels[p+c] + light;
+        dst[d+3] = opacity;
+      }
+    }
+    out.putImageData(image, 0, 0);
+    return { canvas, left, top, w, h };
+  }
+
+  _drawBow(ctx, look, opt, ai, dir, k, sc) {
+    const cache = this._bowFrames ??= new Map();
+    const stable = look.key != null && !look.wing && !opt.loc && !opt.orderFn && !look.custom && !opt.custom;
+    const key = stable && JSON.stringify([look.key, ai, dir, k, opt.frame != null]);
+    let entry = stable && cache.get(key);
+    if (!entry || entry.sheets.some(([fi, sheet]) => this._sheets.get(fi) !== sheet)) {
+      if (!this._bowSurface) {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 320;
+        this._bowSurface = canvas.getContext('2d', { willReadFrequently: true });
+      }
+      const src = this._bowSurface, pass = { sheets: [], stable };
+      src.clearRect(0, 0, 320, 320);
+      const result = this.draw(src, look, { ...opt, x: 160, y: 192, scale: 1, alpha: 1, shadow: false, _bowPass: pass });
+      const sprite = this._bowPixels(src);
+      entry = { result, sprite, sheets: pass.sheets };
+      if (pass.stable && result && !result.missing.length && sprite) {
+        if (cache.size >= 64) cache.delete(cache.keys().next().value);
+        cache.set(key, entry);
+      }
+    }
+    const { sprite, result } = entry;
+    if (sprite) ctx.drawImage(sprite.canvas, Math.round(opt.x + (sprite.left - 160) * sc), Math.round(opt.y + (sprite.top - 192) * sc), sprite.w * sc, sprite.h * sc);
+    return result && { ...result, missing: result.missing.slice(), top: result.top * sc };
+  }
+
   draw(ctx, look, opt) {
+    const originalLook = look;
     const effect = WING_EFFECTS[look.wing];
     if (effect) look = { ...look, wing: effect[0] };
     const ai = this.actIndex(look, opt.act);
@@ -420,6 +524,8 @@ export class JxChar {
     const MF = this.file(this.partFile(look, main, ai)), n = MF[3];
     const dir = (((opt.dir | 0) % 8) + 8) % 8, sc = opt.scale || 1;
     const k = opt.frame != null ? Math.max(0, Math.min(n - 1, opt.frame | 0)) : this.frameAt(n, name, opt.t, opt.ms, opt.duration);
+    const bow = !opt._bowPass && !opt.silhouette && this.meta.yangmenWear && ai >= 75 && ai <= 84 &&
+      this.file(this.partFile(look, 'body', ai))?.[0]?.startsWith('wear/ymbow/');
     const g = this.row(MF, dir) * n + k;
     const tOwn = opt.frame != null ? null : opt.t || 0;
     const pa = ctx.globalAlpha, ps = ctx.imageSmoothingEnabled;
@@ -437,6 +543,10 @@ export class JxChar {
     const per = offsets?.length / 32, gripIndex = offsets ? 4 * (dir * per + Math.floor(k * per / n)) : 0;
     const blit = (fi, own, fx, stretch = 1, side = -1) => {
       const F = this.file(fi), S = this._sheets.get(fi);
+      if (opt._bowPass) {
+        if (!S || (own && tOwn != null)) opt._bowPass.stable = false;
+        else opt._bowPass.sheets.push([fi, S]);
+      }
       if (!S) { pending = true; this._sheet(fi); return false; }
       const r = S.rects[this.partFrame(F, dir, k, n, tOwn, own)];
       if (!r) return false;
@@ -484,6 +594,15 @@ export class JxChar {
       }
     }
     if (opt.shadowOnly) { ctx.globalAlpha = pa; ctx.imageSmoothingEnabled = ps; return null; }
+    if (bow) {
+      try {
+        if (pending) this.ensure(originalLook, opt.act);
+        return this._drawBow(ctx, originalLook, opt, ai, dir, k, sc);
+      } finally {
+        ctx.globalAlpha = pa;
+        ctx.imageSmoothingEnabled = ps;
+      }
+    }
     const wing = look.wing && this._wingImage(look.wing).loaded, rear = dir >= 3 && dir <= 5;
     const rearDiagonal = rear && (dir === 3 || dir === 5) && look.wing === 6;
     const rearOnTop = rear && !rearDiagonal && (look.wing < 50 || (dir === 4 && (look.wing === 50 || look.wing === 51)));
