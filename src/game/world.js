@@ -365,6 +365,8 @@ export class World {
       }
       if (m.size) this.caveSpawns = m;
     }
+    this.localSpawn923 = zone.id === 923;
+    if (this.localSpawn923 && this.caveSpawns) this.diem = [...this.caveSpawns.values()].flat();
     if (this.caveSpawns && [917, 920, 921, 923].includes(zone.id)) {
       this.spawnBins = new Map();
       for (const [id, points] of this.caveSpawns) {
@@ -420,8 +422,10 @@ export class World {
       for (const s of reserved) if (s[0] === +id) add(s[4], s[5]);
       // ponytail: coarse spatial bins preserve native density; use native region IDs if catalog supplies them.
       const load = ([bin, pts]) => (count.get(bin) || 0) / pts.length;
-      for (const [, pts] of [...(bins || [])].sort((a, b) => load(a) - load(b))) {
-        spot = this.diemGan((x, y) => tranh(x, y) || reserved.some((s) => ldist(x, y, s[4], s[5]) < 90), null, pts);
+      const blocked = (x, y) => tranh(x, y) || reserved.some((s) => ldist(x, y, s[4], s[5]) < 90);
+      if (this.localSpawn923 && c) spot = this.diemGan(blocked, c, this.caveSpawns.get(+id) || []);
+      if (!spot) for (const [, pts] of [...(bins || [])].sort((a, b) => load(a) - load(b))) {
+        spot = this.diemGan(blocked, null, pts);
         if (spot) break;
       }
     }
@@ -480,7 +484,9 @@ export class World {
 
   diemGan(tranh, c, D = this.diem) {
     if (!D || !D.length) return null;
-    for (const r of [DIEM_R, DIEM_R * 1.6, Infinity]) {
+    const radii = [DIEM_R, DIEM_R * 1.6, Infinity];
+    if (this.localSpawn923) radii.unshift(550, 1000);
+    for (const r of radii) {
       const ds = D.filter(([x, y]) => (!c || ldist(x, y, c[0], c[1]) <= r) && !tranh(x, y));
       if (ds.length) { const [x, y] = ds[Math.floor(rand() * ds.length)]; return [x, y]; }
     }

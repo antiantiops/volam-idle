@@ -2100,6 +2100,17 @@ function diPld(di) {
   // trình duyệt còn bản danh sách bãi cũ (chưa có bãi máy chủ vừa thêm — vd đảo Tẩy Tủy): báo, không đứng im (anh 28/10)
   if (!z) { P.hud.canh("Trình duyệt chưa có bản đồ này — tải lại trang (F5) rồi nói chuyện lại với NPC"); return; }
   if (NPCD) NPCD.close();
+  if (z.id === 3360 && z.chiThuyen && !di.hoiSinh && laQc(z) && NPCD && !zoneLoad && hero.pld?.bac) {
+    const at = Array.isArray(di.at) ? di.at : null;
+    gotoZone(z, { at, chung: false }).then(() => {
+      if (world.zone.id !== 3360) return;
+      NPCD.choose("msgsel", "InfoText", richText(`Đã đến bờ Bắc. Ngươi muốn đánh quái riêng<enter>hay đánh chung với bot để nhận thêm<enter><color=yellow>${qcPct()}%<color> kinh nghiệm và ngân lượng?`, hero.name, z.n), [
+        ["Quái riêng", null],
+        [`Quái chung với bot (+${qcPct()}%)`, () => gotoZone(z, { at, chung: true }).catch(fail)]
+      ]);
+    }).catch(fail);
+    return;
+  }
   const at = Array.isArray(di.at) ? di.at : null, di1 = () => gotoZone(z, di.hoiSinh ? { revive: true, at } : { ...(at ? { at } : {}), ...(di.chung ? { chung: true } : {}) }).catch(fail); // chung: bản quái chung (Boss Sát thủ — công cụ thử)
   if (zoneLoad) zoneLoad.catch(() => {}).finally(di1); else di1();
 }
@@ -4203,8 +4214,8 @@ function xaPhuFn(id) {
     const z = P.maps.zones.find((x) => x.id === +id.split(":")[1]);
     if (!z || !moBai(z)) return { text: XE_KHONG, opts: [] };
     // khung lời client ngắt dòng giữa chữ (bản đầu "người chơi khá / c") -> tự xuống dòng, mỗi dòng ≤ ~50 ký tự
-    return { text: `${z.n} có hai bản,<enter>ngươi muốn vào bản nào?<enter><color=yellow>Quái riêng<color>: quái của riêng ngươi, như các bãi khác.<enter><color=yellow>Quái chung<color>: đánh chung bầy quái với người khác,<enter>thêm <color=yellow>${qcPct()}%<color> kinh nghiệm và ngân lượng.`,
-      opts: [["Quái riêng", () => xeToi(z, null, false)], [`Quái chung (+${qcPct()}%)`, () => xeToi(z, null, true)], ["Không đi đâu cả ", null]] };
+    return { text: `${z.n} có hai bản,<enter>ngươi muốn vào bản nào?<enter><color=yellow>Quái riêng<color>: quái của riêng ngươi, như các bãi khác.<enter><color=yellow>Quái chung<color>: đánh ${z.lo >= 70 ? "cùng người khác và bot" : "chung bầy quái với người khác"},<enter>thêm <color=yellow>${qcPct()}%<color> kinh nghiệm và ngân lượng.`,
+      opts: [["Quái riêng", () => xeToi(z, null, false)], [`Quái chung${z.lo >= 70 ? " với bot" : ""} (+${qcPct()}%)`, () => xeToi(z, null, true)], ["Không đi đâu cả ", null]] };
   }
   // "Khu vực luyện công" (anh 29/10 — game thêm, client không có): ô = 1 mốc cấp (bãi cùng cấp vào, như bản đồ chia 1–10, 10–20 …), chọn ô
   // thì ra các bãi của mốc đó. Chỉ bãi đủ cấp vào; bờ Bắc Phong Lăng Độ chỉ tới bằng thuyền nên không có
