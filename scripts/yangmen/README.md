@@ -46,3 +46,8 @@ node --input-type=module - < "$S/jx-nim.mjs"
 ```
 
 Giữ mốc cấp Web 10–70 và âm va chạm sẵn có cho `1805`/`1807` do nguồn không có `刀剑刺中声.wav`. Thuộc tính `skill_appendskillrandcomb` của `1786`/`1809` chỉ nạp dữ liệu, chưa có đường học chiến kỹ.
+
+### Sau bản 223a266
+Từ runtime 223a266, áp `patch --batch --forward --fuzz=0 -p1 < "$S/cadence.patch"`, lấy `src/game/skilltip.js` từ repo. Chạy `python3 "$S/req.py"` và dùng `overlay/assets/web/skill/skills.json` thay catalog trong bản dựng. Kiểm `sha256sum -c "$S/cadence.sha256"` và `node "$S/check.mjs"` từ thư mục bản dựng.
+
+14 chiêu dùng ReqLevel để tính trần cộng điểm; tier nhận chiêu vẫn 10–70. Năm trạng thái dùng interval SPR theo mili giây, không đổi tick chiến đấu. Chưa có đối chứng thời gian từ client chạy thật.

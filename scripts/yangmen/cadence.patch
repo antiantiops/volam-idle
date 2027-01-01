@@ -1,0 +1,8 @@
+--- a/src/game/vocong.js
++++ b/src/game/vocong.js
+@@ -2500,3 +2500,4 @@
+         const directional = (id === 238 || id === 239) && n % 8 === 0, count = directional ? n / 8 : n;
+-        const f = (directional ? (e.dir & 7) * count : 0) + Math.floor((this.time + (e.uid || 0) * 0.37) / TICK) % count;
++        const tick = st.interval > 0 && [266, 323, 324, 330, 331].includes(id) ? st.interval / 1000 : TICK;
++        const f = (directional ? (e.dir & 7) * count : 0) + Math.floor((this.time + (e.uid || 0) * 0.37) / tick) % count;
+         const behind = st.part === "Foot" || (st.part === "Body" && st.behind && f >= st.behind[0] && f < st.behind[1]);
