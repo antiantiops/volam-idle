@@ -236,14 +236,23 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
   const blank = () => out.push(["", W]);
   // tên gốc (giữ dấu cách cuối của skills.txt — tip.json nameRaw) + "(hệ X)" liền sau (ảnh game thật: "Vi Đà Hiến Xử(hệ Kim)")
   push(((T.nameRaw && T.nameRaw[id]) ?? s.n) + (s.series >= 0 && T.str[SERIES[s.series]] ? `(${T.str[SERIES[s.series]]})` : ""), Y);
-  // dòng 2: "Đẳng cấp yêu cầu: N" khi nhân vật chưa đủ cấp, không thì trống (ảnh game thật nhân vật cấp 1: Kim Quyên La Hán 120). Đã học
+  const yangBranch = [1766, 1768, 1771, 1775, 1777, 1780, 1783].includes(s.id) ? "Đường Cung"
+    : [1767, 1769, 1774, 1776, 1778, 1781, 1784].includes(s.id) ? "Đường Thương"
+    : [1770, 1772, 1773, 1779, 1782, 1787].includes(s.id) ? "Dùng chung" : "";
+  if (yangBranch) {
+    const cyan = rgb("Cyan");
+    push(yangBranch + (s.id === 1770 ? " · Cưỡi ngựa" : ""), cyan);
+    push(s.id === 1772 ? "Chủ động · Phụ trợ" : s.id === 1773 ? "Chủ động · Hồi phục"
+      : s.style === 3 ? "Bị động · Phụ trợ" : "Chủ động · Tấn công", cyan);
+  }
+  // "Đẳng cấp yêu cầu: N" khi nhân vật chưa đủ cấp, không thì trống (ảnh game thật nhân vật cấp 1: Kim Quyên La Hán 120). Đã học
   // (anh 29/10 — cấp chiêu theo cấp nhân vật như engine, rules.js capChieu): N = cấp nhân vật cần để cộng cấp kế = cấp yêu cầu + cấp đang có
   // chiêu luyện (opt.luyen — anh 29/10): lên cấp bằng độ luyện, không theo cấp nhân vật -> chỉ ghi cấp yêu cầu khi chưa học
   const can = lv > 0 ? (lv < (s.max || 20) && !opt.luyen ? (s.req || 0) + lv : 0) : s.req || 0;
   if (opt.heroLvl != null && can > opt.heroLvl) push(cf(T.str.G_SkillList_6, can)); else blank();
   for (const para of String(T.desc[id] ?? s.desc ?? "").split(/<enter>|\n/i)) for (const l of splitDesc(para)) push(l);
   // mô tả · 2 dòng trống · lưu phái · 1 dòng trống · cấp (3/3 ảnh game thật 24/10 đo theo dòng 13 điểm ảnh — TẠM: cả 3 ảnh là nhân vật cấp 1)
-  blank(); blank();
+  if (!yangBranch) { blank(); blank(); }
   if (id === 1380) push("Khí Tông · Nội công · Kiếm");
   else if ((id === 1965 && s.sub?.fly === 1966 && Number(s.attrib) === 1015) ||
            (id === 1982 && Number(s.attrib) === 9993 && !T.attrib[9993])) push("Võ công hỗ trợ chủ động");
