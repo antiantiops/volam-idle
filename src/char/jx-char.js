@@ -254,6 +254,24 @@ export class JxChar {
     }
     const id = look.parts[part];
     if (!id) return 0;
+    if (ai === 76 && look.sex === 'm' && !look.riding && !look.nativeYang &&
+        look.ids?.weapon === 350 && look.ids.armor === 10 && [7, 13, 19].includes(look.ids.helm) &&
+        ['body', 'head', 'hair', 'lhand', 'rhand'].includes(part)) {
+      const original = this.meta.sex.m.rows[part]?.[id]?.[3];
+      if (!this.file(original)) return 0;
+      this._v8Ids ??= new Map();
+      if (!this._v8Ids.has(original)) {
+        const arm = part === 'lhand' || part === 'rhand';
+        const native = arm ? this.meta.files.findIndex(([path]) =>
+          path === `wear/yangmen/ma_${part[0]}h_120_st11.png`) + 1 : 0;
+        if (arm && !native) return 0;
+        const fi = this.meta.files.push([...this.file(original)]);
+        this._v8Ids.set(original, fi);
+        this._v8Sources ??= new Map();
+        this._v8Sources.set(fi, { original, native, part });
+      }
+      return this._v8Ids.get(original);
+    }
     const weapon = part === "lweapon" || part === "rweapon";
     const row = weapon ? (look.weaponRow ?? id) : id;
     return this.meta.sex[look.sex].rows[part]?.[row]?.[weapon ? ai : this.outfitAct(look, ai)] || 0;
@@ -360,12 +378,111 @@ export class JxChar {
     for (let i = n - 1; i >= 0; i--) if (ms >= times[i]) return i;
     return 0;
   }
+  async _v8Sheet({ original, native, part }) {
+    const source = await this._sheet(original);
+    const target = native && await this._sheet(native);
+    if (!source || (native && (!target || target.rects.length !== source.rects.length)))
+      throw new Error(`Missing V8 frames: ${part}`);
+    const motion = [0, -1, -2, 0, 1, 2, 2, 2];
+    const round = x => {
+      const n = Math.floor(x);
+      return x - n === 0.5 && n % 2 === 0 ? n : Math.round(x);
+    };
+    const clamp = (x, bound) => Math.max(-bound, Math.min(bound, round(x)));
+    const offsets = [];
+    const rects = source.rects.map((r, i) => {
+      let tx = motion[Math.floor(i / 15)];
+      if (!native) return { ...r, ox: r.ox + tx };
+      const goal = target.rects[i];
+      const x = goal.ox + goal.w / 2 - (r.ox + r.w / 2);
+      const y = goal.oy + goal.h - (r.oy + r.h);
+      tx += clamp((x - tx) * 0.8, part === 'rhand' ? 3 : 2);
+      const ty = clamp(y * 0.45, 2);
+      const dx = clamp(x - tx, Math.min(12, Math.floor(r.h / 2)));
+      const dy = clamp(y - ty, Math.min(6, Math.floor(r.h / 4)));
+      offsets.push(dx);
+      return { ...r, ox: r.ox + tx + Math.min(0, dx), oy: r.oy + ty, w: r.w + Math.abs(dx), h: r.h + dy };
+    });
+    if (!native && part !== 'body') return { canvas: source.canvas, rects };
+    const quivers = [
+      [-4, -4, 11, 12], [3, -5, 10, 15], [7, -5, 5, 15], [9, -4, -6, 15],
+      [7, -2, -9, 13], [-2, 0, -10, 13], [-7, -3, -5, 14], [-9, -4, 6, 12],
+    ];
+    // Include both tips above the shoulder and the full tube even on narrow frames.
+    const pad = 15;
+    if (!native) for (const out of rects) {
+      out.ox -= pad;
+      out.oy -= pad;
+      out.w += 2 * pad;
+      out.h += 2 * pad;
+    }
+    const width = Math.max(...rects.map(r => r.w));
+    const height = Math.max(...rects.map(r => r.h));
+    const canvas = document.createElement('canvas');
+    canvas.width = 15 * width;
+    canvas.height = 8 * height;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    rects.forEach((out, i) => {
+      const r = source.rects[i];
+      out.x = i % 15 * width;
+      out.y = Math.floor(i / 15) * height;
+      if (!native) {
+        out.torso = { ...r, ox: out.ox + pad, x: out.x + pad, y: out.y + pad };
+        const dir = Math.floor(i / 15);
+        const [ax, ay, bx, by] = quivers[dir];
+        const x = out.x + pad, y = out.y + pad;
+        const body = () => ctx.drawImage(source.canvas, r.x, r.y, r.w, r.h, x, y, r.w, r.h);
+        const overlay = dir >= 2 && dir <= 4;
+        if (overlay) body();
+        // Project pixel centers onto tube axis and across its leather bands.
+        const length = Math.hypot(bx - ax, by - ay);
+        const ux = (bx - ax) / length, uy = (by - ay) / length;
+        const left = x + Math.floor(r.w / 2) + ax, top = y + ay;
+        for (let j = -5; j <= by - ay + 2; j++) {
+          for (let k = Math.min(-5, bx - ax - 2); k <= Math.max(5, bx - ax + 2); k++) {
+            const along = Math.round(k * ux + j * uy);
+            const across = Math.round(k * uy - j * ux);
+            if (along < -4 || along > Math.round(length) || Math.abs(across) > 2) continue;
+            if (along < 0) {
+              if (Math.abs(across) !== 1) continue;
+              ctx.fillStyle = along <= -3 ? '#eff6ff' : '#a4b4c0';
+            } else if (along === 0) {
+              ctx.fillStyle = across < 0 ? '#e0bb72' : '#a77a39';
+            } else {
+              ctx.fillStyle = Math.abs(across) === 2 || along === Math.round(length) ? '#13151a'
+                : across === -1 ? '#555963' : '#292b32';
+            }
+            ctx.fillRect(left + k, top + j, 1, 1);
+          }
+        }
+        if (!overlay) body();
+        return;
+      }
+      const dx = offsets[i];
+      const dy = out.h - r.h;
+      const shifts = Array.from({ length: r.h }, (_, y) => {
+        const t = y / Math.max(1, r.h - 1);
+        return t * t * (3 - 2 * t);
+      });
+      const positions = shifts.map((t, y) => y + dy * t);
+      let src = 0;
+      for (let y = 0; y < out.h; y++) {
+        while (src + 1 < r.h && 2 * y >= positions[src] + positions[src + 1]) src++;
+        ctx.drawImage(source.canvas, r.x, r.y + src, r.w, 1,
+          out.x + round(dx * shifts[src]) - Math.min(0, dx), out.y + y, r.w, 1);
+      }
+    });
+    return { canvas, rects };
+  }
   _sheet(fi) {
     const c = this._load.get(fi);
     if (c && (!c.failed || performance.now() - c.failed < RETRY_MS)) return c.p;
     const e = { p: null, failed: 0 };
     const F = this.file(fi), url = this.fileUrl(fi);
     e.p = (async () => {
+      const virtual = this._v8Sources?.get(fi);
+      if (virtual) return this._v8Sheet(virtual);
       if (!F[0].endsWith(".png")) return buildAtlas(decodeSpr(await layTep(url)), F[3]);
       const wear = F[0].startsWith("wear/");
       if (!wear) this._daoManifest ??= fetch(this.base + "daothuan/manifest.json")
@@ -633,7 +750,7 @@ export class JxChar {
         ctx.drawImage(src, r.x, r.y, r.w, r.h, Math.round(opt.x + (r.ox - ax) * scale + (side >= 0 && offsets ? offsets[gripIndex + side] * sc : 0)), Math.round(opt.y + ((r.oy - ay) * scale + dy + (side >= 0 && offsets ? offsets[gripIndex + side + 1] * sc : 0)) * heightScale), r.w * scale, r.h * scale * stretch * heightScale);
         if (fx || smoothVuHon) ctx.restore();
       }
-      return r;
+      return r.torso ?? r;
     };
     if (opt.shadow !== false) {
       const sh = this.shadowFile(look, ai);
@@ -683,7 +800,8 @@ export class JxChar {
     const drawWing = (() => {
       const S = bodyFile && this._sheets.get(bodyFile);
       if (!S) return;
-      const F = this.file(bodyFile), r = S.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
+      const F = this.file(bodyFile), cell = S.rects[this.partFrame(F, dir, k, n, tOwn, F[2] === 1 && F[3] !== n)];
+      const r = cell?.torso ?? cell;
       if (!r?.w || !r.h) return;
       if (split06) {
         const frame = this._wingFrame(wing.entry, opt.wingMs ?? performance.now());
