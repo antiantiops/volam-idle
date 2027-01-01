@@ -34,3 +34,15 @@ for t in combat los resist; do node --input-type=module - < "$S/$t.mjs"; done
 ```
 
 20 chiêu học được, 16 ID phụ. Không suy ra chiêu cấp 180 hoặc bảng kinh nghiệm mới từ cấp tối đa. Thử bậc 25 của 1787 bằng dữ liệu mô phỏng. Thương dùng `meleeweapon:31..40`, Cung dùng `rangeweapon:41..50`. Shop 37 giữ hai Thương trắng đầu, không thêm Cung vào shop hoặc sửa giá và tỷ lệ rơi.
+
+## Đối chiếu JX-Nim (`jx-nim.patch`)
+
+`src/game/skilltip.js` cập nhật trực tiếp trong repo. Hai tệp nền runtime `src/game/vocong.js` và `src/game/tkbot.js` áp bằng `jx-nim.patch` (dừng khi lệch nền hoặc có reject) và đối chiếu mã băm bằng `jx-nim.sha256`. 7 tệp SPR mới trong `assets/web/vocong/spr/` trích riêng từ bộ nguồn JX-Nim được phép sử dụng, không đưa vào Git.
+
+```sh
+patch --dry-run --batch --forward --fuzz=0 -p1 < "$S/jx-nim.patch"
+patch --batch --forward --fuzz=0 -p1 < "$S/jx-nim.patch"
+node --input-type=module - < "$S/jx-nim.mjs"
+```
+
+Giữ mốc cấp Web 10–70 và âm va chạm sẵn có cho `1805`/`1807` do nguồn không có `刀剑刺中声.wav`. Thuộc tính `skill_appendskillrandcomb` của `1786`/`1809` chỉ nạp dữ liệu, chưa có đường học chiến kỹ.

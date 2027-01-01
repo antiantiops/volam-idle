@@ -159,11 +159,13 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
       const p = at(s, shield ? "autoreplyskill" : "autoattackskill", L);
       const child = skills[(p?.[0] >> 8) & 65535], rank = p?.[0] & 255;
       if (child && rank && p[2] != null) {
-        const v = at(child, shield ? "staticmagicshield_p" : "skill_enhance", rank);
+        const life = shield ? at(child, "staticlifeshield_p", rank) : null;
+        const v = life?.[0] != null ? life : at(child, shield ? "staticmagicshield_p" : "skill_enhance", rank);
         const ignore = !shield && at(child, "anti_physicsres_p", rank)?.[0];
         if (v?.[0] != null && v[1] > 0) {
           note(`${shield ? "Khi trúng đòn" : "Khi đánh trúng mục tiêu"}: ${Math.min(100, p[2] & 255)}% cơ hội kích hoạt`);
-          note(shield ? `Mỗi điểm nội lực hấp thụ ${v[0] / 100} sát thương` : `Tăng ${v[0]}% công kỹ năng`);
+          note(life?.[0] != null ? `Lá chắn: ${v[0]}% sinh lực tối đa`
+            : shield ? `Mỗi điểm nội lực hấp thụ ${v[0] / 100} sát thương` : `Tăng ${v[0]}% công kỹ năng`);
           if (ignore) note(`Bỏ qua ${ignore}% kháng vật lý của mục tiêu`);
           note(`Thời gian duy trì: ${sec(v[1])}`);
           note(`Chờ kích hoạt lại: ${sec(p[2] >> 8)}`);
@@ -236,9 +238,9 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
   const blank = () => out.push(["", W]);
   // tên gốc (giữ dấu cách cuối của skills.txt — tip.json nameRaw) + "(hệ X)" liền sau (ảnh game thật: "Vi Đà Hiến Xử(hệ Kim)")
   push(((T.nameRaw && T.nameRaw[id]) ?? s.n) + (s.series >= 0 && T.str[SERIES[s.series]] ? `(${T.str[SERIES[s.series]]})` : ""), Y);
-  const yangBranch = [1766, 1768, 1771, 1775, 1777, 1780, 1783].includes(s.id) ? "Đường Cung"
-    : [1767, 1769, 1774, 1776, 1778, 1781, 1784].includes(s.id) ? "Đường Thương"
-    : [1770, 1772, 1773, 1779, 1782, 1787].includes(s.id) ? "Dùng chung" : "";
+  const yangBranch = [1766, 1768, 1771, 1773, 1775, 1777, 1780, 1783].includes(s.id) ? "Đường Cung"
+    : [1767, 1769, 1772, 1774, 1776, 1778, 1781, 1784].includes(s.id) ? "Đường Thương"
+    : [1770, 1779, 1782, 1787].includes(s.id) ? "Dùng chung" : "";
   if (yangBranch) {
     const cyan = rgb("Cyan");
     push(yangBranch + (s.id === 1770 ? " · Cưỡi ngựa" : ""), cyan);
@@ -289,7 +291,7 @@ export function skillTipHtml(T, skills, id, lv, opt = {}) {
     for (const x of b) push(x);
     if (b.length) blank();
   }
-  const wl = s.eqt >= -1 && T.weapon[s.eqt] != null, hl = s.horse === 1 ? T.str.G_Skills_42 : s.horse === 2 ? T.str.G_Skills_43 : null;
+  const wl = !yangBranch.startsWith("Đường ") && s.eqt >= -1 && T.weapon[s.eqt] != null, hl = s.horse === 1 ? T.str.G_Skills_42 : s.horse === 2 ? T.str.G_Skills_43 : null;
   if (wl) out.push([rich(cf(T.str.G_Skills_41)) + rich(T.weapon[s.eqt]), W]);
   if (hl) push(cf(hl));
   if (wl || hl) blank();

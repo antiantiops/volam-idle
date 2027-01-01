@@ -1,0 +1,247 @@
+--- a/src/game/vocong.js
++++ b/src/game/vocong.js
+@@ -189,2 +189,30 @@
+     this.base = base; this.M = M; this.files = new Map();
++    if (M.sk?.[1771] && M.mi && M.spr && M.st) {
++      for (const [key, w, h, cx, cy, n, dirs, interval, state, part, skill] of [
++        ['1d745311b0', 134, 136, 67, 98, 20, 1, 40, 266, 'Body', 1791],
++        ['01375fb973', 280, 280, 138, 180, 20, 1, 40, 331, 'Head', 1799],
++        ['de9429cbb4', 278, 166, 142, 91, 20, 1, 56, 330, 'Foot', 1795],
++        ['6b7b1b1821', 170, 115, 56, 130, 17, 1, 20, 323, 'Body', 1772],
++        ['0a1f982c47', 480, 308, 245, 169, 20, 1, 30, 324, 'Body', 1790],
++        ['0286792f7f', 320, 320, 160, 160, 144, 16, 40, 0],
++        ['0d2a590c8a', 320, 320, 160, 160, 144, 16, 1, 0],
++      ]) {
++        M.spr[key] = { w, h, cx, cy, n, dirs, interval, blend: 'alpha' };
++        if (!state) continue;
++        M.st[state] = { spr: key, n, dirs, interval, part, loop: true, behind: [0, 0] };
++        if (M.sk[skill]) M.sk[skill].state = state;
++      }
++      if (M.mi[469]) M.mi[469].life = 270;
++      if (M.sk[1772]) M.sk[1772].phys = M.sk[1772].tpc = 0;
++      if (M.sk[1790]) M.sk[1790].phys = 0;
++      if (M.sk[1808]) M.sk[1808].wait = 0;
++      if (M.mi[468]?.a?.[1]) M.mi[468].a[1].spr = '0d2a590c8a';
++      const baseMissile = M.mi[459];
++      if (M.sk[1804] && baseMissile?.a?.[1]) {
++        const a = baseMissile.a.slice();
++        a[1] = { ...a[1], spr: '0286792f7f' };
++        M.mi.ym1804 = { ...baseMissile, a };
++        M.sk[1804].mis = 'ym1804';
++      }
++    }
+     if (M.sk?.[1978] && M.spr && M.st) {
+@@ -406,2 +434,116 @@
+   }
++  for (const id of [1766, 1768, 1771, 1773, 1775, 1777, 1780, 1783, 1804]) if (db[id]) db[id].eqt = 104;
++  for (const id of [1767, 1769, 1772, 1774, 1776, 1778, 1781, 1784, 1805, 1806, 1807, 1808]) if (db[id]) db[id].eqt = 3;
++  for (const id of [1772, 1790]) if (db[id]) db[id].phys = 0;
++  if (db[1808]) db[1808].wait = 0;
++  for (const id of [1776, 1779]) dat(id, 'lifemax_p', moc(1, 35, 38, 190, 40, 200, 43, 220, 52, 280), -1);
++  dat(1777, 'lifemax_p', moc(1, 21, 25, 150, 30, 170, 31, 170), -1);
++  for (const id of [1769, 1778]) {
++    for (const row of db[id]?.lv?.addphysicsdamage_p ?? []) row[2] = 3;
++  }
++  bo(1790, 'autoattackskill');
++  dat(1790, 'autocastskill', x => 1789 * 256 + x, -1, 1892);
++  bo(1791, 'staticmagicshield_p');
++  dat(1791, 'staticlifeshield_p', 200, 90);
++  dat(1792, 'staticmagicshield_p', 300, 17, 0);
++  for (const id of [1786, 1809]) dat(id, 'skill_appendskillrandcomb', 2831, x => x, x => 54 * 256 + Math.floor(15 + 15 * (x - 1) / 19));
++  dat(1782, 'autoreplyskill', x => 1791 * 256 + x, -1,
++    x => moc(1, 720, 20, 540, 21, 540)(x) * 256 + moc(1, 20, 20, 60, 21, 60)(x));
++  datThem("1785","physicsenhance_p",[[5,0,0],[5,0,0],[5,0,0],[5,0,0]]);
++  datThem("1786","physicsenhance_p",[[104,0,0],[109,0,0],[114,0,0],[118,0,0]]);
++  datThem("1809","physicsenhance_p",[[104,0,0],[109,0,0],[114,0,0],[118,0,0]]);
++  dat(1787, 'autoattackskill', x => 1795 * 256 + Math.min(x, 25), -1, x => 180 * 256 + moc(1, 20, 20, 50, 21, 50)(x));
++  function datThem(id, k, rows) {
++    const s = db[id], a = s?.lv?.[k], n = Number(s?.max);
++    if (Array.isArray(a) && n > 0 && a.length >= n) a.splice(n, 4, ...rows);
++  }
++  datThem("1766","physicsenhance_p",[[24,0,0],[25,0,0],[26,0,0],[27,0,0]]);
++  datThem("1766","colddamage_v",[[157,0,157],[164,0,164],[171,0,171],[178,0,178]]);
++  datThem("1766","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1766","missle_speed_v",[[32,0,0],[32,0,0],[32,0,0],[32,0,0]]);
++  datThem("1766","skill_attackradius",[[515,0,0],[518,0,0],[522,0,0],[525,0,0]]);
++  datThem("1766","addskilldamage1",[[1780,0,63],[1780,0,66],[1780,0,69],[1780,0,72]]);
++  datThem("1766","addskilldamage2",[[1783,0,52],[1783,0,55],[1783,0,57],[1783,0,60]]);
++  datThem("1767","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1767","skill_cost_v",[[67,0,0],[70,0,0],[73,0,0],[76,0,0]]);
++  datThem("1767","addskilldamage1",[[1789,0,36],[1789,0,38],[1789,0,40],[1789,0,42]]);
++  datThem("1767","addskilldamage2",[[1781,0,63],[1781,0,66],[1781,0,69],[1781,0,72]]);
++  datThem("1767","addskilldamage3",[[1784,0,52],[1784,0,55],[1784,0,57],[1784,0,60]]);
++  datThem("1767","addskilldamage4",[[1807,0,63],[1807,0,66],[1807,0,69],[1807,0,72]]);
++  datThem("1767","addskilldamage5",[[1808,0,52],[1808,0,55],[1808,0,57],[1808,0,60]]);
++  datThem("1769","addphysicsdamage_p",[[330,-1,3],[345,-1,3],[360,-1,3],[376,-1,3]]);
++  datThem("1769","deadlystrikeenhance_p",[[15,-1,3],[16,-1,3],[17,-1,3],[17,-1,3]]);
++  datThem("1770","colddamage_v",[[232,0,232],[243,0,243],[253,0,253],[264,0,264]]);
++  datThem("1770","seriesdamage_p",[[52,0,0],[55,0,0],[57,0,0],[60,0,0]]);
++  datThem("1770","missle_speed_v",[[32,0,0],[32,0,0],[32,0,0],[32,0,0]]);
++  datThem("1770","skill_attackradius",[[600,0,0],[720,0,0],[840,0,0],[960,0,0]]);
++  datThem("1770","skill_cost_v",[[20,0,0],[21,0,0],[21,0,0],[22,0,0]]);
++  datThem("1770","skill_param1_v",[[24,0,0],[25,0,0],[26,0,0],[27,0,0]]);
++  datThem("1771","physicsenhance_p",[[18,0,0],[19,0,0],[20,0,0],[20,0,0]]);
++  datThem("1771","colddamage_v",[[155,0,155],[162,0,162],[169,0,169],[176,0,176]]);
++  datThem("1771","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1771","skill_cost_v",[[20,0,0],[20,0,0],[20,0,0],[21,0,0]]);
++  datThem("1771","addskilldamage1",[[1780,0,73],[1780,0,77],[1780,0,80],[1780,0,84]]);
++  datThem("1771","addskilldamage2",[[1783,0,61],[1783,0,64],[1783,0,67],[1783,0,70]]);
++  datThem("1772","physicsres_yan_p",[[13,5400,0],[14,5400,0],[14,5400,0],[15,5400,0]]);
++  datThem("1772","lightingres_yan_p",[[13,5400,0],[14,5400,0],[14,5400,0],[15,5400,0]]);
++  datThem("1772","fireres_yan_p",[[13,5400,0],[14,5400,0],[14,5400,0],[15,5400,0]]);
++  datThem("1772","ignoreskill_p",[[44,5400,0],[44,5400,0],[44,5400,0],[44,5400,0]]);
++  datThem("1772","skill_cost_v",[[41,0,0],[42,0,0],[44,0,0],[45,0,0]]);
++  datThem("1773","sorbdamage_yan_p",[[5,90,0],[5,90,0],[5,90,0],[5,90,0]]);
++  datThem("1773","lifereplenish_p",[[29,90,0],[29,90,0],[29,90,0],[29,90,0]]);
++  datThem("1774","physicsenhance_p",[[511,0,0],[564,0,0],[617,0,0],[670,0,0]]);
++  datThem("1774","colddamage_v",[[155,0,155],[162,0,162],[169,0,169],[176,0,176]]);
++  datThem("1774","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1774","skill_cost_v",[[20,0,0],[20,0,0],[20,0,0],[21,0,0]]);
++  datThem("1774","addskilldamage1",[[1781,0,73],[1781,0,77],[1781,0,80],[1781,0,84]]);
++  datThem("1774","addskilldamage2",[[1784,0,61],[1784,0,64],[1784,0,67],[1784,0,70]]);
++  datThem("1774","addskilldamage3",[[1807,0,73],[1807,0,77],[1807,0,80],[1807,0,84]]);
++  datThem("1774","addskilldamage4",[[1808,0,61],[1808,0,64],[1808,0,67],[1808,0,70]]);
++  datThem("1776","deadlystrikeenhance_p",[[40,-1,3],[40,-1,3],[40,-1,3],[40,-1,3]]);
++  datThem("1778","allres_p",[[4,-1,0],[4,-1,0],[4,-1,0],[4,-1,0]]);
++  datThem("1779","do_hurt_p",[[18,-1,0],[18,-1,0],[18,-1,0],[18,-1,0]]);
++  datThem("1779","addphysicsdamage_p",[[186,-1,6],[192,-1,6],[198,-1,6],[203,-1,6]]);
++  datThem("1779","magicdamage_p",[[17,-1,6],[17,-1,6],[18,-1,6],[18,-1,6]]);
++  datThem("1779","enhancehit_effect",[[6,-1,0],[6,-1,0],[7,-1,0],[7,-1,0]]);
++  datThem("1780","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1780","stun_p",[[42,30,0],[44,33,0],[46,36,0],[48,39,0]]);
++  datThem("1780","skill_cost_v",[[31,0,0],[32,0,0],[33,0,0],[34,0,0]]);
++  datThem("1780","addskilldamage1",[[1783,0,47],[1783,0,49],[1783,0,51],[1783,0,54]]);
++  datThem("1781","physicsenhance_p",[[951,0,0],[1058,0,0],[1164,0,0],[1271,0,0]]);
++  datThem("1781","colddamage_v",[[155,0,155],[162,0,162],[169,0,169],[176,0,176]]);
++  datThem("1781","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1781","deadlystrike_p",[[41,0,0],[43,0,0],[45,0,0],[47,0,0]]);
++  datThem("1781","skill_cost_v",[[31,0,0],[32,0,0],[33,0,0],[34,0,0]]);
++  datThem("1781","addskilldamage1",[[1784,0,47],[1784,0,49],[1784,0,51],[1784,0,54]]);
++  datThem("1781","addskilldamage2",[[1808,0,47],[1808,0,49],[1808,0,51],[1808,0,54]]);
++  datThem("1783","physicsenhance_p",[[37,0,0],[37,0,0],[38,0,0],[39,0,0]]);
++  datThem("1783","seriesdamage_p",[[82,0,0],[84,0,0],[86,0,0],[88,0,0]]);
++  datThem("1783","skill_cost_v",[[38,0,0],[40,0,0],[43,0,0],[45,0,0]]);
++  datThem("1783","colddamage_v",[[267,0,267],[279,0,279],[292,0,292],[304,0,304]]);
++  datThem("1784","physicsenhance_p",[[717,0,0],[750,0,0],[783,0,0],[817,0,0]]);
++  datThem("1784","seriesdamage_p",[[82,0,0],[84,0,0],[86,0,0],[88,0,0]]);
++  datThem("1784","deadlystrike_p",[[54,0,0],[59,0,0],[64,0,0],[66,0,0]]);
++  datThem("1784","skill_cost_v",[[38,0,0],[40,0,0],[43,0,0],[45,0,0]]);
++  datThem("1788","colddamage_v",[[232,0,232],[243,0,243],[253,0,253],[264,0,264]]);
++  datThem("1788","seriesdamage_p",[[52,0,0],[55,0,0],[57,0,0],[60,0,0]]);
++  datThem("1789","physicsenhance_p",[[511,0,0],[564,0,0],[617,0,0],[670,0,0]]);
++  datThem("1789","colddamage_v",[[155,0,155],[162,0,162],[169,0,169],[176,0,176]]);
++  datThem("1789","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1795","anti_physicsres_p",[[13,63,0],[13,63,0],[13,63,0],[13,63,0]]);
++  datThem("1798","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1804","physicsenhance_p",[[18,0,0],[19,0,0],[20,0,0],[20,0,0]]);
++  datThem("1804","colddamage_v",[[155,0,155],[162,0,162],[169,0,169],[176,0,176]]);
++  datThem("1804","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1805","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1806","physicsenhance_p",[[511,0,0],[564,0,0],[617,0,0],[670,0,0]]);
++  datThem("1806","colddamage_v",[[155,0,155],[162,0,162],[169,0,169],[176,0,176]]);
++  datThem("1806","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1807","physicsenhance_p",[[951,0,0],[1058,0,0],[1164,0,0],[1271,0,0]]);
++  datThem("1807","colddamage_v",[[155,0,155],[162,0,162],[169,0,169],[176,0,176]]);
++  datThem("1807","seriesdamage_p",[[62,0,0],[64,0,0],[66,0,0],[68,0,0]]);
++  datThem("1807","deadlystrike_p",[[41,0,0],[43,0,0],[45,0,0],[47,0,0]]);
++  datThem("1808","physicsenhance_p",[[717,0,0],[750,0,0],[783,0,0],[817,0,0]]);
++  datThem("1808","seriesdamage_p",[[82,0,0],[84,0,0],[86,0,0],[88,0,0]]);
++  datThem("1808","deadlystrike_p",[[54,0,0],[59,0,0],[64,0,0],[66,0,0]]);
+   const exp = x => x <= 18 ? 50 * (x + 1) * (x + 2) : 21400 - 400 * (x - 19);
+@@ -841,2 +983,14 @@
+   Object.assign(World.prototype, {
++    yangmenBowK(s) {
++      if (this.hero?.fac !== 13 || this.hero.facKey !== "yangmen" || s.phys ||
++          ![1766, 1770, 1771, 1780, 1783, 1788, 1798, 1804].includes(s.id)) return 1;
++      let sum = 0;
++      for (const id of this.wk === 104 ? [1768, 1777, 1779] : [1779]) {
++        const def = this.skDef(id);
++        if (!def) continue;
++        const lv = this.skLv(id);
++        if (lv > 0) sum += lvAttrs(def, lv).magicdamage_p?.[0] ?? 0;
++      }
++      return 1 + sum / 100;
++    },
+     // cấp đang học của chiêu id (0 = chưa học); anh 16/11 — Báo Đáp Ân Sư + cấp kỹ năng từ trang bị (rules.js ccCong / capChieuTrangBi — chiêu đã học,
+@@ -1287,2 +1441,9 @@
+         let ch = false;
++        if (this.hero?.fac === 13 && this.hero.facKey === "yangmen") {
++          const b = p.buffs.get(1790);
++          while (b?.pulseStep && p.hp > 0 && p.buffs.get(1790) === b && b.nextPulse <= this.time && b.nextPulse < b.until) {
++            b.nextPulse += b.pulseStep;
++            this.trigCast(b.pulseSkill >> 8, b.pulseSkill & 255, null);
++          }
++        }
+         for (const [id, b] of p.buffs) if (b.until <= this.time || p.hp <= 0) {
+@@ -1718,2 +1879,12 @@
+       const p = this.player; let k = 0;
++      if (v > 0 && this.hero?.fac === 13 && this.hero.facKey === "yangmen") {
++        const b = p.buffs.get(1791);
++        if (b?.lifeShield > 0 && b.until > this.time) {
++          const absorbed = Math.min(v, b.lifeShield);
++          b.lifeShield -= absorbed;
++          if (!b.lifeShield) p.buffs.delete(1791);
++          v -= absorbed;
++          if (!v) return 0;
++        }
++      }
+       for (const b of p.buffs.values()) if (b.until > this.time && b.attrs.staticmagicshield_p) k = Math.max(k, b.attrs.staticmagicshield_p[0] / 100);
+@@ -1785,3 +1956,4 @@
+       const A = lvAttrs(s, lv), e = A.physicsenhance_p ? 1 + (A.physicsenhance_p[0] + (this.vhExtra(id)?.physicsenhance_p[0] ?? 0)) / 100 : 0, sup = 1 + (((this.vcSupport && this.vcSupport[id]) || 0) + ((p && p.skillEnhance) || 0)) / 100;
+-      let lo = p.dmg[0] * e, hi = p.dmg[1] * e;
++      const bowK = this.yangmenBowK(s);
++      let lo = p.dmg[0] * e * bowK, hi = p.dmg[1] * e * bowK;
+       if (A.physicsdamage_v) { lo += A.physicsdamage_v[0]; hi += A.physicsdamage_v[2] || A.physicsdamage_v[0]; }
+@@ -1830,2 +2002,5 @@
+       const heavy = rate > 0 && Math.random() * 100 < rate;
++      const lv1779 = this.hero?.fac === 13 && this.hero.facKey === "yangmen" ? this.skLv(1779) : 0;
++      const heavyEffect = lv1779 > 0 ? (lvAttrs(this.skDef(1779), lv1779).enhancehit_effect?.[0] ?? 0) : 0;
++      const heavyMultiplier = (200 + heavyEffect) / 100;
+       let v = 0, cold = 0;
+@@ -1835,3 +2010,3 @@
+       if (A.physicsenhance_p || A.physicsdamage_v || vlNoi) {
+-        let ph = A.physicsenhance_p ? ri(p.dmg[0], p.dmg[1]) * (1 + (A.physicsenhance_p[0] + (this.vhExtra(src.id)?.physicsenhance_p[0] ?? 0)) / 100) : 0;
++        let ph = A.physicsenhance_p ? ri(p.dmg[0], p.dmg[1]) * (1 + (A.physicsenhance_p[0] + (this.vhExtra(src.id)?.physicsenhance_p[0] ?? 0)) / 100) * this.yangmenBowK(s) : 0;
+         if (A.physicsdamage_v) ph += ri(A.physicsdamage_v[0], A.physicsdamage_v[2] || A.physicsdamage_v[0]);
+@@ -1839,3 +2014,3 @@
+         // ponytail: native heavy scaling covers only verified physical/cold raw lanes; add other lanes only with native evidence.
+-        if (heavy) ph = Math.trunc(ph * 2);
++        if (heavy) ph = Math.trunc(ph * heavyMultiplier);
+         const buff1795 = this.hero?.fac === 13 && this.hero.facKey === "yangmen" && p.buffs?.get(1795);
+@@ -1845,3 +2020,3 @@
+       for (const [t, lo, hi] of this.elemOf(s, A)) {
+-        const raw = heavy && t === "cold" ? rnd(Math.trunc(lo * 2), Math.trunc(hi * 2)) : rnd(lo, hi);
++        const raw = heavy && t === "cold" ? rnd(Math.trunc(lo * heavyMultiplier), Math.trunc(hi * heavyMultiplier)) : rnd(lo, hi);
+         const x = Math.max(0, (raw * (100 - this.mobRes(e, t))) / 100);
+@@ -1865,3 +2040,3 @@
+       }
+-      return { v: Math.max(1, Math.floor(v)), crit, cold, hurt: k.doHurt || 0, noi: s.phys === 0, xa: !s.melee };
++      return { v: Math.max(1, Math.floor(v)), crit, cold, hurt: Math.min(100, (k.doHurt || 0) + (lv1779 > 0 ? lvAttrs(this.skDef(1779), lv1779).do_hurt_p?.[0] ?? 0 : 0)), noi: s.phys === 0, xa: !s.melee };
+     },
+@@ -2133,2 +2308,4 @@
+       if (id === 1895 && L0.add_damage_p) A.add_damage_p = L0.add_damage_p;
++      const isYangmen = this.hero?.fac === 13 && this.hero.facKey === "yangmen";
++      if (isYangmen && id === 1791 && L0.staticlifeshield_p) A.staticlifeshield_p = L0.staticlifeshield_p;
+       const procDur = (id === 1364 || id === 1369) ? L0.autoattackskill?.[1] : 0;
+@@ -2140,2 +2317,8 @@
+       const buff = { id, lv, attrs: A, until: this.time + dur * TICK, st: k ? k.state : 0 };
++      if (isYangmen && id === 1791 && A.staticlifeshield_p) buff.lifeShield = Math.floor(this.player.hpMax * A.staticlifeshield_p[0] / 100);
++      if (isYangmen && id === 1790 && (L0.autocastskill?.[2] >> 8) > 0) {
++        buff.pulseSkill = L0.autocastskill[0];
++        buff.pulseStep = (L0.autocastskill[2] >> 8) * TICK;
++        buff.nextPulse = this.time + buff.pulseStep;
++      }
+       if (id === 1982 && A.lock_life) buff.lockUntil = this.time + A.lock_life[1] * TICK;
+--- a/src/game/tkbot.js
++++ b/src/game/tkbot.js
+@@ -278,3 +278,3 @@
+   const coThe = fac === "yangmen" || mingjiao
+-    ? Object.entries({ ...F.tiers, ...F.books }).filter(([level]) => Number(level) <= (mingjiao ? Math.min(L, 150) : L)).flatMap(([, ids]) => ids).filter((id) => db[id] && (mingjiao ? eqtOk(db[id], wk) : id !== 1770))
++    ? Object.entries({ ...F.tiers, ...F.books }).filter(([level]) => Number(level) <= (mingjiao ? Math.min(L, 150) : L)).flatMap(([, ids]) => ids).filter((id) => db[id] && (mingjiao || id !== 1770) && eqtOk(db[id], wk))
+     : F.skills.filter((id) => (fac !== "yangmen" || id !== 1770) && db[id] && (db[id].req || 0) <= L && (db[id].req || 0) <= 120);
+@@ -429,2 +429,5 @@
+       const A = lvAttrs(sd, lv), neg = buaAm(A, id), dur = Math.max(0, ...Object.values(A).map((v) => (v[1] > 0 ? v[1] : 0)));
++      const guard = this.hero?.fac === 13 && this.hero.facKey === "yangmen" && p.buffs?.get(1772);
++      if (guard?.until > this.time && Object.keys(neg).some(k => /^(all|physics|cold|fire|lighting|poison)res(max)?(_yan)?_p$/.test(k))
++          && Math.random() * 100 < (guard.attrs.ignoreskill_p?.[0] || 0)) return;
+       if (A.poison2decmana_p) this.heroMatNoi(A.poison2decmana_p);
