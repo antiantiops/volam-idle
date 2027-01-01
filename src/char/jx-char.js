@@ -599,13 +599,31 @@ export class JxChar {
       if (r.w && r.h) {
         // opt.loc: tô màu choáng / chậm / độc cả người (bản giữ sẵn — spr.js anhLoc; bộ phận hiệu ứng cộng sáng giữ nguyên)
         let src = fx && fx.color != null ? this._tinted(fi, S, fx.color) : opt.loc && !fx ? anhLoc(S, opt.loc) : S.canvas;
-        if (yang && look.yangArmor && !fx && !opt.loc && !opt.silhouette && F[0].startsWith('wear/ymbow/')) {
-          const body = fi === this.partFile(look, 'body', ai);
-          if (body || fi === this.partFile(look, 'lhand', ai) || fi === this.partFile(look, 'rhand', ai))
-            src = this._yangWear(S, !body);
-        }
         const scale = F[6] === 0.75 ? sc * 0.75 : sc;
         if (opt.silhouette && side >= 0) return r;
+        if (yang && look.yangArmor && !fx && F[0].startsWith('wear/ymbow/')) {
+          const body = fi === this.partFile(look, 'body', ai);
+          if (body || fi === this.partFile(look, 'lhand', ai) || fi === this.partFile(look, 'rhand', ai)) {
+            if (!opt.loc && !opt.silhouette) src = this._yangWear(S, !body);
+            const ref = (ai === 75 || ai === 76) && S.rects[this.partFrame(F, dir, 0, n, null, own)];
+            if (ref?.w && ref.h) {
+              const x = Math.round(opt.x + ((body ? ref : r).ox - ax) * scale);
+              const y = Math.round(opt.y + ((body ? ref : r).oy - ay) * scale);
+              const shift = body ? Math.max(-2, Math.min(2, r.oy - ref.oy)) : 0;
+              const waist = Math.floor(ref.h * 0.42);
+              const strip = (top, h, offset = 0, height = h) => ctx.drawImage(src, ref.x, ref.y + top, ref.w, h, x, y + (top + offset) * scale, ref.w * scale, height * scale);
+              ctx.save();
+              ctx.imageSmoothingEnabled = false;
+              if (shift && waist > 4) {
+                strip(0, waist - 4, shift);
+                strip(waist - 4, 4, shift, 4 - shift);
+                strip(waist, ref.h - waist);
+              } else strip(0, ref.h);
+              ctx.restore();
+              return r;
+            }
+          }
+        }
         const wear = smoothVuHon && F[0].startsWith('wear/');
         if (fx || smoothVuHon) ctx.save();
         if (fx) ctx.globalCompositeOperation = "lighter";
