@@ -2115,7 +2115,7 @@ export class World {
     if (n.devXuyenKhong) return;
     if (n.obj) { const top = this.P.roi ? this.P.roi.draw(ctx, n.obj, n.t, n.x, n.y) : null; n.top = top ?? n.y - 70; return; } // vật bản đồ: hình lặp của kho vật
     if (n.script === 's1:nhap-13') {
-      n.yangLook ??= this.P.jx.look({ sex: 'm', helm: 12, armor: 1, weapon: 350 });
+      n.yangLook ??= this.P.jx.look({ sex: 'm', weapon: 350 });
       const pose = this.P.jx.draw(ctx, n.yangLook, { act: 'NormalStand1', dir: 0, t: n.t, x: n.x, y: n.y });
       if (pose) { n.top = n.y - 68; return; } // Fixed idle pose: Yangmen atlas lacks height metadata.
     }

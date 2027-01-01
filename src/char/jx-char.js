@@ -127,7 +127,8 @@ export class JxChar {
     const nativeWeapon = this.meta.nativeWeapons?.includes(ids.weapon);
     const weaponRow = nativeWeapon && (ids.weapon === 211 || ids.weapon === 212) && req.weaponSkin !== ids.weapon ? ids.weapon + 8 : ids.weapon;
     const vuHonBot = req.vuHonBot === true && nativeWeapon && !riding;
-    return { sex, ids, parts, riding, notes, wing, weaponRow, vuHonBot, key: `${sex}|${JSON.stringify(parts)}|wing:${wing}${nativeWeapon ? `|weaponRow:${weaponRow}` : ""}${vuHonBot ? "|vuHonBot" : ""}` };
+    const nativeYang = !req.armor && !req.helm && ids.weapon === 350 && !!this.meta.yangmenWear;
+    return { sex, ids, parts, riding, notes, wing, weaponRow, vuHonBot, nativeYang, key: `${sex}|${JSON.stringify(parts)}|wing:${wing}${nativeWeapon ? `|weaponRow:${weaponRow}` : ""}${vuHonBot ? "|vuHonBot" : ""}${nativeYang ? "|nativeYang" : ""}` };
   }
 
   // ---------- động tác ----------
@@ -201,6 +202,14 @@ export class JxChar {
       look.parts.rweapon === look.ids.weapon && this.meta.vuHon?.[look.sex]?.[look.weaponRow]?.[ai];
   }
   partFile(look, part, ai) {
+    if (look.nativeYang && ai >= 75 && ai <= 84) {
+      const code = { body: 'bd', head: 'hd', lhand: 'lh', rhand: 'rh' }[part];
+      if (code) {
+        const act = ['st10', 'st11', 'wk07', 'rn08', 'ij07', 'de07', 'at12', 'at13', 'mg08', 'ha03'][ai - 75];
+        this._yangFiles ??= new Map(this.meta.files.map((F, i) => [F[0], i + 1]));
+        return this._yangFiles.get(`wear/yangmen/${look.sex === 'f' ? 'fm' : 'ma'}_${code}_120_${act}.png`) || 0;
+      }
+    }
     const map = this.vuHonMap(look, ai);
     if (map) {
       if (look.vuHonBot) return map[part] || 0;
