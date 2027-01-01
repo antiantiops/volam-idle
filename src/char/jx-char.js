@@ -128,7 +128,9 @@ export class JxChar {
     const weaponRow = nativeWeapon && (ids.weapon === 211 || ids.weapon === 212) && req.weaponSkin !== ids.weapon ? ids.weapon + 8 : ids.weapon;
     const vuHonBot = req.vuHonBot === true && nativeWeapon && !riding;
     const nativeYang = !req.armor && !req.helm && ids.weapon === 350 && !!this.meta.yangmenWear;
-    return { sex, ids, parts, riding, notes, wing, weaponRow, vuHonBot, nativeYang, key: `${sex}|${JSON.stringify(parts)}|wing:${wing}${nativeWeapon ? `|weaponRow:${weaponRow}` : ""}${vuHonBot ? "|vuHonBot" : ""}${nativeYang ? "|nativeYang" : ""}` };
+    const yangArmor = ids.weapon === 350 && (req.armor === 13 || req.armor === 34);
+    const yangHead = yangArmor && !req.helm && !!this.meta.yangmenWear;
+    return { sex, ids, parts, riding, notes, wing, weaponRow, vuHonBot, nativeYang, yangArmor, yangHead, key: `${sex}|${JSON.stringify(parts)}|wing:${wing}${nativeWeapon ? `|weaponRow:${weaponRow}` : ""}${vuHonBot ? "|vuHonBot" : ""}${nativeYang ? "|nativeYang" : ""}${yangArmor ? `|yangArmor:${req.armor}` : ""}${yangHead ? "|yangHead" : ""}` };
   }
 
   // ---------- động tác ----------
@@ -201,8 +203,41 @@ export class JxChar {
     return !look.riding && this.meta.nativeWeapons?.includes(look.ids?.weapon) &&
       look.parts.rweapon === look.ids.weapon && this.meta.vuHon?.[look.sex]?.[look.weaponRow]?.[ai];
   }
+  _yangWear(S, hand) {
+    this._yangLit ??= new WeakMap();
+    const cached = this._yangLit.get(S);
+    if (cached) return cached;
+    const canvas = document.createElement('canvas');
+    const w = canvas.width = S.canvas.width, h = canvas.height = S.canvas.height;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(S.canvas, 0, 0);
+    const image = ctx.getImageData(0, 0, w, h), dst = image.data, src = dst.slice();
+    const light = i => (src[i] + 2 * src[i + 1] + src[i + 2]) * src[i + 3] / 1020;
+    const step = 4 * (w + 1);
+    for (const r of S.rects) {
+      if (!r?.w || !r.h) continue;
+      for (let y = 0; y < r.h; y++) {
+        const lift = hand ? 26 : y >= r.h * 0.75 ? 23 : 15;
+        for (let x = 0; x < r.w; x++) {
+          const i = 4 * ((r.y + y) * w + r.x + x);
+          if (!src[i + 3]) continue;
+          const ul = x && y ? light(i - step) : 0;
+          const dr = x + 1 < r.w && y + 1 < r.h ? light(i + step) : 0;
+          const l = (src[i] + 2 * src[i + 1] + src[i + 2]) / 1020;
+          const gain = lift * (1 - l) ** 2 + (dr - ul) * 0.16;
+          const warm = 32 * l * (1 - l);
+          dst[i] = src[i] + gain + warm;
+          dst[i + 1] = src[i + 1] + gain + warm * 0.4;
+          dst[i + 2] = src[i + 2] + gain - warm * 0.3;
+        }
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    this._yangLit.set(S, canvas);
+    return canvas;
+  }
   partFile(look, part, ai) {
-    if (look.nativeYang && ai >= 75 && ai <= 84) {
+    if ((look.nativeYang || (look.yangHead && part === 'head')) && ai >= 75 && ai <= 84) {
       const code = { body: 'bd', head: 'hd', lhand: 'lh', rhand: 'rh' }[part];
       if (code) {
         const act = ['st10', 'st11', 'wk07', 'rn08', 'ij07', 'de07', 'at12', 'at13', 'mg08', 'ha03'][ai - 75];
@@ -547,6 +582,7 @@ export class JxChar {
     const v4 = this.hasV4Weapon(look);
     const vuHon = this.vuHonMap(look, ai);
     const smoothVuHon = (look.ids?.weapon === 211 || look.ids?.weapon === 212) && !look.vuHonBot && vuHon;
+    const yang = look.ids?.weapon === 350 && ai >= 75 && ai <= 84;
     const heightScale = smoothVuHon && look.sex === 'm' && !look.riding && (dir === 3 || dir === 4) && /^(?:NormalStand[12]|FightStand|NormalWalk|FightWalk)$/.test(opt.act) ? 1.08 : 1;
     const wid = look.parts.rweapon, offsets = vuHon ? undefined : this.meta.grips?.[look.sex]?.[look.weaponRow ?? wid]?.[ai];
     const per = offsets?.length / 32, gripIndex = offsets ? 4 * (dir * per + Math.floor(k * per / n)) : 0;
@@ -562,7 +598,12 @@ export class JxChar {
       const ax = F.length > 4 ? F[4] : this.meta.anchor[0], ay = F.length > 4 ? F[5] : this.meta.anchor[1];
       if (r.w && r.h) {
         // opt.loc: tô màu choáng / chậm / độc cả người (bản giữ sẵn — spr.js anhLoc; bộ phận hiệu ứng cộng sáng giữ nguyên)
-        const src = fx && fx.color != null ? this._tinted(fi, S, fx.color) : opt.loc && !fx ? anhLoc(S, opt.loc) : S.canvas;
+        let src = fx && fx.color != null ? this._tinted(fi, S, fx.color) : opt.loc && !fx ? anhLoc(S, opt.loc) : S.canvas;
+        if (yang && look.yangArmor && !fx && !opt.loc && !opt.silhouette && F[0].startsWith('wear/ymbow/')) {
+          const body = fi === this.partFile(look, 'body', ai);
+          if (body || fi === this.partFile(look, 'lhand', ai) || fi === this.partFile(look, 'rhand', ai))
+            src = this._yangWear(S, !body);
+        }
         const scale = F[6] === 0.75 ? sc * 0.75 : sc;
         if (opt.silhouette && side >= 0) return r;
         const wear = smoothVuHon && F[0].startsWith('wear/');
@@ -579,7 +620,7 @@ export class JxChar {
     if (opt.shadow !== false) {
       const sh = this.shadowFile(look, ai);
       if (sh) blit(sh, false);
-      else if (smoothVuHon) {
+      else if (smoothVuHon || yang) {
         if (!this._vuHonShadow) {
           const canvas = document.createElement('canvas');
           canvas.width = canvas.height = 192;
